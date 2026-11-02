@@ -9,6 +9,7 @@
  */
 
 #include "qemu/osdep.h"
+#include "qemu/host-utils.h"
 #include "qemu/log.h"
 #include "qemu/queue.h"
 #include "qemu/timer.h"
@@ -53,8 +54,33 @@ static bool esp32c3_intmatrix_line_should_assert(ESP32C3IntMatrixState *s, int l
     }
 
     return BIT_SET(s->irq_enabled, line) &&
+           s->irq_prio[line] != 0 &&
            esp32c3_get_output_line_level(s, line) != 0 &&
            (s->irq_prio[line] >= s->irq_thres);
+}
+
+/*
+ * Chip-specific arbitration: higher programmed priority, then lower line ID.
+ * QEMU's CPU interrupt hook and all controller updates hold the BQL.
+ */
+static uint32_t esp32c3_intmatrix_select_irq(void *opaque)
+{
+    ESP32C3IntMatrixState *s = opaque;
+    uint32_t pending = s->irq_pending;
+    uint32_t selected = 0;
+    unsigned best_priority = 0;
+
+    while (pending) {
+        unsigned line = ctz32(pending);
+        unsigned priority = s->irq_prio[line];
+
+        pending &= pending - 1;
+        if (selected == 0 || priority > best_priority) {
+            selected = line;
+            best_priority = priority;
+        }
+    }
+    return selected;
 }
 
 static void esp32c3_intmatrix_update_line(ESP32C3IntMatrixState *s, int line)
@@ -66,8 +92,10 @@ static void esp32c3_intmatrix_update_line(ESP32C3IntMatrixState *s, int line)
     const bool assert_line = esp32c3_intmatrix_line_should_assert(s, line);
 
     if (assert_line) {
+        s->irq_pending |= UINT32_C(1) << line;
         qemu_irq_raise(s->out_irqs[line]);
     } else {
+        s->irq_pending &= ~(UINT32_C(1) << line);
         qemu_irq_lower(s->out_irqs[line]);
     }
 }
@@ -118,6 +146,8 @@ static uint64_t esp32c3_intmatrix_read(void* opaque, hwaddr addr, unsigned int s
         /* Interrupts start at 1, omit the first entry */
         const uint32_t line = index - ESP32C3_INTMATRIX_IO_PRIO_START + 1;
         r = s->irq_prio[line];
+    } else if (index == ESP32C3_INTMATRIX_IO_EIP_REG) {
+        r = s->irq_pending;
     } else if (index == ESP32C3_INTMATRIX_IO_THRESH_REG) {
         r = s->irq_thres;
     }  else if (index == ESP32C3_INTMATRIX_IO_ENABLE_REG) {
@@ -230,6 +260,7 @@ static void esp32c3_intmatrix_reset_hold(Object *obj, ResetType type)
     memset(s->irq_prio, 0, sizeof(s->irq_prio));
     s->irq_thres = 0;
     s->irq_levels = 0;
+    s->irq_pending = 0;
     s->irq_trigger = 0;
     s->irq_enabled = 0;
     for (int i = 0; i <= ESP32C3_CPU_INT_COUNT; i++) {
@@ -243,7 +274,19 @@ static void esp32c3_intmatrix_reset_hold(Object *obj, ResetType type)
 
 static void esp32c3_intmatrix_realize(DeviceState *dev, Error **errp)
 {
+    ESP32C3IntMatrixState *s = ESP32C3_INTMATRIX(dev);
+
+    esp_cpu_set_irq_cause_provider(s->cpu, esp32c3_intmatrix_select_irq, s);
     esp32c3_intmatrix_reset_hold(OBJECT(dev), RESET_TYPE_COLD);
+}
+
+static void esp32c3_intmatrix_unrealize(DeviceState *dev)
+{
+    ESP32C3IntMatrixState *s = ESP32C3_INTMATRIX(dev);
+
+    if (s->cpu->irq_cause_opaque == s) {
+        esp_cpu_set_irq_cause_provider(s->cpu, NULL, NULL);
+    }
 }
 
 
@@ -274,6 +317,7 @@ static void esp32c3_intmatrix_class_init(ObjectClass *klass, void *data)
 
     rc->phases.hold = esp32c3_intmatrix_reset_hold;
     dc->realize = esp32c3_intmatrix_realize;
+    dc->unrealize = esp32c3_intmatrix_unrealize;
     device_class_set_props(dc, esp32c3_intmatrix_properties);
 }
 
