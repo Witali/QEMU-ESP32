@@ -598,5 +598,134 @@
     "Use fixed icount shift=3 with single-threaded TCG for comparisons. Normal TCG can substantially overshoot and is not reproducible.",
     "Pending timed-controller migration and snapshot-resume are not qualified.",
     "Physical sector-level read-access distribution and write/erase/program timing remain uncalibrated."
-  ]
+  ],
+  "main_integration": {
+    "passed": true,
+    "integrated_source_commit": "11acd0f5ef402174023a4a7ff83828ead178077a",
+    "executable": "build/qemu-system-xtensa.exe",
+    "executable_sha256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "model_git_blobs_identical_to_qualified_branch": true,
+    "compiled_source_sha256": {
+      "hw/ssi/esp32_spi.c": "bbfdf080eb0e18bc63b86552635eca5fd2a31511acb46c66a001924ef4533dbe",
+      "hw/sd/ssi-sd.c": "2939e148112171c00f7f574353b2df7ec40c4c6fa6b2e5f2d8104ae63046bedf",
+      "hw/xtensa/esp32.c": "c293ec79b15c60495ffd4ab2f5ba1dada75d33df27c7e351c151576f22a4fc52",
+      "include/hw/ssi/esp32_spi.h": "b0bf59164760af25687f7e0e6ade58187e4490e08ab8bf6c1a4045da6bed340e",
+      "hw/sd/sd.c": "f1d27c407bc9995baadcb74906ba1acb3f10766ad0755e67676707a4e5e09ce3",
+      "hw/ssi/ssi.c": "75dcc06f0eb5c3ba8e1d659e1060d4328f934b290b7257235db8cb103fedfb25"
+    },
+    "qtest_transfers": 1845,
+    "qtest_schedule_identical": true,
+    "qtest_report": ".build/sdspi-main-qtest/report.json",
+    "qtest_report_sha256": "c110708255767e871e4ad6d43b0d30ac5a38068ad0b4751389e4e81206e90d60",
+    "guest_fixed_profile_us": {
+      "10000": {
+        "sequential": {
+          "n": 128,
+          "mean": 688.453125,
+          "p95": 693,
+          "p99": 693,
+          "max": 785
+        },
+        "random": {
+          "n": 128,
+          "mean": 781.25,
+          "p95": 791,
+          "p99": 792,
+          "max": 793
+        }
+      },
+      "20000": {
+        "sequential": {
+          "n": 128,
+          "mean": 466.5390625,
+          "p95": 477,
+          "p99": 492,
+          "max": 567
+        },
+        "random": {
+          "n": 128,
+          "mean": 557.1875,
+          "p95": 567,
+          "p99": 579,
+          "max": 581
+        }
+      },
+      "40000": {
+        "sequential": {
+          "n": 128,
+          "mean": 367.421875,
+          "p95": 377,
+          "p99": 377,
+          "max": 447
+        },
+        "random": {
+          "n": 128,
+          "mean": 450.109375,
+          "p95": 460,
+          "p99": 467,
+          "max": 468
+        }
+      },
+      "80000": {
+        "sequential": {
+          "n": 128,
+          "mean": 312.34375,
+          "p95": 322,
+          "p99": 350,
+          "max": 412
+        },
+        "random": {
+          "n": 128,
+          "mean": 400.6015625,
+          "p95": 411,
+          "p99": 412,
+          "max": 412
+        }
+      }
+    },
+    "guest_report": ".build/sdspi-main-fixed/report.json",
+    "guest_report_sha256": "d08f1786fc8d564f49ca113215138712b9dcbafb7b8bfea7f46fd090191d4e44",
+    "regressions": {
+      "idf6": {
+        "passed": true,
+        "checks": 274,
+        "report": ".build/sdspi-main-idf6/report.json",
+        "report_sha256": "a48df6b807207b6220c638bb6536259e70d09dc1a8fe11fb19924eee35bd7d8d"
+      },
+      "input25": {
+        "passed": true,
+        "checks": 391,
+        "report": ".build/sdspi-main-input25/report.json",
+        "report_sha256": "9a43aab8813ad096609c2fe1313b3ed6afa98a269adc616b28b1a71f2edd5e89"
+      }
+    },
+    "lcd_sd_module_checks": {
+      "esp32_dual_spi": {
+        "lcd_sd_transfer": true,
+        "topology": "two_hosts",
+        "lcd_pixels": true,
+        "sd_sector_write_read": true,
+        "cs_isolation": true,
+        "wrong_sck_blocked": true,
+        "wrong_miso_blocked": true,
+        "sd_snapshot_unchanged": true
+      },
+      "legacy_cyd_mmio": {
+        "legacy_flags": true,
+        "lcd_pixels": true,
+        "sd_sector_write_read": true,
+        "sd_idle_high": true,
+        "snapshot_unchanged": true
+      }
+    },
+    "disabled_python_assertions_rejected": true,
+    "installed_runtime": {
+      "installed": false,
+      "original_runtime_in_use": true,
+      "sha256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+      "verified_build": "build/qemu-system-xtensa.exe",
+      "alternate_installed": true,
+      "alternate_executable": "bin/qemu-system-xtensa-sdspi.exe"
+    }
+  }
 }

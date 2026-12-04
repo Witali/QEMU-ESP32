@@ -90,7 +90,7 @@ change the guest's SPI speed.
 Example synthetic profile (assumptions, not hardware calibration):
 
 ```powershell
-C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe `
+C:/Work/QEMU-ESP32/bin/qemu-system-xtensa-sdspi.exe `
   -M esp32,sdspi=on,sdspi-timing=on,audiodev=quiet `
   -accel tcg,thread=single -icount shift=3,align=off,sleep=off `
   -L C:/Work/QEMU-ESP32/share/qemu `
@@ -106,7 +106,10 @@ C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe `
 ```
 
 Add the application's LCD/audio/network options as needed; they are outside
-the isolated timing fixture. `input-delay-ns`, if separately required for a
+the isolated timing fixture. The separately named executable preserves the
+standard installed binary while an existing client test is running; the same
+validated new binary is also in `build/qemu-system-xtensa.exe`.
+`input-delay-ns`, if separately required for a
 Flash image, must use the full global syntax
 `driver=ssi.esp32.spi,property=input-delay-ns,value=25`.
 To select compatibility behavior, omit `sdspi-timing` and all latency globals.
@@ -147,6 +150,9 @@ determine practical physical read speeds. See the official
 
 See `validation/sdspi-timing-20261204.json` for mean/P95/P99/max, sample counts,
 source digests and the regression checks. Percentiles use nearest rank. The
+`main_integration` section records the final merged native rebuild, repeated
+QTest/guest tests and Flash/LCD/SD regressions, and installed-runtime status.
+The validated executable is available at `build/qemu-system-xtensa.exe`.
 QTest checks exact programmed deadlines (including deadline-minus-one), IRQ,
 PIO/DMA visibility, ownership, frequency scaling, fractional rounding,
 half/full duplex, busy-write isolation, CMD17, CMD18 and CMD12 during latency.
