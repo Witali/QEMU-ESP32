@@ -720,6 +720,7 @@ struct Esp32MachineState {
     Esp32SocState esp32;
     DeviceState *flash_dev;
     bool sdspi;
+    bool sdspi_timing;
     bool st7789;
     bool modular;
     uint32_t dac_volume;
@@ -919,6 +920,8 @@ static void esp32_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
 
+    qdev_prop_set_bit(DEVICE(&ss->spi[3]), "wire-timing", ms->sdspi_timing);
+
     if (blk) {
         ss->dport.flash_blk = blk;
     }
@@ -1067,6 +1070,16 @@ static void esp32_machine_set_sdspi(Object *obj, bool value, Error **errp)
     ESP32_MACHINE(obj)->sdspi = value;
 }
 
+static bool esp32_machine_get_sdspi_timing(Object *obj, Error **errp)
+{
+    return ESP32_MACHINE(obj)->sdspi_timing;
+}
+
+static void esp32_machine_set_sdspi_timing(Object *obj, bool value, Error **errp)
+{
+    ESP32_MACHINE(obj)->sdspi_timing = value;
+}
+
 static bool esp32_modular_get(Object *obj, Error **errp)
 { return ESP32_MACHINE(obj)->modular; }
 static void esp32_modular_set(Object *obj, bool value, Error **errp)
@@ -1151,6 +1164,11 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
                                    esp32_machine_set_sdspi);
     object_class_property_set_description(
         oc, "sdspi", "Attach the SD drive to ESP32 SPI3 with CS on GPIO5");
+    object_class_property_add_bool(oc, "sdspi-timing",
+                                   esp32_machine_get_sdspi_timing,
+                                   esp32_machine_set_sdspi_timing);
+    object_class_property_set_description(
+        oc, "sdspi-timing", "Time SPI3 USER transfers using SPI_CLOCK (80 MHz APB)");
     object_class_property_add_bool(oc,"modular",esp32_modular_get,esp32_modular_set);
     object_class_property_add_bool(oc, "st7789",
                                    esp32_machine_get_st7789,

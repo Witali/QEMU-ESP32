@@ -1,0 +1,602 @@
+{
+  "schema": "esp32-sdspi-virtual-time-validation-v1",
+  "date": "2026-12-04",
+  "passed": true,
+  "implementation_commit": "0aae49e25de87b7386c746c40dd0701ce325d2b1",
+  "fixture_commit": "5acf9af2385c7c27d919f05fdd0476367e07320d",
+  "executable_sha256": "8edc802e80107f8977608b52513fc93cbb1e79b662cc369112fd54d5fc5a7c80",
+  "native_target": "Windows x86_64, xtensa-softmmu, GCC 16.1.0, QEMU 9.2.2",
+  "model_source_sha256": {
+    "hw/ssi/esp32_spi.c": "bbfdf080eb0e18bc63b86552635eca5fd2a31511acb46c66a001924ef4533dbe",
+    "hw/sd/ssi-sd.c": "2939e148112171c00f7f574353b2df7ec40c4c6fa6b2e5f2d8104ae63046bedf",
+    "hw/xtensa/esp32.c": "c293ec79b15c60495ffd4ab2f5ba1dada75d33df27c7e351c151576f22a4fc52",
+    "include/hw/ssi/esp32_spi.h": "b0bf59164760af25687f7e0e6ade58187e4490e08ab8bf6c1a4045da6bed340e",
+    "hw/sd/sd.c": "f1d27c407bc9995baadcb74906ba1acb3f10766ad0755e67676707a4e5e09ce3",
+    "hw/ssi/ssi.c": "75dcc06f0eb5c3ba8e1d659e1060d4328f934b290b7257235db8cb103fedfb25"
+  },
+  "model_git_blobs": {
+    "hw/ssi/esp32_spi.c": "63f5fe8780633fe398a6d979b59c278efedba1c1",
+    "hw/sd/ssi-sd.c": "3c069917e18d141c8e046149d64cff849b99c065",
+    "hw/xtensa/esp32.c": "fdc9d283135916fa31fcd827b2cf58b6540e4a24",
+    "include/hw/ssi/esp32_spi.h": "c26bc7cc8cb0803fd74a5d4f937636f2e7ea4f96",
+    "hw/sd/sd.c": "e8b87aa727cd664bcd9a8af5cd200e3639c2d824",
+    "hw/ssi/ssi.c": "8333cd7fbd84529eb92584a2c443b3712941cce3"
+  },
+  "guest_elf_sha256": "d26ec90aed942aec2d99cb66bbc2a1b29356a4ed8efc699e1b1e224d300c94a1",
+  "guest_source_sha256": "2b9280ac1465368452c612faffdf045917fca29bbbeb55866606a3d109c29114",
+  "guest_sdk": "ESP-IDF 6.1.1, dual-core classic ESP32, CPU 240 MHz config, DIO40 4MiB Flash, no PSRAM",
+  "fixture": {
+    "image_sha256": "6ea153b9be7d9f588bb2a2895d9ba3400228ea15d538c618a03a9fbca05f9f29",
+    "payload_sha256": "9ec5fc00b1111506a691feafd4784615168500edb335ad95588291f9e0515e45",
+    "data_lba": 289,
+    "payload_bytes": 65536
+  },
+  "qtest": {
+    "passed": true,
+    "transfers": 1845,
+    "sectors": 256,
+    "multi_block_sectors": 3,
+    "cmd12_during_latency": true,
+    "invalid_property_rejections": 5,
+    "token_poll_resolution_ns": 400,
+    "deadline_minus_one_verified": true,
+    "dma_irq_visibility_and_ownership": true,
+    "wire_test_frequencies_hz": [
+      80000000,
+      40000000,
+      20000000,
+      10000000,
+      400000
+    ],
+    "half_duplex_phase_and_fractional_rounding_verified": true,
+    "seeded_programmed_schedule_repeat_identical": true,
+    "programmed_access_ns": {
+      "sequential": {
+        "n": 128,
+        "mean": 56154.640625,
+        "p95": 236717,
+        "p99": 239248,
+        "max": 239576
+      },
+      "random": {
+        "n": 128,
+        "mean": 135607.3046875,
+        "p95": 320515,
+        "p99": 324716,
+        "max": 328483
+      }
+    },
+    "profile": {
+      "read_latency_ns": 120000,
+      "sequential_read_latency_ns": 30000,
+      "read_jitter_ns": 10000,
+      "read_tail_ns": 200000,
+      "read_tail_ppm": 100000,
+      "latency_seed": 7
+    },
+    "report": ".build/qtest-final-with-limits/report.json",
+    "report_sha256": "f6427a325f59122dbd994f3b55e85cdf801a523733779702ec9abc00c1fb19d8"
+  },
+  "guest_runs": {
+    "fixed": {
+      "passed": true,
+      "report": ".build/final-fixed/report.json",
+      "report_sha256": "702fafc85279b7520b42abede18f698a49e168a06fdb491dfdb4a451b9f2dfa6",
+      "clock": "icount",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 688.4375,
+            "p95": 693,
+            "p99": 694,
+            "max": 784
+          },
+          "random": {
+            "n": 128,
+            "mean": 781.21875,
+            "p95": 791,
+            "p99": 792,
+            "max": 793
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 466.6328125,
+            "p95": 477,
+            "p99": 492,
+            "max": 567
+          },
+          "random": {
+            "n": 128,
+            "mean": 557.203125,
+            "p95": 567,
+            "p99": 581,
+            "max": 583
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 367.4609375,
+            "p95": 377,
+            "p99": 380,
+            "max": 447
+          },
+          "random": {
+            "n": 128,
+            "mean": 450.0859375,
+            "p95": 460,
+            "p99": 467,
+            "max": 468
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 312.28125,
+            "p95": 323,
+            "p99": 323,
+            "max": 399
+          },
+          "random": {
+            "n": 128,
+            "mean": 400.609375,
+            "p95": 411,
+            "p99": 412,
+            "max": 412
+          }
+        }
+      },
+      "profile": {
+        "read-latency-ns": 120000,
+        "sequential-read-latency-ns": 30000
+      }
+    },
+    "zero": {
+      "passed": true,
+      "report": ".build/final-zero/report.json",
+      "report_sha256": "9d4fbabe42218161ec2ad59645ef1d482aa46857c0ce019ddab4efcb6bb800b5",
+      "clock": "icount",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 652.0625,
+            "p95": 656,
+            "p99": 656,
+            "max": 689
+          },
+          "random": {
+            "n": 128,
+            "mean": 651.7734375,
+            "p95": 656,
+            "p99": 656,
+            "max": 656
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 438.5625,
+            "p95": 445,
+            "p99": 446,
+            "max": 446
+          },
+          "random": {
+            "n": 128,
+            "mean": 438,
+            "p95": 444,
+            "p99": 444,
+            "max": 444
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 327.625,
+            "p95": 339,
+            "p99": 349,
+            "max": 349
+          },
+          "random": {
+            "n": 128,
+            "mean": 327.625,
+            "p95": 338,
+            "p99": 355,
+            "max": 355
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 272.6171875,
+            "p95": 283,
+            "p99": 284,
+            "max": 284
+          },
+          "random": {
+            "n": 128,
+            "mean": 271.515625,
+            "p95": 275,
+            "p99": 275,
+            "max": 275
+          }
+        }
+      },
+      "profile": {}
+    },
+    "jitter": {
+      "passed": true,
+      "report": ".build/final-jitter/report.json",
+      "report_sha256": "c7787658c4d01f7b5becc988d574b7b5cc67a45ac37ab3da054804ebe01c0cf7",
+      "clock": "icount",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 705.65625,
+            "p95": 889,
+            "p99": 895,
+            "max": 901
+          },
+          "random": {
+            "n": 128,
+            "mean": 800.9453125,
+            "p95": 981,
+            "p99": 983,
+            "max": 985
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 495.5,
+            "p95": 676,
+            "p99": 689,
+            "max": 689
+          },
+          "random": {
+            "n": 128,
+            "mean": 582.890625,
+            "p95": 766,
+            "p99": 771,
+            "max": 780
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 399.4375,
+            "p95": 573,
+            "p99": 582,
+            "max": 582
+          },
+          "random": {
+            "n": 128,
+            "mean": 474.421875,
+            "p95": 658,
+            "p99": 677,
+            "max": 691
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 328.328125,
+            "p95": 513,
+            "p99": 525,
+            "max": 525
+          },
+          "random": {
+            "n": 128,
+            "mean": 435.3203125,
+            "p95": 603,
+            "p99": 613,
+            "max": 616
+          }
+        }
+      },
+      "profile": {
+        "read-latency-ns": 120000,
+        "sequential-read-latency-ns": 30000,
+        "read-jitter-ns": 10000,
+        "read-tail-ns": 200000,
+        "read-tail-ppm": 100000,
+        "latency-seed": 7
+      }
+    },
+    "compat": {
+      "passed": true,
+      "report": ".build/final-compat/report.json",
+      "report_sha256": "07eeea6aa3ccc3d6747daba5b8c9984bd5eea9e6cce5f7ac3420f5541317e8bb",
+      "clock": "icount",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 216.1328125,
+            "p95": 227,
+            "p99": 227,
+            "max": 243
+          },
+          "random": {
+            "n": 128,
+            "mean": 216.0078125,
+            "p95": 227,
+            "p99": 227,
+            "max": 227
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 216.03125,
+            "p95": 227,
+            "p99": 227,
+            "max": 227
+          },
+          "random": {
+            "n": 128,
+            "mean": 215.9765625,
+            "p95": 227,
+            "p99": 227,
+            "max": 227
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 216.2734375,
+            "p95": 227,
+            "p99": 244,
+            "max": 245
+          },
+          "random": {
+            "n": 128,
+            "mean": 216.09375,
+            "p95": 227,
+            "p99": 227,
+            "max": 227
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 216.28125,
+            "p95": 227,
+            "p99": 227,
+            "max": 243
+          },
+          "random": {
+            "n": 128,
+            "mean": 215.9453125,
+            "p95": 227,
+            "p99": 227,
+            "max": 227
+          }
+        }
+      },
+      "profile": {}
+    },
+    "realtime": {
+      "passed": true,
+      "report": ".build/final-realtime/report.json",
+      "report_sha256": "e219f32ed4e3114541def7f2a7ca240c6fc0e7b71e7f50eb72f0f9bd91d71d6a",
+      "clock": "realtime",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 6029.1953125,
+            "p95": 11020,
+            "p99": 14974,
+            "max": 14995
+          },
+          "random": {
+            "n": 128,
+            "mean": 5487.9921875,
+            "p95": 9011,
+            "p99": 14994,
+            "max": 15007
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 4451.46875,
+            "p95": 6232,
+            "p99": 7793,
+            "max": 102920
+          },
+          "random": {
+            "n": 128,
+            "mean": 5014.359375,
+            "p95": 14001,
+            "p99": 15032,
+            "max": 18018
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 3532.4921875,
+            "p95": 5155,
+            "p99": 6161,
+            "max": 6907
+          },
+          "random": {
+            "n": 128,
+            "mean": 3980.921875,
+            "p95": 7064,
+            "p99": 8079,
+            "max": 8841
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 4172.8515625,
+            "p95": 7641,
+            "p99": 14992,
+            "max": 16024
+          },
+          "random": {
+            "n": 128,
+            "mean": 3844.5625,
+            "p95": 6559,
+            "p99": 8807,
+            "max": 11011
+          }
+        }
+      },
+      "profile": {
+        "read-latency-ns": 120000,
+        "sequential-read-latency-ns": 30000
+      }
+    },
+    "jitter-repeat": {
+      "passed": true,
+      "report": ".build/final-jitter-repeat/report.json",
+      "report_sha256": "8a21374fd17547b38064b6aaf761d1da45e6ab071d9069cbe1e93a9bae6952c0",
+      "clock": "icount",
+      "timing_us": {
+        "10000": {
+          "sequential": {
+            "n": 128,
+            "mean": 705.6484375,
+            "p95": 888,
+            "p99": 895,
+            "max": 902
+          },
+          "random": {
+            "n": 128,
+            "mean": 800.953125,
+            "p95": 981,
+            "p99": 983,
+            "max": 985
+          }
+        },
+        "20000": {
+          "sequential": {
+            "n": 128,
+            "mean": 495.4921875,
+            "p95": 676,
+            "p99": 689,
+            "max": 689
+          },
+          "random": {
+            "n": 128,
+            "mean": 582.875,
+            "p95": 767,
+            "p99": 772,
+            "max": 779
+          }
+        },
+        "40000": {
+          "sequential": {
+            "n": 128,
+            "mean": 399.40625,
+            "p95": 573,
+            "p99": 582,
+            "max": 582
+          },
+          "random": {
+            "n": 128,
+            "mean": 474.3984375,
+            "p95": 658,
+            "p99": 677,
+            "max": 691
+          }
+        },
+        "80000": {
+          "sequential": {
+            "n": 128,
+            "mean": 328.2734375,
+            "p95": 513,
+            "p99": 525,
+            "max": 525
+          },
+          "random": {
+            "n": 128,
+            "mean": 435.3046875,
+            "p95": 603,
+            "p99": 613,
+            "max": 616
+          }
+        }
+      },
+      "profile": {
+        "read-latency-ns": 120000,
+        "sequential-read-latency-ns": 30000,
+        "read-jitter-ns": 10000,
+        "read-tail-ns": 200000,
+        "read-tail-ppm": 100000,
+        "latency-seed": 7
+      }
+    }
+  },
+  "guest_samples_per_access_pattern_per_frequency_per_run": 128,
+  "guest_frequencies_khz": [
+    10000,
+    20000,
+    40000,
+    80000
+  ],
+  "guest_jitter_repeat_max_abs_us": 1,
+  "guest_jitter_repeat_mean_abs_us": 0.0888671875,
+  "regressions": {
+    "idf6": {
+      "passed": true,
+      "checks": 274,
+      "report": ".build/regression-idf6/report.json",
+      "report_sha256": "8a55ed05d8e152f454d146a86104a1e3d73995df486aa0a9aa0a6fcefd371efc"
+    },
+    "input0": {
+      "passed": true,
+      "checks": 391,
+      "report": ".build/regression-input0/report.json",
+      "report_sha256": "98f2df2dc240f637616d6232e0791c9316f4a80b7893c188dd8e4ca61d950fd4"
+    },
+    "input25": {
+      "passed": true,
+      "checks": 391,
+      "report": ".build/regression-input25/report.json",
+      "report_sha256": "0991ffe6b96d1d6f29cf009eb5d0ca230ad45683c92025a652a969e0530e377a"
+    },
+    "spi_lcd_sd_modules": {
+      "passed": true,
+      "checks": {
+        "esp32_dual_spi": {
+          "lcd_sd_transfer": true,
+          "topology": "two_hosts",
+          "lcd_pixels": true,
+          "sd_sector_write_read": true,
+          "cs_isolation": true,
+          "wrong_sck_blocked": true,
+          "wrong_miso_blocked": true,
+          "sd_snapshot_unchanged": true
+        },
+        "legacy_cyd_mmio": {
+          "legacy_flags": true,
+          "lcd_pixels": true,
+          "sd_sector_write_read": true,
+          "sd_idle_high": true,
+          "snapshot_unchanged": true
+        }
+      },
+      "report": ".build/regression-modules-unrestricted/modular-report.json",
+      "report_sha256": "60c6a9e8e77dce23fc042633ffe6e68b6fa719a9e841558f66a9f69bfbc2afa0"
+    }
+  },
+  "limits": [
+    "Uncalibrated illustrative access times; application FILE timings do not measure card media latency.",
+    "40/80 MHz SD tests force controller clocks after normal negotiation and qualify only the emulator. No physical 80 MHz SD test.",
+    "80 MHz APB fixed; no dynamic APB, analog margins, signal integrity, or CPU-cycle accuracy.",
+    "SSI bytes are atomic at transaction completion; token readiness has transaction-boundary resolution.",
+    "Use fixed icount shift=3 with single-threaded TCG for comparisons. Normal TCG can substantially overshoot and is not reproducible.",
+    "Pending timed-controller migration and snapshot-resume are not qualified.",
+    "Physical sector-level read-access distribution and write/erase/program timing remain uncalibrated."
+  ]
+}

@@ -24,6 +24,7 @@
 #include "qapi/error.h"
 #include "qemu/crc-ccitt.h"
 #include "qemu/module.h"
+#include "qemu/timer.h"
 #include "qom/object.h"
 
 //#define DEBUG_SSI_SD 1
@@ -65,6 +66,18 @@ struct ssi_sd_state {
     int32_t response_pos;
     int32_t stopping;
     SDBus sdbus;
+    uint32_t read_latency_ns;
+    uint32_t sequential_read_latency_ns;
+    uint32_t read_jitter_ns;
+    uint32_t read_tail_ns;
+    uint32_t read_tail_ppm;
+    uint32_t latency_seed;
+    uint32_t rng_state;
+    uint32_t read_address;
+    uint32_t last_read_address;
+    bool last_read_valid;
+    bool block_addressed;
+    int64_t read_ready_ns;
 };
 
 #define TYPE_SSI_SD "ssi-sd"
@@ -99,6 +112,30 @@ OBJECT_DECLARE_SIMPLE_TYPE(ssi_sd_state, SSI_SD)
 
 /* data accepted */
 #define DATA_RESPONSE_ACCEPTED  0x05
+
+static uint32_t ssi_sd_random(ssi_sd_state *s)
+{
+    s->rng_state = s->rng_state * 1664525U + 1013904223U;
+    return s->rng_state;
+}
+
+static void ssi_sd_prepare_read(ssi_sd_state *s)
+{
+    uint32_t stride = s->block_addressed ? 1 : 512;
+    bool sequential = s->last_read_valid &&
+                      (uint64_t)s->last_read_address + stride == s->read_address;
+    uint64_t delay = sequential ? s->sequential_read_latency_ns :
+                                 s->read_latency_ns;
+
+    if (s->read_jitter_ns) {
+        delay += ssi_sd_random(s) % ((uint64_t)s->read_jitter_ns + 1);
+    }
+    if (s->read_tail_ppm &&
+        ssi_sd_random(s) % 1000000 < s->read_tail_ppm) {
+        delay += s->read_tail_ns;
+    }
+    s->read_ready_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + delay;
+}
 
 static uint32_t ssi_sd_transfer(SSIPeripheral *dev, uint32_t val)
 {
@@ -240,6 +277,16 @@ static uint32_t ssi_sd_transfer(SSIPeripheral *dev, uint32_t val)
             }
             s->mode = SSI_SD_PREP_RESP;
             s->response_pos = 0;
+            if (s->cmd == 0) {
+                s->last_read_valid = false;
+                s->block_addressed = false;
+            } else if (s->cmd == 58 && s->arglen == 5) {
+                s->block_addressed = (longresp[0] & 0x40) != 0;
+            } else if ((s->cmd == 17 || s->cmd == 18) &&
+                       s->response[0] == 0 && sdbus_data_ready(&s->sdbus)) {
+                s->read_address = request.arg;
+                ssi_sd_prepare_read(s);
+            }
         } else {
             s->cmdarg[s->arglen++] = val;
         }
@@ -271,6 +318,14 @@ static uint32_t ssi_sd_transfer(SSIPeripheral *dev, uint32_t val)
         s->mode = SSI_SD_DATA_START;
         return SSI_DUMMY;
     case SSI_SD_DATA_START:
+        if ((s->cmd == 17 || s->cmd == 18) &&
+            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) < s->read_ready_ns) {
+            return SSI_DUMMY;
+        }
+        if (s->cmd == 17 || s->cmd == 18) {
+            s->last_read_address = s->read_address;
+            s->last_read_valid = true;
+        }
         DPRINTF("Start read block\n");
         s->mode = SSI_SD_DATA_READ;
         s->response_pos = 0;
@@ -292,6 +347,10 @@ static uint32_t ssi_sd_transfer(SSIPeripheral *dev, uint32_t val)
             DPRINTF("CRC16 read end\n");
             if (s->read_bytes == 512 && s->cmd != 17) {
                 s->mode = SSI_SD_PREP_DATA;
+                if (s->cmd == 18) {
+                    s->read_address += s->block_addressed ? 1 : 512;
+                    ssi_sd_prepare_read(s);
+                }
             } else {
                 s->mode = SSI_SD_CMD;
             }
@@ -410,11 +469,39 @@ static int ssi_sd_post_load(void *opaque, int version_id)
     return 0;
 }
 
+static bool ssi_sd_latency_needed(void *opaque)
+{
+    ssi_sd_state *s = opaque;
+
+    return s->read_latency_ns || s->sequential_read_latency_ns ||
+           s->read_jitter_ns || s->read_tail_ppm;
+}
+
+static const VMStateDescription vmstate_ssi_sd_latency = {
+    .name = "ssi_sd/read-latency",
+    .version_id = 1,
+    .minimum_version_id = 1,
+    .needed = ssi_sd_latency_needed,
+    .fields = (const VMStateField[]) {
+        VMSTATE_UINT32(rng_state, ssi_sd_state),
+        VMSTATE_UINT32(read_address, ssi_sd_state),
+        VMSTATE_UINT32(last_read_address, ssi_sd_state),
+        VMSTATE_BOOL(last_read_valid, ssi_sd_state),
+        VMSTATE_BOOL(block_addressed, ssi_sd_state),
+        VMSTATE_INT64(read_ready_ns, ssi_sd_state),
+        VMSTATE_END_OF_LIST()
+    },
+};
+
 static const VMStateDescription vmstate_ssi_sd = {
     .name = "ssi_sd",
     .version_id = 7,
     .minimum_version_id = 7,
     .post_load = ssi_sd_post_load,
+    .subsections = (const VMStateDescription * const []) {
+        &vmstate_ssi_sd_latency,
+        NULL
+    },
     .fields = (const VMStateField []) {
         VMSTATE_UINT32(mode, ssi_sd_state),
         VMSTATE_INT32(cmd, ssi_sd_state),
@@ -435,6 +522,14 @@ static void ssi_sd_realize(SSIPeripheral *d, Error **errp)
 {
     ssi_sd_state *s = SSI_SD(d);
 
+    if (s->read_latency_ns > 1000000000 ||
+        s->sequential_read_latency_ns > 1000000000 ||
+        s->read_jitter_ns > 1000000000 || s->read_tail_ns > 1000000000 ||
+        s->read_tail_ppm > 1000000) {
+        error_setg(errp, "ssi-sd latency components must be <= 1s, tail ppm <= 1000000");
+        return;
+    }
+
     qbus_init(&s->sdbus, sizeof(s->sdbus), TYPE_SD_BUS, DEVICE(d), "sd-bus");
 }
 
@@ -452,7 +547,24 @@ static void ssi_sd_reset(DeviceState *dev)
     s->arglen = 0;
     s->response_pos = 0;
     s->stopping = 0;
+    s->rng_state = s->latency_seed;
+    s->read_address = 0;
+    s->last_read_address = 0;
+    s->last_read_valid = false;
+    s->block_addressed = false;
+    s->read_ready_ns = 0;
 }
+
+static Property ssi_sd_properties[] = {
+    DEFINE_PROP_UINT32("read-latency-ns", ssi_sd_state, read_latency_ns, 0),
+    DEFINE_PROP_UINT32("sequential-read-latency-ns", ssi_sd_state,
+                       sequential_read_latency_ns, 0),
+    DEFINE_PROP_UINT32("read-jitter-ns", ssi_sd_state, read_jitter_ns, 0),
+    DEFINE_PROP_UINT32("read-tail-ns", ssi_sd_state, read_tail_ns, 0),
+    DEFINE_PROP_UINT32("read-tail-ppm", ssi_sd_state, read_tail_ppm, 0),
+    DEFINE_PROP_UINT32("latency-seed", ssi_sd_state, latency_seed, 1),
+    DEFINE_PROP_END_OF_LIST(),
+};
 
 static void ssi_sd_class_init(ObjectClass *klass, void *data)
 {
@@ -464,6 +576,7 @@ static void ssi_sd_class_init(ObjectClass *klass, void *data)
     k->transfer_buf = ssi_sd_transfer_buf;
     k->cs_polarity = SSI_CS_LOW;
     dc->vmsd = &vmstate_ssi_sd;
+    device_class_set_props(dc, ssi_sd_properties);
     device_class_set_legacy_reset(dc, ssi_sd_reset);
     /* Reason: GPIO chip-select line should be wired up */
     dc->user_creatable = false;

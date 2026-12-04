@@ -3,6 +3,7 @@
 #include "hw/hw.h"
 #include "hw/registerfields.h"
 #include "hw/ssi/ssi.h"
+#include "qemu/timer.h"
 
 #define TYPE_ESP32_SPI "ssi.esp32.spi"
 #define ESP32_SPI(obj) OBJECT_CHECK(Esp32SpiState, (obj), TYPE_ESP32_SPI)
@@ -25,6 +26,10 @@ typedef struct Esp32SpiState {
     uint32_t ctrl2_reg;
     uint32_t clock_reg;
     uint32_t input_delay_ns;
+    bool wire_timing;
+    QEMUTimer *transfer_timer;
+    void *pending_transaction;
+    uint32_t cmd_reg;
     uint32_t user_reg;
     uint32_t user1_reg;
     uint32_t user2_reg;

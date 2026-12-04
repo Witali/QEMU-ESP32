@@ -3,6 +3,7 @@
 /build-esp32c3/
 /.worktree/
 /.cache/
+/.build/
 /.vscode/
 *.pyc
 .sdk
