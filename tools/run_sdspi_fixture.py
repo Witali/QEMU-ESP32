@@ -12,6 +12,9 @@ import time
 from sdspi_fixture import make_image
 from test_esp32_sdspi_latency import summary
 
+if not __debug__:
+    raise RuntimeError('Run this verification fixture without Python -O')
+
 
 def fact(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -101,7 +104,7 @@ def main():
             for khz in frequencies:
                 for mode in ('sequential', 'random'):
                     assert sorted(int(i) for k, m, i, _ in samples if int(k) == khz and m == mode) == list(range(128))
-            report.update(passed=True, spi_khz=frequencies,
+            report.update(spi_khz=frequencies,
                           samples=[dict(khz=int(k), mode=m, index=int(i), us=int(v)) for k, m, i, v in samples],
                           timing_us={str(khz): {mode: summary([int(v) for k, m, _, v in samples
                                                                if int(k) == khz and m == mode])
@@ -111,6 +114,7 @@ def main():
                 for mode in ('sequential', 'random'):
                     means = [report['timing_us'][str(khz)][mode]['mean'] for khz in frequencies]
                     assert all(a > b for a, b in zip(means, means[1:])), 'SPI frequency scaling failed'
+            report['passed'] = True
         finally:
             if process.poll() is None:
                 process.terminate()
