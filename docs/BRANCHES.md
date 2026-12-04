@@ -24,13 +24,14 @@ Snapshot: 2026-12-04. Local refs only; no fetch performed. Remote-tracking refs 
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
+| `codex/sdspi-latency` | Active work: opt-in virtual-time SDSPI wire completion and SD read-access latency; isolated worktree. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
 
 ## Remote-tracking refs
 
 | Ref | Purpose recorded by tip / status |
 | --- | --- |
-| `origin` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
 | `origin/codex/cleanup-small-tv-http-utf8` | Allow UTF-8 JSON in Small TV HTTP test client. Tracking snapshot; current remote state not checked. |
 | `origin/codex/cyd-pdm-dma-start` | hw/audio: wait for ESP32 I2S TX before running DMA. Tracking snapshot; current remote state not checked. |
 | `origin/codex/device-service-profiles` | Document device profile format and migration for agents. Tracking snapshot; current remote state not checked. |
@@ -43,7 +44,7 @@ Snapshot: 2026-12-04. Local refs only; no fetch performed. Remote-tracking refs 
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Tracking snapshot; current remote state not checked. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Tracking snapshot; current remote state not checked. |
 | `origin/main` | Document combined QEMU main regression results. Tracking snapshot; current remote state not checked. |
-| `upstream` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
+| `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
 | `upstream/esp-develop` | hw/riscv: implement ESP32-C6 machine. Tracking snapshot; current remote state not checked. |
