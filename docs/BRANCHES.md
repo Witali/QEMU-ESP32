@@ -1,0 +1,55 @@
+# Branch catalog
+
+Snapshot: 2026-12-04. Local refs only; no fetch performed. Remote-tracking refs may be stale.
+
+## Local branches
+
+| Branch | Purpose / known status |
+| --- | --- |
+| `codex/c3-isa-profile` | Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
+| `codex/cleanup-small-tv-http-utf8` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
+| `codex/cyd-idf6-compat` | Retained local branch; integration status not asserted. Handle classic ESP32 flash dummy phases and input compensation |
+| `codex/cyd-pdm-dma-start` | Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
+| `codex/device-service-profiles` | Retained local branch; integration status not asserted. Document device profile format and migration for agents |
+| `codex/esp32c2-small-tv` | Retained local branch; integration status not asserted. Ignore local RISC-V build and temporary reference checkouts |
+| `codex/esp32c3-oled-audio` | Retained local branch; integration status not asserted. scripts: prefer installed ESP32-C3 QEMU runtime |
+| `codex/esp32c3-qio` | Retained local branch; integration status not asserted. esp32c3: fix SPI read modes and add selectable flash models |
+| `codex/flash-write-audit` | Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
+| `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
+| `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
+| `codex/recover-wifi-link-pre-amend` | Retained local branch; integration status not asserted. Model graceful external Wi-Fi AP shutdown and recovery |
+| `codex/small-tv-ap-clients` | Retained local branch; integration status not asserted. Share the learned guest AP address across virtual clients |
+| `codex/small-tv-apsta` | Retained local branch; integration status not asserted. Keep APSTA Wi-Fi peers independent through the shared radio |
+| `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
+| `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
+| `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
+| `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
+| `main` | Existing worktree. Document combined QEMU main regression results |
+
+## Remote-tracking refs
+
+| Ref | Purpose recorded by tip / status |
+| --- | --- |
+| `origin` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/codex/cleanup-small-tv-http-utf8` | Allow UTF-8 JSON in Small TV HTTP test client. Tracking snapshot; current remote state not checked. |
+| `origin/codex/cyd-pdm-dma-start` | hw/audio: wait for ESP32 I2S TX before running DMA. Tracking snapshot; current remote state not checked. |
+| `origin/codex/device-service-profiles` | Document device profile format and migration for agents. Tracking snapshot; current remote state not checked. |
+| `origin/codex/esp32c2-small-tv` | Ignore local RISC-V build and temporary reference checkouts. Tracking snapshot; current remote state not checked. |
+| `origin/codex/esp32c3-oled-audio` | scripts: prefer installed ESP32-C3 QEMU runtime. Tracking snapshot; current remote state not checked. |
+| `origin/codex/esp32c3-qio` | esp32c3: fix SPI read modes and add selectable flash models. Tracking snapshot; current remote state not checked. |
+| `origin/codex/flash-write-audit` | Correct shared NOR writes and refresh C2 C3 flash caches. Tracking snapshot; current remote state not checked. |
+| `origin/codex/hostfwd-backlog` | Preserve DPORT controls and identified CYD PHY fault. Tracking snapshot; current remote state not checked. |
+| `origin/codex/small-tv-ap-clients` | Share the learned guest AP address across virtual clients. Tracking snapshot; current remote state not checked. |
+| `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Tracking snapshot; current remote state not checked. |
+| `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Tracking snapshot; current remote state not checked. |
+| `origin/main` | Document combined QEMU main regression results. Tracking snapshot; current remote state not checked. |
+| `upstream` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
+| `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
+| `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
+| `upstream/esp-develop` | hw/riscv: implement ESP32-C6 machine. Tracking snapshot; current remote state not checked. |
+| `upstream/esp-develop-based-on-9.2.0` | hw/xtensa: implement ESP32-S3 machine. Tracking snapshot; current remote state not checked. |
+| `upstream/esp-develop-based-on-9.2.2` | hw/xtensa: implement ESP32-S3 machine. Tracking snapshot; current remote state not checked. |
+| `upstream/fix/ci-windows-mkvenv-file-url` | python: fix msys64 wheel directory specification. Tracking snapshot; current remote state not checked. |
+| `upstream/fix/windows-dll-bundling` | util: Move qemu_ftruncate64 from block/file-win32.c to oslib-win32.c. Tracking snapshot; current remote state not checked. |
+| `upstream/master` | Update version for v9.2.0 release. Tracking snapshot; current remote state not checked. |
+| `upstream/test/github_ci` | ci: fix paths in the checksum file. Tracking snapshot; current remote state not checked. |
