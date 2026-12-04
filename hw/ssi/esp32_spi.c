@@ -56,6 +56,7 @@ enum {
 #define ESP32_SPI_DMA_MAX_DESCRIPTORS 128
 
 static void esp32_spi_do_command(Esp32SpiState* state, uint32_t cmd_reg);
+static void esp32_spi_finish_transfer(void *opaque);
 
 static void esp32_spi_update_irq(Esp32SpiState *s)
 {
@@ -80,6 +81,9 @@ static uint64_t esp32_spi_read(void *opaque, hwaddr addr, unsigned int size)
     Esp32SpiState *s = ESP32_SPI(opaque);
     uint64_t r = 0;
     switch (addr) {
+    case A_SPI_CMD:
+        r = s->cmd_reg;
+        break;
     case A_SPI_ADDR:
         r = s->addr_reg;
         break;
@@ -120,7 +124,7 @@ static uint64_t esp32_spi_read(void *opaque, hwaddr addr, unsigned int size)
         r = s->data_reg[(addr - A_SPI_W0) / sizeof(uint32_t)];
         break;
     case A_SPI_EXT2:
-        r = 0;
+        r = s->cmd_reg ? 1 : 0;
         break;
     case ESP32_SPI_DMA_CONF:
         r = s->dma_conf_reg;
@@ -142,6 +146,10 @@ static void esp32_spi_write(void *opaque, hwaddr addr,
                        uint64_t value, unsigned int size)
 {
     Esp32SpiState *s = ESP32_SPI(opaque);
+    if (s->cmd_reg && addr != A_SPI_SLAVE) {
+        qemu_log_mask(LOG_GUEST_ERROR, "esp32_spi: write while busy\n");
+        return;
+    }
     switch (addr) {
     case A_SPI_W0 ... A_SPI_W0 + (ESP32_SPI_BUF_WORDS - 1) * sizeof(uint32_t):
         s->data_reg[(addr - A_SPI_W0) / sizeof(uint32_t)] = value;
@@ -184,6 +192,9 @@ static void esp32_spi_write(void *opaque, hwaddr addr,
         break;
     case A_SPI_SLAVE:
         s->slave_reg = value;
+        if (s->cmd_reg) {
+            s->slave_reg = FIELD_DP32(s->slave_reg, SPI_SLAVE, TRANS_DONE, 0);
+        }
         esp32_spi_update_irq(s);
         break;
     case ESP32_SPI_DMA_CONF:
@@ -211,6 +222,36 @@ typedef struct Esp32SpiTransaction {
     int data_rx_bytes;
     uint32_t* data;
 } Esp32SpiTransaction;
+
+/* Fixed 80 MHz APB source, integer divider, round the final nanosecond up.
+ * USER full duplex shares clocks; half duplex uses separate TX/RX phases.
+ * This opt-in path is intended for single-line SDSPI, not flash lane timing.
+ */
+static uint64_t esp32_spi_wire_ns(Esp32SpiState *s)
+{
+    uint64_t clocks = 0;
+    uint64_t tx = FIELD_EX32(s->user_reg, SPI_USER, MOSI) ?
+                  (uint64_t)s->mosi_dlen_reg + 1 : 0;
+    uint64_t rx = FIELD_EX32(s->user_reg, SPI_USER, MISO) ?
+                  (uint64_t)s->miso_dlen_reg + 1 : 0;
+    uint64_t divider = 1;
+
+    if (FIELD_EX32(s->user_reg, SPI_USER, COMMAND)) {
+        clocks += FIELD_EX32(s->user2_reg, SPI_USER2, COMMAND_BITLEN) + 1;
+    }
+    if (FIELD_EX32(s->user_reg, SPI_USER, ADDR)) {
+        clocks += FIELD_EX32(s->user1_reg, SPI_USER1, ADDR_BITLEN) + 1;
+    }
+    if (FIELD_EX32(s->user_reg, SPI_USER, DUMMY)) {
+        clocks += FIELD_EX32(s->user1_reg, SPI_USER1, DUMMY_CYCLELEN) + 1;
+    }
+    clocks += FIELD_EX32(s->user_reg, SPI_USER, DOUTDIN) ? MAX(tx, rx) : tx + rx;
+    if (!FIELD_EX32(s->clock_reg, SPI_CLOCK, CLK_EQU_SYSCLK)) {
+        divider = (FIELD_EX32(s->clock_reg, SPI_CLOCK, CLKDIV_PRE) + 1) *
+                  (FIELD_EX32(s->clock_reg, SPI_CLOCK, CLKCNT_N) + 1);
+    }
+    return MAX(UINT64_C(1), DIV_ROUND_UP(clocks * divider * 25, 2));
+}
 
 static void esp32_spi_txrx_buffer(Esp32SpiState *s,
                                   const void *tx_buf, int tx_bytes,
@@ -361,6 +402,18 @@ static void esp32_spi_transaction(Esp32SpiState *s, Esp32SpiTransaction *t)
     }
     g_free(dma_tx);
     g_free(dma_rx);
+}
+
+static void esp32_spi_finish_transfer(void *opaque)
+{
+    Esp32SpiState *s = ESP32_SPI(opaque);
+    Esp32SpiTransaction *t = s->pending_transaction;
+
+    esp32_spi_transaction(s, t);
+    g_free(t);
+    s->pending_transaction = NULL;
+    s->cmd_reg = 0;
+    esp32_spi_complete(s);
 }
 
 /* Convert one of the hardware "bitlen" registers to a byte count */
@@ -555,6 +608,13 @@ static void esp32_spi_do_command(Esp32SpiState* s, uint32_t cmd_reg)
     s->slave_reg =
         FIELD_DP32(s->slave_reg, SPI_SLAVE, TRANS_DONE, 0);
     esp32_spi_update_irq(s);
+    if (s->wire_timing && cmd_reg == R_SPI_CMD_USR_MASK) {
+        s->pending_transaction = g_memdup2(&t, sizeof(t));
+        s->cmd_reg = cmd_reg;
+        timer_mod(s->transfer_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+                  esp32_spi_wire_ns(s));
+        return;
+    }
     esp32_spi_transaction(s, &t);
     /*
      * The transfer above is synchronous.  Complete it before returning from
@@ -575,6 +635,9 @@ static const MemoryRegionOps esp32_spi_ops = {
 static void esp32_spi_reset_hold(Object *obj, ResetType type)
 {
     Esp32SpiState *s = ESP32_SPI(obj);
+    timer_del(s->transfer_timer);
+    g_clear_pointer(&s->pending_transaction, g_free);
+    s->cmd_reg = 0;
     s->pin_reg = 0x6;
     s->clock_reg = 0x80003043;
     s->user1_reg = FIELD_DP32(0, SPI_USER1, ADDR_BITLEN, 23);
@@ -598,6 +661,8 @@ static void esp32_spi_init(Object *obj)
 {
     Esp32SpiState *s = ESP32_SPI(obj);
     SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
+    s->transfer_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                    esp32_spi_finish_transfer, s);
 
     memory_region_init_io(&s->iomem, obj, &esp32_spi_ops, s,
                           TYPE_ESP32_SPI, ESP32_SPI_REG_SIZE);
@@ -608,8 +673,17 @@ static void esp32_spi_init(Object *obj)
     qdev_init_gpio_out_named(DEVICE(s), &s->cs_gpio[0], SSI_GPIO_CS, ESP32_SPI_CS_COUNT);
 }
 
+static void esp32_spi_finalize(Object *obj)
+{
+    Esp32SpiState *s = ESP32_SPI(obj);
+
+    timer_free(s->transfer_timer);
+    g_free(s->pending_transaction);
+}
+
 static Property esp32_spi_properties[] = {
     DEFINE_PROP_UINT32("input-delay-ns", Esp32SpiState, input_delay_ns, 0),
+    DEFINE_PROP_BOOL("wire-timing", Esp32SpiState, wire_timing, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 
@@ -628,6 +702,7 @@ static const TypeInfo esp32_spi_info = {
     .parent = TYPE_SYS_BUS_DEVICE,
     .instance_size = sizeof(Esp32SpiState),
     .instance_init = esp32_spi_init,
+    .instance_finalize = esp32_spi_finalize,
     .class_init = esp32_spi_class_init
 };
 
