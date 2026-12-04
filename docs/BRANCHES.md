@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-04. Local refs only; no fetch performed. Remote-tracking refs may be stale.
+Snapshot: 2026-12-04. Local refs and known remote-tracking refs. origin/main refreshed on 2026-12-04; other remote-tracking refs may be stale.
 
 ## Local branches
 
@@ -24,7 +24,7 @@ Snapshot: 2026-12-04. Local refs only; no fetch performed. Remote-tracking refs 
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
-| `codex/sdspi-latency` | Active work: opt-in virtual-time SDSPI wire completion and SD read-access latency; isolated worktree. |
+| `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
 
 ## Remote-tracking refs
