@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "scope": "Synthetic local QEMU validation; no publication, physical hardware, calibration or installed binary replacement.",
+  "scope": "Synthetic QEMU validation; no physical hardware, calibration or installed binary replacement. Generated executables and private application artifacts remain local; source publication is separately user-authorized.",
   "base_commit": "53814f1ebc2f8084736034aedd23ac6b16f8f6c1",
   "qemu_sha256": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
   "qtest": {

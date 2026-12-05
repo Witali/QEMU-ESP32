@@ -180,3 +180,7 @@ The final native IDF and SD timing results above use that exact executable.
 Installed/base binaries and the frozen application inputs remain unchanged.
 Full-intro caller-pacing and live-output acceptance are coordinated separately
 in the PowerManga chat; no physical performance result is inferred here.
+The non-force source-only push through `2bae60896fd36f05df5b6bde276fb967626b1bd9`
+was verified on `origin/main` after inspecting every newly exposed commit and
+file version. Generated executables, private application inputs and raw logs
+remain local and are not part of the publication.
