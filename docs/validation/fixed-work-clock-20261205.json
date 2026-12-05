@@ -1,0 +1,641 @@
+{
+  "date": "2026-12-05",
+  "implementation_commit": "5f6b458d07d33c77ee0d4edd7e6550d47cd7900b",
+  "scope": "Synthetic guest firmware plus unchanged frozen game; no QEMU model edits/rebuild, installed binary replacement or physical hardware.",
+  "launch": {
+    "qemu_sha256": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
+    "tcg_threads": "single",
+    "virtual_cpus": 2,
+    "icount": false,
+    "host_logical_cpus": 12,
+    "compute_machine": "esp32,modular=on,audiodev=quiet",
+    "compute_sd_drive": false,
+    "compute_display": "none",
+    "compute_audio": "none",
+    "game_display": "none",
+    "game_audio": "wav"
+  },
+  "kernel": {
+    "elf_sha256": "e4567205a2fd3d571a38f93a003b84f0faa6f629f3bdf12a8d673cc228fb61c0",
+    "section": ".iram0.text",
+    "address": "0x4008283c",
+    "function_bytes": 41,
+    "loop_hex": "8033829a338033829a338033829a330b2256b2fe",
+    "kernel_code_sha256": "e2e376f8aeff8a3896107b762ac48e87536138f04ba3a3091d67c5fbd993b2e9",
+    "instructions_per_iteration": 8,
+    "machine_code_verified": true,
+    "forbidden_components_absent": [
+      "esp_driver_dac",
+      "esp_driver_sdmmc",
+      "esp_driver_sdspi",
+      "esp_lcd",
+      "fatfs",
+      "sdmmc"
+    ]
+  },
+  "counts_are_iterations": true,
+  "positive_samples_per_run": 9,
+  "zero_work_samples_per_run": 6,
+  "compute_before_game": {
+    "passed": true,
+    "clock_fit": {
+      "guest_seconds_per_host_second": 1.0000171074926603,
+      "max_receipt_fit_residual_ms": 0.2915460385271018
+    },
+    "noop_roundtrip_median_ms": 1.60205,
+    "groups": [
+      {
+        "iterations": 128000000,
+        "repeats": 3,
+        "host_s_median": 0.3475067,
+        "host_s_min": 0.3424553,
+        "host_s_max": 0.3993794,
+        "guest_s_median": 0.345714,
+        "kernel_mips_median": 2946.705775744755,
+        "guest_to_host_ratio_median": 0.9956189902740591,
+        "process_core_equivalents": 1.0183905614897222,
+        "vcpu_core_equivalents": 1.0183905614897222,
+        "host_busy_fraction": 0.17355371900826444
+      },
+      {
+        "iterations": 512000000,
+        "repeats": 3,
+        "host_s_median": 1.3768972,
+        "host_s_min": 1.3695757,
+        "host_s_max": 1.3774639,
+        "guest_s_median": 1.374947,
+        "kernel_mips_median": 2974.804509733915,
+        "guest_to_host_ratio_median": 0.998625340680329,
+        "process_core_equivalents": 1.0192020886450055,
+        "vcpu_core_equivalents": 0.9851023905119012,
+        "host_busy_fraction": 0.20346456692913384
+      },
+      {
+        "iterations": 1024000000,
+        "repeats": 3,
+        "host_s_median": 2.7927553,
+        "host_s_min": 2.7543185,
+        "host_s_max": 2.8203821,
+        "guest_s_median": 2.791209,
+        "kernel_mips_median": 2933.3038952607126,
+        "guest_to_host_ratio_median": 0.9994463174056101,
+        "process_core_equivalents": 1.0102383688690848,
+        "vcpu_core_equivalents": 0.9934321852834623,
+        "host_busy_fraction": 0.16239316239316237
+      }
+    ],
+    "inputs_unchanged": true,
+    "cpu_hz": 240000000,
+    "apb_hz": 80000000,
+    "vcpu_host_threads": 1,
+    "samples": [
+      {
+        "index": 0,
+        "iterations": 0,
+        "host_handshake_s": 0.0022717,
+        "guest_kernel_s": 3.3e-05,
+        "us0": 2199689,
+        "us1": 2199722,
+        "cc0": 1488468816,
+        "cc1": 1488473064,
+        "checksum": 305419896
+      },
+      {
+        "index": 1,
+        "iterations": 0,
+        "host_handshake_s": 0.0018196,
+        "guest_kernel_s": 4e-06,
+        "us0": 2301590,
+        "us1": 2301594,
+        "cc0": 1512923304,
+        "cc1": 1512923424,
+        "checksum": 305419896
+      },
+      {
+        "index": 2,
+        "iterations": 0,
+        "host_handshake_s": 0.002906,
+        "guest_kernel_s": 5e-06,
+        "us0": 2404744,
+        "us1": 2404749,
+        "cc0": 1537680504,
+        "cc1": 1537680624,
+        "checksum": 305419896
+      },
+      {
+        "index": 3,
+        "iterations": 128000000,
+        "host_handshake_s": 0.3475067,
+        "guest_kernel_s": 0.345714,
+        "us0": 2505581,
+        "us1": 2851295,
+        "cc0": 1561881120,
+        "cc1": 1644849144,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239990350.40524825
+      },
+      {
+        "index": 4,
+        "iterations": 512000000,
+        "host_handshake_s": 1.3768972,
+        "guest_kernel_s": 1.374947,
+        "us0": 2953469,
+        "us1": 4328416,
+        "cc0": 1669374312,
+        "cc1": 1999358568,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239997800.6424975
+      },
+      {
+        "index": 5,
+        "iterations": 1024000000,
+        "host_handshake_s": 2.7543185,
+        "guest_kernel_s": 2.7526,
+        "us0": 4431653,
+        "us1": 7184253,
+        "cc0": 2024138616,
+        "cc1": 2684758632,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239998552.64113927
+      },
+      {
+        "index": 6,
+        "iterations": 128000000,
+        "host_handshake_s": 0.3993794,
+        "guest_kernel_s": 0.397758,
+        "us0": 7285917,
+        "us1": 7683675,
+        "cc0": 2709161784,
+        "cc1": 2804620440,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239991794.00540027
+      },
+      {
+        "index": 7,
+        "iterations": 512000000,
+        "host_handshake_s": 1.3695757,
+        "guest_kernel_s": 1.367693,
+        "us0": 7785555,
+        "us1": 9153248,
+        "cc0": 2829074952,
+        "cc1": 3157318008,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239997613.49952072
+      },
+      {
+        "index": 8,
+        "iterations": 1024000000,
+        "host_handshake_s": 2.8203821,
+        "guest_kernel_s": 2.818859,
+        "us0": 9255989,
+        "us1": 12074848,
+        "cc0": 3181979256,
+        "cc1": 3858502152,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239998842.08468747
+      },
+      {
+        "index": 9,
+        "iterations": 128000000,
+        "host_handshake_s": 0.3424553,
+        "guest_kernel_s": 0.340955,
+        "us0": 12177563,
+        "us1": 12518518,
+        "cc0": 3883156560,
+        "cc1": 3964983048,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239992045.871156
+      },
+      {
+        "index": 10,
+        "iterations": 512000000,
+        "host_handshake_s": 1.3774639,
+        "guest_kernel_s": 1.37569,
+        "us0": 12620852,
+        "us1": 13996542,
+        "cc0": 3989546016,
+        "cc1": 24741344,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239997836.7219359
+      },
+      {
+        "index": 11,
+        "iterations": 1024000000,
+        "host_handshake_s": 2.7927553,
+        "guest_kernel_s": 2.791209,
+        "us0": 14099211,
+        "us1": 16890420,
+        "cc0": 49385024,
+        "cc1": 719272136,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239998908.0000817
+      },
+      {
+        "index": 12,
+        "iterations": 0,
+        "host_handshake_s": 0.0012935,
+        "guest_kernel_s": 5e-06,
+        "us0": 16993924,
+        "us1": 16993929,
+        "cc0": 744116288,
+        "cc1": 744116384,
+        "checksum": 305419896
+      },
+      {
+        "index": 13,
+        "iterations": 0,
+        "host_handshake_s": 0.0012708,
+        "guest_kernel_s": 3e-06,
+        "us0": 17095945,
+        "us1": 17095948,
+        "cc0": 768600896,
+        "cc1": 768600992,
+        "checksum": 305419896
+      },
+      {
+        "index": 14,
+        "iterations": 0,
+        "host_handshake_s": 0.0013845,
+        "guest_kernel_s": 4e-06,
+        "us0": 17198031,
+        "us1": 17198035,
+        "cc0": 793101704,
+        "cc1": 793101824,
+        "checksum": 305419896
+      }
+    ]
+  },
+  "compute_after_game": {
+    "passed": true,
+    "clock_fit": {
+      "guest_seconds_per_host_second": 0.9999340206086017,
+      "max_receipt_fit_residual_ms": 1.3993109712480134
+    },
+    "noop_roundtrip_median_ms": 3.4842,
+    "groups": [
+      {
+        "iterations": 128000000,
+        "repeats": 3,
+        "host_s_median": 0.3609097,
+        "host_s_min": 0.3530256,
+        "host_s_max": 0.6057731,
+        "guest_s_median": 0.358551,
+        "kernel_mips_median": 2837.274808629416,
+        "guest_to_host_ratio_median": 0.99354527297432,
+        "process_core_equivalents": 0.816941833514131,
+        "vcpu_core_equivalents": 0.816941833514131,
+        "host_busy_fraction": 0.8158667972575906
+      },
+      {
+        "iterations": 512000000,
+        "repeats": 3,
+        "host_s_median": 1.5770987,
+        "host_s_min": 1.4507203,
+        "host_s_max": 2.7173195,
+        "guest_s_median": 1.573203,
+        "kernel_mips_median": 2597.1741654469693,
+        "guest_to_host_ratio_median": 0.9975298312020673,
+        "process_core_equivalents": 0.7751118619681667,
+        "vcpu_core_equivalents": 0.758793717505679,
+        "host_busy_fraction": 0.8122735507246377
+      },
+      {
+        "iterations": 1024000000,
+        "repeats": 3,
+        "host_s_median": 4.4910589,
+        "host_s_min": 2.9530236,
+        "host_s_max": 4.4967422,
+        "guest_s_median": 4.46427,
+        "kernel_mips_median": 1824.068706825466,
+        "guest_to_host_ratio_median": 0.9990258797796265,
+        "process_core_equivalents": 0.7654936094991831,
+        "vcpu_core_equivalents": 0.7484826403992012,
+        "host_busy_fraction": 0.8564410480349345
+      }
+    ],
+    "inputs_unchanged": true,
+    "cpu_hz": 240000000,
+    "apb_hz": 80000000,
+    "vcpu_host_threads": 1,
+    "samples": [
+      {
+        "index": 0,
+        "iterations": 0,
+        "host_handshake_s": 0.003038,
+        "guest_kernel_s": 6.4e-05,
+        "us0": 2287257,
+        "us1": 2287321,
+        "cc0": 1454862288,
+        "cc1": 1454870304,
+        "checksum": 305419896
+      },
+      {
+        "index": 1,
+        "iterations": 0,
+        "host_handshake_s": 0.0038562,
+        "guest_kernel_s": 4e-06,
+        "us0": 2392036,
+        "us1": 2392040,
+        "cc0": 1480004736,
+        "cc1": 1480004832,
+        "checksum": 305419896
+      },
+      {
+        "index": 2,
+        "iterations": 0,
+        "host_handshake_s": 0.0014526,
+        "guest_kernel_s": 4e-06,
+        "us0": 2496057,
+        "us1": 2496061,
+        "cc0": 1504969728,
+        "cc1": 1504969848,
+        "checksum": 305419896
+      },
+      {
+        "index": 3,
+        "iterations": 128000000,
+        "host_handshake_s": 0.3609097,
+        "guest_kernel_s": 0.358551,
+        "us0": 2599069,
+        "us1": 2957620,
+        "cc0": 1529692464,
+        "cc1": 1615741104,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239989959.58733904
+      },
+      {
+        "index": 4,
+        "iterations": 512000000,
+        "host_handshake_s": 1.5770987,
+        "guest_kernel_s": 1.573203,
+        "us0": 3061411,
+        "us1": 4634614,
+        "cc0": 1640655120,
+        "cc1": 2018219448,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239997208.24331
+      },
+      {
+        "index": 5,
+        "iterations": 1024000000,
+        "host_handshake_s": 2.9530236,
+        "guest_kernel_s": 2.950147,
+        "us0": 4740043,
+        "us1": 7690190,
+        "cc0": 2043526800,
+        "cc1": 2751557664,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239998503.1254375
+      },
+      {
+        "index": 6,
+        "iterations": 128000000,
+        "host_handshake_s": 0.3530256,
+        "guest_kernel_s": 0.350968,
+        "us0": 7795188,
+        "us1": 8146156,
+        "cc0": 2776761648,
+        "cc1": 2860990320,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239989605.88999566
+      },
+      {
+        "index": 7,
+        "iterations": 512000000,
+        "host_handshake_s": 1.4507203,
+        "guest_kernel_s": 1.448718,
+        "us0": 8249547,
+        "us1": 9698265,
+        "cc0": 2885807400,
+        "cc1": 3233496624,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239997862.93812874
+      },
+      {
+        "index": 8,
+        "iterations": 1024000000,
+        "host_handshake_s": 4.4967422,
+        "guest_kernel_s": 4.49306,
+        "us0": 9801046,
+        "us1": 14294106,
+        "cc0": 3258167208,
+        "cc1": 41471168,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239985946.32611182
+      },
+      {
+        "index": 9,
+        "iterations": 128000000,
+        "host_handshake_s": 0.6057731,
+        "guest_kernel_s": 0.601863,
+        "us0": 14399952,
+        "us1": 15001815,
+        "cc0": 66937472,
+        "cc1": 211379672,
+        "checksum": 4157945464,
+        "logical_kernel_instructions": 1024000000,
+        "ccount_hz_from_guest_elapsed": 239991825.3821883
+      },
+      {
+        "index": 10,
+        "iterations": 512000000,
+        "host_handshake_s": 2.7173195,
+        "guest_kernel_s": 2.696056,
+        "us0": 15122152,
+        "us1": 17818208,
+        "cc0": 240265832,
+        "cc1": 887314400,
+        "checksum": 2293749368,
+        "logical_kernel_instructions": 4096000000,
+        "ccount_hz_from_guest_elapsed": 239998192.91587415
+      },
+      {
+        "index": 11,
+        "iterations": 1024000000,
+        "host_handshake_s": 4.4910589,
+        "guest_kernel_s": 4.46427,
+        "us0": 17947611,
+        "us1": 22411881,
+        "cc0": 918375800,
+        "cc1": 1989796208,
+        "checksum": 4282078840,
+        "logical_kernel_instructions": 8192000000,
+        "ccount_hz_from_guest_elapsed": 239999016.18853697
+      },
+      {
+        "index": 12,
+        "iterations": 0,
+        "host_handshake_s": 0.0042834,
+        "guest_kernel_s": 6e-06,
+        "us0": 22516420,
+        "us1": 22516426,
+        "cc0": 2014889840,
+        "cc1": 2014890032,
+        "checksum": 305419896
+      },
+      {
+        "index": 13,
+        "iterations": 0,
+        "host_handshake_s": 0.003997,
+        "guest_kernel_s": 7e-06,
+        "us0": 22622369,
+        "us1": 22622376,
+        "cc0": 2040317960,
+        "cc1": 2040318104,
+        "checksum": 305419896
+      },
+      {
+        "index": 14,
+        "iterations": 0,
+        "host_handshake_s": 0.0031122,
+        "guest_kernel_s": 7e-06,
+        "us0": 22728002,
+        "us1": 22728009,
+        "cc0": 2065669784,
+        "cc1": 2065669952,
+        "checksum": 305419896
+      }
+    ]
+  },
+  "game_repeat": {
+    "completed": true,
+    "inputs_match_reviewed_owner_reference": true,
+    "inputs_unchanged": true,
+    "frame_window": {
+      "first_frame": 50,
+      "last_frame": 650,
+      "frame_intervals": 600,
+      "host_seconds": 42.2512014999993,
+      "ideal_seconds_at_35000us": 21.000000000000004,
+      "actual_frames_per_host_second": 14.200779592031482,
+      "ideal_frames_per_second": 28.57142857142857,
+      "duration_factor_vs_movie_schedule": 2.0119619761904426
+    },
+    "phase_mean_elapsed_ms": [
+      {
+        "phase": 0,
+        "ticks": 659,
+        "engine_ms": 57.99575417298938,
+        "audio_ms": 1.5099226100151746,
+        "video_ms": 12.168285280728377,
+        "combined_measured_ms": 71.67396206373293
+      },
+      {
+        "phase": 1,
+        "ticks": 245,
+        "engine_ms": 92.64602448979592,
+        "audio_ms": 1.6371877551020408,
+        "video_ms": 12.811648979591837,
+        "combined_measured_ms": 107.09486122448979
+      },
+      {
+        "phase": 2,
+        "ticks": 14,
+        "engine_ms": 67.97392857142856,
+        "audio_ms": 1.6155714285714287,
+        "video_ms": 11.111,
+        "combined_measured_ms": 80.7005
+      }
+    ],
+    "intro_work_share_percent": {
+      "engine_ms": 80.91607119670488,
+      "audio_ms": 2.1066543086770366,
+      "video_ms": 16.97727449461809
+    },
+    "fresh_intro_elapsed_us": 46257226,
+    "cpu_scope": "Whole game session; not the exact middle frame window",
+    "vcpu_core_equivalents": 0.9398464486583559,
+    "process_core_equivalents": 1.01157751775668,
+    "host_busy_fraction": 0.23001004205108888,
+    "pcm_supply": {
+      "host_seconds_loaded_to_audio_summary": 78.81655710000268,
+      "driver_written_samples": 1244093,
+      "pcm_equivalent_seconds": 56.421451247165535,
+      "driver_written_fraction_of_22050hz_wall_demand": 0.7158578517401849,
+      "scope": "Includes initialization/shutdown logging and queued tails; average supply indicator, not an exact underrun count."
+    }
+  },
+  "historical_game_reference": {
+    "reported_by": "PowerManga project, previously reviewed frozen measurements",
+    "report_sha256": "f833769bafcac647dcc907d87b6e2f1776b436b91e833aad436fa01b8bc225fe",
+    "private_inputs_and_raw_receipts": "Retained locally in owning project; excluded from this publication",
+    "runs": {
+      "game-visible": {
+        "frame_window": {
+          "first_frame": 50,
+          "last_frame": 650,
+          "frame_intervals": 600,
+          "host_seconds": 46.17525800000294,
+          "ideal_seconds_at_35000us": 21.000000000000004,
+          "actual_frames_per_host_second": 12.993971793291589,
+          "ideal_frames_per_second": 28.57142857142857,
+          "duration_factor_vs_movie_schedule": 2.1988218095239493
+        },
+        "vcpu_core_equivalents": 0.9135320442873236,
+        "host_busy_fraction": 0.454570939565628
+      },
+      "game-headless": {
+        "frame_window": {
+          "first_frame": 50,
+          "last_frame": 650,
+          "frame_intervals": 600,
+          "host_seconds": 43.738532999999734,
+          "ideal_seconds_at_35000us": 21.000000000000004,
+          "actual_frames_per_host_second": 13.717881210144924,
+          "ideal_frames_per_second": 28.57142857142857,
+          "duration_factor_vs_movie_schedule": 2.082787285714273
+        },
+        "vcpu_core_equivalents": 0.9343240602153763,
+        "host_busy_fraction": 0.34590255740153075
+      }
+    }
+  },
+  "verification": {
+    "numeric_tests_passed": 3,
+    "checksums_passed": 30,
+    "iram_machine_code_checked": true,
+    "rom_directories_identical": true,
+    "protected_binaries_unchanged": true,
+    "binary_sha256": {
+      "installed_xtensa": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+      "base_build_xtensa": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+      "measured_xtensa": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e"
+    },
+    "runner_hash_matches_both_captures": true,
+    "excluded_pilot": "Initial alignment-padding error failed before timing; corrected ELF and longer fixed counts used for both final runs."
+  },
+  "source_sha256_lf_normalized": {
+    "tests/esp32_fixed_work/CMakeLists.txt": "2a5e9272fe6dca013ea1e9bb66db117b1f829a55ee3d9dba31d6350282196127",
+    "tests/esp32_fixed_work/main/CMakeLists.txt": "230d8e4a028ebc70c43889ff05bbaad64924feb90116226d26ff75ffe4f7b1e5",
+    "tests/esp32_fixed_work/main/main.c": "9b9aa3800369e2f86c19c4d3dc3b9e2f06821758f02f5a9ffe2d0563b30af8d8",
+    "tests/esp32_fixed_work/sdkconfig.defaults": "905ba457115b79504fb4b8f333321f90cb41662fba28d188bd826e35c0814008",
+    "tools/build_fixed_work_fixture.ps1": "d958a5bebaf60d3915df8c070d43a01f4ace08a49aab9d47bfd28c72b0053b3d",
+    "tools/run_fixed_work_fixture.py": "4029000af884c1d9af491ab3c5e3b62888a600296b49ebe0d0e42999b4883b81",
+    "tools/test_fixed_work_measurement.py": "7a4ea801a9bb7c6af4f6dc9b99260850407b56c316c969fa83ba1427136fd3bc",
+    "tools/verify_fixed_work_fixture.py": "a65086c8a1f7df982ba948eda3d7289391be80cb32d294f4c9f21ee6a79735a0"
+  },
+  "limits": [
+    "Clock passage is independent of executed guest work without icount.",
+    "Host handshake times include UART/observer latency; no-work overhead is reported, not silently subtracted.",
+    "Other host tasks were preserved; after-control load rose sharply. This is not attributed to running the game.",
+    "Kernel throughput is workload-specific, not general guest MIPS, physical MHz, IPC or a hardware speed factor.",
+    "Engine timing includes resource reads, decoding, logic and scheduling; SD and decode are not separately attributed.",
+    "Game callback means and the middle frame window have distinct boundaries.",
+    "Windows CPU-time accounting is quantized; short-sample CPU ratios can exceed one slightly."
+  ]
+}
