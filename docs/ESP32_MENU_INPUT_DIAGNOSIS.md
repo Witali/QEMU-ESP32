@@ -147,3 +147,56 @@ and `keyboard-uart-installed3`. `diagnose_game_input.py` and the final
 `allocation-probe.gdb` remain there as well. No raw application artifact is
 included in a commit. The installed executable, Flash and SD hashes were
 checked before and after the completed runs.
+
+## Coordination checkpoint before pause, 2026-12-05
+
+The human requested saving, committing and pushing current progress, then
+pausing this QEMU coordination chat. Diagnosis and the ten keyboard controls
+are complete. The independently owned PowerManga correction and full-suite
+qualification remain separate from this QEMU source checkpoint.
+
+PowerManga implementation `dd51b6aca528ee075274d4136e27c8abec7d5ae2`
+places integer-only character animation state in word-addressable IRAM,
+retaining the target's 92-byte character layout and original offsets. Strings,
+floats and pixels remain in byte-addressable memory. GPL/about initialization
+failures retain a usable menu and immediately release partial allocations.
+The owner reports 27 allocation-failure/re-entry controls with exact heap
+restoration, 171 complete host tests, and a successful physical-target build
+of 2,031,120 bytes with 496 bytes of application-partition headroom. This is
+build evidence, not a new physical-device test.
+
+The first complete native-SDSPI/WAV attempt passed all 42 phase controls,
+14 guardians and the 140-frame resident ending, but failed the cumulative
+600-second host guard during the following silent progression chain. It is
+retained as a failed run, not a full functional pass.
+
+PowerManga follow-up `501c3b4de9767da05f2a677f4851cbe7ee852dc2`
+adds QEMU-only telemetry every 1,024 progression updates. It retains the
+original 70,000-update bound and every functional predicate, including the
+150 ms key gap and GPL `section=4, menu=0`. The harness keeps 600 seconds for
+phase/boss/movie checks, then requires progression advancement within 90
+seconds and a separate hard 1,200-second chain limit. Both diagnostic-guard
+tests pass. The repeat reached the ending at guest time 584.682 s, started
+progression at 584.683 s, and recorded:
+
+| Updates | Guest time (s) | Level |
+| --- | ---: | ---: |
+| 1,024 | 607.100 | 1 |
+| 2,048 | 628.615 | 4 |
+| 3,072 | 648.798 | 6 |
+
+These observations establish actual advancement in the repeat. They do not
+retroactively turn the first timeout into a pass. At this reviewed checkpoint
+the repeat has no final report or clean-quit result, and no GPL main merge or
+publication is claimed. The owning PowerManga chat retains the human's request
+to finish validation and then merge/push. It was also asked to publish its
+current task checkpoint with the incomplete status explicit. Only this QEMU
+coordination chat is paused; COM8 remains with the board owner.
+
+On resume, inspect the owning project's journal, `main`, remote tip and
+existing test report/process before starting another run or merge. The repeat
+is recorded under that project's `build/gpl-native-qemu/run-progress-functional`;
+the original failed attempt is `run-functional`. Its installed emulator remains
+the exact binary identified above. No emulator implementation fix is pending
+in this branch. Do not infer completed validation or a successful push from a
+saved local commit alone.
