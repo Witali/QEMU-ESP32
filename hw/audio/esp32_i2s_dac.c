@@ -30,6 +30,7 @@
 
 #define I2S_CONF_TX_RESET          BIT(0)
 #define I2S_CONF_TX_START          BIT(4)
+#define I2S_INT_OUT_DONE           BIT(11)
 #define I2S_INT_OUT_EOF            BIT(12)
 #define I2S_INT_OUT_DSCR_ERR       BIT(14)
 #define I2S_INT_OUT_TOTAL_EOF      BIT(16)
@@ -47,6 +48,7 @@
 #define DMA_DESCRIPTOR_LENGTH_MASK 0x00fff000U
 #define DMA_DESCRIPTOR_LENGTH_SHIFT 12
 #define DMA_DESCRIPTOR_OWNER       BIT(31)
+#define DMA_DESCRIPTOR_EOF         BIT(30)
 
 static void esp32_i2s_dac_update_irq(Esp32I2sDacState *s)
 {
@@ -66,9 +68,13 @@ static void esp32_i2s_dac_stop(Esp32I2sDacState *s)
 {
     s->link_running = false;
     s->current_descriptor = 0;
+    s->regs[I2S_OUT_LINK_REG / 4] |= I2S_OUT_LINK_PARK;
     s->dma_deadline_ns = 0;
     timer_del(s->dma_timer);
-    esp32_i2s_dac_set_active(s, false);
+    /* TX remains enabled when a finite DMA chain ends. Keep the voice active
+     * so both our sample FIFO and the host backend can drain. The callback
+     * becomes idle once our FIFO is empty; TX stop/reset deactivates it.
+     */
 }
 
 static void esp32_i2s_dac_push_sample(Esp32I2sDacState *s, uint8_t sample)
@@ -136,6 +142,9 @@ static void esp32_i2s_dac_dma_timer(void *opaque)
         !(s->regs[I2S_CONF_REG / 4] & I2S_CONF_TX_START) ||
         !s->current_descriptor) {
         esp32_i2s_dac_stop(s);
+        if (!(s->regs[I2S_CONF_REG / 4] & I2S_CONF_TX_START)) {
+            esp32_i2s_dac_set_active(s, false);
+        }
         return;
     }
 
@@ -171,8 +180,14 @@ static void esp32_i2s_dac_dma_timer(void *opaque)
             s->current_descriptor, descriptor, sizeof(descriptor[0]));
     }
 
-    s->regs[I2S_OUT_EOF_DES_ADDR_REG / 4] = s->current_descriptor;
-    s->regs[I2S_INT_RAW_REG / 4] |= I2S_INT_OUT_EOF;
+    /* IDF 6.1 recycles every synchronous DMA buffer on OUT_DONE; OUT_EOF
+     * describes only a descriptor explicitly marked as the end of a frame.
+     */
+    s->regs[I2S_INT_RAW_REG / 4] |= I2S_INT_OUT_DONE;
+    if (control & DMA_DESCRIPTOR_EOF) {
+        s->regs[I2S_OUT_EOF_DES_ADDR_REG / 4] = s->current_descriptor;
+        s->regs[I2S_INT_RAW_REG / 4] |= I2S_INT_OUT_EOF;
+    }
     if (next) {
         s->current_descriptor = next;
         esp32_i2s_dac_schedule(s, MAX(1U, length / 2U));
@@ -226,6 +241,7 @@ static void esp32_i2s_dac_write(void *opaque, hwaddr address,
         if ((val & I2S_CONF_TX_RESET) ||
             !(val & I2S_CONF_TX_START)) {
             esp32_i2s_dac_stop(s);
+            esp32_i2s_dac_set_active(s, false);
         }
         break;
     case I2S_LC_CONF_REG:
@@ -235,14 +251,21 @@ static void esp32_i2s_dac_write(void *opaque, hwaddr address,
         }
         break;
     case I2S_OUT_LINK_REG:
-        s->regs[address / 4] = val & ~I2S_OUT_LINK_PARK;
+        /* START/STOP are commands, not persistent state. Leaving START
+         * latched makes the driver's later read/modify/write STOP replay the
+         * previous descriptor on channel recreation.
+         */
+        s->regs[address / 4] =
+            (val & ~(I2S_OUT_LINK_PARK | I2S_OUT_LINK_START |
+                     I2S_OUT_LINK_STOP)) |
+            (s->link_running ? 0 : I2S_OUT_LINK_PARK);
         if (val & I2S_OUT_LINK_STOP) {
             esp32_i2s_dac_stop(s);
-        }
-        if (val & I2S_OUT_LINK_START) {
+        } else if (val & I2S_OUT_LINK_START) {
             s->current_descriptor =
                 DMA_DESCRIPTOR_PREFIX | (val & I2S_OUT_LINK_ADDR_MASK);
             s->link_running = true;
+            s->regs[address / 4] &= ~I2S_OUT_LINK_PARK;
             esp32_i2s_dac_set_active(s, true);
             s->dma_deadline_ns =
                 qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + 1;
@@ -269,12 +292,13 @@ static void esp32_i2s_dac_reset(DeviceState *dev)
 {
     Esp32I2sDacState *s = ESP32_I2S_DAC(dev);
 
-    esp32_i2s_dac_stop(s);
-    memset(s->regs, 0, sizeof(s->regs));
-    s->regs[I2S_OUT_LINK_REG / 4] = I2S_OUT_LINK_PARK;
     s->audio_read = 0;
     s->audio_write = 0;
     s->audio_count = 0;
+    esp32_i2s_dac_stop(s);
+    esp32_i2s_dac_set_active(s, false);
+    memset(s->regs, 0, sizeof(s->regs));
+    s->regs[I2S_OUT_LINK_REG / 4] = I2S_OUT_LINK_PARK;
     esp32_i2s_dac_update_irq(s);
 }
 
