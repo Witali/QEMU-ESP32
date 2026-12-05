@@ -15,7 +15,7 @@ Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main ref
 | `codex/esp32c3-oled-audio` | Retained local branch; integration status not asserted. scripts: prefer installed ESP32-C3 QEMU runtime |
 | `codex/esp32c3-qio` | Retained local branch; integration status not asserted. esp32c3: fix SPI read modes and add selectable flash models |
 | `codex/flash-write-audit` | Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
-| `codex/fixed-work-clock` | Active isolated synthetic fixed-iteration guest test, without SD/display/audio, compared with the frozen game on an unchanged QEMU executable. No emulator rebuild or physical hardware. |
+| `codex/fixed-work-clock` | Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
 | `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
 | `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
 | `codex/input-diagnosis` | Diagnosis completed 2026-12-05 at `651d004e0aab93e2ba2cfced36427086ec0a2ee7`: guest GPL row 10 fails a 1,472-byte allocation; the caller ignores section initialization failure. All 10 firmware-free UART keyboard controls pass (`d575da59e6`). No emulator model change or guest fix integration. Retained report: `git show 651d004e0aab93e2ba2cfced36427086ec0a2ee7:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
