@@ -194,6 +194,7 @@ static void esp32_soc_reset(DeviceState *dev)
         }
 
         device_cold_reset(DEVICE(&s->rgb));
+        device_cold_reset(DEVICE(&s->i2s0));
     }
     if (s->requested_reset & ESP32_SOC_RESET_PROCPU) {
         xtensa_select_static_vectors(&s->cpu[0].env, s->rtc_cntl.stat_vector_sel[0]);

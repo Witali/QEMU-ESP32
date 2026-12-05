@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-05",
+  "scope": "Synthetic local QEMU validation; no publication, physical hardware, calibration or installed binary replacement.",
+  "base_commit": "53814f1ebc2f8084736034aedd23ac6b16f8f6c1",
+  "qemu_sha256": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
+  "qtest": {
+    "passed": true,
+    "checks": 71,
+    "cases": {
+      "finite315": {
+        "descriptors": 1,
+        "samples_each": 315,
+        "circular": false,
+        "eof_marked": false,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 67584,
+        "frames": 315,
+        "passed": true
+      },
+      "finite4x256": {
+        "descriptors": 4,
+        "samples_each": 256,
+        "circular": false,
+        "eof_marked": false,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 67584,
+        "frames": 1024,
+        "passed": true
+      },
+      "marked-finite": {
+        "descriptors": 1,
+        "samples_each": 315,
+        "circular": false,
+        "eof_marked": true,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 71680,
+        "frames": 315,
+        "passed": true
+      },
+      "circular315": {
+        "descriptors": 1,
+        "samples_each": 315,
+        "circular": true,
+        "eof_marked": false,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 2048,
+        "frames": 22050,
+        "passed": true
+      },
+      "stop-reenable": {
+        "descriptors": 1,
+        "samples_each": 315,
+        "circular": false,
+        "eof_marked": false,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "stop_does_not_replay_on_tx_enable": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 67584,
+        "frames": 315,
+        "passed": true
+      },
+      "full-reset": {
+        "descriptors": 1,
+        "samples_each": 315,
+        "circular": true,
+        "eof_marked": false,
+        "checks": {
+          "done_for_completed_descriptor": true,
+          "eof_only_if_marked": true,
+          "total_eof_only_on_null_next": true,
+          "eof_descriptor_address": true,
+          "native_done_enable": true,
+          "done_clear_lowers_status": true,
+          "dma_commands_self_clear": true,
+          "reset_precondition_pending_done": true,
+          "full_reset_clears_device": true,
+          "reset_reenable_has_no_stale_irq": true,
+          "reset_cancels_dma_timer": true,
+          "synthetic_flash_unchanged": true,
+          "capture_format": true,
+          "all_pcm_reaches_wav": true,
+          "pcm_order_and_gain": true
+        },
+        "raw_interrupts": 2048,
+        "after_reset": {
+          "8": 0,
+          "12": 0,
+          "20": 0,
+          "48": 2147483648,
+          "56": 0
+        },
+        "frames": 22491,
+        "passed": true
+      }
+    },
+    "test_sha256": "cc184545691f189a3b05ccad3a1aaf1eaee86f60d8f9098c5f1bfb4bdf459429",
+    "rom_sha256": {
+      "esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+      "esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442"
+    }
+  },
+  "stock_idf_6_1_1": {
+    "passed": true,
+    "checks": {
+      "three_channel_lifecycles": true,
+      "all_writes_completed": true,
+      "all_samples_reached_wav": true,
+      "pcm_exact_with_quantizer_tolerance": true,
+      "inputs_unchanged": true
+    },
+    "frames": 15120,
+    "baseline_result": "ESP_ERR_TIMEOUT in dac_continuous_write; no round completed",
+    "runner_sha256": "0497ac8dd63f68d43cb5b9ba64421f1cc948db5fbd2154a9f494289314bca141"
+  },
+  "sdspi": {
+    "passed": true,
+    "transfers": 1845
+  },
+  "defaults": {
+    "sdspi_timing": false,
+    "read_latency_ns": 0,
+    "sequential_read_latency_ns": 0,
+    "read_jitter_ns": 0,
+    "read_tail_ns": 0,
+    "read_tail_ppm": 0
+  },
+  "sources_sha256": {
+    "hw/audio/esp32_i2s_dac.c": "f3a8977da023b01a8e9a9e6c9742f99ac36523c2e8abf10b373b7f96cda5a72d",
+    "hw/xtensa/esp32.c": "833368a5847b3fe528eff8f2584a28acbccf76865cb94837ce05d2949b8b7261",
+    "tools/test_esp32_i2s_dac.py": "cc184545691f189a3b05ccad3a1aaf1eaee86f60d8f9098c5f1bfb4bdf459429",
+    "tools/run_dac_fixture.py": "0497ac8dd63f68d43cb5b9ba64421f1cc948db5fbd2154a9f494289314bca141",
+    "tools/build_dac_fixture.ps1": "1593156df992f96f4779ab3efba281f83a34de1556f0c0de6753723311830133",
+    "tests/esp32_dac_continuous/main/main.c": "47b33596f5c6790d2acdeefb42137d0953b562d214f0bcf4142e4c4ea7cce6a1",
+    "tests/esp32_dac_continuous/main/CMakeLists.txt": "08ecf3ada08745dc2dbea21bd52f6c3d2ddb60ad2f8854dd720053610b8fdadb",
+    "tests/esp32_dac_continuous/CMakeLists.txt": "408aedb6cbd617bd0c147574f8d5d346e91b286b1229e956090ad01db2c3d3c2",
+    "tests/esp32_dac_continuous/sdkconfig.defaults": "905ba457115b79504fb4b8f333321f90cb41662fba28d188bd826e35c0814008"
+  },
+  "implementation_commit": "a3c19129f79cdc5f83c41a1aa35c61515d651e35",
+  "source_sha256_scope": "Working-tree bytes used for compilation and verification; line endings may differ from normalized Git blobs."
+}
