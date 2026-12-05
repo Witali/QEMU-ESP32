@@ -18,7 +18,7 @@ Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main ref
 | `codex/fixed-work-clock` | Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
 | `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
 | `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
-| `codex/input-diagnosis` | Diagnosis completed 2026-12-05 at `651d004e0aab93e2ba2cfced36427086ec0a2ee7`: guest GPL row 10 fails a 1,472-byte allocation; the caller ignores section initialization failure. All 10 firmware-free UART keyboard controls pass (`d575da59e6`). No emulator model change or guest fix integration. Retained report: `git show 651d004e0aab93e2ba2cfced36427086ec0a2ee7:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
+| `codex/input-diagnosis` | Diagnosis completed 2026-12-05; published checkpoint `5619b7192efad62141a150de6841061bdee19e82`. Guest GPL row 10 fails a 1,472-byte allocation and the caller ignores initialization failure; all 10 firmware-free UART controls pass. No emulator model change. Coordination paused at the human's request; the owning PowerManga chat continues the guest fix/full-suite qualification separately. Retained report: `git show 5619b7192efad62141a150de6841061bdee19e82:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
 | `codex/intro-audio-diagnosis` | Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
 | `codex/recover-wifi-link-pre-amend` | Retained local branch; integration status not asserted. Model graceful external Wi-Fi AP shutdown and recovery |
 | `codex/small-tv-ap-clients` | Retained local branch; integration status not asserted. Share the learned guest AP address across virtual clients |
@@ -35,6 +35,7 @@ Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main ref
 | Ref | Purpose recorded by tip / status |
 | --- | --- |
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
 | `origin/codex/cleanup-small-tv-http-utf8` | Allow UTF-8 JSON in Small TV HTTP test client. Tracking snapshot; current remote state not checked. |
 | `origin/codex/cyd-pdm-dma-start` | hw/audio: wait for ESP32 I2S TX before running DMA. Tracking snapshot; current remote state not checked. |
 | `origin/codex/device-service-profiles` | Document device profile format and migration for agents. Tracking snapshot; current remote state not checked. |
