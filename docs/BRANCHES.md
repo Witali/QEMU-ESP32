@@ -17,7 +17,7 @@ Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main ref
 | `codex/flash-write-audit` | Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
 | `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
 | `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
-| `codex/input-diagnosis` | Active isolated investigation of PowerManga menu keyboard delivery, CSI parsing and bounded-step input consumption. Installed runtime remains unchanged. |
+| `codex/input-diagnosis` | Diagnosis completed 2026-12-05 at `651d004e0aab93e2ba2cfced36427086ec0a2ee7`: guest GPL row 10 fails a 1,472-byte allocation; the caller ignores section initialization failure. All 10 firmware-free UART keyboard controls pass (`d575da59e6`). No emulator model change or guest fix integration. Retained report: `git show 651d004e0aab93e2ba2cfced36427086ec0a2ee7:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
 | `codex/intro-audio-diagnosis` | Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
 | `codex/recover-wifi-link-pre-amend` | Retained local branch; integration status not asserted. Model graceful external Wi-Fi AP shutdown and recovery |
 | `codex/small-tv-ap-clients` | Retained local branch; integration status not asserted. Share the learned guest AP address across virtual clients |
