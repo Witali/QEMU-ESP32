@@ -155,3 +155,15 @@ The measured isolated executable also retains its original hash. No QEMU
 model file or timing option was changed, no QEMU executable was rebuilt or
 replaced, no physical device was accessed, and source game media used snapshots.
 Only the separate synthetic guest firmware was built.
+
+## Integration journal
+
+2026-12-05: The user authorized merging and pushing the completed test and
+report. Merge `5423b2e7438b490d10253cdb7a2079985d6a3f0e` integrates fixture
+`5f6b458d07d33c77ee0d4edd7e6550d47cd7900b` and evidence `dcfa658f7f`.
+All three numeric controls and the final ELF machine-code/component checks
+also pass from the main worktree. Both 15-sample compute controls and the
+frozen-game repeat completed with unchanged inputs. The catalog records the
+retained task worktree. Only source and sanitized numeric evidence are intended
+for the authorized push; generated firmware, private game inputs and raw
+receipts remain local. Existing unrelated main commits/worktrees are preserved.
