@@ -37,9 +37,9 @@ normal-TCG guest observation is not physical CPU/SD performance.
 The full frozen application advanced intro frames but captured only 8,411 WAV
 frames (0.38145 s) over two 25-second host observation phases separated by a
 normal reset. Driver-accepted sample counters do not establish delivery to
-the backend. Correct caller pacing requires a separate native-event firmware
-build and full-application validation; it is coordinated in the PowerManga
-project, not implemented here.
+the backend. Caller pacing was corrected in a separate native-event firmware
+build in the PowerManga project. Its reported full-application validation is
+recorded below; the caller changes are not part of this QEMU implementation.
 
 ## Independent DMA and completion controls
 
@@ -167,6 +167,38 @@ than one virtual nanosecond before TX can drop that start. The caller uses
 TX-before-link order. That unrelated ordering limitation is recorded, not
 changed by this fix. Full migration, physical hardware, full-game timing and
 host speaker audibility are outside these synthetic controls.
+
+## Consumer application validation
+
+On 2026-12-05 the PowerManga chat reported the following results against the
+final `18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e`
+executable, using the native-event firmware and corrected producer. These are
+consumer-side results reported by the owning chat, distinct from the model
+controls executed in this repository. Detailed application input hashes and
+artifacts remain with that project's sanitized evidence.
+
+| Application suite | Passed checks |
+| --- | ---: |
+| Shared core | 21 |
+| Full PowerManga -> B -> PowerManga phases, guardians, ending and heap cleanup | 32 |
+| Complete intro and audio | 31 |
+| Full-system reset during active intro playback | 12 |
+
+### Complete intro audio
+
+Host WAV captured 2,663,647 frames against 2,585,836 driver-written PCM samples;
+the capture includes additional silence. Intro-specific PCM was nonsilent,
+and the producer supplied more than one 315-sample block per game callback.
+This establishes substantial delivered intro audio, not merely successful
+driver submissions. Frame counts including silence do not prove uninterrupted
+playback or exact application PCM identity.
+
+### Full-system reset during playback
+
+After reset, the complete intro/game session finished with fresh state/RNG,
+exact heap restoration, zero forced game-resource cleanup and an erased code
+arena, without a panic. These checks establish the reported QEMU application
+scenario; they do not establish physical timing or continuous-audio guarantees.
 
 ## Integration journal
 

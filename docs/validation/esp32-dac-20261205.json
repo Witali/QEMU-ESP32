@@ -195,5 +195,28 @@
     "tests/esp32_dac_continuous/sdkconfig.defaults": "905ba457115b79504fb4b8f333321f90cb41662fba28d188bd826e35c0814008"
   },
   "implementation_commit": "a3c19129f79cdc5f83c41a1aa35c61515d651e35",
-  "source_sha256_scope": "Working-tree bytes used for compilation and verification; line endings may differ from normalized Git blobs."
+  "source_sha256_scope": "Working-tree bytes used for compilation and verification; line endings may differ from normalized Git blobs.",
+  "consumer_application_handoff": {
+    "date": "2026-12-05",
+    "reported_by": "Owning PowerManga chat; distinct from model controls executed here",
+    "qemu_sha256": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
+    "passed_checks": {
+      "shared_core": 21,
+      "full_game_reload_phases_and_cleanup": 32,
+      "complete_intro_audio": 31,
+      "full_system_reset_during_intro": 12
+    },
+    "wav_frames": 2663647,
+    "driver_written_pcm_samples": 2585836,
+    "additional_silence_in_capture": true,
+    "intro_pcm_nonsilent": true,
+    "producer_exceeds_one_block_per_game_tick": true,
+    "reset_session_finishes_without_panic": true,
+    "fresh_state_and_rng_after_reset": true,
+    "exact_heap_restoration": true,
+    "forced_game_resources": 0,
+    "code_arena_erased": true,
+    "physical_timing_or_continuous_audio_guarantee": false,
+    "detailed_application_evidence": "Retained in owning project; private artifact paths and raw logs excluded"
+  }
 }
