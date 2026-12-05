@@ -167,3 +167,16 @@ than one virtual nanosecond before TX can drop that start. The caller uses
 TX-before-link order. That unrelated ordering limitation is recorded, not
 changed by this fix. Full migration, physical hardware, full-game timing and
 host speaker audibility are outside these synthetic controls.
+
+## Integration journal
+
+2026-12-05: After diagnosis, the user explicitly authorized merging and pushing
+the QEMU changes. Merge `ab6c81f4144eb6e0cafa385a77e8a94376f8600f` integrates
+implementation `a3c19129f79cdc5f83c41a1aa35c61515d651e35` and report
+`55850a4a3b` into main. The catalog records the retained task branch separately.
+The merged model/test sources match the verified task branch, and all 71 DAC
+controls also pass from the main worktree with the same isolated executable.
+The final native IDF and SD timing results above use that exact executable.
+Installed/base binaries and the frozen application inputs remain unchanged.
+Full-intro caller-pacing and live-output acceptance are coordinated separately
+in the PowerManga chat; no physical performance result is inferred here.
