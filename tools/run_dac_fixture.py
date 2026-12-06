@@ -21,6 +21,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('qemu', 'rom-dir', 'guest-build', 'out'):
         parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--icount-shift', type=int, choices=range(11),
+                        help='Use deterministic virtual time instead of host-paced TCG')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -49,8 +51,12 @@ def main():
                '-nic', 'none', '-display', 'none', '-monitor', 'none',
                '-serial', f'file:{uart}', '-qmp', f'tcp:127.0.0.1:{port},server=on,wait=off',
                '-audiodev', f'wav,id=probe,path={wav},out.frequency=22050,out.channels=1,out.format=u8']
+    if args.icount_shift is not None:
+        command += ['-icount', f'shift={args.icount_shift},align=off,sleep=off']
     qmp = None
     report = {'passed': False, 'inputs_sha256': before, 'checks': {}}
+    report['clock'] = {'mode': 'realtime' if args.icount_shift is None else 'icount',
+                       'shift': args.icount_shift}
     with (out / 'qemu.log').open('wb') as errors:
         process = subprocess.Popen(command, stdout=errors, stderr=errors,
                                    creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0)

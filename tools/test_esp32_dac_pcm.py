@@ -86,7 +86,7 @@ def run_case(qemu, rom, folder, volume, channels, fmt, rate):
         'scalar_reference_within_one_lsb': bool(errors) and max(errors) <= 1,
         'monotonic_full_range': all(a <= b for a, b in zip(left, left[1:])),
         'stereo_equal': channels == 1 or left == values[1::2],
-        'synthetic_flash_unchanged': flash.read_bytes() == b'\xff' * flash.stat().st_size,
+        'synthetic_flash_unchanged': flash.read_bytes() == b'\xff' * (4 * 1024 * 1024),
     }
     return dict(volume=volume, channels=channels, format=fmt, rate=rate,
                 frames=frames, max_error=max(errors), checks=checks,
