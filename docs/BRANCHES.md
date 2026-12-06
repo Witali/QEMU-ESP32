@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main refreshed on 2026-12-05; other remote-tracking refs may be stale.
+Snapshot: 2026-12-06. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
 
 ## Local branches
 
@@ -17,7 +17,7 @@ Snapshot: 2026-12-05. Local refs and known remote-tracking refs. origin/main ref
 | `codex/flash-write-audit` | Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
 | `codex/fixed-work-clock` | Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
 | `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
-| `codex/hybrid-menu-audio` | Resumed at the human's explicit request on 2026-12-06 from local diagnostic checkpoint `466d685ad95650cf4487585b11ba86ecbc582ac4`. Isolated unsigned PCM boundary and I2S0 DPORT reset fixes are undergoing source-bound validation. No merge, publication or installed runtime replacement. |
+| `codex/hybrid-menu-audio` | Completed isolated fixed-clock qualification on 2026-12-06. Source `04678965a36e5ef924f8c487d40d8b73aebcc37c`; report `c050df2981d8d8b960cf35226f9d84bab8379dd2` (`docs/ESP32_HYBRID_MENU_AUDIO_VALIDATION.md`). PCM/reset/DAC/stock-IDF/MMIO/SDSPI controls pass; frozen-firmware pending-DONE warm restart recovers. Host-paced sample replay, GUI WDT and rasping remain open. No implementation merge, push or installed replacement. |
 | `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
 | `codex/input-diagnosis` | Diagnosis completed 2026-12-05; published checkpoint `5619b7192efad62141a150de6841061bdee19e82`. Guest GPL row 10 fails a 1,472-byte allocation and the caller ignores initialization failure; all 10 firmware-free UART controls pass. No emulator model change. Coordination paused at the human's request; the owning PowerManga chat continues the guest fix/full-suite qualification separately. Retained report: `git show 5619b7192efad62141a150de6841061bdee19e82:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
 | `codex/intro-audio-diagnosis` | Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
