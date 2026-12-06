@@ -28,7 +28,15 @@
  */
 
 #ifndef SIGNED
+#ifdef FLOAT_MIXENG
 #define HALF (IN_MAX >> 1)
+#else
+/* The integer mixer represents -1 with INT32_MIN. Use the unsigned
+ * midpoint, so the positive endpoint stays below +2^31 and the negative
+ * endpoint converts back to zero instead of wrapping to IN_MAX.
+ */
+#define HALF ((IN_MAX >> 1) + 1)
+#endif
 #endif
 
 #define ET glue (ENDIAN_CONVERSION, glue (glue (glue (_, ITYPE), BSIZE), _t))
