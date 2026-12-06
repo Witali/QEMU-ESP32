@@ -49,7 +49,15 @@ def run_case(qemu, rom, folder, volume, channels, fmt, rate):
         vm.command(f'write {DESC:#x} 12 0x{descriptor.hex()}')
         vm.write(I2S + 8, 1 << 4)
         vm.write(I2S + 0x30, (1 << 29) | (DESC & 0xfffff))
-        for _ in range(1000):
+        # Stop exactly after the last conversion. The enabled DAC now renders
+        # a held last code, which is checked by the separate timeline fixture.
+        end = (len(PCM) * 1_000_000_000 + 22049) // 22050
+        elapsed = 0
+        while elapsed < end:
+            amount = min(end - elapsed, 1_000_000)
+            elapsed = int(vm.command(f'clock_step {amount}'), 0)
+        vm.write(I2S + 8, 0)
+        for _ in range(200):
             vm.command('clock_step 1000000')
         qmp.execute('quit')
         vm.proc.wait(timeout=5)

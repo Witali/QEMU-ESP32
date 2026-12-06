@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify the stock IDF DAC driver recycles, drains and recreates channels."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -12,6 +13,7 @@ import wave
 
 sys.dont_write_bytecode = True
 from test_esp32_i2s_dac import QMP, digest
+from test_esp32_dac_timeline import metrics
 
 if not __debug__:
     raise RuntimeError('Run this verification fixture without Python -O')
@@ -23,6 +25,9 @@ def main():
         parser.add_argument('--' + name, required=True, type=Path)
     parser.add_argument('--icount-shift', type=int, choices=range(11),
                         help='Use deterministic virtual time instead of host-paced TCG')
+    parser.add_argument('--icount-sleep', choices=('on', 'off'), default='off')
+    parser.add_argument('--dac-timeline', action='store_true',
+                        help='Verify fresh conversions independently of rendered last-code holds')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -52,11 +57,12 @@ def main():
                '-serial', f'file:{uart}', '-qmp', f'tcp:127.0.0.1:{port},server=on,wait=off',
                '-audiodev', f'wav,id=probe,path={wav},out.frequency=22050,out.channels=1,out.format=u8']
     if args.icount_shift is not None:
-        command += ['-icount', f'shift={args.icount_shift},align=off,sleep=off']
+        command += ['-icount', f'shift={args.icount_shift},align=off,sleep={args.icount_sleep}']
     qmp = None
     report = {'passed': False, 'inputs_sha256': before, 'checks': {}}
     report['clock'] = {'mode': 'realtime' if args.icount_shift is None else 'icount',
-                       'shift': args.icount_shift}
+                       'shift': args.icount_shift,
+                       'sleep': args.icount_sleep if args.icount_shift is not None else None}
     with (out / 'qemu.log').open('wb') as errors:
         process = subprocess.Popen(command, stdout=errors, stderr=errors,
                                    creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0)
@@ -79,6 +85,11 @@ def main():
         else:
             raise RuntimeError('DAC fixture timeout; inspect local UART log')
         assert qmp
+        if args.dac_timeline:
+            qmp.execute('stop')
+            # Settle model time before observing read-only diagnostic totals.
+            qmp.execute('human-monitor-command', {'command-line': 'xp /1wx 0x3ff4f008'})
+            report['dac_timeline'] = metrics(qmp)
         qmp.execute('quit')
         process.wait(timeout=5)
         checks = report['checks']
@@ -88,9 +99,25 @@ def main():
         with wave.open(str(wav), 'rb') as recording:
             captured = recording.readframes(recording.getnframes())
             report['frames'] = recording.getnframes()
-        checks['all_samples_reached_wav'] = len(captured) == 15120
-        checks['pcm_exact_with_quantizer_tolerance'] = bool(captured) and all(
+        legacy_pcm = bool(captured) and all(
             abs(value - (64 if i % 32 < 16 else 192)) <= 1 for i, value in enumerate(captured))
+        report['legacy_payload_only_oracle'] = {
+            'frames_equal_15120': len(captured) == 15120,
+            'pcm_exact_with_quantizer_tolerance': legacy_pcm,
+        }
+        if args.dac_timeline:
+            observed = report['dac_timeline']
+            expected = bytes(64 if i % 32 < 16 else 192 for i in range(15120))
+            checks['exact_15120_new_conversions'] = observed['converted-samples-total'] == len(expected)
+            checks['fresh_pcm_order_sha256'] = observed['converted-pcm-sha256-total'] == hashlib.sha256(expected).hexdigest()
+            checks['no_host_staging_overflow'] = observed['host-dropped-frames-total'] == 0
+            checks['rendered_data_or_constant_source_code'] = bool(captured) and all(
+                min(abs(value - 64), abs(value - 192)) <= 1 for value in captured)
+            report['scope'] = ('Exact new-conversion count/order; constant held output is not new DMA. '
+                               'Complete held-timeline lengths/phases are checked separately by CPU-free controls.')
+        else:
+            checks['all_samples_reached_wav'] = len(captured) == 15120
+            checks['pcm_exact_with_quantizer_tolerance'] = legacy_pcm
         checks['inputs_unchanged'] = all(digest(Path(path)) == value for path, value in before.items())
         report['passed'] = all(checks.values())
     except Exception as error:
