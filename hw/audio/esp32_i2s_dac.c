@@ -220,7 +220,7 @@ static void esp32_i2s_dac_write(void *opaque, hwaddr address,
     Esp32I2sDacState *s = opaque;
     const uint32_t val = value;
 
-    if (address >= sizeof(s->regs)) {
+    if (s->reset_held || address >= sizeof(s->regs)) {
         return;
     }
     switch (address) {
@@ -292,6 +292,7 @@ static void esp32_i2s_dac_reset(DeviceState *dev)
 {
     Esp32I2sDacState *s = ESP32_I2S_DAC(dev);
 
+    s->reset_held = false;
     s->audio_read = 0;
     s->audio_write = 0;
     s->audio_count = 0;
@@ -300,6 +301,16 @@ static void esp32_i2s_dac_reset(DeviceState *dev)
     memset(s->regs, 0, sizeof(s->regs));
     s->regs[I2S_OUT_LINK_REG / 4] = I2S_OUT_LINK_PARK;
     esp32_i2s_dac_update_irq(s);
+}
+
+static void esp32_i2s_dac_reset_input(void *opaque, int line, int level)
+{
+    Esp32I2sDacState *s = opaque;
+
+    if (level) {
+        esp32_i2s_dac_reset(DEVICE(s));
+    }
+    s->reset_held = level != 0;
 }
 
 static void esp32_i2s_dac_realize(DeviceState *dev, Error **errp)
@@ -358,6 +369,8 @@ static void esp32_i2s_dac_init(Object *obj)
         &s->iomem, obj, &esp32_i2s_dac_ops, s, TYPE_ESP32_I2S_DAC, 0x1000);
     sysbus_init_mmio(sbd, &s->iomem);
     sysbus_init_irq(sbd, &s->irq);
+    qdev_init_gpio_in_named(DEVICE(s), esp32_i2s_dac_reset_input,
+                           "peripheral-reset", 1);
     s->dma_timer = timer_new_ns(
         QEMU_CLOCK_VIRTUAL, esp32_i2s_dac_dma_timer, s);
 }

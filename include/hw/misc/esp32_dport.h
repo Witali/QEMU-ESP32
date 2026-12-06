@@ -66,6 +66,7 @@ typedef struct Esp32DportState {
     qemu_irq cache_ill_irq;
     qemu_irq flash_enc_en_gpio;
     qemu_irq flash_dec_en_gpio;
+    qemu_irq i2s0_reset;
 
     bool appcpu_reset_state;
     bool appcpu_stall_state;
@@ -76,6 +77,7 @@ typedef struct Esp32DportState {
     uint32_t wifi_rst_en_reg;
     uint32_t cache_ill_trap_en_reg;
     uint32_t slave_spi_config_reg;
+    uint32_t perip_rst_en_reg;
 
 } Esp32DportState;
 
@@ -87,6 +89,7 @@ void esp32_dport_clear_ill_trap_state(Esp32DportState* s);
 #define ESP32_DPORT_CACHE_ILL_IRQ_GPIO  "cache-ill-irq"
 #define ESP32_DPORT_FLASH_ENC_EN_GPIO   "flash-enc-en"
 #define ESP32_DPORT_FLASH_DEC_EN_GPIO   "flash-dec-en"
+#define ESP32_DPORT_I2S0_RESET_GPIO     "i2s0-reset"
 
 
 REG32(DPORT_APPCPU_RESET, 0x2c)
@@ -124,6 +127,9 @@ REG32(DPORT_APP_CACHE_CTRL1, 0x5C)
     FIELD(DPORT_APP_CACHE_CTRL1, MASK_IROM0, 2, 1)
     FIELD(DPORT_APP_CACHE_CTRL1, MASK_IRAM1, 1, 1)
     FIELD(DPORT_APP_CACHE_CTRL1, MASK_IRAM0, 0, 1)
+
+REG32(DPORT_PERIP_RST_EN, 0xc4)
+    FIELD(DPORT_PERIP_RST_EN, I2S0_RST, 4, 1)
 
 REG32(DPORT_SLAVE_SPI_CONFIG, 0xC8)
     FIELD(DPORT_SLAVE_SPI_CONFIG, SLAVE_SPI_ENCRYPT_ENABLE, 8, 1)
