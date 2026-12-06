@@ -1,10 +1,12 @@
 # ESP32 synchronous DAC underrun contract, 2026-12-06
 
 Status: **active normal-playback diagnosis**. The earlier fixed-clock
-qualification remains valid in its recorded scope; it does not close the
-host-paced 16,222-versus-15,120 failure. No underrun policy or model behavior
-has been changed for this investigation. The baseline `18ca21a4...` and
-candidate `ea85cbf5...` executables remain unchanged.
+qualification remains valid in its recorded scope. The later isolated
+[bounded-FIFO correction and qualification](ESP32_DAC_FIFO_TIMING.md), source
+`204c719d65cdc8892dcbd2143a9d217d89a6c104`, now passes the exact fresh-data
+oracle with fixed, paced-icount and no-icount clocks. Game/actual-host playback
+consumer gates remain active. The pre-change baseline `18ca21a4...` and earlier
+candidate `ea85cbf5...` executables and their failed result remain preserved.
 
 ## Configured output contract
 

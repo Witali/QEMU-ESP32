@@ -1,5 +1,10 @@
 # Hybrid menu audio fixes and qualification, 2026-12-06
 
+Historical endpoint/reset qualification. The later
+[bounded-FIFO and held-output qualification](ESP32_DAC_FIFO_TIMING.md) records
+the new candidate and its exact no-icount fresh-data pass; this report's older
+executable and failed host-paced result remain unchanged evidence.
+
 The isolated PCM endpoint and I2S0 peripheral-reset fixes are complete and
 qualified for **deterministic virtual-clock validation**. Host-paced playback
 is not qualified. The original GUI interrupt-WDT and reported rasping remain
