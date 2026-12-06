@@ -1,5 +1,9 @@
 # Hybrid menu audio diagnosis checkpoint, 2026-12-05
 
+Historical pause snapshot. The human resumed this task on 2026-12-06;
+[the subsequent validation report](ESP32_HYBRID_MENU_AUDIO_VALIDATION.md)
+supersedes the paused/unfinished status below.
+
 **Paused at the human's explicit request.** No further experiments, builds,
 fixes or publication may begin until an explicit resume. All owned QEMU and
 compiler processes have finished. Other paused chats and worktrees were not
