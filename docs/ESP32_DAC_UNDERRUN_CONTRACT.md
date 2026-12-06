@@ -108,6 +108,41 @@ stream during an underrun. No speaker/device experiment was run for this report.
    A last-code renderer must not count retained output as another DMA conversion
    or turn finite synchronous data into an implicit cyclic buffer.
 
-Controls are pending the caller's released host slot. Existing executable hashes,
-raw failures and fixed-clock receipts are preserved. No physical board, installed
-replacement, main implementation merge or push is authorized by this report.
+## Pre-change phase-map result
+
+The released-slot recorder ran 18 cases on each unchanged executable. The
+[source-bound receipt](validation/dac-phase-map-20261206.json) preserves the
+event maps and original failed lifecycle oracle. Both builds have identical
+event maps: owner writeback, DONE, marked EOF, TOTAL_EOF and PARK appear at
+virtual time 1 ns even for 2,046 samples, with either EOF mode. Each capture
+retains the submitted PCM length/order and the non-midpoint terminal code.
+FIFO-empty signaling and a held-output timeline are not demonstrated by that
+payload-only capture.
+
+The recorder's baseline transfer/order reference explicitly uses its known
+midpoint 127; candidate uses 128. An independent centered-PCM comparison still
+fails baseline by 256 S16 units and passes candidate exactly. This transport
+diagnostic does not qualify the baseline converter or waive its negative
+full-range test.
+
+Within the documented FIFO-only envelope, even a generous capacity of 128
+packed 16-bit samples requires about 86.984 ms of output before accepting the
+rest of this long buffer; complete output takes 92.789 ms. The observed
+FIFO-pop-mode EOF at 1 ns is outside that envelope. Undocumented AHB prefetch
+and exact DONE/TEOF phases remain separate unknowns; this finding does not
+justify assigning every interrupt an arbitrary end-of-audio delay.
+
+For two 64-sample descriptors, prompt service observes two DONE events. Deferred
+service observes one latched DONE with TEOF. Applying the frozen driver's index
+rule predicts a clean stop versus a restart of descriptor 1, respectively.
+That consequence is explicitly an inference; the dummy CPUs did not run IDF.
+Transition observations after the first event use at most 1-ms polling, not
+cycle-accurate timestamps.
+
+The next correction must model bounded FIFO backpressure, distinguish link and
+FIFO completion, honor EOF phase selection and retain the final valid DAC code.
+Hardware coalescing must remain possible. New conversions and rendered held
+intervals need separate counters/oracles: constant held output cannot excuse
+replayed waveform samples. Existing binary hashes, raw failures and fixed-clock
+receipts are preserved. No physical board, installed replacement, implementation
+merge or push is authorized by this report.
