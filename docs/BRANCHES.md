@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-08. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
+Snapshot: 2026-12-09. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
 
 ## Local branches
 
@@ -27,6 +27,7 @@ Snapshot: 2026-12-08. Local refs reviewed and known remote-tracking refs retaine
 | `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
+| `codex/spi-lcd-handoff-diagnosis` | Active isolated source/ELF and bounded debugger diagnosis of frozen PowerManga adc979f SPI bus-lock failures on unchanged b9. Separate volatile-pointer null faults from cur_cs assertion, cross-core ownership and application lifetime. No SDK/model fix or installed/board/RAW action authorized by this diagnostic lane. |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
 | `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
