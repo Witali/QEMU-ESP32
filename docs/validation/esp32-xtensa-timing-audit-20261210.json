@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-10",
+  "scope": "Preservation of completed source/documentation-only audit; no new runtime measurements",
+  "model_source_commit": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "executable_sha256_rechecked_during_completed_audit": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+  "provenance_receipt_git_path": "docs/validation/dac-fifo-timing-20261206.json",
+  "provenance_receipt_sha256": "36aa97466c9dcf596991cb5ee149e4457f511e9d0319aff801b2e9aa38ba9dc4",
+  "source_files": {
+    "accel/tcg/translator.c": {
+      "git_blob": "cbad00a5172fe3262d97e3cd1c463f68971504d5",
+      "git_blob_bytes_sha256": "f446c8f68edbe62fe6140bc5c2d1d9036f6b54ff652691b14d62b850a35339e1"
+    },
+    "accel/tcg/icount-common.c": {
+      "git_blob": "30bf8500dc43937401d42c472a193b69e6514a04",
+      "git_blob_bytes_sha256": "d72c1515b7e098c2651caada5106d091b55ba8ee5ec4e23ae1f02167a2bcf2a5"
+    },
+    "target/xtensa/op_helper.c": {
+      "git_blob": "028d4e0a1c713cdc12e2c55fbfaf917b59d2a6de",
+      "git_blob_bytes_sha256": "eb69926762a7d61337f1c7a72bff1bee3cd61002ad719cef737461cebcbaa3ee"
+    },
+    "hw/xtensa/esp32.c": {
+      "git_blob": "4085d718038954be9d79479065315c5b9fc64634",
+      "git_blob_bytes_sha256": "8c045479a9a928d5ddadb714a5d94f6e453129d1feffd74378f7e56cdefbd98a"
+    },
+    "accel/tcg/tcg-accel-ops.c": {
+      "git_blob": "3c19e68a79e8f9f5cf5e49edc185bc7fc6c0ed26",
+      "git_blob_bytes_sha256": "12b872cdfa23cd2337d8a76bfb6a28bc532f85f94736d0076c27c842d930dd09"
+    },
+    "system/cpus.c": {
+      "git_blob": "1c818ff6828c7cc953971ccb33bf3b79871b90cc",
+      "git_blob_bytes_sha256": "c4a262c13c8e7170e022062aa49cf33b2c87e1c21625a27650da94058a565540"
+    },
+    "system/cpu-timers.c": {
+      "git_blob": "856e502e348766d1c30617543c9fd8e5e85150db",
+      "git_blob_bytes_sha256": "c1fc71ac7e205030542435e47580c8b27e058444072312acfa2fc57385bb293d"
+    },
+    "target/xtensa/cpu.h": {
+      "git_blob": "748e110701e154c8fa80b57e710c087397d226c5",
+      "git_blob_bytes_sha256": "118bb14278379e2d95bc6f9e31e92b4c87f0e18576578e6865adcf6a61766c98"
+    },
+    "target/xtensa/translate.c": {
+      "git_blob": "b511e8679e60ed6dc0dc464a1a86924bd216f881",
+      "git_blob_bytes_sha256": "3893068dcd074a801483bb69016270220e51ab71176f7cf3fa9ebcfdaf1c665a"
+    },
+    "target/xtensa/core-esp32/core-isa.h": {
+      "git_blob": "f3f4e45f001f8595aaa4326572735ddabf6de225",
+      "git_blob_bytes_sha256": "60d20f76c7730b24041b9f55b16e0062f30bf85c7661c7ed215f050fedcdb344"
+    },
+    "docs/devel/tcg-icount.rst": {
+      "git_blob": "7df883446a74f567727cf6e0157a88ca12862e73",
+      "git_blob_bytes_sha256": "cb09a12f574ff2fb6b41d7647668c27f0d44c7807295e75b520220713cf98ace"
+    }
+  },
+  "public_source_scope": "Official public sources and mutable public GCC master inspected on 2026-12-10; no complete ESP32-LX6 timing table found in bounded review; compiler-version match not established",
+  "conclusions": {
+    "generic_icount_is_not_architectural_debug_icount": true,
+    "fixed_shift3_virtual_ns_per_counted_instruction": 8,
+    "count_is_shared_across_vcpus": true,
+    "ccount_and_ccompare_use_virtual_time": true,
+    "core_id": "esp32_v3_49_prod",
+    "data_pipe_delay": 2,
+    "header_annotates_seven_stage_configuration": true,
+    "physical_calibration_available": false,
+    "calibrated_timing_implementation": false,
+    "per_opcode_cycle_table_qualified": false
+  },
+  "preserved_spi_pair_commit": "1c4e0a56ac10b59d12ab8d207792989ea12d079e",
+  "preserved_spi_pair_receipt_sha256": "39c2a1e00f55b774c739f3957ede17542045c10d9f7a9af314d83c755fb1eceb",
+  "new_compiler_or_target_run": false,
+  "model_or_sdk_edited": false,
+  "physical_access": false,
+  "external_upload_or_publication": false
+}
