@@ -103,3 +103,66 @@ ELF symbols and byte hashes were read with Python ELF tooling. Native
 host-tool startup failure, not a new guest failure. No replacement SDK/tool was
 installed. The application development owner coordinates any future target
 window and canonical journal update. All prior failed gates remain retained.
+
+## Executed comparison, 10 December 2026
+
+The human requested the candidate/baseline comparison and QMP state capture on
+failure without changing the emulator. The visible preview owner verified its
+processes had exited, and the human separately confirmed the window was closed.
+Development released its bounded native window before this pair started.
+
+The host controllers are saved at `fa1394f29f41edc06d68f4589f48503b5060bc64`:
+`tools/observe_spi_curcs.py` wraps the original runner and its existing UART
+fatal predicate; `tools/run_spi_curcs_pair.py` supervises candidate then baseline.
+The frozen original functional invocation is taken from the retained queue,
+changing only the case Flash and fresh output directory. Both cases use the
+same original runner/predicates, shared SD, pinned b9 executable, fixed icount
+shift 3, compatibility SD timing, native SD40 and audio/display none. The
+original 1,400-second per-case outer ceiling is preserved. There is no debugger,
+breakpoint, instruction patch or model/SDK/installed binary change.
+
+The observer obtains layout from each exact ELF. Only after the original fatal
+predicate throws does its existing QMP connection stop the VM, verify stopped
+status and read both CPU registers, declared SPI host/lock state, field/LCD
+transfer state and current task identities. Reads are bounded to internal DRAM.
+It saves partial state on capture errors and always rethrows the original fatal
+failure. A capture never turns failure into a pass. A stopped post-fatal state
+would describe ownership context, not the precise preceding interleaving.
+
+Before target execution, both controller sources parsed; the observer had passed
+exact-ELF layout checks, guarded/unaligned memory-parser controls and a complete
+fake-QMP capture. An initial supervisor preflight caught an incorrect local
+`sd_image.py` dependency path before any target launched. Only that host path
+was corrected; no failed guest control is hidden by this preflight correction.
+
+Raw controller output, UART, screenshots and potential state dumps remain local
+and ignored under `.build/fatal-pair-20261210-01` in this task worktree.
+Eighteen source/image/controller inputs are hashed before, between and after
+the cases. The normalized generated launch descriptions must match after
+excluding only the case Flash, output paths and QMP port. No old failure,
+candidate repeat or human-interrupted baseline artifact is overwritten.
+
+Both cases completed with their original 40/40 predicates true and normal QMP
+shutdown, exit 0. Candidate host duration was 604.359 seconds; baseline was
+593.406 seconds. Both finished the 17,152-update progression. All eighteen
+hashed inputs remained unchanged, and normalized generated launch settings
+matched. The original controller flags, guest predicates and deadlines were
+not changed. An explicit process check found no owned QEMU processes remaining.
+
+Neither case triggered the fatal UART predicate. Therefore no post-fatal QMP
+snapshot was taken and no new SPI ownership context is claimed. This is bounded
+non-reproduction on both frozen images; it does not close the first `cur_cs`
+failure or establish palette causation, firmware safety, or an emulator defect.
+
+Near baseline terminal, development reported a new direct human instruction to
+start a Windows x64 compile/headless smoke without waiting for this pair. The
+last observed baseline progress was 16,640 updates at 570.2 host seconds. The
+notice is retained with UTC metadata; the actual compiler interval was not
+independently measured here. The target and its deadlines were preserved.
+Durations above are descriptive and are not performance comparison evidence.
+
+The sanitized source/input/report hashes and all original predicates are in
+[`validation/esp32-spi-curcs-functional-pair-20261210.json`](validation/esp32-spi-curcs-functional-pair-20261210.json).
+Raw UART, controller output, screenshots and addresses remain ignored/local.
+No additional target test, model change, SDK patch, board action, installed
+replacement, merge or publication was performed for this comparison.
