@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-10. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
+Snapshot: 2026-12-10. Local refs and known remote-tracking refs retained. origin was refreshed without pruning on 2026-12-10 for the authorized research publication; the diagnostic branch was also verified directly on the server. upstream refs remain an older snapshot and may be stale.
 
 ## Local branches
 
@@ -27,7 +27,7 @@ Snapshot: 2026-12-10. Local refs reviewed and known remote-tracking refs retaine
 | `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
-| `codex/spi-lcd-handoff-diagnosis` | Diagnostic checkpoints `b904c1f42b42cc7b2482c7fd5a9f3eedc258dee2` / `6fce58cc78cf921580ab5b7e803da500a23db2a4`; host observer `fa1394f29f41edc06d68f4589f48503b5060bc64`; paired receipt `1c4e0a56ac10b59d12ab8d207792989ea12d079e`; timing source audit `8359cb19b05236ccc002eabd4af785993d73cb25` (2026-12-10). Frozen candidate and baseline each pass the same original 40/40 fixed3/compat/nativeSD40/audio-none predicates and strict exit0. Eighteen input hashes stay unchanged and launch settings match. No fatal occurred, so no post-fatal QMP state is claimed; the first cur_cs failure remains open and unassigned. A late human-directed Windows compile notice is retained; host durations are not performance evidence. Source-only b9 review distinguishes shared generic icount, architectural debug ICOUNT and time-derived CCOUNT; public GCC reservations are not calibrated LX6 cycles. Earlier debugger never launched because permission review expired. No SDK/model/runtime fix, installed/board/RAW action or publication from this lane. |
+| `codex/spi-lcd-handoff-diagnosis` | Published research at `8359cb19b05236ccc002eabd4af785993d73cb25`, server-verified on 2026-12-10 after exact outgoing-history review. Earlier source diagnoses `b904c1f` / `6fce58c`, host observer `fa1394f` and pair receipt `1c4e0a5` remain retained. Candidate and baseline each pass the same original 40/40 fixed3/compat/nativeSD40/audio-none predicates with exit0; 18 input hashes stay unchanged. No fatal occurred and no post-fatal state is claimed; the first cur_cs failure remains open. Late host-load notice excludes performance comparison. Source-only b9 timing audit distinguishes generic icount, debug ICOUNT and time-derived CCOUNT; public GCC reservations are not calibrated hardware cycles. No model/SDK/runtime change, board/installed action or implementation merge. |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
 | `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
@@ -49,6 +49,7 @@ Snapshot: 2026-12-10. Local refs reviewed and known remote-tracking refs retaine
 | `origin/codex/small-tv-ap-clients` | Share the learned guest AP address across virtual clients. Tracking snapshot; current remote state not checked. |
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Tracking snapshot; current remote state not checked. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Tracking snapshot; current remote state not checked. |
+| `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
 | `origin/main` | Document combined QEMU main regression results. Tracking snapshot; current remote state not checked. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
