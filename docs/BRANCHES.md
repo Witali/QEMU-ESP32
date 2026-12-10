@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-09. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
+Snapshot: 2026-12-10. Local refs reviewed and known remote-tracking refs retained. origin/main was last refreshed on 2026-12-05; remote information may be stale. No fetch was performed for this update.
 
 ## Local branches
 
@@ -27,7 +27,7 @@ Snapshot: 2026-12-09. Local refs reviewed and known remote-tracking refs retaine
 | `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
-| `codex/spi-lcd-handoff-diagnosis` | Source/ELF checkpoint `b904c1f42b42cc7b2482c7fd5a9f3eedc258dee2` (2026-12-09) matches frozen PowerManga adc979f null faults to the upstream SPI bus-lock volatile-reread race; cur_cs assertion remains separate/open. Callback/ret_queue and sequential cross-core ownership are analyzed. Prepared bounded debugger was not launched: permission-review deadline expired before CreateProcess; no target-state result. Firmware owner validates isolated upstream SDK candidate. No SDK/model/runtime fix, installed/board/RAW action or publication from this lane. |
+| `codex/spi-lcd-handoff-diagnosis` | Source/ELF checkpoints `b904c1f42b42cc7b2482c7fd5a9f3eedc258dee2` and `6fce58cc78cf921580ab5b7e803da500a23db2a4` (2026-12-10). Earlier null signatures match the upstream bus-lock race; palette candidate's separate cur_cs assertion includes that fix and remains unassigned. Four SPI routine bodies match baseline while full IRAM/data relocations differ. Unchanged-image functional comparison and read-only post-fatal context capture are proposed, not run. Earlier debugger never launched because permission review expired; no target-state result. No SDK/model/runtime fix, installed/board/RAW action or publication from this lane. |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
 | `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
