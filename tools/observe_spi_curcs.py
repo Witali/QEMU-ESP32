@@ -139,6 +139,37 @@ class MemoryReader:
         return result
 
 
+def uart_fault_phase(text):
+    """Reject known reset/new-boot state; absence of a marker is not proof."""
+    fatal = re.search(r'Guru Meditation|assert failed|abort\(\)', text)
+    if fatal is None:
+        return {'fault_ownership_validity': 'unproven', 'reason': 'fatal-marker-not-observed'}
+    tail = text[fatal.end():]
+    patterns = {
+        'reset-announced': r'Rebooting\.{0,3}|Restarting\.{0,3}',
+        'rom-reset-line': r'rst:0x[0-9a-fA-F]+',
+        'cpu-reset-name': r'SW_CPU_RESET|SW_RESET|TG[01]WDT_SYS_RESET',
+        'idf-new-boot': r'boot:\s+ESP-IDF',
+        'rom-new-boot': r'ESP-ROM:|ets\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s',
+    }
+    found = [name for name, pattern in patterns.items() if re.search(pattern, tail)]
+    return {'fault_ownership_validity': 'invalid' if found else 'unproven',
+            'reason': 'reset-announced-or-new-boot' if found else 'no-reset-marker-observed',
+            'reset_markers_after_first_fatal': found,
+            'exact_preceding_interleaving_observed': False}
+
+
+def saved_uart_fault_phase(state):
+    try:
+        with (state / 'uart.log').open('rb') as stream:
+            raw = stream.read(16 * 1024 * 1024 + 1)
+        if len(raw) > 16 * 1024 * 1024:
+            return {'fault_ownership_validity': 'unproven', 'reason': 'uart-exceeds-read-bound'}
+        return uart_fault_phase(raw.decode(errors='replace'))
+    except OSError:
+        return {'fault_ownership_validity': 'unproven', 'reason': 'uart-unavailable'}
+
+
 def capture(qmp, state, layout):
     deadline = time.perf_counter() + 15
     def command(name, **args):
@@ -152,7 +183,8 @@ def capture(qmp, state, layout):
     if status.get('running'):
         raise RuntimeError('Target did not stop; no state claimed')
     result = {'post_fatal_only': True, 'exact_preceding_interleaving_observed': False,
-              'status': status, 'cpu_info': command('query-cpus-fast'), 'cpu_registers': [], 'spi_hosts': {}, 'errors': []}
+              'status': status, 'cpu_info': command('query-cpus-fast'), 'cpu_registers': [],
+              'spi_hosts': {}, 'errors': [], 'uart_fault_phase': saved_uart_fault_phase(state)}
     def save():
         (state / 'spi-post-fatal.json').write_text(json.dumps(result, indent=2) + '\n')
     def attempt(label, callback):
@@ -200,6 +232,7 @@ def capture(qmp, state, layout):
                                 'name': name.split(b'\0')[0].decode('ascii', errors='replace')})
     for cpu in (0, 1):
         attempt('task-' + str(cpu), lambda cpu=cpu: task(cpu))
+    result['uart_fault_phase'] = saved_uart_fault_phase(state)
     result['capture_complete'] = not result['errors']
     save()
     return result
