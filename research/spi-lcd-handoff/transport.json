@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "runtime_source_control": "650679a",
+  "runtime_source_candidate": "427b6fed08fed59d15cf565f9f50ec7aefc1604a",
+  "observer_profile": "lcd-fixture",
+  "draw_count": 4000,
+  "host_deadline_seconds": 120,
+  "buffers": 2,
+  "queue_depth": 3,
+  "width": 320,
+  "stripe_rows": 8,
+  "clock_hz": 80000000,
+  "sck": 14,
+  "mosi": 13,
+  "cs": 15,
+  "dc": 2,
+  "reset": -1,
+  "backlight": 21,
+  "cases": {
+    "A": {"owner_core": 0, "isr_core": 0},
+    "B": {"owner_core": 1, "isr_core": 0},
+    "C": {"owner_core": 1, "isr_core": 1}
+  },
+  "scope": "Finite stock public ST7789/SPI driver stress; no game, SD, audio, physical or normal-playback acceptance."
+}

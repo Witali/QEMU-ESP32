@@ -70,23 +70,69 @@ def structure(die):
     return {'bytes': size.value, 'fields': fields}
 
 
-def elf_layout(path):
+def layout_contract(profile):
+    common_symbols = {'bus_driver_ctx', 'pxCurrentTCBs'}
+    common_types = {'spi_host_t', 'spi_bus_lock_t', 'spi_bus_attr_t', 'tskTaskControlBlock'}
+    if profile == 'game':
+        return (common_symbols | {'active_transfer', 'field'},
+                common_types | {'pm_lcd_transfer_t', 'field_state'}, 'pm_field_present.c')
+    if profile == 'lcd-fixture':
+        return (common_symbols | {'spi_probe_state', 'spi_probe_task_events', 'spi_probe_isr_events'},
+                common_types | {'spi_probe_state_t'}, 'probe.c')
+    raise ValueError('Unknown explicit observer profile')
+
+
+def validate_layout(profile, symbols, types):
+    required_symbols, required_types, _ = layout_contract(profile)
+    if set(symbols) != required_symbols or not required_types <= types.keys():
+        raise ValueError('Incomplete exact ELF diagnostic layout')
+    if profile == 'lcd-fixture':
+        names = {'case_code', 'owner_core', 'expected_isr_core', 'owner_core_mask',
+                 'callback_core_mask', 'submitted', 'callbacks', 'api_active', 'api_overlaps',
+                 'canary_failures', 'owner_failures', 'isr_core_failures', 'task_event_count',
+                 'isr_event_count', 'inflight_peak', 'setup_complete', 'cleanup_complete', 'done'}
+        if not names <= types['spi_probe_state_t']['fields'].keys():
+            raise ValueError('Incomplete fixture state; no fabricated game fields')
+        scalar_fields = {
+            'spi_probe_state_t': names,
+            'spi_host_t': {'id', 'cur_cs', 'bus_attr', 'device_acquiring_lock', 'polling'},
+            'spi_bus_attr_t': {'lock'},
+            'spi_bus_lock_t': {'status', 'acquiring_dev', 'in_isr', 'acq_dev_bg_active', 'host_id'},
+        }
+        for kind, required in scalar_fields.items():
+            spec = types[kind]
+            for name in required:
+                item = spec['fields'].get(name)
+                if not item or item['bytes'] not in (1, 2, 4) or not 0 <= item['offset'] < item['offset'] + item['bytes'] <= spec['bytes']:
+                    raise ValueError('Invalid fixture scalar layout')
+        task_name = types['tskTaskControlBlock']['fields'].get('pcTaskName', {})
+        if task_name.get('bytes') != 16 or not 0 <= task_name['offset'] <= types['tskTaskControlBlock']['bytes'] - 16:
+            raise ValueError('Fixture requires exact 16-byte task names')
+        if symbols['spi_probe_state']['bytes'] != types['spi_probe_state_t']['bytes']:
+            raise ValueError('Fixture state symbol/type sizes differ')
+        for name in ('spi_probe_task_events', 'spi_probe_isr_events'):
+            if symbols[name]['bytes'] != 64 * 16:
+                raise ValueError('Fixture event-ring size differs from declared source')
+
+
+def elf_layout(path, profile='game'):
     from elftools.elf.elffile import ELFFile
-    wanted = {'spi_host_t', 'spi_bus_lock_t', 'spi_bus_attr_t', 'tskTaskControlBlock', 'pm_lcd_transfer_t'}
+    wanted_symbols, wanted_types, fixture_cu = layout_contract(profile)
+    wanted = wanted_types - {'field_state'}
     symbols, types = {}, {}
     with path.open('rb') as stream:
         elf = ELFFile(stream)
         if elf.elfclass != 32 or not elf.little_endian:
             raise ValueError('Only the frozen32-bit little-endian ELF is admitted')
         for symbol in elf.get_section_by_name('.symtab').iter_symbols():
-            if symbol.name in ('bus_driver_ctx', 'pxCurrentTCBs', 'active_transfer', 'field') and symbol['st_size']:
+            if symbol.name in wanted_symbols and symbol['st_size']:
                 if symbol.name in symbols:
                     raise ValueError('Ambiguous diagnostic symbol')
                 symbols[symbol.name] = {'address': int(symbol['st_value']), 'bytes': int(symbol['st_size'])}
         for cu in elf.get_dwarf_info().iter_CUs():
             attr = cu.get_top_DIE().attributes.get('DW_AT_name')
             name = attr.value.decode(errors='replace').replace('\\', '/') if attr else ''
-            if not any(name.endswith(file) for file in ('spi_master.c', 'spi_bus_lock.c', 'pm_field_present.c', 'tasks.c')):
+            if not any(name.endswith(file) for file in ('spi_master.c', 'spi_bus_lock.c', fixture_cu, 'tasks.c')):
                 continue
             for die in cu.iter_DIEs():
                 attr = die.attributes.get('DW_AT_name')
@@ -97,13 +143,15 @@ def elf_layout(path):
                         if name in types and types[name] != result:
                             raise ValueError('Conflicting DWARF type layout')
                         types[name] = result
-                if name == 'field' and die.tag == 'DW_TAG_variable' and 'DW_AT_type' in die.attributes:
+                if profile == 'game' and name == 'field' and die.tag == 'DW_TAG_variable' and 'DW_AT_type' in die.attributes:
                     result = structure(die.get_DIE_from_attribute('DW_AT_type'))
                     if result and {'phase', 'transfer', 'words'} <= result['fields'].keys():
                         types['field_state'] = result
-    if set(symbols) != {'bus_driver_ctx', 'pxCurrentTCBs', 'active_transfer', 'field'} or not wanted <= types.keys() or 'field_state' not in types:
-        raise ValueError('Incomplete exact ELF diagnostic layout')
-    return {'elf_sha256': digest(path), 'symbols': symbols, 'types': types}
+    validate_layout(profile, symbols, types)
+    result = {'elf_sha256': digest(path), 'symbols': symbols, 'types': types}
+    if profile != 'game':
+        result['profile'] = profile
+    return result
 
 
 class MemoryReader:
@@ -222,7 +270,18 @@ def capture(qmp, state, layout):
                                                      ['x', 'y', 'width', 'height', 'next_y', 'stripe', 'pending', 'ok'])
         result['field'] = read.fields(sym['field']['address'], types['field_state'],
                                       ['words', 'phase', 'submitted', 'completed', 'errors', 'transfer_started'])
-    attempt('field', field_state)
+    if layout.get('profile', 'game') == 'game':
+        attempt('field', field_state)
+    elif layout['profile'] == 'lcd-fixture':
+        def fixture_state():
+            spec = types['spi_probe_state_t']
+            result['fixture_state'] = read.fields(sym['spi_probe_state']['address'], spec, list(spec['fields']))
+            for name in ('spi_probe_task_events', 'spi_probe_isr_events'):
+                entry = sym[name]
+                result[name + '_hex'] = read.read(entry['address'], entry['bytes']).hex()
+        attempt('lcd-fixture', fixture_state)
+    else:
+        raise ValueError('Unknown snapshot profile')
     result['tasks'] = []
     tcb = types['tskTaskControlBlock']
     def task(cpu):
