@@ -1,0 +1,115 @@
+{
+  "kind": "one unchanged hot99 reset-policy diagnostic",
+  "profile": "powermanga-hybrid",
+  "qualification_scope": "historical component/shared-driver diagnostic only",
+  "authoritative_primary_target": "sd-modular",
+  "sd_modular_admission_claimed": false,
+  "further_hybrid_cases_authorized": false,
+  "date": "2026-12-12",
+  "source_commit": "66c4d4e1462ec37be6d794f1e5e980cbd5eb3c93",
+  "adapter_source": "73a4e0f83550dd1f8b1d9ad34d407cbfc682d1e2",
+  "adapter_sha256": "dcf78bad58c471b7cb08915eff3e6a35c774217e82c57ecd2b6598d697136adb",
+  "runtime_source": "cbe64592e0a33c27d8fb2b8e33d1225beb7e5354",
+  "elf_sha256": "b271ffbd6b04eeab7463e5e6ee2c970ce4d3a78bc9a9d43e5afe0e525a9496d5",
+  "flash_sha256": "2e4515e8ecd6a762c59a78369e686a154c31e7b53e74216046008e64a4a7d652",
+  "qemu_sha256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+  "qemu_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "plan_sha256": "b06ec7323d0e466ba7e806d0164f670da879b9770656d9eda2c86eb4493a831e",
+  "invocations": 1,
+  "automatic_retry": false,
+  "start_utc": "2026-12-12T18:07:50.8974554+00:00",
+  "end_utc": "2026-12-12T18:11:43.7637678+00:00",
+  "owner_host_seconds": 231.21504879999702,
+  "diagnostic_status": "bounded-reset-policy-non-reproduction",
+  "original_controller_exit": 0,
+  "original_report_passed": true,
+  "original_checks_count": 40,
+  "original_checks_failed": 0,
+  "original_qmp_shutdown": {
+    "exit_code": 0,
+    "qmp_closed_during_quit": false
+  },
+  "owner_controller_exit": 0,
+  "timed_out": false,
+  "cleanup_error_type": null,
+  "observer": {
+    "original_fatal_seen": false,
+    "healthy_polling_added": false,
+    "debugger_used": false,
+    "firmware_pass_claimed": false
+  },
+  "actual_elf_adapter_preflight_executed": true,
+  "shutdown_before_reader_observed": false,
+  "fatal_status_wait_exercised": false,
+  "reset_interception_exercised": false,
+  "typed_fault_capture_attempted": false,
+  "capture_qualified": false,
+  "phase_receipt_exists": false,
+  "typed_capture_exists": false,
+  "constructed_original_argc": 28,
+  "actual_child_argc": 31,
+  "actual_additions": [
+    "-no-reboot",
+    "-action",
+    "shutdown=pause"
+  ],
+  "debugger_used": false,
+  "healthy_polling_added": false,
+  "inputs_unchanged": true,
+  "pinned_files_rehashed_after": 22,
+  "owned_process_identities": [
+    {
+      "pid": 10936,
+      "process": "pwsh",
+      "creation_utc": "2026-12-12T18:07:50.6457846+00:00",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 16660,
+      "process": "python",
+      "creation_utc": "2026-12-12T18:07:50.9918125+00:00",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 14788,
+      "process": "python",
+      "creation_utc": "2026-12-12T18:07:52.4810162+00:00",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 3008,
+      "process": "qemu-system-xtensa-b9ef6d5f",
+      "creation_utc": "2026-12-12T18:07:53.5953845+00:00",
+      "terminal_pid_absent": true
+    }
+  ],
+  "terminal_identity_check_utc": "2026-12-12T18:12:07.2290543+00:00",
+  "owned_processes_remaining": 0,
+  "forced_cleanup": false,
+  "firmware_pass_claimed": false,
+  "further_cases_released": false,
+  "artifact_sha256": {
+    "constructed-original-argv.json": "03dc310f8177489436e4b3bec985c1eeb74fd928e33d6dfe2588445c695e3611",
+    "actual-child-argv.json": "00528ff6e3515c150b20b7b56e59ead2e045f70067e8a3d8fa76cfb3bcf61009",
+    "elf-state-layout.json": "2d2bea95cfbd08db6a01fbca519111c6404720cf6b53c93e0c61c5fcb46921db",
+    "worker-result.json": "c76e22d82ba53c182f9589bb0105c9da095f9f7488b0ffb706ffddb0c02126f6",
+    "terminal.json": "f345ed56c938d2d9da1ade2e5f2872f6b396b01451c9395e396b12ca263830ca",
+    "state/run.json": "2dbd9228dd541e656ae15da8d51f4fa53b767ddd09674959d933f3e0a415a9f1",
+    "state/report.json": "2494ed907d90dc5d38798a41690b23ac9121ea5e47ad752e66a7008d549427c6",
+    "state/uart.log": "30881adb37d2b88af7bf72ce7625560dfc34ed42f9271447ca9b96a1b9dcd2bc",
+    "state/qemu.log": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+    "state/reset-pause-observer.json": "1fa29703741ecff2ee7edec56174d5ce682f88628d998c83270657683e0db177",
+    "process-witnesses.json": "2341e8f34e63c5d4c54e0a45800fff9bc3a0ac7ccc04942f20d5e4049ef1f214",
+    "process-terminal-checks.json": "a3050673b03d8d6ca2180841c972ee9b053f405ac152edf06ecc3e1dc7898c88",
+    "pinned-plan.json": "7e4f3852dee43df14c105f8c8c84a606d6026812fe03fc672c4188a665a183ac",
+    "preparation/execution-envelope-start.json": "fb1141f29c24147853e6003f03d55485d9efd9902c7a1ec3e72471b8f9b843a1",
+    "preparation/execution-envelope-end.json": "6f1522669381f64fbfccf64b0d72619858b772f7598bbb9da580d418168713e1"
+  },
+  "limits": [
+    "No original fatal occurred; shutdown interception/capture path was not exercised.",
+    "No ownership witness, reset-preservation proof, stability or model-exoneration claim.",
+    "Original failure 581cc9d and Z1 non-reproduction ec4b1d8 remain preserved.",
+    "Earlier CPU1 reset/panic/cache/clock/peripheral limits remain unresolved for any future snapshot.",
+    "No repeat/control, source/model/SDK/default/board change or publication follows."
+  ]
+}
