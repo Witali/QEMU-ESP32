@@ -2,7 +2,9 @@
 
 Status, 12 December 2026: source implemented, 25 pure host contracts verified,
 and one explicitly handed-off SDK build passed 546/546 steps, exit 0. The single
-A/B/C app image is 194,400 B. **No QEMU case or physical run at this SDK checkpoint.**
+A/B/C app image is 194,400 B. The later separately admitted finite A/B/C comparison
+passes all three cases; [TARGET.json](TARGET.json) records its exact limits.
+There has been no physical run, model change or game admission.
 The source-only snapshot in `SOURCE.json` remains the pre-build record at
 `65c54b963a156c4125e06d1b4533085abd68af86`;
 [`SDK.json`](SDK.json) records the later SDK/config/ELF/package identities.
@@ -55,6 +57,26 @@ CLI override or adaptive retry. The host verifies exact counts, zero task API
 overlap/canary/core errors, expected owner/ISR masks, 8,004 task events and 4,000
 ISR events, completed public cleanup, matching UART/QMP state and QEMU exit 0.
 A fatal UART record is never accepted as success after a later reboot/DONE.
+
+## Executed finite comparison
+
+The separately authorized A/B/C window used the same frozen source 65c54b image
+and unchanged b9, fresh processes and one UART selection per case. All three
+pass exactly 4,000 submitted/4,000 callbacks, 8,004 task events/4,000 ISR events,
+zero API overlap/canary/owner/ISR-core errors, public cleanup and matching final
+UART/QMP counters. Actual owner masks are A=1/B=2/C=2; callback masks A=1/B=1/C=2.
+Each QEMU and host controller exits 0, and all 9 common input hashes remain
+unchanged. Normalized QEMU commands differ only by local output/QMP endpoint.
+No adaptive repeat or D/contention case was run. All owned processes stopped
+and the exclusive host window was explicitly released.
+
+Outer host durations are A=6.922/B=6.921/C=7.032 seconds, descriptive only. Logical
+submitted-minus-callback peaks are A=1/B=2/C=1; they do not measure hardware DMA
+concurrency. No fatal occurred, so no live post-fatal or reset-phase witness
+was obtained. Normal final counter reads are not fault snapshots. A/B/C all
+passing does not prove that affinity fixes the original game failure: that
+game changes serialized owners across main/movie/worker and has other load.
+Its first 427 assertion remains open, as do physical and 28-ms playback goals.
 
 ## Source/observer contract
 
