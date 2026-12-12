@@ -1,8 +1,8 @@
 # Prepared SPI reset-policy observer
 
-2026-12-12: **source prepared only; tests, adapter preflight and target execution are unreleased and unrun.** [Sanitized source/input receipt](validation/spi-reset-pause-prepared-20261212.json). This implements only the host boundary proposed by the [source audit](ESP32_SPI_RESET_PAUSE_SOURCE.md); it changes no existing observer, original controller, guest, driver, SDK, model, defaults or board state.
+2026-12-12: **adapter preflight and target execution remain unreleased and unrun.** After the initial source-only freeze, one separately released pure transaction passed 20/20 methods, without skips. [Exact pure result](validation/spi-reset-pause-pure-contracts-20261212.json), [original source/input receipt](validation/spi-reset-pause-prepared-20261212.json). This implements only the host boundary proposed by the [source audit](ESP32_SPI_RESET_PAUSE_SOURCE.md); it changes no existing observer, original controller, guest, driver, SDK, model, defaults or board state.
 
-`tools/observe_spi_reset_pause.py` wraps the existing original full functional runner. `tools/test_spi_reset_pause.py` authors 20 pure contract methods for a later separately released transaction, with real socket creation and process launch forbidden inside tests. **Authored is not passed:** no source evaluation, ELF adapter preflight, test, compiler or QEMU run was used to qualify this checkpoint.
+`tools/observe_spi_reset_pause.py` wraps the existing original full functional runner. `tools/test_spi_reset_pause.py` contains 20 pure contract methods, with real socket creation and process launch forbidden inside tests. Source `73a4e0f83550dd1f8b1d9ad34d407cbfc682d1e2` was frozen before its single test transaction. That transaction exited zero in 0.307069 host seconds under an external 35-second cap; all 22 pinned files were rehashed unchanged. Pure transport tests establish neither real reset interception nor captured firmware ownership.
 
 ## Image, launch and bounds
 
@@ -37,4 +37,4 @@ The ignored plan is `.build/spi-hot99-reset-pause-source-01/plan.json`; future o
 <pinned IDF Python> -B tools/test_spi_reset_pause.py
 ```
 
-These are prepared commands, **not executed checks**. Adding `--execute` to the first command would launch the future single case and requires a separate serial release. Neither testing nor execution follows automatically from source freeze.
+The first command remains prepared and unrun. The second was executed exactly once in the separately released pure transaction described above. Adding `--execute` to the first command would launch the future single case and requires a separate serial release. No additional test or target follows automatically from the passing pure result.
