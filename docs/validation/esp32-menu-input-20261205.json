@@ -1,0 +1,193 @@
+{
+  "date": "2026-12-05",
+  "finding": "guest GPL row allocation failure and unchecked section transition",
+  "emulator_implementation_changed": false,
+  "publication_performed": false,
+  "guest_source": "1cdd93015368a8a8ed017b04bfd9d4220196c667",
+  "guest_elf_sha256": "0248d940c74e158a6ac92f01e4c15b11242f1d9b77820bce0d7df35125f2a01a",
+  "elf_matches_flash_embedded_hash": true,
+  "flash_sha256": "f1b975391f00338567ca09606e502b9b9255cd90b7dbd910fec28c5aa9a91892",
+  "sd_image_sha256": "424bfe5ae8c5dc2f1d0531d406f81ed6bd3f29d255c4cbee1d38fd88925a5c1e",
+  "qemu_sha256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+  "installed_source_marker": "53814f1ebc2f8084736034aedd23ac6b16f8f6c1",
+  "launch": {
+    "clock_mode": "realtime",
+    "sd_timing": "synthetic",
+    "audio_backend": "wav",
+    "smp": 2,
+    "snapshot": true
+  },
+  "keyboard_test_commit": "d575da59e6b714a3e50b90d7009317a82cc150d2",
+  "keyboard_control": {
+    "qemu_sha256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "cases": [
+      {
+        "key": "down",
+        "expected_hex": "1b5b42",
+        "actual_hex": "1b5b42",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "s",
+        "expected_hex": "73",
+        "actual_hex": "73",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "up",
+        "expected_hex": "1b5b41",
+        "actual_hex": "1b5b41",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "w",
+        "expected_hex": "77",
+        "actual_hex": "77",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "right",
+        "expected_hex": "1b5b43",
+        "actual_hex": "1b5b43",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "d",
+        "expected_hex": "64",
+        "actual_hex": "64",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "left",
+        "expected_hex": "1b5b44",
+        "actual_hex": "1b5b44",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "a",
+        "expected_hex": "61",
+        "actual_hex": "61",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "ret",
+        "expected_hex": "0d",
+        "actual_hex": "0d",
+        "release_bytes": 0,
+        "passed": true
+      },
+      {
+        "key": "esc",
+        "expected_hex": "1b1b",
+        "actual_hex": "1b1b",
+        "release_bytes": 0,
+        "passed": true
+      }
+    ],
+    "inputs_unchanged": true,
+    "controller_errors": [],
+    "test_sha256": "f8c61da3088298c504eff9bd475d91242dfcc77f92942617252c1a0541f360d9",
+    "passed": true
+  },
+  "application_controls": {
+    "arrow-baseline2": {
+      "key": "down",
+      "gpl_reached": false,
+      "key_to_enter_host_seconds": 0.156,
+      "last_state": {
+        "tick": 3395,
+        "movie": 0,
+        "menu": 0,
+        "section": 0,
+        "level": -1
+      },
+      "allocation_failure_bytes": 1472,
+      "inputs_unchanged": true,
+      "raw_result_sha256": "9adb43987e0a31668aa8cbf975b57d39b43e73f4c0f7b154361e094ce593b741",
+      "raw_uart_sha256": "521f7092e285fc0ed59499d35ceb151cb2e0adadf3ce474074ba3b109a3122ea"
+    },
+    "ascii-baseline": {
+      "key": "s",
+      "gpl_reached": false,
+      "key_to_enter_host_seconds": 0.156,
+      "last_state": {
+        "tick": 3396,
+        "movie": 0,
+        "menu": 0,
+        "section": 0,
+        "level": -1
+      },
+      "allocation_failure_bytes": 1472,
+      "inputs_unchanged": true,
+      "raw_result_sha256": "d50d7edbb8dd24c7fa432e06af424490b3838c73a123cdbb41419d0f2697286d",
+      "raw_uart_sha256": "b2ff7f13e67df3002f5f90981c508c2a48d0dcd2cfdccf1d951655fcf6bbba4d"
+    },
+    "arrow-probe-late": {
+      "key": "down",
+      "gpl_reached": false,
+      "key_to_enter_host_seconds": 2.016,
+      "last_state": {
+        "tick": 3653,
+        "movie": 0,
+        "menu": 0,
+        "section": 0,
+        "level": -1
+      },
+      "allocation_failure_bytes": 1472,
+      "inputs_unchanged": true,
+      "raw_result_sha256": "fe197f5adfe5356bf3cf9c0a29bba4c2c67b09aace3dfa5e52c146398cd84cec",
+      "raw_uart_sha256": "09b0241b6c98e09837a130cf68b13b90b3d25eab7685a0aba40bc754762e747e"
+    },
+    "allocation-arrow2": {
+      "key": "down",
+      "gpl_reached": false,
+      "key_to_enter_host_seconds": 0.157,
+      "last_state": {
+        "tick": 3672,
+        "movie": 0,
+        "menu": 0,
+        "section": 0,
+        "level": -1
+      },
+      "allocation_failure_bytes": 1472,
+      "inputs_unchanged": true,
+      "raw_result_sha256": "f6bbfa7314fc6877b2439855ae21e6f7886dea53a6055d59e1e17200b81ae8d0",
+      "raw_uart_sha256": "38691b65c2e5164288eb617a6ccc7d0fa8cc3ee94575dfab51acf26e80de642b"
+    }
+  },
+  "guest_trace": {
+    "selected_item": 1,
+    "selected_item_name": "MENU_ORDER_ITEM",
+    "section_before": 0,
+    "allocation_failure_bytes": 1472,
+    "allocated_rows": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "failed_row": 10,
+    "char_struct_bytes": 92,
+    "string_struct_bytes": 96,
+    "grid_raw_bytes": 17468,
+    "grid_allocation_count": 24,
+    "preselection_reported_free_internal_bytes": 17532,
+    "preselection_reported_largest_internal_block": 16384,
+    "raw_gdb_sha256": "1dcf769bdd1b5d7c372b4964b205e303c4a861a4d167ebfedf11ea0ebef35080"
+  },
+  "scope": "Diagnosis only. Firmware fixes are proposed, not integrated or verified; no full functional pass or physical timing claim."
+}
