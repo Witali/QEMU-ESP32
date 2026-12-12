@@ -4,8 +4,18 @@ Source checkpoint, 12 December 2026. The original application component
 controller is wrapped without editing its helper, fatal predicates, launch,
 firmware, SDK or QEMU model. `SOURCE.json` binds the exact input hashes and the
 ignored local plan. The first failed music-off control remains retained.
-Target execution is initially pending; a later result receipt records its
-separately authorized outcome.
+The separately authorized [TARGET.json](TARGET.json) records one later run:
+all three original component/audio-evidence captures are valid, strict
+controller/QEMU exits are 0, all 28 inputs are unchanged and the normalized
+launch equals the original. The 74.515-second observation does not reproduce
+the SPI assertion. There is no post-fatal snapshot or ownership witness.
+The original failure and its unresolved cause remain open.
+
+The game and returned-menu reported work peaks are 51,581 and 35,465 us;
+their 28-ms/LCD deadline gates fail. The core 60-percent gate fails in all
+three windows. No normal realtime or continuous-output acceptance follows.
+The exact owned process IDs and their direct children are absent after terminal;
+the host window was released immediately. No second run follows this result.
 
 `tools/observe_spi_frame.py` wraps only the original helper's assertion and QMP
 constructor. A healthy run adds no QMP command. The first original fatal error
