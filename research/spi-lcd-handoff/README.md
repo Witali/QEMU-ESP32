@@ -1,7 +1,11 @@
 # Finite public LCD handoff fixture
 
-Status, 12 December 2026: source implemented and pure host contracts verified.
-**No SDK configure/compiler, firmware build, emulator or physical run yet.**
+Status, 12 December 2026: source implemented, 25 pure host contracts verified,
+and one explicitly handed-off SDK build passed 546/546 steps, exit 0. The single
+A/B/C app image is 194,400 B. **No QEMU case or physical run at this SDK checkpoint.**
+The source-only snapshot in `SOURCE.json` remains the pre-build record at
+`65c54b963a156c4125e06d1b4533085abd68af86`;
+[`SDK.json`](SDK.json) records the later SDK/config/ELF/package identities.
 The original 427b failure and later 40/40 non-reproduction remain unchanged at
 `23ded9c3cc724912834ac7efb34ea2c754f98918`. This fixture neither fixes nor
 exonerates the SDK, application or emulator. It is outside normal playback and
@@ -88,6 +92,15 @@ local SDK input. No future compiled fixture ABI/runtime is thereby qualified.
 $env:SPI_FIXTURE_IDF_ROOT='<pinned IDF6.1.1>'
 & '<IDF Python>' -B research/spi-lcd-handoff/test_contract.py -v
 ```
+
+The actual built ELF admits the strict fixture layout and no-execute host
+preflight. Its state is 72 B, rings 1,024 B each, SPI host/attr/lock 136/96/64 B,
+and TCB 100 B. The game's TCB is 112 B; offsets are resolved from this fixture's
+own ELF. Package creation verified one generated f440 source and the required
+assertion/watchdog settings. This is build/read-layout evidence, not execution
+or a game fix. Flash SHA256 is
+`a131abb5d77cc8de31b3d912af07003cc522b397baee8e505d98f4e67b3d7ea0`;
+ELF SHA256 is `184cf987e1147f640de1b3d9dc2470cadd46ba25ce5a3355b995f3bd0db3e74c`.
 
 ## Deferred build and target commands
 
