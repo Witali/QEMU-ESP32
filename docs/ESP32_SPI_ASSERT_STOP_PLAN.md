@@ -39,3 +39,5 @@ The separately authorized pure transaction is bounded externally to 35 seconds (
 ```
 
 It uses fake RSP/QMP/socket/process objects; real socket creation and process launch are forbidden inside the tests. Source freeze precedes that single transaction. Pure transport tests cannot establish actual GDB bootstrap, breakpoint behavior, race reproduction, captured firmware ownership or physical correctness. The future target command adds `--execute` to the preparation command **only after an explicit exclusive target handoff**.
+
+The single authorized transaction after source commit `8dc80b040a289c62c5a169393b643b31f7815ded` passed **18/18** contracts, exit zero, with no timeout; all 22 pinned files were rehashed unchanged. [Exact sanitized result](validation/spi-assert-stop-pure-contracts-20261212.json). Actual ELF adapter preflight, GDB bootstrap and target execution remain unrun and unreleased. No firmware acceptance follows from these pure tests.

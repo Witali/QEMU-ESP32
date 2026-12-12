@@ -1,0 +1,28 @@
+{
+  "kind": "one pure fake-RSP/QMP contract transaction",
+  "date": "2026-12-12",
+  "source_commit": "8dc80b040a289c62c5a169393b643b31f7815ded",
+  "plan_sha256": "d480b87dfa59a6f2c0fbf46d1a084e68de93d00a201c6c9b4375b7b45064ba69",
+  "transaction_count": 1,
+  "external_timeout_seconds": 35,
+  "host_seconds_ownership_only": 0.2635560999988229,
+  "exit_code": 0,
+  "timed_out": false,
+  "tests_passed": 18,
+  "tests_run": 18,
+  "stderr_sha256": "fff5698ee6e053715b1061bec358aa152ed5f66f2ce18fea20e909b6c462b763",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "unchanged_pinned_files": 22,
+  "real_sockets_permitted_in_tests": false,
+  "real_child_processes_permitted_in_tests": false,
+  "target_executed": false,
+  "actual_elf_preflight_executed": false,
+  "actual_target_grant": "unreleased",
+  "firmware_pass_claimed": false,
+  "limits": [
+    "Pure fake contracts do not establish actual GDB bootstrap or breakpoint semantics.",
+    "No unchanged-image reproduction or new ownership witness.",
+    "Original selective-LZ4 failure and previous SPI cases remain unchanged.",
+    "No second test transaction, compiler, emulator, SDK, board or publication follows."
+  ]
+}
