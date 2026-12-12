@@ -2,34 +2,36 @@
 
 Snapshot: 2026-12-12. Local refs and known remote-tracking refs retained. origin was last refreshed without pruning on 2026-12-10; the diagnostic published ancestor was verified directly then. No fetch or publication accompanies the December12 local follow-up; remote and upstream snapshots may be stale.
 
+Merge-readiness review, 2026-12-12: [source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md). Sixteen of 24 local topic tips are already ancestors of main. Input/SPI diagnostics are the first integration candidates; qualified DAC checkpoint `8a577b6ae5194db4a9f7690673181fc7dc49f51c` is separated from the pending RAW prototype. No branch merge, build, deletion, fetch or publication was performed.
+
 ## Local branches
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/c3-isa-profile` | Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
-| `codex/cleanup-small-tv-http-utf8` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
-| `codex/cyd-idf6-compat` | Retained local branch; integration status not asserted. Handle classic ESP32 flash dummy phases and input compensation |
-| `codex/cyd-pdm-dma-start` | Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
-| `codex/device-service-profiles` | Retained local branch; integration status not asserted. Document device profile format and migration for agents |
-| `codex/esp32c2-small-tv` | Retained local branch; integration status not asserted. Ignore local RISC-V build and temporary reference checkouts |
-| `codex/esp32c3-oled-audio` | Retained local branch; integration status not asserted. scripts: prefer installed ESP32-C3 QEMU runtime |
-| `codex/esp32c3-qio` | Retained local branch; integration status not asserted. esp32c3: fix SPI read modes and add selectable flash models |
-| `codex/flash-write-audit` | Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
-| `codex/fixed-work-clock` | Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
-| `codex/hostfwd-backlog` | Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
+| `codex/c3-isa-profile` | Merge-review status: depends on C3 IRQ fix; native rebuild and affected-model regression pending. Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
+| `codex/cleanup-small-tv-http-utf8` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Allow UTF-8 JSON in Small TV HTTP test client |
+| `codex/cyd-idf6-compat` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Handle classic ESP32 flash dummy phases and input compensation |
+| `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
+| `codex/device-service-profiles` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Document device profile format and migration for agents |
+| `codex/esp32c2-small-tv` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Ignore local RISC-V build and temporary reference checkouts |
+| `codex/esp32c3-oled-audio` | Already contained in main by ancestry; no new merge needed. Retained historical branch. scripts: prefer installed ESP32-C3 QEMU runtime |
+| `codex/esp32c3-qio` | Already contained in main by ancestry; no new merge needed. Retained historical branch. esp32c3: fix SPI read modes and add selectable flash models |
+| `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
+| `codex/fixed-work-clock` | Already contained in main by ancestry; no new merge needed. Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
+| `codex/hostfwd-backlog` | Already contained in main by ancestry; no new merge needed. Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
 | `codex/hybrid-menu-audio` | Active isolated model/audio investigation. Bounded-FIFO/EOF/held-DAC source `204c719d65cdc8892dcbd2143a9d217d89a6c104` is qualified by `8a577b6ae5194db4a9f7690673181fc7dc49f51c` (2026-12-06). Host controls `fb9dfef` / `03a41dd` bind NORMAL EQUALIZER/tenfold gain and RAW format support. Private SDL2.32.10 RAW prototype `3f743447cc54ded240a056f5d2feb95d12ea00c6` (2026-12-08) passes limited no-icount finite/short-drain and repeated stock-IDF controls with unchanged model objects; menu consumer qualification remains pending. QPC pacing correction and unexpected baseline16222 failure are preserved; sleep=on host output and strict Windows one-unit equality still fail. See `docs/ESP32_SDL_RAW_PROTOTYPE.md` in this branch. Earlier binaries/failures are retained. Full-game continuity, original GUI WDT and rasping remain open. No implementation merge, push, installed replacement or global sound-setting change. |
-| `codex/icount-tb-cflags` | Existing worktree. Do not inherit invalidation state in icount TB requests |
+| `codex/icount-tb-cflags` | Merge-review status: contains C3 IRQ and ISA changes; generic TCG fix needs a separate reproducer/regression. Existing worktree. Do not inherit invalidation state in icount TB requests |
 | `codex/input-diagnosis` | Diagnosis completed 2026-12-05; published checkpoint `5619b7192efad62141a150de6841061bdee19e82`. Guest GPL row 10 fails a 1,472-byte allocation and the caller ignores initialization failure; all 10 firmware-free UART controls pass. No emulator model change. Coordination paused at the human's request; the owning PowerManga chat continues the guest fix/full-suite qualification separately. Retained report: `git show 5619b7192efad62141a150de6841061bdee19e82:docs/ESP32_MENU_INPUT_DIAGNOSIS.md`. |
-| `codex/intro-audio-diagnosis` | Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
-| `codex/recover-wifi-link-pre-amend` | Retained local branch; integration status not asserted. Model graceful external Wi-Fi AP shutdown and recovery |
-| `codex/small-tv-ap-clients` | Retained local branch; integration status not asserted. Share the learned guest AP address across virtual clients |
-| `codex/small-tv-apsta` | Retained local branch; integration status not asserted. Keep APSTA Wi-Fi peers independent through the shared radio |
-| `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
-| `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
-| `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
+| `codex/intro-audio-diagnosis` | Already contained in main by ancestry; no new merge needed. Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
+| `codex/recover-wifi-link-pre-amend` | Merge-review status: superseded by main commit 962cda7a6f; same model/test files with corrected README path, so no merge is needed. Retained historical snapshot. Model graceful external Wi-Fi AP shutdown and recovery |
+| `codex/small-tv-ap-clients` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Share the learned guest AP address across virtual clients |
+| `codex/small-tv-apsta` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Keep APSTA Wi-Fi peers independent through the shared radio |
+| `codex/small-tv-service-profile` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Allow static Small TV setup screens in offline tests |
+| `codex/small-tv-utf8-validation` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Allow UTF-8 JSON in Small TV HTTP test client |
+| `codex/small-tv-wifi-link` | Already contained in main by ancestry; no new merge needed. Retained historical branch. Wait for synchronized guest state after Small TV reset |
 | `codex/spi-lcd-handoff-diagnosis` | Local December12 evidence `dd66f5481e417e9d46cb706332ea8b7a6ea5bdfd`: source `6c3719d52c847bed16a453527646fd8cb8afda0c` wraps the unchanged application music-off/returned-menu controller through its original QMP. One 74.515-second observation passes all three original capture/audio-evidence windows, strict exits 0, unchanged 28 inputs and equal normalized launch; no fatal snapshot or ownership witness. Game/returned-menu timing gates still fail and original cur_cs failures remain open. Earlier finite public LCD A/B/C evidence `d7d85eabf39a4cd77d8e7af34c76ebab87d2af9e` and 427 failure/non-reproduction `23ded9c3cc724912834ac7efb34ea2c754f98918` are retained. Published ancestor `8359cb19b05236ccc002eabd4af785993d73cb25` was verified on December10. No model/shared-SDK/application edit, installed/board action, adaptive repeat or new publication. |
-| `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
-| `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
+| `fix/c3-irq-browser` | Merge-review status: retained level-only IRQ proof; current native/shared-CPU regression required. Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
+| `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
 
 ## Remote-tracking refs

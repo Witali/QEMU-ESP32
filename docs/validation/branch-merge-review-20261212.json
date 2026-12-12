@@ -1,0 +1,358 @@
+{
+  "date": "2026-12-12",
+  "assessed_main": "5661372b78291344079eb3f04040019946883758",
+  "method": "Ancestry, git cherry patch equivalence, retained source/receipts, in-memory three-way text merge; no build or runtime tests",
+  "fetch_performed": false,
+  "last_origin_refresh": "2026-12-10",
+  "upstream_freshness": "not refreshed; historical known refs only",
+  "refs_count": 50,
+  "local_topic_branches": 24,
+  "local_topics_contained_in_main": 16,
+  "local_topics_divergent": 8,
+  "refs": [
+    {
+      "ref": "refs/heads/codex/c3-isa-profile",
+      "tip": "968b34cb577d9643125e0410ba86c9184e2c0756",
+      "main_only_commits": 44,
+      "ref_only_commits": 2,
+      "patch_unique": 2,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/codex/cleanup-small-tv-http-utf8",
+      "tip": "5520fbb7872642d6aca5d2a6b7bc6566baeadd79",
+      "main_only_commits": 90,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/cyd-idf6-compat",
+      "tip": "9e320d7ef058de33926a99145fec78de386fb85f",
+      "main_only_commits": 68,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/cyd-pdm-dma-start",
+      "tip": "82c3e11c1ce258adf0076ae92f1eb2404e480371",
+      "main_only_commits": 44,
+      "ref_only_commits": 1,
+      "patch_unique": 1,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 2
+    },
+    {
+      "ref": "refs/heads/codex/device-service-profiles",
+      "tip": "5e136b6eab95345fa6889463dc5b0e3125d792ef",
+      "main_only_commits": 84,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/esp32c2-small-tv",
+      "tip": "320055a3c0cac0871929452b8be96518d7068a6e",
+      "main_only_commits": 92,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/esp32c3-oled-audio",
+      "tip": "413834d79a1ac46570cdf4839f136e3b9a8e6ffd",
+      "main_only_commits": 105,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/esp32c3-qio",
+      "tip": "b918b5889d5ed409bd59cbfa06e4b393d2e669fe",
+      "main_only_commits": 95,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/fixed-work-clock",
+      "tip": "dcfa658f7fe0c20f8a11e3d9e1aa795968fa9ac0",
+      "main_only_commits": 23,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/flash-write-audit",
+      "tip": "0860e568d4ccc3f74a0e4a0e46f25b1fb7a0939b",
+      "main_only_commits": 71,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/hostfwd-backlog",
+      "tip": "c4d285f486bbd5d20797eaecd59e35d71d350e6c",
+      "main_only_commits": 60,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/hybrid-menu-audio",
+      "tip": "3f743447cc54ded240a056f5d2feb95d12ea00c6",
+      "main_only_commits": 18,
+      "ref_only_commits": 17,
+      "patch_unique": 17,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/codex/icount-tb-cflags",
+      "tip": "de4544f0bbba9a36c07ed9dff6a1dfeb736b2cfd",
+      "main_only_commits": 44,
+      "ref_only_commits": 3,
+      "patch_unique": 3,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/codex/input-diagnosis",
+      "tip": "5619b7192efad62141a150de6841061bdee19e82",
+      "main_only_commits": 27,
+      "ref_only_commits": 3,
+      "patch_unique": 3,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/codex/intro-audio-diagnosis",
+      "tip": "55850a4a3bd14246d5c46d0f88c8b59c9ad156df",
+      "main_only_commits": 33,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/recover-wifi-link-pre-amend",
+      "tip": "158b65e28a4173091a09c16b5df91ccb7a664ff3",
+      "main_only_commits": 81,
+      "ref_only_commits": 1,
+      "patch_unique": 1,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 12
+    },
+    {
+      "ref": "refs/heads/codex/sdspi-latency",
+      "tip": "2aa423bde45ca8b593615c9a65212bb36ce1797c",
+      "main_only_commits": 40,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/small-tv-ap-clients",
+      "tip": "21a8d6dd8ce9589e7ba46e3683d9774c4eb13d72",
+      "main_only_commits": 64,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/small-tv-apsta",
+      "tip": "aab05d5de6fc9c6b0a784221d6629581a887679b",
+      "main_only_commits": 72,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/small-tv-service-profile",
+      "tip": "1c7e4c0512c68efd6e6d11276bfe7a13c070b7bd",
+      "main_only_commits": 83,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/small-tv-utf8-validation",
+      "tip": "5520fbb7872642d6aca5d2a6b7bc6566baeadd79",
+      "main_only_commits": 90,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/small-tv-wifi-link",
+      "tip": "2a593f8d00c9be312ddc6e600dbb778f0e6459eb",
+      "main_only_commits": 73,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/heads/codex/spi-lcd-handoff-diagnosis",
+      "tip": "dd66f5481e417e9d46cb706332ea8b7a6ea5bdfd",
+      "main_only_commits": 9,
+      "ref_only_commits": 12,
+      "patch_unique": 12,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/fix/c3-irq-browser",
+      "tip": "5888c94c0c7b67a942faad28f24ab67dcc48810a",
+      "main_only_commits": 44,
+      "ref_only_commits": 1,
+      "patch_unique": 1,
+      "patch_equivalent": 0,
+      "text_merge_conflict_regions": 0
+    },
+    {
+      "ref": "refs/heads/main",
+      "tip": "5661372b78291344079eb3f04040019946883758",
+      "main_only_commits": 0,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/HEAD",
+      "tip": "e0f979639a935db004d49f0967a743608c925e94",
+      "main_only_commits": 18,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/cleanup-small-tv-http-utf8",
+      "tip": "5520fbb7872642d6aca5d2a6b7bc6566baeadd79",
+      "main_only_commits": 90,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/cyd-pdm-dma-start",
+      "tip": "82c3e11c1ce258adf0076ae92f1eb2404e480371",
+      "main_only_commits": 44,
+      "ref_only_commits": 1,
+      "patch_unique": 1,
+      "patch_equivalent": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/device-service-profiles",
+      "tip": "5e136b6eab95345fa6889463dc5b0e3125d792ef",
+      "main_only_commits": 84,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/esp32c2-small-tv",
+      "tip": "320055a3c0cac0871929452b8be96518d7068a6e",
+      "main_only_commits": 92,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/esp32c3-oled-audio",
+      "tip": "413834d79a1ac46570cdf4839f136e3b9a8e6ffd",
+      "main_only_commits": 105,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/esp32c3-qio",
+      "tip": "b918b5889d5ed409bd59cbfa06e4b393d2e669fe",
+      "main_only_commits": 95,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/flash-write-audit",
+      "tip": "0860e568d4ccc3f74a0e4a0e46f25b1fb7a0939b",
+      "main_only_commits": 71,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/hostfwd-backlog",
+      "tip": "c4d285f486bbd5d20797eaecd59e35d71d350e6c",
+      "main_only_commits": 60,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/input-diagnosis",
+      "tip": "5619b7192efad62141a150de6841061bdee19e82",
+      "main_only_commits": 27,
+      "ref_only_commits": 3,
+      "patch_unique": 3,
+      "patch_equivalent": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/small-tv-ap-clients",
+      "tip": "21a8d6dd8ce9589e7ba46e3683d9774c4eb13d72",
+      "main_only_commits": 64,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/small-tv-apsta",
+      "tip": "aab05d5de6fc9c6b0a784221d6629581a887679b",
+      "main_only_commits": 72,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/small-tv-wifi-link",
+      "tip": "2a593f8d00c9be312ddc6e600dbb778f0e6459eb",
+      "main_only_commits": 73,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/origin/codex/spi-lcd-handoff-diagnosis",
+      "tip": "8359cb19b05236ccc002eabd4af785993d73cb25",
+      "main_only_commits": 9,
+      "ref_only_commits": 5,
+      "patch_unique": 5,
+      "patch_equivalent": 0
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "tip": "e0f979639a935db004d49f0967a743608c925e94",
+      "main_only_commits": 18,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/HEAD",
+      "tip": "febae182e132e4055529be423a818225ebddaa3a",
+      "main_only_commits": 132,
+      "ref_only_commits": 5
+    },
+    {
+      "ref": "refs/remotes/upstream/bugfix/ci_github",
+      "tip": "3af38f0dbdf17e1fb0c05402a9afb8ede7a7a8bb",
+      "main_only_commits": 5246,
+      "ref_only_commits": 100,
+      "patch_unique": 92,
+      "patch_equivalent": 8
+    },
+    {
+      "ref": "refs/remotes/upstream/ci/update-actions-node24",
+      "tip": "00b2b7500e5ac2dccbc3b4611866c2ab3dd7c2cb",
+      "main_only_commits": 133,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/esp-develop",
+      "tip": "febae182e132e4055529be423a818225ebddaa3a",
+      "main_only_commits": 132,
+      "ref_only_commits": 5,
+      "patch_unique": 5,
+      "patch_equivalent": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/esp-develop-based-on-9.2.0",
+      "tip": "62567e39d255e42391962cfb3de5d0c097d1603c",
+      "main_only_commits": 318,
+      "ref_only_commits": 89,
+      "patch_unique": 1,
+      "patch_equivalent": 88
+    },
+    {
+      "ref": "refs/remotes/upstream/esp-develop-based-on-9.2.2",
+      "tip": "7591824ec477d9ae35d679bbc726d6f9f4ecffd2",
+      "main_only_commits": 165,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/fix/ci-windows-mkvenv-file-url",
+      "tip": "cdb2bd0304958e5653a4c64a22a03592590ba9e3",
+      "main_only_commits": 135,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/fix/windows-dll-bundling",
+      "tip": "24678138635c249845a4d019f9f281c7a46a25e0",
+      "main_only_commits": 142,
+      "ref_only_commits": 3,
+      "patch_unique": 0,
+      "patch_equivalent": 3
+    },
+    {
+      "ref": "refs/remotes/upstream/master",
+      "tip": "ae35f033b874c627d81d51070187fbf55f0bf1a7",
+      "main_only_commits": 318,
+      "ref_only_commits": 0
+    },
+    {
+      "ref": "refs/remotes/upstream/test/github_ci",
+      "tip": "9eeb1cb45f635cddaa071d443467a504d34f3574",
+      "main_only_commits": 144,
+      "ref_only_commits": 1,
+      "patch_unique": 1,
+      "patch_equivalent": 0
+    }
+  ],
+  "preferred_dac_checkpoint": "8a577b6ae5194db4a9f7690673181fc7dc49f51c",
+  "merges_performed": false,
+  "model_or_installed_changes": false,
+  "publication": false
+}
