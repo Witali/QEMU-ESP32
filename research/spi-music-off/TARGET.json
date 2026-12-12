@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-12",
+  "source_commit": "6c3719d52c847bed16a453527646fd8cb8afda0c",
+  "source_receipt_sha256": "959bbf04466b326310ae2676765f51a4ab4f769de57529aa9136244da97b7709",
+  "application_source": "5bd4434b34f5bad53a8314dbd99924c901154b24",
+  "application_controller_checkpoint": "a65693149d5fcc43bd398818cd5f7b6cdfb0009f",
+  "declared_runs": 1,
+  "actual_runs": 1,
+  "automatic_repeats": 0,
+  "case": "music-off/returned-menu",
+  "clock": "shift=3,align=off,sleep=on",
+  "scope": "Bounded first-fatal observation of original component sequence; not whole-game, realtime, acoustic, physical, continuous-DAC or 28ms acceptance",
+  "outer_deadline_seconds": 300,
+  "timed_out": false,
+  "host_seconds_descriptive_only": 74.515,
+  "supervisor_exit_code": 0,
+  "controller_exit_code": 0,
+  "original_qemu_exit_code": 0,
+  "original_passed": true,
+  "original_error": null,
+  "valid_capture_count": 3,
+  "input_count": 28,
+  "input_hashes_unchanged_before_after": true,
+  "same_original_launch_except_uart_path_and_qmp_address": true,
+  "component_gates": {
+    "work_within_28ms": false,
+    "lcd_35hz_deadlines_met": false,
+    "core_60percent_met": false
+  },
+  "windows": [
+    {
+      "label": "initial-menu",
+      "valid": true,
+      "end": {
+        "valid": 1,
+        "scene": 2,
+        "end_scene": 2,
+        "elapsed_us": 20000075,
+        "work_calls": 700,
+        "work_peak_us": 18565,
+        "work_late": 0,
+        "work_late_max_us": 0,
+        "skipped_deadlines": 0,
+        "task_nonidle_only": 1,
+        "idle_isr_excluded": 1,
+        "lcd_completion_observed": 1,
+        "stack": 2132
+      },
+      "outputs": [
+        {
+          "core": 0,
+          "completed": 700,
+          "late": 0,
+          "max_late_us": 0,
+          "max_gap_us": 30969,
+          "late_le1ms": 0,
+          "late_le5ms": 0,
+          "late_leperiod": 0,
+          "late_gtperiod": 0
+        },
+        {
+          "core": 1,
+          "completed": 0,
+          "late": 0,
+          "max_late_us": 0,
+          "max_gap_us": 0,
+          "late_le1ms": 0,
+          "late_le5ms": 0,
+          "late_leperiod": 0,
+          "late_gtperiod": 0
+        }
+      ],
+      "cores": [
+        {
+          "core": 0,
+          "bins": 699,
+          "total_us": 19971429,
+          "busy_us": 11776159,
+          "peak_us": 18807,
+          "peak_period_us": 28572,
+          "peak_end_us": 10655134,
+          "invalid": 0,
+          "peak_busy_percent": 65.82318353632927,
+          "mean_busy_percent": 58.96502949288206
+        },
+        {
+          "core": 1,
+          "bins": 699,
+          "total_us": 19971429,
+          "busy_us": 160482,
+          "peak_us": 704,
+          "peak_period_us": 28572,
+          "peak_end_us": 16855134,
+          "invalid": 0,
+          "peak_busy_percent": 2.46395072098558,
+          "mean_busy_percent": 0.8035579226704308
+        }
+      ],
+      "audio": {
+        "mode": "music-off",
+        "windows": 10,
+        "music_enabled": false,
+        "sound_enabled": true,
+        "music_samples_first": 63945,
+        "music_samples_last": 63945,
+        "mean_block_us": 21,
+        "maximum_block_us": 41,
+        "fx_peak": 0
+      },
+      "component_gates": {
+        "work_within_28ms": true,
+        "lcd_35hz_deadlines_met": true,
+        "core_60percent_met": false
+      }
+    },
+    {
+      "label": "game",
+      "valid": true,
+      "end": {
+        "valid": 1,
+        "scene": 4,
+        "end_scene": 4,
+        "elapsed_us": 20010260,
+        "work_calls": 652,
+        "work_peak_us": 51581,
+        "work_late": 171,
+        "work_late_max_us": 50797,
+        "skipped_deadlines": 44,
+        "task_nonidle_only": 1,
+        "idle_isr_excluded": 1,
+        "lcd_completion_observed": 1,
+        "stack": 2132
+      },
+      "outputs": [
+        {
+          "core": 0,
+          "completed": 0,
+          "late": 0,
+          "max_late_us": 0,
+          "max_gap_us": 0,
+          "late_le1ms": 0,
+          "late_le5ms": 0,
+          "late_leperiod": 0,
+          "late_gtperiod": 0
+        },
+        {
+          "core": 1,
+          "completed": 652,
+          "late": 177,
+          "max_late_us": 62443,
+          "max_gap_us": 52388,
+          "late_le1ms": 0,
+          "late_le5ms": 2,
+          "late_leperiod": 77,
+          "late_gtperiod": 98
+        }
+      ],
+      "cores": [
+        {
+          "core": 0,
+          "bins": 699,
+          "total_us": 19971429,
+          "busy_us": 11486094,
+          "peak_us": 28198,
+          "peak_period_us": 28571,
+          "peak_end_us": 41444401,
+          "invalid": 0,
+          "peak_busy_percent": 98.69448041720626,
+          "mean_busy_percent": 57.51262966711095
+        },
+        {
+          "core": 1,
+          "bins": 699,
+          "total_us": 19971429,
+          "busy_us": 5475466,
+          "peak_us": 15322,
+          "peak_period_us": 28571,
+          "peak_end_us": 37644401,
+          "invalid": 0,
+          "peak_busy_percent": 53.62780441706626,
+          "mean_busy_percent": 27.416495835125268
+        }
+      ],
+      "audio": {
+        "mode": "music-off",
+        "windows": 8,
+        "music_enabled": false,
+        "sound_enabled": true,
+        "music_samples_first": 0,
+        "music_samples_last": 0,
+        "mean_block_us": 299,
+        "maximum_block_us": 829,
+        "fx_peak": 5
+      },
+      "component_gates": {
+        "work_within_28ms": false,
+        "lcd_35hz_deadlines_met": false,
+        "core_60percent_met": false
+      }
+    },
+    {
+      "label": "returned-menu",
+      "valid": true,
+      "end": {
+        "valid": 1,
+        "scene": 2,
+        "end_scene": 2,
+        "elapsed_us": 20007814,
+        "work_calls": 613,
+        "work_peak_us": 35465,
+        "work_late": 613,
+        "work_late_max_us": 35130,
+        "skipped_deadlines": 88,
+        "task_nonidle_only": 1,
+        "idle_isr_excluded": 1,
+        "lcd_completion_observed": 1,
+        "stack": 2132
+      },
+      "outputs": [
+        {
+          "core": 0,
+          "completed": 613,
+          "late": 613,
+          "max_late_us": 35112,
+          "max_gap_us": 37305,
+          "late_le1ms": 0,
+          "late_le5ms": 23,
+          "late_leperiod": 503,
+          "late_gtperiod": 87
+        },
+        {
+          "core": 1,
+          "completed": 0,
+          "late": 0,
+          "max_late_us": 0,
+          "max_gap_us": 0,
+          "late_le1ms": 0,
+          "late_le5ms": 0,
+          "late_leperiod": 0,
+          "late_gtperiod": 0
+        }
+      ],
+      "cores": [
+        {
+          "core": 0,
+          "bins": 700,
+          "total_us": 20000000,
+          "busy_us": 19124987,
+          "peak_us": 28571,
+          "peak_period_us": 28571,
+          "peak_end_us": 66719845,
+          "invalid": 0,
+          "peak_busy_percent": 100.0,
+          "mean_busy_percent": 95.624935
+        },
+        {
+          "core": 1,
+          "bins": 700,
+          "total_us": 20000000,
+          "busy_us": 138555,
+          "peak_us": 673,
+          "peak_period_us": 28571,
+          "peak_end_us": 55462702,
+          "invalid": 0,
+          "peak_busy_percent": 2.3555353330299953,
+          "mean_busy_percent": 0.692775
+        }
+      ],
+      "audio": {
+        "mode": "music-off",
+        "windows": 9,
+        "music_enabled": false,
+        "sound_enabled": true,
+        "music_samples_first": 0,
+        "music_samples_last": 0,
+        "mean_block_us": 24,
+        "maximum_block_us": 198,
+        "fx_peak": 1
+      },
+      "component_gates": {
+        "work_within_28ms": false,
+        "lcd_35hz_deadlines_met": false,
+        "core_60percent_met": false
+      }
+    }
+  ],
+  "observer": {
+    "fatal_seen": false,
+    "capture_completed": false,
+    "original_predicates_changed": false,
+    "same_original_qmp_handle": true,
+    "uart_source_basename": "uart-private.log",
+    "original_controller_return": 0
+  },
+  "post_fatal_snapshot_exists": false,
+  "fault_ownership_witness": false,
+  "normal_final_state_claimed_as_fault_state": false,
+  "original_failure_retained": true,
+  "original_failure_receipt_sha256": "055dbc2ec19061f0a9bde097066b85666689315529e8403492263464ced1baa7",
+  "owned_processes_stopped": true,
+  "owned_pid_and_direct_child_inventory_count": 0,
+  "cleanup_verification": "Exact supervisor/controller/QEMU IDs and their direct children checked through Win32_Process after terminal; no live match.",
+  "artifact_sha256": {
+    "local_plan": "67dd9d49742fa00714d410cf4c5be3a4ca1ad112cee372a1a8b0c31c372d97da",
+    "supervisor_terminal": "e07e30fdada00ef488becb05360551b8b22bd87a979dad6c81ff6e3ffa96a994",
+    "owned_supervisor": "a9698cb1d4e0f380379e9d5709810aa8410e79edc9494669203ea4c29c6216d1",
+    "owned_controller": "13fc7c7a37e1303c5e539ba4209cdf6a9eea7dd3860809033bd672036b667e45",
+    "elf_layout": "79cee9ada16338d3ee57cce8b3802b7099db9a32ef50aed831b3fe882640185e",
+    "observer_metadata": "0343b95d7ef3bd5ea29c6f078384f374ce21184dd9f246ea38a72402c80a77be",
+    "original_REPORT.json": "39385cc81adf5f8b149a57e4fa9df155123aac3526122131856fd334f363b201",
+    "original_LAUNCH.json": "845a3c1ce0023a13a2995a072282c51f99c82d7b540e950f1caeb3eb0150be2e",
+    "original_owned_qemu.json": "12a540afd14177a14642bdedbbb9b12ff3a334fdcc4d3af7c65efa400c8d26d7",
+    "private_UART": "595d331956a3ad74944c8759486cec23f11352637a437efdf2daa3a2180cdcfb",
+    "private_qemu_log": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096"
+  },
+  "interpretation": "The finite sequence did not reproduce the SPI assertion. Its cause remains open; no pre-fatal ownership/interleaving was observed. Timing gates remain failed.",
+  "model_sdk_guest_or_installed_binary_changes": false,
+  "new_target_requested_after_terminal": false,
+  "raw_private_artifacts_committed": false,
+  "publication": false
+}

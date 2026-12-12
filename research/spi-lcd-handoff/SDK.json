@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-12",
+  "source_commit": "65c54b963a156c4125e06d1b4533085abd68af86",
+  "scope": "One explicitly handed-off untimed SDK build/package; no QEMU case or hardware acceptance",
+  "terminal": {
+    "scope": "SDK build only; no target admission",
+    "source": "65c54b963a156c4125e06d1b4533085abd68af86",
+    "host_seconds": 68.6257037,
+    "exit_code": 0
+  },
+  "app_bytes": 194400,
+  "package": {
+    "profile": "lcd-fixture",
+    "flash_sha256": "a131abb5d77cc8de31b3d912af07003cc522b397baee8e505d98f4e67b3d7ea0",
+    "elf_sha256": "184cf987e1147f640de1b3d9dc2470cadd46ba25ce5a3355b995f3bd0db3e74c",
+    "overlay_sha256": "f440987daedea86d0bd59fc5faa0ab6a056fddec13f5f8f9dfc728dabe0c431a",
+    "transport_sha256": "14ff97917fc0a93a4021b52cb907ab712f36283287ead39baf53fbeb153f5eb3",
+    "sdkconfig_sha256": "f4e6233ed5dfcb3980ef3a0655ab256bd1b9d4492e8f737aa534ac0ec20eef94",
+    "source_receipt": {
+      "sdk_source_sha256": {
+        "components/esp_hw_support/spi_bus_lock.c": "fc0d43dc419c3b1e57ddc431569a732d13f0012b4ea4030701b9f13a392d31e8",
+        "components/esp_driver_spi/src/gpspi/spi_master.c": "a1c65d5f9ac3338a146ff5c3cb191b2eab0986bc885acefe36a29e3dd62f9c59",
+        "components/esp_lcd/spi/esp_lcd_panel_io_spi.c": "230e05edb44c095fa1a10dbf8fc67444ac390a48ae3c1950efcb40a8438606db"
+      },
+      "overlay_sha256": "f440987daedea86d0bd59fc5faa0ab6a056fddec13f5f8f9dfc728dabe0c431a",
+      "upstream_commit": "a16c00376b85ffcf48b1ba53e96d83dd47f76fd5",
+      "shared_sdk_edited": false,
+      "draw_count": 4000,
+      "cases": {
+        "A": {
+          "owner_core": 0,
+          "isr_core": 0
+        },
+        "B": {
+          "owner_core": 1,
+          "isr_core": 0
+        },
+        "C": {
+          "owner_core": 1,
+          "isr_core": 1
+        }
+      },
+      "source_sha256": {
+        "transport.json": "14ff97917fc0a93a4021b52cb907ab712f36283287ead39baf53fbeb153f5eb3",
+        "contract.py": "091a3271950d1ff76737391db635852073e7de03385bda834a42f39fc183ffd9",
+        "prepare.py": "03195bf777f492efe730b55a76bc4847fa4087e5133bcdf6325cda09556edc42",
+        "firmware/CMakeLists.txt": "3c430b72a7ba3671fc39c340139927b6ca9dbcb2251dbd6b8918179693df4b66",
+        "firmware/main/CMakeLists.txt": "237b0406ba4908a3cc5919cfcf33c15680a0604de74fa16ac15a21f31588d40f",
+        "firmware/main/probe.c": "9cbd7ac1b5cbb1ca63bb139d5aa7f018379b5bb1bd84384de69880a4468c88b3",
+        "firmware/sdkconfig.defaults": "0101f0c56ca94e104afa29c4c4226f2e110beb2107ec5b120187a80a269c8953"
+      }
+    },
+    "scope": "Unqualified fixture build/package; no runtime or physical acceptance"
+  },
+  "compiled_spi_lock_sources": 1,
+  "selected_config": {
+    "CONFIG_COMPILER_OPTIMIZATION_PERF": "y",
+    "CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_ENABLE": "y",
+    "CONFIG_COMPILER_OPTIMIZATION_ASSERTION_LEVEL": "2",
+    "CONFIG_SPI_MASTER_ISR_IN_IRAM": "y",
+    "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240": "y",
+    "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ": "240",
+    "CONFIG_ESP_MAIN_TASK_AFFINITY_CPU0": "y",
+    "CONFIG_ESP_MAIN_TASK_AFFINITY": "0x0",
+    "CONFIG_ESP_INT_WDT": "y",
+    "CONFIG_ESP_INT_WDT_TIMEOUT_MS": "300",
+    "CONFIG_ESP_INT_WDT_CHECK_CPU1": "y",
+    "CONFIG_ESP_TASK_WDT_EN": "y",
+    "CONFIG_ESP_TASK_WDT_INIT": "y",
+    "CONFIG_ESP_TASK_WDT_TIMEOUT_S": "10",
+    "CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0": "y",
+    "CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1": "y",
+    "CONFIG_FREERTOS_HZ": "1000",
+    "CONFIG_ESP_TASK_WDT": "y"
+  },
+  "layout": {
+    "profile": "lcd-fixture",
+    "type_bytes": {
+      "spi_bus_lock_t": 64,
+      "tskTaskControlBlock": 100,
+      "spi_probe_state_t": 72,
+      "spi_bus_attr_t": 96,
+      "spi_host_t": 136
+    },
+    "symbol_bytes": {
+      "bus_driver_ctx": 12,
+      "spi_probe_isr_events": 1024,
+      "spi_probe_state": 72,
+      "spi_probe_task_events": 1024,
+      "pxCurrentTCBs": 8
+    },
+    "game_only_TCB_fields": [
+      "ulRunTimeCounter",
+      "uxTCBNumber",
+      "uxTaskNumber"
+    ],
+    "exact_offsets_from_fixture_elf": true
+  },
+  "preflight_without_execute_passed": true,
+  "cases_executed": [],
+  "owned_build_processes_remaining": 0,
+  "shared_sdk_or_model_or_application_files_edited": false,
+  "artifact_sha256": {
+    "build.log": "6354c82090c357c78503de7dca9aed07cb7e86fa04cb5f982a305d725f66dc4a",
+    "compile_commands.json": "0f0177bcddb24ded7296768f89dd63c6fa8a9fd9da15d8348e011d62e27a80a0",
+    "sdkconfig": "f4e6233ed5dfcb3980ef3a0655ab256bd1b9d4492e8f737aa534ac0ec20eef94",
+    "SDK_TERMINAL.json": "6b7e85ede2bbba51bc098b6a3a75b4e5083a864a5b098a859a6651628cc4fb30",
+    "probe-generated/source-receipt.json": "bdb3b4c2d320054866d89f741bcace5e3449ec602b9578ecc19c236285fa85ef",
+    "fixture-layout.json": "5d04402d61aa123084e5fc8444d39be0a40597b0a6d44b10dd1ad88a9b5f5225"
+  },
+  "limits": "No compiled-case execution, physical timing, application fix, or normal-playback admission. No repeat or publication."
+}

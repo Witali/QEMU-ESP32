@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-12",
+  "runtime_source": "427b6fed08fed59d15cf565f9f50ec7aefc1604a",
+  "original_failure_application_receipt_commit": "2cc2c44ea3e4b29c40c42bea6da8e1edd4db9e5f",
+  "host_controller_source_commit": "b1911f5aec467ac34ae26024b42955e29569bdae",
+  "source_only_preparation_followed_by_one_explicitly_handed_off_control": true,
+  "scope": "Original full functional fixed3/compat/nativeSD40/display-none/audio-none; not physical/realtime/acoustic/28ms acceptance",
+  "original_failure": {
+    "host_seconds": 49.25,
+    "controller_exit_code": 1,
+    "last_state_tick": 2089,
+    "last_state_paused": true,
+    "last_field_checkpoint": {
+      "submitted": 248,
+      "completed": 247,
+      "active": 1,
+      "errors": 0
+    },
+    "checkpoint_is_atomic_fault_state": false,
+    "assertion": "spi_intr spi_master.c:1023 host->cur_cs == DEV_NUM_MAX",
+    "snapshot_available": false,
+    "artifact_sha256": {
+      "SDK.json": "ad05225cdccd77e806b98cf35535c569bbc4ba3ac5aed2a7cd5151173f3400b4",
+      "compile_commands.json": "58011fe00c50efcde9e3ced184a8d77169d1a164bc79d33007c73ea6dff3a930",
+      "package/manifest.json": "1b488276805420272ce844f89e40815bbf095710f08dc643f78d3d4f98a79327",
+      "powermanga_cyd2usb.elf": "704defb2413c77a5d5c5d8941117facf4ce50e0ce8f3b7f221e06e68bc60aa86",
+      "package/flash.bin": "c66a3e9c91b90fd4712723b30b7909bc5e22e71a6f9072b70a6f42a65242510b",
+      "full-functional-01.launch.json": "6a23feb33590122d18b34b4fca2a58658ff8656b2a930f40314078bbaaefc2db",
+      "full-functional-01/uart.log": "1ffd0cfb91db252439f10a65c3afcc17535a1d7aeaf97d8d8318769ff11f92d6"
+    }
+  },
+  "input_sha256": {
+    "observer": "8b4319a3dba4ee66ec6a60d0f7e577dfbde28293d194dd145b0bebd3599d4771",
+    "supervisor": "673a0e8358658129a28239f4d1a9acfcaf63f86114bde8866ecb1e85779c1e82",
+    "runner": "2173441891f9768ffd2f50e7ebb5e4968857ad54a988e4aab091beb32d5c54e4",
+    "predicates": "98505b7b3fbbbfd086a99da0f4319382b5bdf497c402aff4772c76d84defdc61",
+    "shutdown": "400f551db5d9d163b73536ee29b82604541e764c8df0fb646faaf452b58f5601",
+    "qemu": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "sd": "53a067f10f2945d322c27f571037c2a66a16a309f238556f069af5f489147c2a",
+    "source_launch": "6a23feb33590122d18b34b4fca2a58658ff8656b2a930f40314078bbaaefc2db",
+    "sdk_source": "a1c65d5f9ac3338a146ff5c3cb191b2eab0986bc885acefe36a29e3dd62f9c59",
+    "lcd_source": "230e05edb44c095fa1a10dbf8fc67444ac390a48ae3c1950efcb40a8438606db",
+    "elf": "704defb2413c77a5d5c5d8941117facf4ce50e0ce8f3b7f221e06e68bc60aa86",
+    "flash": "c66a3e9c91b90fd4712723b30b7909bc5e22e71a6f9072b70a6f42a65242510b",
+    "manifest": "1b488276805420272ce844f89e40815bbf095710f08dc643f78d3d4f98a79327",
+    "overlay": "f440987daedea86d0bd59fc5faa0ab6a056fddec13f5f8f9dfc728dabe0c431a",
+    "compile_commands": "58011fe00c50efcde9e3ced184a8d77169d1a164bc79d33007c73ea6dff3a930",
+    "sdk_receipt": "ad05225cdccd77e806b98cf35535c569bbc4ba3ac5aed2a7cd5151173f3400b4"
+  },
+  "compiled_overlay_source_count": 1,
+  "upstream_null_reread_fix_present": true,
+  "routine_body_comparison": {
+    "selected_bodies_equal": true,
+    "whole_image_identity_claimed": false,
+    "bodies": {
+      "spi_intr": {
+        "bytes": 343,
+        "sha256": "406e3ea23ff8887ff34d037726fc62e9ebc48851c01531d0a890cd91215edb45"
+      },
+      "spi_bus_lock_bg_exit": {
+        "bytes": 208,
+        "sha256": "95a6f2c6b74c81b14e0e5b629d731aac273d1d2b835a47f2a5b499cc53d15d09"
+      },
+      "spi_device_polling_start": {
+        "bytes": 283,
+        "sha256": "c79729a01b1a439c5e607ca507ac7b58bc475515a5ab4eca80e01746cffd3693"
+      },
+      "spi_device_polling_end": {
+        "bytes": 266,
+        "sha256": "9cbd9db02e15c9bfc4d0864a06a0d86be89a704b2b337f85b92bee94bb42445b"
+      }
+    }
+  },
+  "observer_preparation": {
+    "static_layout_required_fields_admitted": true,
+    "type_bytes": {
+      "spi_bus_lock_t": 64,
+      "tskTaskControlBlock": 112,
+      "pm_lcd_transfer_t": 40,
+      "field_state": 120,
+      "spi_bus_attr_t": 96,
+      "spi_host_t": 136
+    },
+    "task_name_bytes": 16,
+    "pure_uart_phase_cases_passed": 5,
+    "known_reset_or_new_boot_validity": "invalid",
+    "no_reset_marker_validity": "unproven",
+    "preceding_interleaving_observed": false
+  },
+  "case_result": {
+    "plan_sha256": "943859de13f6654a46c98f53b36928c47ab17536bf4ee8b39786ebd321f8b7ba",
+    "pinned_file_count": 16,
+    "outer_deadline_seconds": 1400,
+    "timed_out": false,
+    "controller_exit_code": 0,
+    "host_seconds_descriptive_only": 269.093,
+    "inputs_unchanged": true,
+    "original_passed": true,
+    "checks": {
+      "continuous_dac_started": true,
+      "display_dimensions": true,
+      "original_movie_started": true,
+      "complete_original_intro": true,
+      "difficulty_selection": true,
+      "volume_controls": true,
+      "music_toggle": true,
+      "original_menu_pixels": true,
+      "original_gpl_section": true,
+      "original_credits_section": true,
+      "original_ship_moves_right": true,
+      "original_ship_moves_left": true,
+      "original_game_started": true,
+      "original_pause_freezes_game": true,
+      "field_paused_gpl_credits_recovery": true,
+      "menu_opens_while_fire_toggled": true,
+      "repeated_gpl_credits_heap_restoration": true,
+      "all_42_target_level_phases": true,
+      "lp4v_all_28_effects_and_exact_16_voice_overlap": true,
+      "portable_eight_button_model": true,
+      "all_14_target_guardians": true,
+      "final_movie_with_game_resident": true,
+      "original_high_score_input": true,
+      "original_complete_progression_chain": true,
+      "original_audio_scheduler_active": true,
+      "post_audit_ui_settled": true,
+      "quit_command_stops_engine": true,
+      "field_pure_iram_admitted": true,
+      "field_no_allocation_or_transfer_failures": true,
+      "field_all_submitted_frames_drained": true,
+      "no_firmware_panic": true,
+      "no_incomplete_dac_writes": true,
+      "sd_pack_opened": true,
+      "compressed_sd_pack_active": true,
+      "xm_all_tracks_admitted": true,
+      "xm_all_tracks_actually_rendered": true,
+      "xm_complete_audio_ram_under_32k": true,
+      "xm_no_decoder_failure": true,
+      "source_flash_unchanged": true,
+      "source_sd_image_unchanged": true
+    },
+    "shutdown": {
+      "exit_code": 0,
+      "qmp_closed_during_quit": false
+    },
+    "observer": {
+      "fatal_seen": false,
+      "capture_completed": false,
+      "full_predicates_changed": false
+    },
+    "post_fatal_snapshot_exists": false,
+    "owned_controller_and_qemu_stopped": true,
+    "phases": 42,
+    "guardians": 14,
+    "progression_updates": 17152,
+    "synthetic_progression_ticks": 17029,
+    "ending_frames": 140,
+    "artifact_sha256": {
+      "terminal.json": "aa0bb6747a44a37e5c27d6438408e99a4e28a90a2167d06795e81caac045b45b",
+      "state/report.json": "a9fd6ff91be29a37e4c60df032b4a489fb023f279cb08df6914b58d5c976ec7a",
+      "state/run.json": "41bbbe90e39a015247611091ac80dd56fb4c8eb63ea9a7181e9b69be06fd687b",
+      "state/uart.log": "479586bddf7ea6e5f16314f46de42d9df8e9b0880181227cdb33c9745277e1b0",
+      "state/qemu.log": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+      "state/fatal-observer.json": "40ec7f5e59ffedfa01c770d0c069bcc7bbc349ccb35b8377b98c2806f7ac6bc5"
+    }
+  },
+  "control650_plan": {
+    "prepared_only": true,
+    "executed": false,
+    "runtime_source": "650679a3ffb759011b706814ec121c9677d5c4ed",
+    "plan_sha256": "38543308e9dd884bc2a0c7c975e69c42d2fadb46d68303dd6491e70b949bd587"
+  },
+  "causation_or_exoneration_claimed": false,
+  "model_or_sdk_or_firmware_edited": false,
+  "board_or_installed_binary_action": false,
+  "new_publication_performed": false
+}

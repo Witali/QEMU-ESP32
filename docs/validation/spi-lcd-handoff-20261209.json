@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "application_source": "adc979fde34f3f60813860227544d383e416781f",
+  "input_sha256": {
+    "unified_elf": "4972b1b625a7a4beb9d8fb4dfd868019c169f654b435de4e604a7e06c697623f",
+    "legacy_elf": "5f0c146d4b362698ccb1f771510fa3653186be16b889c85042a044fbc04d6f30",
+    "lcd_source": "a9df2e8eea41cd99ae67de61aa143d962e2ce68e4269c9bb123704a8d3b5d8ef",
+    "field_source": "0d7c3ec4778a498178e924b9b0d65206924f52615d8509e6c9e3ba42538a1110",
+    "video_output_source": "965ed6af9b08f81d12d2d800f6fdf25ae4bec2f91e685603a029d5468409f046",
+    "main_source": "00d1da7a34806b5a6040d429bdd18283e59c39051ff1a3d1cbcc3b90d71c6b95"
+  },
+  "diagnostic_process_created": false,
+  "target_observation_performed": false,
+  "debugger_scaffold_ast_and_help_only": true,
+  "launch_failure": "Automatic permission review deadline expired before CreateProcess; no unsafe determination.",
+  "qemu_or_sdk_changed": false,
+  "separate_cur_cs_assertion_open": true,
+  "normal_playback_goal_closed": false,
+  "source_findings_report": "ESP32_SPI_LCD_HANDOFF_DIAGNOSIS.md"
+}

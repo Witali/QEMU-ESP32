@@ -1,0 +1,118 @@
+{
+  "schema": "spi-cur-cs-palette-source-review-v1",
+  "date": "2026-12-10",
+  "baseline_source": "ca46250f550dc95651997ebe8bbeb6b17a43d4bd",
+  "candidate_source": "06201a2dbabce90b4d88503af18c995b401f9195",
+  "sdk_receipt_sha256": "23424938cabadbbe482b3dc4592c3d2b7e5f5aab5f11f0608484f3971ad60030",
+  "candidate_run_manifest_sha256": "2294f452bc943a6548ffba080d7ca14bb4f8a4fff5303b1ff73f82bae5dc885f",
+  "generated_sdk_source": {
+    "upstream_commit": "a16c00376b85ffcf48b1ba53e96d83dd47f76fd5",
+    "original_sha256": "fc0d43dc419c3b1e57ddc431569a732d13f0012b4ea4030701b9f13a392d31e8",
+    "generated_sha256": "f440987daedea86d0bd59fc5faa0ab6a056fddec13f5f8f9dfc728dabe0c431a",
+    "generated_file": "pm-idf-patches/spi_bus_lock.c",
+    "scope": "opt-in original-target source replacement; shared SDK unchanged"
+  },
+  "elf_comparison": {
+    "baseline": {
+      "elf_sha256": "e36061ef3571bd276d627c7f5acb63a2bbc314f67a7d68436c3823754cca3a9b",
+      "iram_bytes": 55795,
+      "iram_sha256": "b0e365e57921f642328509391becc198c204702aa0caaaac2add9f57b37181e1",
+      "symbols": {
+        "active_transfer": {
+          "address": 1073492384,
+          "bytes": 4
+        },
+        "spi_intr": {
+          "address": 1074282648,
+          "bytes": 343
+        },
+        "bus_driver_ctx": {
+          "address": 1073498752,
+          "bytes": 12
+        },
+        "field": {
+          "address": 1073429132,
+          "bytes": 112
+        },
+        "worker_stack": {
+          "address": 1073493680,
+          "bytes": 4992
+        },
+        "spi_device_polling_start": {
+          "address": 1074283340,
+          "bytes": 283
+        },
+        "spi_device_polling_end": {
+          "address": 1074283624,
+          "bytes": 266
+        },
+        "spi_bus_lock_bg_exit": {
+          "address": 1074277968,
+          "bytes": 208
+        }
+      },
+      "routine_body_sha256": {
+        "spi_intr": "e1327adb9541d78fbacbb0c5db3e884d5197b4ac061a4b76327e36e37afb7eb0",
+        "spi_device_polling_start": "5ea7d4c313068981ac68ed98d8c22b34fe54f5b0a9fb19f1e9a20098cfedd264",
+        "spi_device_polling_end": "054bc532e51b554f1b87a6a38a0671d575d1c7b82405beceab0929e66166ed16",
+        "spi_bus_lock_bg_exit": "d48ddba0489a9486c93a6769227fb09cec5ae191026948b610e57a2139d85991"
+      }
+    },
+    "candidate": {
+      "elf_sha256": "a824bdfcc7a93af668ecd56008f1d7cc039fb53eaf2dce76dbb1503ebbd939f7",
+      "iram_bytes": 55795,
+      "iram_sha256": "d3c1b3f03b52dd31ba2aacdc4a2ffe4aaf85970bb5fa9f35f05fa7d4ddaa61df",
+      "symbols": {
+        "active_transfer": {
+          "address": 1073491108,
+          "bytes": 4
+        },
+        "spi_intr": {
+          "address": 1074282648,
+          "bytes": 343
+        },
+        "bus_driver_ctx": {
+          "address": 1073497472,
+          "bytes": 12
+        },
+        "field": {
+          "address": 1073429132,
+          "bytes": 112
+        },
+        "worker_stack": {
+          "address": 1073492400,
+          "bytes": 4992
+        },
+        "spi_device_polling_start": {
+          "address": 1074283340,
+          "bytes": 283
+        },
+        "spi_device_polling_end": {
+          "address": 1074283624,
+          "bytes": 266
+        },
+        "spi_bus_lock_bg_exit": {
+          "address": 1074277968,
+          "bytes": 208
+        }
+      },
+      "routine_body_sha256": {
+        "spi_intr": "e1327adb9541d78fbacbb0c5db3e884d5197b4ac061a4b76327e36e37afb7eb0",
+        "spi_device_polling_start": "5ea7d4c313068981ac68ed98d8c22b34fe54f5b0a9fb19f1e9a20098cfedd264",
+        "spi_device_polling_end": "054bc532e51b554f1b87a6a38a0671d575d1c7b82405beceab0929e66166ed16",
+        "spi_bus_lock_bg_exit": "d48ddba0489a9486c93a6769227fb09cec5ae191026948b610e57a2139d85991"
+      }
+    }
+  },
+  "selected_routine_bodies_equal": true,
+  "whole_iram_equal": false,
+  "assertion": "spi_intr spi_master.c:1023 host->cur_cs == DEV_NUM_MAX",
+  "target_executed_by_this_review": false,
+  "compiler_executed": false,
+  "qemu_or_firmware_changed": false,
+  "breakpoints_or_instruction_patches": false,
+  "causation_established": false,
+  "unchanged_image_candidate_control_proposed_not_run": true,
+  "native_symbolizer_startup_failed": true,
+  "elf_symbols_resolved_with_python": true
+}

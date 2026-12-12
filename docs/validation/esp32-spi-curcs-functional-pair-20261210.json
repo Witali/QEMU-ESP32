@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-10",
+  "controller_commit": "fa1394f29f41edc06d68f4589f48503b5060bc64",
+  "scope": "Original full functional suite; fixed icount3/compat/nativeSD40/audio-none/display-none; no physical or realtime performance acceptance",
+  "model_changed": false,
+  "sdk_or_images_changed": false,
+  "inputs_unchanged": true,
+  "equivalent_launch_settings": true,
+  "input_sha256": {
+    "candidate-flash": "99800af978bd91bce6099f783f8ac461176899d5d2248d18667ae69b30ee6e43",
+    "candidate-elf": "a824bdfcc7a93af668ecd56008f1d7cc039fb53eaf2dce76dbb1503ebbd939f7",
+    "candidate-manifest": "f4f96d20e324e0b68ba3e0e7127c96ccc39a97964f03767c359894b61d8d7752",
+    "baseline-flash": "a050ebe193edf3847d0af3ddeb395c5aeca9e80e88d691fa4f045e949a4a8684",
+    "baseline-elf": "e36061ef3571bd276d627c7f5acb63a2bbc314f67a7d68436c3823754cca3a9b",
+    "baseline-manifest": "374c966c2e799fd42983a0514ff4484f5373ebb997204446a1c3e884e8f18a49",
+    "qemu": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "sd": "53a067f10f2945d322c27f571037c2a66a16a309f238556f069af5f489147c2a",
+    "runner": "2173441891f9768ffd2f50e7ebb5e4968857ad54a988e4aab091beb32d5c54e4",
+    "predicates": "98505b7b3fbbbfd086a99da0f4319382b5bdf497c402aff4772c76d84defdc61",
+    "shutdown": "400f551db5d9d163b73536ee29b82604541e764c8df0fb646faaf452b58f5601",
+    "observer": "8ead121ac6269af108c262bae6811cc305dd2adb02a7e991d7473b33df9d18be",
+    "supervisor": "7a850a4faf5d15d4997aefb2cbbb5d813da16ace669c2e10ad1121abb9fbcf48",
+    "queue": "a1f8d859020c9b546e727c01f057a532559be4fce978389bb5e41c699010d4c2",
+    "cyd_board.py": "4a165f2dabbe8e44091b7948cce545e766f83ab0fe9883310f2e04b3368c0e40",
+    "sd_timing.py": "9676b4be4e468cd35dda05e7521fab5f2b328a6a3c91a3801ba2d8805e4996ff",
+    "sd_image.py": "dfced4187a3e4ff3b35d383b3292993c2eefd412b9bb036745474df1ead67301",
+    "build_original_resources.py": "b37e14647e5c516ce1ae06dc965c91738d46c9318e4bbcafdd01da129ef2e3e3"
+  },
+  "cases": [
+    {
+      "case": "candidate",
+      "source_commit": "06201a2dbabce90b4d88503af18c995b401f9195",
+      "exit_code": 0,
+      "host_seconds_descriptive_only": 604.359,
+      "timed_out": false,
+      "passed": true,
+      "checks": {
+        "continuous_dac_started": true,
+        "display_dimensions": true,
+        "original_movie_started": true,
+        "complete_original_intro": true,
+        "difficulty_selection": true,
+        "volume_controls": true,
+        "music_toggle": true,
+        "original_menu_pixels": true,
+        "original_gpl_section": true,
+        "original_credits_section": true,
+        "original_ship_moves_right": true,
+        "original_ship_moves_left": true,
+        "original_game_started": true,
+        "original_pause_freezes_game": true,
+        "field_paused_gpl_credits_recovery": true,
+        "menu_opens_while_fire_toggled": true,
+        "repeated_gpl_credits_heap_restoration": true,
+        "all_42_target_level_phases": true,
+        "lp4v_all_28_effects_and_exact_16_voice_overlap": true,
+        "portable_eight_button_model": true,
+        "all_14_target_guardians": true,
+        "final_movie_with_game_resident": true,
+        "original_high_score_input": true,
+        "original_complete_progression_chain": true,
+        "original_audio_scheduler_active": true,
+        "post_audit_ui_settled": true,
+        "quit_command_stops_engine": true,
+        "field_pure_iram_admitted": true,
+        "field_no_allocation_or_transfer_failures": true,
+        "field_all_submitted_frames_drained": true,
+        "no_firmware_panic": true,
+        "no_incomplete_dac_writes": true,
+        "sd_pack_opened": true,
+        "compressed_sd_pack_active": true,
+        "xm_all_tracks_admitted": true,
+        "xm_all_tracks_actually_rendered": true,
+        "xm_complete_audio_ram_under_32k": true,
+        "xm_no_decoder_failure": true,
+        "source_flash_unchanged": true,
+        "source_sd_image_unchanged": true
+      },
+      "shutdown": {
+        "exit_code": 0,
+        "qmp_closed_during_quit": false
+      },
+      "observer": {
+        "fatal_seen": false,
+        "capture_completed": false,
+        "full_predicates_changed": false
+      },
+      "post_fatal_snapshot_exists": false,
+      "local_artifacts": {
+        "report.json": {
+          "bytes": 2884,
+          "sha256": "50c026581ee7e455d12c5acf7ccef59722e2ee9ca52ce67eaed1162e3644559f"
+        },
+        "run.json": {
+          "bytes": 1531,
+          "sha256": "c213b3b63d9a2324c6ceca9981b2b4ba5d7c21d1ef21073e0627aa50fd2cd414"
+        },
+        "uart.log": {
+          "bytes": 234533,
+          "sha256": "e70405fc563ad12ead8d0b8395bd13953051d747b72d38406186a176ed688dca"
+        },
+        "qemu.log": {
+          "bytes": 25,
+          "sha256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096"
+        },
+        "fatal-observer.json": {
+          "bytes": 97,
+          "sha256": "40ec7f5e59ffedfa01c770d0c069bcc7bbc349ccb35b8377b98c2806f7ac6bc5"
+        },
+        "elf-state-layout.json": {
+          "bytes": 7653,
+          "sha256": "acd18d7692168d4ec924d72fb124c2c2737cebaba569bf5b15abc5c1142e8b6d"
+        }
+      }
+    },
+    {
+      "case": "baseline",
+      "source_commit": "ca46250f550dc95651997ebe8bbeb6b17a43d4bd",
+      "exit_code": 0,
+      "host_seconds_descriptive_only": 593.406,
+      "timed_out": false,
+      "passed": true,
+      "checks": {
+        "continuous_dac_started": true,
+        "display_dimensions": true,
+        "original_movie_started": true,
+        "complete_original_intro": true,
+        "difficulty_selection": true,
+        "volume_controls": true,
+        "music_toggle": true,
+        "original_menu_pixels": true,
+        "original_gpl_section": true,
+        "original_credits_section": true,
+        "original_ship_moves_right": true,
+        "original_ship_moves_left": true,
+        "original_game_started": true,
+        "original_pause_freezes_game": true,
+        "field_paused_gpl_credits_recovery": true,
+        "menu_opens_while_fire_toggled": true,
+        "repeated_gpl_credits_heap_restoration": true,
+        "all_42_target_level_phases": true,
+        "lp4v_all_28_effects_and_exact_16_voice_overlap": true,
+        "portable_eight_button_model": true,
+        "all_14_target_guardians": true,
+        "final_movie_with_game_resident": true,
+        "original_high_score_input": true,
+        "original_complete_progression_chain": true,
+        "original_audio_scheduler_active": true,
+        "post_audit_ui_settled": true,
+        "quit_command_stops_engine": true,
+        "field_pure_iram_admitted": true,
+        "field_no_allocation_or_transfer_failures": true,
+        "field_all_submitted_frames_drained": true,
+        "no_firmware_panic": true,
+        "no_incomplete_dac_writes": true,
+        "sd_pack_opened": true,
+        "compressed_sd_pack_active": true,
+        "xm_all_tracks_admitted": true,
+        "xm_all_tracks_actually_rendered": true,
+        "xm_complete_audio_ram_under_32k": true,
+        "xm_no_decoder_failure": true,
+        "source_flash_unchanged": true,
+        "source_sd_image_unchanged": true
+      },
+      "shutdown": {
+        "exit_code": 0,
+        "qmp_closed_during_quit": false
+      },
+      "observer": {
+        "fatal_seen": false,
+        "capture_completed": false,
+        "full_predicates_changed": false
+      },
+      "post_fatal_snapshot_exists": false,
+      "local_artifacts": {
+        "report.json": {
+          "bytes": 2884,
+          "sha256": "9fa393ea23053a1449e8cd3b4eb86a3e7c8eeab34e23fb8a20954617305c1119"
+        },
+        "run.json": {
+          "bytes": 1540,
+          "sha256": "44c215da682250fb0ab755d0b3b97e7727b6b7b71a724ccf96b7ba4f39f0688c"
+        },
+        "uart.log": {
+          "bytes": 242700,
+          "sha256": "e009b7eac1a2a4ced75fb655636b959524d180cbc120e78b9f053d384f8d5b65"
+        },
+        "qemu.log": {
+          "bytes": 25,
+          "sha256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096"
+        },
+        "fatal-observer.json": {
+          "bytes": 97,
+          "sha256": "40ec7f5e59ffedfa01c770d0c069bcc7bbc349ccb35b8377b98c2806f7ac6bc5"
+        },
+        "elf-state-layout.json": {
+          "bytes": 7653,
+          "sha256": "c643ec0028fb54049bada98e5689da0f3c04b244ed3167850abd0e583d1f022b"
+        }
+      }
+    }
+  ],
+  "retained_prior_evidence": {
+    "first_candidate_failure_remains_open": true,
+    "first_failure_receipt_sha256": "d2849d5e2d6613ad72647d0063f251d3cf78ed871a8136f1d5aa69ca1f0203c0",
+    "earlier_candidate_repeat_report_sha256": "0b8452682c3c64b8e597ccc8bd0d31276155568f5b9a0979f13616d80decbd55",
+    "earlier_baseline_human_interrupted": true
+  },
+  "host_load_limit": {
+    "noticed_utc": "2026-12-10T17:07:35.908599+00:00",
+    "case": "baseline",
+    "last_observed_host_s": 570.2,
+    "source": "development owner reports direct human instruction to start Windows x64 compile/headless smoke concurrently",
+    "actual_compile_interval_observed": false,
+    "performance_comparison_admitted": false,
+    "original_deadlines_or_predicates_changed": false
+  },
+  "owned_qemu_processes_still_live_after_checks": 0,
+  "conclusion": "Bounded non-reproduction on both images; no causal assignment and no fault state captured.",
+  "local_pair_results_sha256": "73d493b2536cac4380cbc3540e2a911388601a2fe9bef809e001e886b1aa35ab",
+  "local_input_pins_sha256": "9d5a0de8350111d04aaa906ecbfe7916073092afc2a2272eb039a8ec163e7cec"
+}

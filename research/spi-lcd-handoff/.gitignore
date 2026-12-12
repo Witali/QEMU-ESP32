@@ -1,0 +1,4 @@
+__pycache__/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old

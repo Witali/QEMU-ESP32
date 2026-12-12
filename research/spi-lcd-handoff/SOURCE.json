@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-12",
+  "status": "Source and pure host contracts only; SDK/build/target unrun",
+  "previous_result_commit": "23ded9c3cc724912834ac7efb34ea2c754f98918",
+  "pure_host_tests": {
+    "run": 25,
+    "passed": 25,
+    "skipped": 0,
+    "compiler_used": false,
+    "live_target_used": false
+  },
+  "game_default_profile_regression": {
+    "exact_layout_equal": true,
+    "elf_sha256": "704defb2413c77a5d5c5d8941117facf4ce50e0ce8f3b7f221e06e68bc60aa86"
+  },
+  "firmware_built": false,
+  "cases_executed": [],
+  "model_or_shared_sdk_or_application_files_edited": false,
+  "declared_cases": {
+    "A": [
+      0,
+      0
+    ],
+    "B": [
+      1,
+      0
+    ],
+    "C": [
+      1,
+      1
+    ]
+  },
+  "stripe_draws_per_case": 4000,
+  "host_cap_seconds_per_case": 120,
+  "active_seconds": 115,
+  "cleanup_reserve_seconds": 5,
+  "source_sha256": {
+    "research/spi-lcd-handoff/.gitignore": "1743b1af69a6f5163d7bbff0f3800b72e3dd873db9189cb9071a697e08f2022c",
+    "research/spi-lcd-handoff/contract.py": "091a3271950d1ff76737391db635852073e7de03385bda834a42f39fc183ffd9",
+    "research/spi-lcd-handoff/firmware/CMakeLists.txt": "3c430b72a7ba3671fc39c340139927b6ca9dbcb2251dbd6b8918179693df4b66",
+    "research/spi-lcd-handoff/firmware/main/CMakeLists.txt": "237b0406ba4908a3cc5919cfcf33c15680a0604de74fa16ac15a21f31588d40f",
+    "research/spi-lcd-handoff/firmware/main/probe.c": "9cbd7ac1b5cbb1ca63bb139d5aa7f018379b5bb1bd84384de69880a4468c88b3",
+    "research/spi-lcd-handoff/firmware/sdkconfig.defaults": "0101f0c56ca94e104afa29c4c4226f2e110beb2107ec5b120187a80a269c8953",
+    "research/spi-lcd-handoff/package.py": "93eb9038516ee675da7bcc82a9b2824b12619ad8c880b08f85665de0648b7b41",
+    "research/spi-lcd-handoff/prepare.py": "03195bf777f492efe730b55a76bc4847fa4087e5133bcdf6325cda09556edc42",
+    "research/spi-lcd-handoff/protocol.py": "e7d89aa6d654ce2e5c7dfbb0fab968cbcde480322c2d7acf2fa712a2c598a54a",
+    "research/spi-lcd-handoff/README.md": "bfe67c986678d33a6e6e0eca3b81439dfe6d3387ae54a572a5ed40ac3943478e",
+    "research/spi-lcd-handoff/run.py": "408fd5eabef5ac2d168a0b51e2635af347304f12ac0aec226059c91cf12ca3c9",
+    "research/spi-lcd-handoff/test_contract.py": "3956ef3d9457377e1c7ee7856e35425fbe6f5e2f23eda86eab032ad749225822",
+    "research/spi-lcd-handoff/transport.json": "14ff97917fc0a93a4021b52cb907ab712f36283287ead39baf53fbeb153f5eb3",
+    "tools/observe_spi_curcs.py": "a9d9b390b938a576fe30bf1234bf0f9c8223a3edac05db136f23d467abaa9094"
+  },
+  "limits": "No compiled ABI/runtime, root cause, hardware or normal-playback acceptance; no automatic compiler/target/push."
+}
