@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-12",
+  "scope": "Source-only MTTCG configuration and existing DAC-observation semantics; no runtime or performance qualification",
+  "model_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "executable_sha256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+  "binary_rehashed_without_execution": true,
+  "pe_machine_hex": "0x8664",
+  "source_hash_encoding": "Exact Git blob bytes; working checkout CRLF or compiled source-snapshot hashes may differ in line endings.",
+  "source_pins": {
+    "configs/targets/xtensa-softmmu.mak": {
+      "git_blob": "f075557bfa9de6282ec93c00743075ab65598186",
+      "git_blob_bytes_sha256": "2b3ae099f458b03a367d39c8b98c17ded36945e52522a2b64389ff05dfa078f4"
+    },
+    "target/xtensa/cpu-param.h": {
+      "git_blob": "0000725f2f9009e4aff7eef111455bf832c3a891",
+      "git_blob_bytes_sha256": "f7eeeb4bd05dcf6cd7c0cbee3f5a82fbb29e5dce7e407fbe15321fb9bba05bab"
+    },
+    "accel/tcg/tcg-all.c": {
+      "git_blob": "2090907dba4793477b3cef0e3fdc0cf5e545a91d",
+      "git_blob_bytes_sha256": "e1035a663773377798a94771f9d6a2aa454248fbec9f23b5f3fd8a90b9d5d1cc"
+    },
+    "accel/tcg/tcg-accel-ops.c": {
+      "git_blob": "3c19e68a79e8f9f5cf5e49edc185bc7fc6c0ed26",
+      "git_blob_bytes_sha256": "12b872cdfa23cd2337d8a76bfb6a28bc532f85f94736d0076c27c842d930dd09"
+    },
+    "accel/tcg/tcg-accel-ops-mttcg.c": {
+      "git_blob": "49814ec4aff0f0383fc7383bc9a9c419c3036cf7",
+      "git_blob_bytes_sha256": "ae31e1b4f7e3563c003c57296d97a9958ec39f7f90bb493d993ecded2a09cc45"
+    },
+    "hw/audio/esp32_i2s_dac.c": {
+      "git_blob": "504a6edf53527b90a271db24bc37d02afbb9076d",
+      "git_blob_bytes_sha256": "096649fbe4fb1f1a557a55e1a771c545d5f334c343bea6ff9ff4a6a265e9fb33"
+    },
+    "include/hw/audio/esp32_i2s_dac.h": {
+      "git_blob": "8b10d8382e0ded362cc5c1156b1e3eff68ac332a",
+      "git_blob_bytes_sha256": "e77474c0edf6a0d96cfd3dd3fdf5acb4ea7fc53bd7fa8c0bb0e2384d87c817be"
+    },
+    "hw/xtensa/esp32.c": {
+      "git_blob": "4085d718038954be9d79479065315c5b9fc64634",
+      "git_blob_bytes_sha256": "8c045479a9a928d5ddadb714a5d94f6e453129d1feffd74378f7e56cdefbd98a"
+    },
+    "tools/test_esp32_dac_timeline.py": {
+      "git_blob": "8cea783d25e4be69bd9f8f6d88a87edea0e6795e",
+      "git_blob_bytes_sha256": "12b3abe8945075444725d90da281ce60bdf631452bbf518e142a2ff766fd88e5"
+    },
+    "hmp-commands.hx": {
+      "git_blob": "06746f0afc3761a2744ce1bd729ab33554382d8c",
+      "git_blob_bytes_sha256": "9d9c1db834706cb83811b48ad57a84622776cd7ef17ff0e0b8194a2a7867d1a6"
+    },
+    "audio/audio-hmp-cmds.c": {
+      "git_blob": "c9608b715b8dd79292570db90b217e5e527d67eb",
+      "git_blob_bytes_sha256": "c2590ad00f1b06e53975254b419cee0e75c6d7ddfca1b765d4d1747ac52e255b"
+    }
+  },
+  "mttcg": {
+    "xtensa_target_supports": true,
+    "no_icount_non_oversized_default": "multi",
+    "explicit_single_override_supported": true,
+    "multi_with_icount_rejected": true,
+    "board_override_requiring_single_found": false,
+    "runtime_thread_mode_newly_observed": false,
+    "owner_reported_four_fine_hud_launches": "icount absent, accelerator/thread override omitted, smp2; source-derived default applies",
+    "new_enable_multi_experiment_recommended": false,
+    "performance_fix_claimed": false
+  },
+  "qom_path": "/machine/soc/i2s0",
+  "qom_read_only_properties": [
+    "converted-samples",
+    "converted-samples-total",
+    "converted-pcm-sha256-total",
+    "held-frames",
+    "held-frames-total",
+    "fetched-samples-total",
+    "done-events-total",
+    "eof-events-total",
+    "teof-events-total",
+    "voice-input-frames-total",
+    "host-dropped-frames-total",
+    "fifo-samples",
+    "fifo-capacity",
+    "last-dac-code",
+    "last-code-valid"
+  ],
+  "configuration_properties": [
+    "sample-rate",
+    "volume",
+    "audiodev"
+  ],
+  "conversion_counts_include_cyclic_replay": true,
+  "conversion_hash_includes_cyclic_replay": true,
+  "conversion_hash_excludes_holds": true,
+  "hash_stage": "Raw consumed U8 before volume and framework mixing",
+  "fresh_submission_identity_or_replay_counter_exists": false,
+  "cumulative_hash_can_be_subtracted_for_interval": false,
+  "getters_advance_model_to_current_time": false,
+  "separate_getter_reads_are_atomic_group": false,
+  "mmio_read_advances_model": true,
+  "i2s_mmio_base": "0x3ff4f000",
+  "readback_offsets": {
+    "RAW": "0x0c",
+    "ST": "0x10",
+    "ENA": "0x14",
+    "OUT_LINK": "0x30",
+    "OUT_EOF_DES_ADDR": "0x38"
+  },
+  "sample_value_paths": [
+    "last-dac-code with last-code-valid",
+    "cumulative raw conversion SHA256",
+    "existing HMP mixer wavcapture with explicit output-format oracle"
+  ],
+  "sample_history_or_per_conversion_event_timestamps_exposed": false,
+  "counter_totals_alone_prove_continuity_or_latency": false,
+  "lifetime_totals_and_hash_survive_device_reset_within_object": true,
+  "resettable_fields": [
+    "converted-samples",
+    "held-frames"
+  ],
+  "event_totals_not_serviced_callback_counts": true,
+  "existing_failures_and_28ms_60percent_continuity_gates_preserved": true,
+  "compiler_test_target_observer_board_audio_process_started": false,
+  "model_sdk_test_default_or_installed_file_changed": false,
+  "publication": false
+}
