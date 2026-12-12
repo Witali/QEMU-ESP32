@@ -1,6 +1,6 @@
 # Branch catalog
 
-Snapshot: 2026-12-10. Local refs and known remote-tracking refs retained. origin was refreshed without pruning on 2026-12-10 for the authorized research publication; the diagnostic branch was also verified directly on the server. upstream refs remain an older snapshot and may be stale.
+Snapshot: 2026-12-12. Local refs and known remote-tracking refs retained. origin was last refreshed without pruning on 2026-12-10; the diagnostic published ancestor was verified directly then. No fetch or publication accompanies the December12 local follow-up; remote and upstream snapshots may be stale.
 
 ## Local branches
 
@@ -27,7 +27,7 @@ Snapshot: 2026-12-10. Local refs and known remote-tracking refs retained. origin
 | `codex/small-tv-service-profile` | Retained local branch; integration status not asserted. Allow static Small TV setup screens in offline tests |
 | `codex/small-tv-utf8-validation` | Retained local branch; integration status not asserted. Allow UTF-8 JSON in Small TV HTTP test client |
 | `codex/small-tv-wifi-link` | Retained local branch; integration status not asserted. Wait for synchronized guest state after Small TV reset |
-| `codex/spi-lcd-handoff-diagnosis` | Published research at `8359cb19b05236ccc002eabd4af785993d73cb25`, server-verified on 2026-12-10 after exact outgoing-history review. Earlier source diagnoses `b904c1f` / `6fce58c`, host observer `fa1394f` and pair receipt `1c4e0a5` remain retained. Candidate and baseline each pass the same original 40/40 fixed3/compat/nativeSD40/audio-none predicates with exit0; 18 input hashes stay unchanged. No fatal occurred and no post-fatal state is claimed; the first cur_cs failure remains open. Late host-load notice excludes performance comparison. Source-only b9 timing audit distinguishes generic icount, debug ICOUNT and time-derived CCOUNT; public GCC reservations are not calibrated hardware cycles. No model/SDK/runtime change, board/installed action or implementation merge. |
+| `codex/spi-lcd-handoff-diagnosis` | Local December12 follow-up `23ded9c3cc724912834ac7efb34ea2c754f98918`; host-only reset-phase/plan source `b1911f5aec467ac34ae26024b42955e29569bdae`. Frozen427 first fails cur_cs, then one unchanged instrumented replay passes original 40/40 with strict exit 0 and all 16 pins unchanged. No fatal snapshot or ownership witness; original failure remains open, control650 is prepared only. Reset/new-boot state is invalid for fault ownership; absence of markers is unproven. Published ancestor `8359cb19b05236ccc002eabd4af785993d73cb25` was server-verified on December10 and retains the earlier pair/timing audit with all limits. No model/SDK/firmware/board/installed change or new publication; no normal-playback/28ms acceptance. |
 | `fix/c3-irq-browser` | Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
 | `codex/sdspi-latency` | Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Existing worktree. Document combined QEMU main regression results |
