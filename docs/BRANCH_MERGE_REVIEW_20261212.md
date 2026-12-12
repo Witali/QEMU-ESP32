@@ -1,5 +1,7 @@
 # Branch merge review, 12 December 2026
 
+Follow-up, 12 December 2026: the user subsequently authorized integration. Both diagnostic branches below are now merged; eleven unnecessary already-contained local refs were deleted. See the [exact cleanup receipt](validation/branch-integration-cleanup-20261212.json) and [current catalog](BRANCHES.md). The assessment and ref snapshot below preserve their earlier reviewed state.
+
 Assessed main: `5661372b78291344079eb3f04040019946883758`.
 Scope: all 25 local heads (main plus 24 topic branches) and 25 known
 remote-tracking refs, including two symbolic HEADs. No fetch was performed;
