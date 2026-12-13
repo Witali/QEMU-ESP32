@@ -6,6 +6,8 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 2026-12-13 local SPI handoff update only: `8582c1f4e3202c3e70e7a1bba8280ca817e98f3e` prepares one bounded ordinary-control02 fatal-snapshot adapter on `codex/spi-lcd-handoff-diagnosis`. Inspect its dated source-only journal/plan with `git show 8582c1f4e3202c3e70e7a1bba8280ca817e98f3e:docs/ESP32_SPI_ORDINARY_RESET_PAUSE_PLAN.md`. No preflight, test or target ran; independent review and root's serial execution release remain pending. PowerManga/firmware/SDK/model are unchanged; both ordinary control failures remain open. This supersedes only the source-preparation pause below. Ref inventory and remote freshness remain the 2026-12-12 snapshot; no new branch, fetch, implementation merge or publication.
 
+2026-12-13 candidate source checkpoint: `d7e44c17cdb2b85a785bf45235789d6f73a28a60` extends only constants/case selection/preflight for one matched ordinary candidate. The worker remains byte-identical to `8582c1f4e3`; reset owner/typed reader/application observer are unchanged. Root's completed three-window reset-policy control is retained without replay; both earlier ordinary failures remain open. Inspect `git show d7e44c17cdb2b85a785bf45235789d6f73a28a60:docs/ESP32_SPI_ORDINARY_CANDIDATE_PLAN.md`. Candidate preflight/tests/runtime remain unstarted pending exact review and root release. Ref inventory/remote freshness are unchanged; no implementation merge or publication.
+
 ## Local branches
 
 | Branch | Purpose / known status |
