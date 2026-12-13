@@ -4,6 +4,8 @@ Snapshot: 2026-12-12, after authorized local diagnostic merges and branch cleanu
 
 The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retained as a pre-integration snapshot. The subsequent user-authorized cleanup merges input/SPI diagnostics and removes 11 unnecessary already-included local refs. [Exact merge/deletion receipt](validation/branch-integration-cleanup-20261212.json). Linked worktrees, baselines and unfinished model/RAW/C3 research remain retained.
 
+2026-12-13 local SPI handoff update only: `8582c1f4e3202c3e70e7a1bba8280ca817e98f3e` prepares one bounded ordinary-control02 fatal-snapshot adapter on `codex/spi-lcd-handoff-diagnosis`. Inspect its dated source-only journal/plan with `git show 8582c1f4e3202c3e70e7a1bba8280ca817e98f3e:docs/ESP32_SPI_ORDINARY_RESET_PAUSE_PLAN.md`. No preflight, test or target ran; independent review and root's serial execution release remain pending. PowerManga/firmware/SDK/model are unchanged; both ordinary control failures remain open. This supersedes only the source-preparation pause below. Ref inventory and remote freshness remain the 2026-12-12 snapshot; no new branch, fetch, implementation merge or publication.
+
 ## Local branches
 
 | Branch | Purpose / known status |
