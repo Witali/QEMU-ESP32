@@ -1,0 +1,221 @@
+{
+  "date": "2026-12-13",
+  "scope": "One finite matched reset-policy ordinary full-audio QEMU pair; no stability or original-SPI repair admission",
+  "runtime_source": "f177174be08ec91fffa630a49af20b0af126ae2e",
+  "worker_byte_identical": true,
+  "worker_bytes": 5416,
+  "worker_sha256": "8dbc0dc2446ad7750a73e021f17b7db91d961ee85583efdf28cc7c3665b2474b",
+  "normalized_actual_qemu_vectors_equal": true,
+  "normalization_only": [
+    "Flash operand",
+    "UART endpoint",
+    "QMP endpoint"
+  ],
+  "same_reset_policy": [
+    "-no-reboot",
+    "-action",
+    "shutdown=pause"
+  ],
+  "clock": "single TCG; icount shift3, align off, sleep off",
+  "audio": "full music/effects; host backend none",
+  "bounds_seconds": {
+    "body": 180,
+    "inclusive_owner": 190,
+    "fatal": 15,
+    "shutdown_wait": 5,
+    "cleanup": 10
+  },
+  "arms": {
+    "control": {
+      "source_freeze": "8582c1f4e3202c3e70e7a1bba8280ca817e98f3e",
+      "diagnostic_status": "bounded-reset-policy-non-reproduction",
+      "controller_exit": 0,
+      "original_observer_exit": 0,
+      "qemu_exit": 0,
+      "original_observer_passed": true,
+      "valid_windows": 3,
+      "fatal_seen": false,
+      "snapshot_attempted": false,
+      "healthy_polling_added": false,
+      "timed_out": false,
+      "cleanup_error_type": null,
+      "inputs_unchanged": true,
+      "input_pin_count": 22,
+      "component_gates": {
+        "work_within_28ms": false,
+        "lcd_35hz_deadlines_met": false,
+        "core_60percent_met": false
+      },
+      "ended_utc": "2026-12-13T14:20:44.939385+00:00",
+      "host_seconds_ownership_only": 51.47217300000193,
+      "owned_process_ids": {
+        "owner": 26428,
+        "controller": 24500,
+        "qemu": 10964
+      },
+      "plan_sha256": "47856cfe05918c681e0e9d9f012c244536c20b5cea69c16512e6811446b4ffd0",
+      "firmware_pass_claimed": false
+    },
+    "candidate": {
+      "source_freeze": "d7e44c17cdb2b85a785bf45235789d6f73a28a60",
+      "diagnostic_status": "bounded-reset-policy-non-reproduction",
+      "controller_exit": 0,
+      "original_observer_exit": 0,
+      "qemu_exit": 0,
+      "original_observer_passed": true,
+      "valid_windows": 3,
+      "fatal_seen": false,
+      "snapshot_attempted": false,
+      "healthy_polling_added": false,
+      "timed_out": false,
+      "cleanup_error_type": null,
+      "inputs_unchanged": true,
+      "input_pin_count": 32,
+      "component_gates": {
+        "work_within_28ms": false,
+        "lcd_35hz_deadlines_met": false,
+        "core_60percent_met": false
+      },
+      "ended_utc": "2026-12-13T14:28:38.467742+00:00",
+      "host_seconds_ownership_only": 56.78302210000402,
+      "owned_process_ids": {
+        "owner": 16520,
+        "controller": 22568,
+        "qemu": 10360
+      },
+      "plan_sha256": "a8b1203d763dfc7d014c57a5ea999602dc53b14414f4180e7672bd3ef34fd558",
+      "firmware_pass_claimed": false
+    }
+  },
+  "comparisons": [
+    {
+      "label": "initial-menu",
+      "control_completed_fps": 34.97740459663058,
+      "candidate_completed_fps": 34.96763395800847,
+      "completed_fps_change_percent": -0.02793414415616091,
+      "control_work_peak_us": 21015,
+      "candidate_work_peak_us": 21055,
+      "peak_reduction_percent": -0.19034023316677473,
+      "control_lcd_late": 1,
+      "candidate_lcd_late": 1,
+      "control_fx_peak": 0,
+      "candidate_fx_peak": 0
+    },
+    {
+      "label": "game",
+      "control_completed_fps": 31.625586628402203,
+      "candidate_completed_fps": 31.710911544884198,
+      "completed_fps_change_percent": 0.26979710284762426,
+      "control_work_peak_us": 49989,
+      "candidate_work_peak_us": 47255,
+      "peak_reduction_percent": 5.469203224709441,
+      "control_lcd_late": 343,
+      "candidate_lcd_late": 327,
+      "control_fx_peak": 5,
+      "candidate_fx_peak": 5
+    },
+    {
+      "label": "returned-menu",
+      "control_completed_fps": 19.57648765949656,
+      "candidate_completed_fps": 20.364884829089203,
+      "completed_fps_change_percent": 4.027265683740722,
+      "control_work_peak_us": 68031,
+      "candidate_work_peak_us": 63893,
+      "peak_reduction_percent": 6.082521203568958,
+      "control_lcd_late": 392,
+      "candidate_lcd_late": 408,
+      "control_fx_peak": 0,
+      "candidate_fx_peak": 3
+    }
+  ],
+  "files": {
+    "root_comparison_report": {
+      "scope": "PowerManga ignored comparison metadata",
+      "sha256": "ca1e7a89730532d946619e801bea8ee10ed1202e2ae4f64400485dde1db6ffcb"
+    },
+    "control_owner_terminal": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "087f7a4dada6fc1a2228d702ed6f5c2065712e31a89d31c93d842e2c2ef23631"
+    },
+    "control_worker_result": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "12223ef76359dace635cc140242818fd3b68966d1ae12eb7f017e2a927d0c2d1"
+    },
+    "control_actual_argv": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "935f5d4bc05a9a7dd4341820567da335efaf25b2b823cf5e51819a9091a763c0"
+    },
+    "control_ordinary_report": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "d556f5b57f45e8b893241c30f6e11fc0f1939621ae0224aba73e08b4246e1c27"
+    },
+    "control_plan": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "47856cfe05918c681e0e9d9f012c244536c20b5cea69c16512e6811446b4ffd0"
+    },
+    "candidate_owner_terminal": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "b59fe6b9528dfe0dfb2051b6cae31dadb5f9a555273f0985d662d709cf74241a"
+    },
+    "candidate_worker_result": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "9ad1580141f7c3a1a58768046cb8ff28f1aff55f3526d6dcc937f6b5aed46bb9"
+    },
+    "candidate_actual_argv": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "67fd18adb973e87fe9506e14dc20d5a613f53af2274c2cd32ddecaa5f46dc019"
+    },
+    "candidate_ordinary_report": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "5f7dc01c0320fca362c4a73d0ec5182bfe1c9c0750930ce96982f528e454b8ab"
+    },
+    "candidate_plan": {
+      "scope": "Ignored local diagnostic metadata",
+      "sha256": "a8b1203d763dfc7d014c57a5ea999602dc53b14414f4180e7672bd3ef34fd558"
+    },
+    "ordinary01_failed_report": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "bddbf678ada6b8c9c5565c7a8d77db9234c5f585287b13b349308872583b7736"
+    },
+    "ordinary02_failed_report": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "b4c3307f7dd51267d51b34523eb902d02c6d753a497a798ae311675363ed1262"
+    },
+    "candidate_adapter": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "af22c0e4654ca461971439ae6cf4dee6a60ad4ea96ff55b8527f2a83390eb5d5"
+    },
+    "archived_control_adapter": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "7c24bf9747292b030c65e6315f91b7d78ddc045975972a5971070394642ec4f4"
+    },
+    "reset_owner": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "850d212790ebcc1b96230a0d2396e34fff255fa58a84132bf06cd921cd5af6de"
+    },
+    "typed_reader": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "a9d9b390b938a576fe30bf1234bf0f9c8223a3edac05db136f23d467abaa9094"
+    },
+    "application_observer": {
+      "scope": "Exact retained source or local evidence",
+      "sha256": "151f48a5043c0f2045ff4d836545764f276fe8dc0942f4c4d955b57a139f626f"
+    }
+  },
+  "original_failures_remain_open": true,
+  "fault_ownership_witness": false,
+  "repair_inferred": false,
+  "physical_verified": false,
+  "whole_28ms_admitted": false,
+  "full_stack_proven": false,
+  "defaults_promoted": false,
+  "execution_owner": "PowerManga root",
+  "new_runtime_for_result_record": 0,
+  "limits": [
+    "Both earlier ordinary control SPI assertions remain retained; this pair does not prove why they occurred or that reset flags prevent them.",
+    "The successful diagnostic control is reused; candidate changes only closed preflight/image data. Entire worker/observer/measurement/cleanup paths remain identical.",
+    "Each scene is one20-second guest capture per arm; input/logic/cache/FX/IRQ trajectories remain visible and need not be identical. Percentages are finite observations, not an exact codec causal multiplier.",
+    "Work ends after submit/audio join; final color-DMA completion is measured against its35Hz deadline, not a complete strict28ms output duration.",
+    "QEMU instruction-model time is not physical speed. Compiler own frames and finite task high-water observations do not prove complete nested/library/IRQ stacks."
+  ]
+}
