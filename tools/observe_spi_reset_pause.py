@@ -268,7 +268,9 @@ def worker(plan, out, layout):
     return 0 if status == 'bounded-reset-policy-non-reproduction' and result['inputs_unchanged'] else 1
 
 
-def main():
+def main(entrypoint=None):
+    started = time.perf_counter()
+    entrypoint = Path(entrypoint or __file__).resolve()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', required=True, type=Path);parser.add_argument('--execute', action='store_true')
     parser.add_argument('--worker', action='store_true', help=argparse.SUPPRESS)
@@ -278,21 +280,24 @@ def main():
         print(json.dumps({'prepared_only': True, 'inputs_checked': len(plan['files']), 'debugger': False}));return 0
     out.mkdir(parents=True);save(out / 'pinned-plan.json', plan);save(out / 'elf-state-layout.json', layout)
     save(out / 'owned-owner.json', {'pid': os.getpid(), 'observed_utc': utc()})
-    started = time.perf_counter();env = os.environ.copy();env['PYTHONDONTWRITEBYTECODE'] = '1'
+    if time.perf_counter() >= started + plan['controller_seconds']:
+        raise TimeoutError('Owner preflight exhausted body deadline; no child launched')
+    env = os.environ.copy();env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env['SPI_RESET_BODY_DEADLINE'] = str(started + plan['controller_seconds'])
     timed_out = False;cleanup_error = None
     with (out / 'controller-private.log').open('wb') as log:
-        process = subprocess.Popen([sys.executable, '-B', str(Path(__file__).resolve()), '--plan', str(args.plan.resolve()), '--worker'],
+        process = subprocess.Popen([sys.executable, '-B', str(entrypoint), '--plan', str(args.plan.resolve()), '--worker'],
                                    stdout=log, stderr=log, env=env, creationflags=subprocess.CREATE_NO_WINDOW)
         save(out / 'owned-controller.json', {'pid': process.pid, 'observed_utc': utc()})
-        try:process.wait(timeout=max(.01, started + 1400 - time.perf_counter()))
+        try:process.wait(timeout=max(.01, started + plan['controller_seconds'] - time.perf_counter()))
         except subprocess.TimeoutExpired:timed_out = True
         finally:
             if process.poll() is None:
                 try:
                     subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], check=True,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                   timeout=max(.01, started + 1410 - time.perf_counter()))
-                    process.wait(timeout=max(.01, started + 1410 - time.perf_counter()))
+                                   timeout=max(.01, started + plan['outer_seconds'] - time.perf_counter()))
+                    process.wait(timeout=max(.01, started + plan['outer_seconds'] - time.perf_counter()))
                 except (OSError, subprocess.SubprocessError) as failure:cleanup_error = type(failure).__name__
     save(out / 'terminal.json', {'controller_exit': process.returncode, 'timed_out': timed_out,
                                 'cleanup_error_type': cleanup_error, 'ended_utc': utc(),

@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-13",
+  "status": "source prepared only; not executed or tested",
+  "case": "one unchanged ordinary control02 reset-policy fatal observation",
+  "runtime_source": "f177174be08ec91fffa630a49af20b0af126ae2e",
+  "observer_source": "6fef12186155b504a22b604a46e7a40948018d46",
+  "qemu_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "bounds_seconds": {
+    "body": 180,
+    "inclusive_owner": 190,
+    "fatal": 15,
+    "shutdown_wait": 5,
+    "cleanup": 10
+  },
+  "plan_relative": ".build/spi-ordinary-control02-source-20261213/plan.json",
+  "plan_sha256": "47856cfe05918c681e0e9d9f012c244536c20b5cea69c16512e6811446b4ffd0",
+  "original_ordinary_failed": true,
+  "new_codec_required_for_failure": false,
+  "actual_additions": [
+    "-no-reboot",
+    "-action",
+    "shutdown=pause"
+  ],
+  "uart_filename": "uart-private.log",
+  "files": {
+    "adapter": {
+      "scope": "QEMU task checkout",
+      "sha256": "7c24bf9747292b030c65e6315f91b7d78ddc045975972a5971070394642ec4f4"
+    },
+    "reset_owner": {
+      "scope": "QEMU task checkout",
+      "sha256": "850d212790ebcc1b96230a0d2396e34fff255fa58a84132bf06cd921cd5af6de"
+    },
+    "typed_reader": {
+      "scope": "QEMU task checkout",
+      "sha256": "a9d9b390b938a576fe30bf1234bf0f9c8223a3edac05db136f23d467abaa9094"
+    },
+    "python": {
+      "scope": "unchanged local fixture/runtime",
+      "sha256": "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14"
+    },
+    "runner": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "151f48a5043c0f2045ff4d836545764f276fe8dc0942f4c4d955b57a139f626f"
+    },
+    "frame_parser": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "13652c3ab346a05cbcca3f806fa0f9ace9a4e116d7f57f9112400db47a88f3bf"
+    },
+    "probe_helper": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "8b3fb842c4df0587b09323c504f97431e4251b4ef2edce7d73de859bd1e8dec4"
+    },
+    "runtime": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "2173441891f9768ffd2f50e7ebb5e4968857ad54a988e4aab091beb32d5c54e4"
+    },
+    "engine_predicate": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "98505b7b3fbbbfd086a99da0f4319382b5bdf497c402aff4772c76d84defdc61"
+    },
+    "board": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "4a165f2dabbe8e44091b7948cce545e766f83ab0fe9883310f2e04b3368c0e40"
+    },
+    "clock": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "9676b4be4e468cd35dda05e7521fab5f2b328a6a3c91a3801ba2d8805e4996ff"
+    },
+    "shutdown_helper": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "400f551db5d9d163b73536ee29b82604541e764c8df0fb646faaf452b58f5601"
+    },
+    "audio_parser": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "1fbfdf9c6aa38fcf9909ce73a10bd16dc6db3a234bc49b294c82c565247833cc"
+    },
+    "elf": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "5b7dbb611cbbbff13f4dff60222324b90cf8b2afef5aac40c452f33286cc85dc"
+    },
+    "flash": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "2d83c8da88b81130dd5f75bf5b3f83a995c40f45ab5d031fe159c8139cecb13e"
+    },
+    "sd": {
+      "scope": "unchanged local fixture/runtime",
+      "sha256": "53a067f10f2945d322c27f571037c2a66a16a309f238556f069af5f489147c2a"
+    },
+    "qemu": {
+      "scope": "unchanged local fixture/runtime",
+      "sha256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf"
+    },
+    "manifest": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "aa5620f70b8a0efb9ba078a5ae514196d903fbe2267eb5809f61956bdad3875e"
+    },
+    "sdk_terminal": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "4612e901c8028a6baa8e87b334997c6c8de9918c7e62fa01e380227539a67ad4"
+    },
+    "ordinary_terminal": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "148837fe0e5153b1ee29024a40c92021c80753d878066a36cff6558565abb5d4"
+    },
+    "original_launch": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "d2b3cc650f1af031958abe78fe1cb1fbd68dfbbed964eef62d07fa9c03a3d1c2"
+    },
+    "original_report": {
+      "scope": "PowerManga exact checkout/artifact",
+      "sha256": "b4c3307f7dd51267d51b34523eb902d02c6d753a497a798ae311675363ed1262"
+    }
+  },
+  "tests_run": 0,
+  "target_runs": 0,
+  "independent_source_review": "pending",
+  "limitations": [
+    "Post-panic/pre-intercepted-reset context only; earlier CPU1 reset and panic cleanup may have changed state.",
+    "No preceding interleaving witness, repair, speed comparison, physical or stability admission.",
+    "Previous ordinary01/02 failures remain retained; no repeat/candidate is automatic."
+  ]
+}
