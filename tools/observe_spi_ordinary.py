@@ -26,6 +26,26 @@ EXPECTED = {
     'sd': '53a067f10f2945d322c27f571037c2a66a16a309f238556f069af5f489147c2a',
     'qemu': spi.QEMU_SHA,
 }
+CANDIDATE = {
+    **EXPECTED,
+    'elf': '1a44023b60dce93b2bbaf1b0e052ac8a53a276aa9ed78dfe94427c2e981adad3',
+    'flash': '7f9054d9bd034234bf9237eec764a1a566aff69c45590e9683f897ceebfc8fb4',
+    'sdk_terminal': 'f72768fdbc461daf47a26731b1be5206c8075c8f3a9c5eddc6a391fd9fb171dd',
+    'static': '280e303abbf32fcf1593c2860dd8b85f3c266d1eb783367e77c75a11aa3252a8',
+    'native': '7baab7ef86410545f9115d40de2493015193280f8b721062b3c0d9eb086b9023',
+    'app_bin': '4cac3cd7e1f99b07ae28b7354e4aa5ea4cfe7c1c24b8dd9b63bb42a9bd8f55c2',
+    'asset_registry': '9e7a8a049187126b4f30955271a2b8d551a901951fb9e30d8f9ced57209423eb',
+    'linked_assets': '134dc1b0e1dda24b9543c7e16906d727a2d822daa45d7770b3dceb62f7751319',
+    'size_hints': '5b778d316373c18398a00236de30718440773785c41f52acca17771bcd602e45',
+    'control_adapter_source': '7c24bf9747292b030c65e6315f91b7d78ddc045975972a5971070394642ec4f4',
+    'reset_owner': '850d212790ebcc1b96230a0d2396e34fff255fa58a84132bf06cd921cd5af6de',
+    'typed_reader': 'a9d9b390b938a576fe30bf1234bf0f9c8223a3edac05db136f23d467abaa9094',
+}
+CASES = {'control02': ('hot-lz4-101-zx0-control-02', EXPECTED),
+         'candidate-v4-02': ('hot-lz4-101-zx0-v4-02', CANDIDATE)}
+CANDIDATE_ROLES = {'control_launch', 'static', 'native', 'app_bin', 'asset_registry',
+                   'linked_assets', 'size_hints', 'control_adapter_source',
+                   'control_result', 'control_actual_launch'}
 ROLES = set(EXPECTED) | {
     'adapter', 'reset_owner', 'typed_reader', 'python', 'frame_parser',
     'probe_helper', 'runtime', 'engine_predicate', 'board', 'clock',
@@ -41,11 +61,80 @@ SCALARS = {
 }
 
 
+def candidate_preflight(plan, case, control_case, sdk):
+    """Validate a derived expectation; never claim a candidate prior failure."""
+    pins = plan['files']
+    def read(role):return json.loads(Path(pins[role]['path']).read_text())
+    paths = {'static': case / 'STATIC.json', 'app_bin': case / 'powermanga_cyd2usb.bin',
+             'asset_registry': case / 'sp63-hybrid.json', 'linked_assets': case / 'pm-assets.bin',
+             'size_hints': case / 'sp63-size-hints.bin',
+             'control_launch': control_case / 'ordinary-full-audio-02/LAUNCH.json'}
+    if any(Path(pins[k]['path']).resolve() != path.resolve() for k, path in paths.items()):
+        raise ValueError('Candidate join or real control launch path differs')
+    control = read('control_launch')['argv'];derived = list(control)
+    drive = derived.index('-drive') + 1
+    if derived[drive] != f'file={control_case / "package/flash.bin"},if=mtd,format=raw':
+        raise ValueError('Expected control Flash operand missing')
+    derived[drive] = f'file={case / "package/flash.bin"},if=mtd,format=raw'
+    expectation = read('original_launch')
+    if (expectation['observed'] is not False or expectation['kind'] != 'derived-candidate-expectation'
+        or expectation['control_launch_sha256'] != pins['control_launch']['sha256']
+        or expectation['allowed_changes'] != ['flash_operand'] or expectation['argv'] != derived):
+        raise ValueError('Derived candidate vector/provenance differs')
+    # The healthy worker body must retain the control's exact raw bytes.
+    def body(path):
+        raw = Path(path).read_bytes();start = raw.index(b'\ndef worker(') + 1
+        return raw[start:raw.index(b"\n\nif __name__ == '__main__':", start)]
+    if body(__file__) != body(pins['control_adapter_source']['path']):
+        raise ValueError('Worker bytes changed; completed control cannot be reused')
+    actual_control = read('control_actual_launch')
+    if actual_control[-3:] != reset.POLICY or reset.normalized(actual_control[:-3]) != reset.normalized(control):
+        raise ValueError('Completed control used a different command policy')
+    completed = read('control_result');report = completed['original_report']
+    if (completed['diagnostic_status'] != 'bounded-reset-policy-non-reproduction'
+        or completed['original_controller_exit'] != 0 or completed['inputs_unchanged'] is not True
+        or completed['observer']['original_fatal_seen'] is not False
+        or report['passed'] is not True or report['exit_code'] != 0
+        or report['inputs'] != {k: EXPECTED[k] for k in ('flash', 'sd', 'qemu')}
+        or len(report['windows']) != 3 or not all(w['valid'] for w in report['windows'])):
+        raise ValueError('Completed valid control evidence required; no replay')
+    static, native, registry, manifest = (read(k) for k in ('static', 'native', 'asset_registry', 'manifest'))
+    if (static['passed'] is not True or static['source'] != RUNTIME_SOURCE
+        or static['elf_sha256'] != CANDIDATE['elf'] or static['app_sha256'] != CANDIDATE['app_bin']
+        or static['mixed_v4'] is not True or static['sentinel_expected'] != 1 or sdk['mode'] != 1
+        or sdk['inputs_unchanged'] is not True
+        or sdk['v4_native_sha256'] != CANDIDATE['native'] or static['v4_native_sha256'] != CANDIDATE['native']
+        or native['passed'] is not True or native['inputs_unchanged'] is not True
+        or (native['gamma_inline'], native['sentinel'], native['groups'], native['records'], len(native['banks'])) != (1, 1, 596, 13321, 133)
+        or native['preserved_lz4_raw'] is not True
+        or native['method_counts'] != {'0': 92, '2': 11, '3': 493}
+        or static['method_counts'] != native['method_counts']):
+        raise ValueError('Candidate native/static/source joins differ')
+    for role, artifact in [('elf', 'powermanga_cyd2usb.elf'), ('app_bin', 'powermanga_cyd2usb.bin'),
+                           ('flash', 'package/flash.bin'), ('manifest', 'package/manifest.json'),
+                           ('asset_registry', 'sp63-hybrid.json'), ('linked_assets', 'pm-assets.bin'),
+                           ('size_hints', 'sp63-size-hints.bin')]:
+        if sdk['artifacts'][artifact]['sha256'] != pins[role]['sha256']:
+            raise ValueError('Candidate SDK artifact join differs')
+    linked = {'pm-assets.bin': CANDIDATE['linked_assets'], 'sp63-size-hints.bin': CANDIDATE['size_hints']}
+    pack = native['pack']['registry']
+    if (static['linked_v4_asset_sha256'] != linked
+        or registry['wrapper_sha256'] != CANDIDATE['linked_assets'] or registry['hints_sha256'] != CANDIDATE['size_hints']
+        or pack['wrapper_sha256'] != registry['wrapper_sha256'] or pack['hints_sha256'] != registry['hints_sha256']
+        or sdk['pack_sha256'] != registry['sprite_sha256'] or pack['payload_sha256'] != registry['sprite_sha256']
+        or manifest['flash_sha256'] != CANDIDATE['flash'] or manifest['unified_inputs']['hybrid_sprites'] != registry):
+        raise ValueError('Candidate linked asset/registry joins differ')
+
+
 def preflight(plan, worker=False):
     task = Path(__file__).resolve().parents[1]
     pins = plan['files'];out = Path(plan['output']).resolve()
     state = Path(plan['state_output']).resolve()
-    if set(pins) != ROLES or (plan['runtime_source'], plan['observer_source']) != (RUNTIME_SOURCE, OBSERVER_SOURCE):
+    image_case = plan.get('image_case', 'control02')
+    if image_case not in CASES:raise ValueError('Only two literal image cases are admitted')
+    case_name, expected = CASES[image_case]
+    roles = ROLES | CANDIDATE_ROLES if image_case == 'candidate-v4-02' else ROLES
+    if set(pins) != roles or (plan['runtime_source'], plan['observer_source']) != (RUNTIME_SOURCE, OBSERVER_SOURCE):
         raise ValueError('Wrong source identities or incomplete exact input set')
     if (plan['controller_seconds'], plan['outer_seconds'], plan['capture_seconds'],
         plan['status_wait_seconds'], plan['cleanup_seconds']) != (180, 190, 15, 5, 10):
@@ -58,8 +147,8 @@ def preflight(plan, worker=False):
         raise ValueError('Worker requires its bounded existing owner')
     if any(reset.digest(row['path']) != row['sha256'] for row in pins.values()):
         raise ValueError('Frozen source/input mismatch; no QEMU launched')
-    for role, expected in EXPECTED.items():
-        if pins[role]['sha256'] != expected:raise ValueError('Wrong frozen ' + role)
+    for role, sha256 in expected.items():
+        if pins[role]['sha256'] != sha256:raise ValueError('Wrong frozen ' + role)
     for role, path in [('adapter', __file__), ('reset_owner', reset.__file__), ('typed_reader', spi.__file__)]:
         if Path(pins[role]['path']).resolve() != Path(path).resolve():raise ValueError('Wrong helper path')
     if Path(sys.executable).resolve() != Path(pins['python']['path']).resolve():raise ValueError('Wrong Python owner')
@@ -74,7 +163,7 @@ def preflight(plan, worker=False):
     if any(Path(pins[k]['path']).resolve() != p.resolve() for k, p in expected_paths.items()):
         raise ValueError('Imported application source paths differ')
     case = Path(pins['elf']['path']).resolve().parent
-    if state != case / 'ordinary-spi-reset-pause-01' or not state.is_relative_to(app / 'build'):
+    if case.name != case_name or state != case / 'ordinary-spi-reset-pause-01' or not state.is_relative_to(app / 'build'):
         raise ValueError('Wrong explicitly bounded ordinary output')
     terminal = json.loads(Path(pins['ordinary_terminal']['path']).read_text())
     sdk = json.loads(Path(pins['sdk_terminal']['path']).read_text())
@@ -91,7 +180,14 @@ def preflight(plan, worker=False):
     forwarded = list(original[3:])
     if forwarded.count('--output') != 1:raise ValueError('One original output required')
     forwarded[forwarded.index('--output') + 1] = str(state)
-    if forwarded != plan['original_runner_args']:raise ValueError('Only ordinary output may change')
+    if image_case == 'candidate-v4-02':
+        if forwarded.count('--build') != 1:raise ValueError('One original build required')
+        control_case = Path(pins['ordinary_terminal']['path']).resolve().parent
+        if forwarded[forwarded.index('--build') + 1] != str(control_case) or control_case.name != CASES['control02'][0]:
+            raise ValueError('Real control build reference differs')
+        forwarded[forwarded.index('--build') + 1] = str(case)
+        candidate_preflight(plan, case, control_case, sdk)
+    if forwarded != plan['original_runner_args']:raise ValueError('Only declared ordinary build/output may change')
     for flag, value in [('--build', str(case)), ('--audio-mode', 'full'), ('--clock-mode', 'icount'),
                         ('--icount-policy', 'serial-no-sleep'), ('--sd-image', pins['sd']['path'])]:
         if forwarded.count(flag) != 1 or forwarded[forwarded.index(flag) + 1] != value:
