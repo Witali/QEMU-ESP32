@@ -213,7 +213,7 @@ def run(qemu, rom, folder, phase, result):
                  if phase == "tcg" else ["-accel", "qtest"])
         command = [str(qemu), "-L", str(rom), "-name", name,
                    "-machine", "esp32,audiodev=quiet", "-smp", "2", *accel,
-                   "-S", "-no-reboot", "-nic", "none", "-display", "none",
+                   "-S", "-nic", "none", "-display", "none",
                    "-monitor", "none", "-serial", "none", "-audiodev", "none,id=quiet",
                    "-qtest", "stdio", "-qtest-log", "none",
                    "-qmp", "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
