@@ -5,6 +5,10 @@ passed 13 PCF configurations and 10 legacy UART key checks. It used
 the [original model](validation/esp32-pcf8574-20261215.md) and added
 all 256 switch combinations and an independent output test.
 
+The [PowerManga guest diagnostic](validation/esp32-pcf8574-guest-20261215.md)
+passed 22/22 checks. All eight commands reached the game, but the game
+run failed its final task watchdog check during review of the boot log.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
