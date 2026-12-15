@@ -123,6 +123,47 @@ def screen(vm, qmp, tag, width=None):
     return pixels
 
 
+def check_switches(bus, qmp, case):
+    # A cyclic Gray code changes exactly one switch per step, including
+    # the last release. Read more than once without sending another key.
+    previous = 0
+    seen = set()
+    for n in range(1, 257):
+        index = n & 255
+        held = index ^ (index >> 1)
+        changed = previous ^ held
+        case['stage'] = f'held mask {held:#04x}'
+        need(changed and not (changed & (changed - 1)), 'invalid switch step')
+        key(qmp, KEYS[changed.bit_length() - 1], bool(held & changed))
+        bus.expect(0xff ^ held, 3)
+        seen.add(held)
+        previous = held
+    need(len(seen) == 256 and previous == 0, 'incomplete switch sweep')
+    case['input_masks'] = len(seen)
+
+    for pin, name in enumerate(KEYS):
+        case['stage'] = f'overlapping key and mouse on P{pin}'
+        low = 0xff ^ (1 << pin)
+        key(qmp, name, True)
+        pointer(qmp, CENTERS[pin], True)
+        key(qmp, name, False)
+        bus.expect(low)
+        key(qmp, name, True)
+        key(qmp, name, True)  # autorepeat must not add a second hold
+        pointer(qmp, (0, 0), False)
+        bus.expect(low)
+        key(qmp, name, False)
+        bus.expect(0xff)
+    case['overlap_pins'] = len(KEYS)
+
+    case['stage'] = 'diagonal and fire, independent releases'
+    for name, down, expected in [('w', True, 0xfe), ('a', True, 0xfa),
+                                 ('spc', True, 0xea), ('a', False, 0xee),
+                                 ('w', False, 0xef), ('spc', False, 0xff)]:
+        key(qmp, name, down)
+        bus.expect(expected, 3)
+
+
 def exercise(vm, qmp, mode, address, case):
     width = 240 if mode == 'square' else 320
     bus = Master(vm, address)
@@ -154,6 +195,8 @@ def exercise(vm, qmp, mode, address, case):
     case['stage'] = 'console routing'
     idle = screen(vm, qmp, 'idle')
     lcd = screen(vm, qmp, 'lcd-before', width)
+    if mode == 'legacy' and address == 0x20:
+        check_switches(bus, qmp, case)
     for i, (name, point) in enumerate(zip(KEYS, CENTERS)):
         case['stage'] = 'pin ' + str(i)
         bit = 1 << i
@@ -239,6 +282,12 @@ def exercise(vm, qmp, mode, address, case):
     need(vm.read(bus.base + 4) == 0, 'system reset did not arrive')
     bus.expect(0xff)
     need(screen(vm, qmp, 'after-reset') == idle, 'inputs survived reset')
+    # A late release after reset cannot undo another source's new hold.
+    pointer(qmp, CENTERS[6], True)
+    key(qmp, 'p', False)
+    bus.expect(0xbf)
+    pointer(qmp, (0, 0), False)
+    bus.expect(0xff)
     key(qmp, 'p', True)
     bus.expect(0xbf)
     qmp.execute('stop')
