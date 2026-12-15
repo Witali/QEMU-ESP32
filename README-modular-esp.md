@@ -18,6 +18,47 @@ The profile compiler explicitly enables modular mode: `esp32,modular=on` or
 `esp32c2/esp32c3,default-peripherals=off`. GPIO routing checks apply to those
 profiles. Devices are composed at startup; live hotplug is unsupported.
 
+## CYD display options
+
+Choose one direct SPI2 attachment at startup. Add `,sdspi=on` independently
+when the guest needs the SD slot. The two new options require modular mode off.
+
+| Machine option | LCD pixels | Console with controls | Addressing |
+| --- | --- | --- | --- |
+| `-M esp32,st7789=on` | 320×240 | 320×284 | Existing landscape coordinates |
+| `-M esp32,st7789=on,st7789-square=on` | 240×240 | 240×284 | ST7789, MADCTL `0x60` for upright RGB |
+| `-M esp32,ili9341=on` | 320×240 | 320×284 | ILI9341, MADCTL `0x28` for upright colors on BGR glass |
+
+The last 44 console rows contain RESET, BOOT and HOLD. Absolute pointer
+events operate those controls. The LCD has no guest touchscreen attached.
+Keyboard input still goes to UART0. Screenshots include the controls.
+
+Both opt-ins use 240 columns and 320 rows of GRAM at reset. MADCTL MV
+exchanges the axes. In landscape, CASET addresses 0–319 and RASET 0–239,
+inclusive. RAMWR starts at the selected window origin. MX and MY change
+where subsequent writes land. Existing pixels stay in place.
+
+The square aperture shows landscape x=0–239 and y=0–239 without resampling.
+Use zero offsets with MADCTL `0x60`. With `0xe0`, columns 80–319 map to
+visible x=239–0. A guest that sends 320 columns still advances through the
+hidden 80. Set the guest layout to 240×240 to keep all content visible.
+The existing modular `visible-width` crop keeps its original orientation.
+
+The ILI9341 subset supports software reset, sleep, display enable, inversion,
+address windows, MADCTL, pixel format, RAMWR and RDID4 (`00 00 93 41`).
+It accepts MSB-first RGB565 (COLMOD `0x55`) and three-byte RGB666 (reset
+format), reduced to RGB565 for storage. Command B0 does not select
+little-endian pixels on this controller. GRAM readback, scrolling, gamma
+and analog panel timing are outside this subset.
+
+See the [ST7789V specification](https://dl.espressif.com/dl/schematics/ST7789V_SPEC_V1.0.pdf)
+and [ILI9341 specification](https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf).
+Run the firmware-free regression with a fresh output directory.
+
+```sh
+python -B tools/test_esp32_cyd_panel.py --qemu build/qemu-system-xtensa.exe --rom-dir pc-bios --out build/panel-test
+```
+
 ## Available buses and modules
 
 | SoC | External hardware SPI | I2C |

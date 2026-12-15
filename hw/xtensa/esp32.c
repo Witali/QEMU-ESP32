@@ -723,6 +723,8 @@ struct Esp32MachineState {
     bool sdspi;
     bool sdspi_timing;
     bool st7789;
+    bool st7789_square;
+    bool ili9341;
     bool modular;
     uint32_t dac_volume;
     uint32_t dac_rate;
@@ -875,16 +877,19 @@ static void esp32_machine_boot_button(void *opaque, int line, int level)
                                         ESP32_STRAP_MODE_FLASH_BOOT;
 }
 
-static void esp32_machine_init_st7789(Esp32MachineState *ms)
+static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 {
     Esp32SocState *ss = &ms->esp32;
     DeviceState *panel;
 
-    if (!ms->st7789) {
+    if (!ms->st7789 && !ms->ili9341) {
         return;
     }
 
-    panel = qdev_new("st7789");
+    panel = qdev_new(ms->ili9341 ? "ili9341" : "st7789");
+    if (ms->st7789_square) {
+        qdev_prop_set_bit(panel, "square", true);
+    }
     object_property_set_link(OBJECT(panel), "keyboard-uart",
                              OBJECT(&ss->uart[0]), &error_fatal);
     ssi_realize_and_unref(panel, ss->spi[2].spi, &error_fatal);
@@ -921,6 +926,15 @@ static void esp32_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
 
+    if (ms->ili9341 && (ms->st7789 || ms->modular)) {
+        error_report("ili9341 requires st7789=off and modular=off");
+        exit(1);
+    }
+    if (ms->st7789_square && (!ms->st7789 || ms->modular)) {
+        error_report("st7789-square requires st7789=on and modular=off");
+        exit(1);
+    }
+
     qdev_prop_set_bit(DEVICE(&ss->spi[3]), "wire-timing", ms->sdspi_timing);
 
     if (blk) {
@@ -932,7 +946,8 @@ static void esp32_machine_init(MachineState *machine)
     if (machine->ram_size > 0) {
         qdev_prop_set_bit(DEVICE(&ss->dport), "has_psram", true);
     }
-    qdev_prop_set_bit(DEVICE(ss), "rgb-enabled", !ms->st7789 && !ms->modular);
+    qdev_prop_set_bit(DEVICE(ss), "rgb-enabled",
+                      !ms->st7789 && !ms->ili9341 && !ms->modular);
     if (ms->modular) {
         qdev_prop_set_bit(DEVICE(&ss->gpio),"matrix-enabled",true);
         qdev_prop_set_bit(DEVICE(&ss->gpio),"matrix-c3",false);
@@ -970,7 +985,7 @@ static void esp32_machine_init(MachineState *machine)
 
     esp32_machine_init_sd(ms);
 
-    esp32_machine_init_st7789(ms);
+    esp32_machine_init_cyd_panel(ms);
 
     /* Need MMU initialized prior to ELF loading,
      * so that ELF gets loaded into virtual addresses
@@ -1086,6 +1101,26 @@ static bool esp32_modular_get(Object *obj, Error **errp)
 static void esp32_modular_set(Object *obj, bool value, Error **errp)
 { ESP32_MACHINE(obj)->modular=value; }
 
+static bool esp32_machine_get_ili9341(Object *obj, Error **errp)
+{
+    return ESP32_MACHINE(obj)->ili9341;
+}
+
+static void esp32_machine_set_ili9341(Object *obj, bool value, Error **errp)
+{
+    ESP32_MACHINE(obj)->ili9341 = value;
+}
+
+static bool esp32_machine_get_square(Object *obj, Error **errp)
+{
+    return ESP32_MACHINE(obj)->st7789_square;
+}
+
+static void esp32_machine_set_square(Object *obj, bool value, Error **errp)
+{
+    ESP32_MACHINE(obj)->st7789_square = value;
+}
+
 static bool esp32_machine_get_st7789(Object *obj, Error **errp)
 {
     return ESP32_MACHINE(obj)->st7789;
@@ -1171,6 +1206,16 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     object_class_property_set_description(
         oc, "sdspi-timing", "Time SPI3 USER transfers using SPI_CLOCK (80 MHz APB)");
     object_class_property_add_bool(oc,"modular",esp32_modular_get,esp32_modular_set);
+    object_class_property_add_bool(oc, "ili9341",
+                                   esp32_machine_get_ili9341,
+                                   esp32_machine_set_ili9341);
+    object_class_property_set_description(
+        oc, "ili9341", "Attach a landscape ILI9341 to CYD SPI2");
+    object_class_property_add_bool(oc, "st7789-square",
+                                   esp32_machine_get_square,
+                                   esp32_machine_set_square);
+    object_class_property_set_description(
+        oc, "st7789-square", "Use a 240x240 CYD viewport with st7789=on");
     object_class_property_add_bool(oc, "st7789",
                                    esp32_machine_get_st7789,
                                    esp32_machine_set_st7789);
