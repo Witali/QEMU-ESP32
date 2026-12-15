@@ -75,3 +75,30 @@ tests match main at `388818e164`. The private Windows executable SHA-256 is
   executed its marker after release. [Sanitized report](validation/esp32-clock-stall-20261215.json).
 * All seven step 2 suites passed again on this binary. These results do
   not demonstrate a fix for the application's intermittent SPI2 assertion.
+
+### 5. ESP32-C3 interrupt arbitration and ISA
+
+Merged IRQ then ISA through `e4fdcb7b09` in `df7cf85c6e`. The first offline
+configuration stopped before compilation because automatic FDT selection
+left libfdt disabled. A fresh directory and the retained dtc source with
+explicit internal FDT selection produced the tested RISC-V binary.
+
+```sh
+../configure --disable-download --enable-fdt=internal --target-list=riscv32-softmmu --without-default-features --enable-gcrypt --enable-pixman --enable-slirp --enable-stack-protector --disable-sdl --disable-gtk --disable-tools --disable-docs --disable-plugins --disable-werror --static -Desp_debug=false
+ninja -j4 qemu-system-riscv32.exe
+```
+
+Binary SHA-256 `e824020b88642b20d0d488e2a4ea333e59e3b1b388caefaade33e45a494c06cb`.
+The [C3 fixture](../tests/esp32c3-interrupts/README.md) passed all seven
+level-triggered cases before and after system reset. Its ELF SHA-256 was
+`ac2f1e6d793da30a1ca397d58ee3575171d03d7031baf1e259ef56255a0c8c91`.
+Edge interrupts remain untested.
+
+The [shared CPU test](../tools/test_esp_riscv_irq_isa.py) passed with
+`--stage isa` both at icount shift 10 and with `--no-icount`. Each mode
+checked both boot and system reset.
+
+| Model | misa | IRQ order |
+| --- | --- | --- |
+| ESP32-C2 | `0x401411ad` | 5 then 6 |
+| ESP32-C3 | `0x40101104` | 6 then 5 |
