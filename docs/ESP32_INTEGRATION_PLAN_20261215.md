@@ -45,3 +45,10 @@ FIFO and timeline (178), PCM (54), DPORT reset (19) and I2S (89) passed.
 The I2S runner used `--dac-timeline`. The initial IDF6 invocation rejected
 the output directory before creating a VM. It requires an existing
 `.build` parent and a fresh child directory.
+
+With that path corrected and the identical executable, 274 MMIO checks,
+1,845 SDSPI transfers and 88 full LCD comparisons passed. The display runs
+covered all 12 combinations of panel and rotation. The SD and display
+tests rejected five and four invalid configurations respectively. Merged
+into main at `58ccdb5947`. The checks cover the emulated device and mixer.
+They do not establish physical audio quality or game performance.
