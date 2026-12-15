@@ -67,6 +67,8 @@ between transactions, checks hidden addresses and compares the full LCD.
 It exercises guest and host rotations, sleep, inversion, display enable,
 backlight, software reset, BOOT strap and GPIO0, HOLD and board reset.
 
+The [native guest result](validation/cyd-native-guest-20261215.md)
+records the earlier integration executable's 33 successful checks.
 For an application run retain the guest runner's SD, audio and clock
 options and append `,st7789-square=on` to its existing ST7789 machine.
 Pin the square package from application `712c3fb`. The source inputs
