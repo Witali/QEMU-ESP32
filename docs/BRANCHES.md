@@ -14,21 +14,21 @@ upstream/esp-develop, which had advanced to `093b0c343e`.
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/esp32-integration` | Staged local integration and native validation from `5530a2db95`. Keep experimental SDL changes separate. |
+| `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged into local main at `2282c6b427` on 2026-12-15. Retained worktree. Opt-in ST7789 240×240 and ILI9341 320×240 modes preserve the ordinary ST7789 320×240 default. [Firmware-free panel and SPI checks](validation/cyd-panels-20261215.md) passed at `a5628f5fe6`. Guest validation pending. |
-| `codex/c3-isa-profile` | Merge-review status: depends on C3 IRQ fix; native rebuild and affected-model regression pending. Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
+| `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
 | `codex/fixed-work-clock` | Already contained in main by ancestry; no new merge needed. Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
 | `codex/hostfwd-backlog` | Already contained in main by ancestry; no new merge needed. Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
 | `codex/hybrid-menu-audio` | DAC and mixer through `8a577b6ae5` merged at `58ccdb5947` after [native regression checks](ESP32_INTEGRATION_PLAN_20261215.md). Retain the later host audio and SDL RAW experiments through `3f743447cc` separately. Menu audio, Windows output and watchdog qualification remain open. |
-| `codex/icount-tb-cflags` | Merge-review status: contains C3 IRQ and ISA changes; generic TCG fix needs a separate reproducer/regression. Existing worktree. Do not inherit invalidation state in icount TB requests |
+| `codex/icount-tb-cflags` | C3 prerequisites merged. Generic TCG change `de4544f0bb` held for the dedicated host probe and two-target regression. Retained worktree. |
 | `codex/input-diagnosis` | Merged into main at `ce4a8a71fd843b6959ce84340ab41ffd2a487e8c`. Retained worktree and topic ref preserve the frozen published diagnosis `5619b7192efad62141a150de6841061bdee19e82` and local GPL/UART controls. Ten historical firmware-free keyboard checks; no model implementation change. Historical application qualification limits remain explicit. |
 | `codex/intro-audio-diagnosis` | Already contained in main by ancestry; no new merge needed. Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
 | `codex/recover-wifi-link-pre-amend` | Merge-review status: superseded by main commit 962cda7a6f; same model/test files with corrected README path, so no merge is needed. Retained historical snapshot. Model graceful external Wi-Fi AP shutdown and recovery |
 | `codex/spi-lcd-handoff-diagnosis` | Merged through `994c13a4b1` at `5530a2db95`. Retained observer worktree. The [instrumented sprite A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) identifies SPI2 and the skipped completion path. The cause is still open. |
-| `fix/c3-irq-browser` | Merge-review status: retained level-only IRQ proof; current native/shared-CPU regression required. Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
+| `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Retained worktree. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Integration branch. Includes CYD ST7789 square mode, ILI9341 and selectable startup LCD rotation. |
 

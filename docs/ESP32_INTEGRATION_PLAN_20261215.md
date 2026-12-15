@@ -102,3 +102,27 @@ checked both boot and system reset.
 | --- | --- | --- |
 | ESP32-C2 | `0x401411ad` | 5 then 6 |
 | ESP32-C3 | `0x40101104` | 6 then 5 |
+
+### 6. Generic TCG investigation paused before execution
+
+The only difference from `968b34cb57` to `de4544f0bb` is in
+`accel/tcg/cpu-exec.c`. When the next block must be shortened, the old
+expression copies `CF_INVALID` from the returned block even though the next
+lookup asserts that this bit is clear. The candidate reads the flags with
+`tb_cflags()` and clears both the old count and the invalidation bit.
+
+The dedicated host probe is retained at `fedf025de4:tools/test_icount_tb_flags.py`
+on `codex/esp32-integration`. The coordinated execution pause took effect
+before either arm ran. Both the probe and the generic patch remain outside
+main. Resume in this order once the compute window reopens.
+
+1. Run the probe from the integration worktree with `--repo` pointing at
+   `968b34cb57` and then `de4544f0bb`. The expected negative control is
+   six failures in 84 checks and the candidate must pass all 84. Synthetic
+   block exits exercise the stale flag directly. They cannot establish the
+   frequency of concurrent invalidation in a live VM.
+2. Recompile the candidate translation unit and link separate private
+   Xtensa and RISC-V binaries against the step 4 and 5 builds. Preserve
+   both original binary hashes. Repeat the Xtensa clock and stall fixture,
+   C3 level cases and both C2/C3 ISA and IRQ modes.
+3. Review both results before integrating the generic patch and its test.
