@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "sha256": {
+    "qemu": "b996fd893f1a53a1e6d8b595d05666eafdade6db7bb0c5419672567347a081af",
+    "fixture": "1478f9b61b390bfc26afc5176e912b9b876fb40a3cf31032acac2e7e548e4d15",
+    "helper": "09146e1c15c90fc2d0b8c81eb0c3c2cbd057ac86254c0069440427a7d0d3f01b",
+    "esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+    "esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442"
+  },
+  "qtest": {
+    "periods": {
+      "xtal": {
+        "cpu-clk": 107374182400,
+        "cpu0/clk-in": 107374182400,
+        "cpu1/clk-in": 107374182400
+      },
+      "pll160": {
+        "cpu-clk": 26843545600,
+        "cpu0/clk-in": 26843545600,
+        "cpu1/clk-in": 26843545600
+      },
+      "pll240_dport_only": {
+        "cpu-clk": 17895697066,
+        "cpu0/clk-in": 17895697066,
+        "cpu1/clk-in": 17895697066
+      },
+      "pll240_reserved_ignored": {
+        "cpu-clk": 17895697066,
+        "cpu0/clk-in": 17895697066,
+        "cpu1/clk-in": 17895697066
+      },
+      "pll80_dport_only": {
+        "cpu-clk": 53687091200,
+        "cpu0/clk-in": 53687091200,
+        "cpu1/clk-in": 53687091200
+      },
+      "xtal_again": {
+        "cpu-clk": 107374182400,
+        "cpu0/clk-in": 107374182400,
+        "cpu1/clk-in": 107374182400
+      }
+    },
+    "selector_after_reserved": 2,
+    "interrupt_status": [
+      1,
+      2147483649,
+      17,
+      1,
+      2147483649,
+      17
+    ],
+    "exit_code": 0,
+    "qmp_quit": true,
+    "eof": true,
+    "controller_errors": 0
+  },
+  "tcg": {
+    "stub_sha256": [
+      "29af5b84ee5206cc01f37467bc32f3d35f9ac305d1b8e3f428e16beb5d24cc7c",
+      "f3c5874190441b7da6615f6735b131e46509d3779d90a1b0ff19c7c460c59be2"
+    ],
+    "words": [
+      324478056,
+      610800471,
+      0,
+      329,
+      331,
+      1316,
+      64,
+      1322,
+      64,
+      0
+    ],
+    "exit_code": 0,
+    "qmp_quit": true,
+    "eof": true,
+    "controller_errors": 0
+  },
+  "unchanged": true
+}

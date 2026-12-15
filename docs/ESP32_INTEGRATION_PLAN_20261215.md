@@ -52,3 +52,26 @@ covered all 12 combinations of panel and rotation. The SD and display
 tests rejected five and four invalid configurations respectively. Merged
 into main at `58ccdb5947`. The checks cover the emulated device and mixer.
 They do not establish physical audio quality or game performance.
+
+### 3–4. Xtensa clocks, CPU release and interrupt status
+
+Main commits `cf2cc5057f` and `388818e164` incorporate the selected
+Espressif changes. DPORT now notifies the clock input directly and ignores
+reserved selector 3. The interrupt registers use the existing source-level
+array, preserving the shared-line routing logic.
+
+Rebuilt the step 2 checkout with the 11 changed Xtensa, DPORT and test files
+from `ddcbd78986`, excluding C3 changes. The resulting implementation and
+tests match main at `388818e164`. The private Windows executable SHA-256 is
+`b996fd893f1a53a1e6d8b595d05666eafdade6db7bb0c5419672567347a081af`.
+
+* The native `esp32-intmatrix-test` passed. The Python QTest covered the
+  first and last bit of each full word and sources 64 and 68 in both CPU
+  banks, writes, remapping, deassertion and system reset.
+* All three clocks matched at 40, 80, 160 and 240 MHz. The generated LX6
+  stubs sampled 329 and 331 ticks across the 40→160 MHz switch, then 1316
+  and 1322 on return. CCOMPARE0 fired on the new timeline, stayed pending
+  across the return and cleared on acknowledgement. CPU1 stayed gated and
+  executed its marker after release. [Sanitized report](validation/esp32-clock-stall-20261215.json).
+* All seven step 2 suites passed again on this binary. These results do
+  not demonstrate a fix for the application's intermittent SPI2 assertion.
