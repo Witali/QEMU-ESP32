@@ -29,7 +29,27 @@ when the guest needs the SD slot. The two new options require modular mode off.
 | `-M esp32,st7789=on,st7789-square=on` | 240×240 | 240×284 | ST7789, MADCTL `0x60` for upright RGB |
 | `-M esp32,ili9341=on` | 320×240 | 320×284 | ILI9341, MADCTL `0x28` for upright colors on BGR glass |
 
-The last 44 console rows contain RESET, BOOT and HOLD. Absolute pointer
+### Startup orientation
+
+Append `lcd-rotation=0`, `90`, `180` or `270` to the machine options to
+rotate the visible LCD clockwise. Omit the option for the original orientation
+shown in the table. Save the option in the launch command to reuse it on
+every start. A guest reset or panel software reset preserves this setting.
+
+```sh
+-M esp32,st7789=on,lcd-rotation=90
+-M esp32,st7789=on,st7789-square=on,lcd-rotation=180
+-M esp32,ili9341=on,lcd-rotation=270
+```
+
+At 90° or 270° the rectangular LCD becomes 240×320 and the complete console
+is 240×364. The square LCD stays 240×240 with a 240×284 console at every
+angle. Rotation applies after MADCTL and cropping. Guest address windows,
+pixel data and UART key mappings are unchanged.
+
+### Controls and addressing
+
+The last 44 console rows contain upright RESET, BOOT and HOLD. Absolute pointer
 events operate those controls. The LCD has no guest touchscreen attached.
 Keyboard input still goes to UART0. Screenshots include the controls.
 
