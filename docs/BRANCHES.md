@@ -8,8 +8,12 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 ## Local branches
 
+Local snapshot refreshed 2026-12-15 for the square CYD worktree.
+Remote-tracking refs were checked locally only and may be stale.
+
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/cyd-square` | Active isolated CYD ST7789 240×240 viewport and board control tests from `cfed8030aa`. The ordinary 320×240 mode remains the default. |
 | `codex/c3-isa-profile` | Merge-review status: depends on C3 IRQ fix; native rebuild and affected-model regression pending. Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
