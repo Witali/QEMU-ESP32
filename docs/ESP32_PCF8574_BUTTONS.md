@@ -14,6 +14,12 @@ measured 12.41 µs per single-switch update after optimization, down from
 201.19 µs in an isolated Pixman fixture. The 102 reference captures
 matched. Guest I2C polling and SDL presentation were outside the timing.
 
+The [PowerManga polling comparison](validation/esp32-pcf8574-polling-20261215.md)
+found a 14.46% throughput loss with the five-tick sampling task in a
+fixed scene, or 12.29% in pairs without warmup warnings. The separate
+[disabled-panel comparison](validation/esp32-pcf8574-disabled-20261215.md)
+showed no aggregate slowdown against the pre-PCF QEMU build.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
