@@ -78,6 +78,42 @@ switch inputs are active low. No nINT connection is required. The target
 poll period is 5 ms with 15 ms debounce and 250 ms stale release in
 firmware. The emulated buttons supply raw levels only.
 
+## Alternative expanders for a physical controller
+
+For eight buttons, the **PCA8574** keeps the single-byte port format and
+allows a 400 kHz bus. Choose a 16-line part if you need a second bank of
+switches. The table gives the rated chip limit and the bus time for one
+full input sample with the classic ESP32 as master.
+
+| Expander | Lines | Chip limit | Release all pins | Read size | ESP32 bus time |
+| --- | ---: | ---: | --- | ---: | ---: |
+| [PCF8574 / PCF8574A](https://www.nxp.com/docs/en/data-sheet/PCF8574_PCF8574A.pdf) | 8 | 100 kHz | `ff` | 1 byte | 180 µs |
+| [PCA8574 / PCA8574A](https://www.nxp.com/docs/en/data-sheet/PCA8574_PCA8574A.pdf) | 8 | 400 kHz | `ff` | 1 byte | 45 µs |
+| [PCF8575](https://www.ti.com/lit/ds/symlink/pcf8575.pdf) | 16 | 400 kHz | `ff ff` | 2 bytes | 67.5 µs |
+| [PCA9674 / PCA9674A](https://www.nxp.com/docs/en/data-sheet/PCA9674_PCA9674A.pdf) | 8 | 1 MHz | `ff` | 1 byte | 45 µs |
+| [PCA9675](https://www.nxp.com/docs/en/data-sheet/PCA9675.pdf) | 16 | 1 MHz | `ff ff` | 2 bytes | 67.5 µs |
+
+[Espressif specifies a maximum SCL of 400 kHz for the classic ESP32 master](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html).
+The estimates use the lower of the chip and controller limits. Count
+nine clocks for the address and nine per data byte including ACK or NACK.
+They exclude START, STOP, software overhead and clock stretching. At the
+current 100 kHz setting a faster eight-bit chip still takes 180 µs.
+Moving to 400 kHz saves about 135 µs per sample. The 5 ms poll and
+15 ms debounce intervals still dominate the response time.
+
+For the two-bank devices, handle P00–P07 in the first byte and P10–P17
+in the second. Write both bytes at initialization and read both banks
+per sample. Keep the current eight-button mapping in the first bank.
+Check the exact package, address straps, 3.3 V operation and pull-ups
+before substituting a component. In particular, the
+[PCF8575C](https://www.ti.com/product/PCF8575C) requires a 4.5–5.5 V supply.
+
+These are hardware design options. The tested QEMU path models the
+PCF8574 single-byte latch and its A-range address option. A multi-byte
+read of that latch repeats the same port. It cannot test a second bank.
+The firmware build selects its input backend at compile time. Any new
+backend needs its own validation before use.
+
 ## Source inspection and verification plan, 2026-12-15
 
 The QEMU baseline was `a50c38bcfe21ca8ee0a13790518a8a6c657ace9c`.
