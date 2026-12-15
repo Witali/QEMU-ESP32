@@ -52,8 +52,9 @@ struct ESP32Buttons {
     uint8_t mouse[INPUT_BUTTON__MAX];
     int x, y;
     uint8_t pressed;
+    uint8_t drawn;
     bool hold;
-    bool dirty;
+    bool full_redraw;
 };
 
 static void buttons_update(ESP32Buttons *s)
@@ -75,7 +76,6 @@ static void buttons_update(ESP32Buttons *s)
             qemu_set_irq(s->pins[i], !(pressed & (1u << i)));
         }
     }
-    s->dirty |= s->pressed != pressed;
     s->pressed = pressed;
 }
 
@@ -91,7 +91,7 @@ static void buttons_hold(void *opaque, int line, int level)
     ESP32Buttons *s = opaque;
 
     s->hold = level;
-    s->dirty = true;
+    s->full_redraw = true;
     buttons_release(s);
 }
 
@@ -109,7 +109,7 @@ static void buttons_key(DeviceState *dev, QemuConsole *src, InputEvent *event)
     InputKeyEvent *key = event->u.key.data;
     unsigned code = qemu_input_key_value_to_qcode(key->key);
 
-    if (!s->hold && code < ARRAY_SIZE(s->down)) {
+    if (!s->hold && code < ARRAY_SIZE(s->down) && s->down[code] != key->down) {
         s->down[code] = key->down;
         buttons_update(s);
     }
@@ -176,9 +176,11 @@ static const QemuInputHandler pointer_handler = {
 /* qemu_console_resize() allocates an x8r8g8b8 surface. */
 static void fill(DisplaySurface *ds, int x, int y, int w, int h, uint32_t color)
 {
+    int stride = surface_stride(ds);
+    uint8_t *data = surface_data(ds);
+
     for (int row = y; row < y + h; row++) {
-        uint32_t *pixels = (uint32_t *)((uint8_t *)surface_data(ds) +
-                                       row * surface_stride(ds));
+        uint32_t *pixels = (uint32_t *)(data + row * stride);
 
         for (int col = x; col < x + w; col++) {
             pixels[col] = color;
@@ -211,8 +213,12 @@ static void draw_button(DisplaySurface *ds, int pin, bool on)
     int r = b->radius;
     int shift = on ? 2 : 0;
     uint32_t text = on ? INK : 0xffffff;
+    int stride = surface_stride(ds);
+    uint8_t *data = surface_data(ds);
 
     for (int y = b->y - r; y <= b->y + r; y++) {
+        uint32_t *pixels = (uint32_t *)(data + y * stride);
+
         for (int x = b->x - r; x <= b->x + r; x++) {
             int dx = x - b->x, dy = y - b->y + (on ? 0 : 2);
             uint32_t color = on ? 0xffdf8a : b->color;
@@ -223,7 +229,7 @@ static void draw_button(DisplaySurface *ds, int pin, bool on)
             if (dx * dx + dy * dy > (r - 4) * (r - 4)) {
                 color = on ? b->color : INK;
             }
-            fill(ds, x, y, 1, 1, color);
+            pixels[x] = color;
         }
     }
     if (pin >= 6) {
@@ -240,31 +246,53 @@ static void draw_button(DisplaySurface *ds, int pin, bool on)
 static void buttons_draw(void *opaque)
 {
     ESP32Buttons *s = opaque;
-    DisplaySurface *ds = qemu_console_surface(s->con);
+    uint8_t changed = s->drawn ^ s->pressed;
+    DisplaySurface *ds;
+    /* The pin indicators and level readout share the central panel. */
+    int x1 = 240, y1 = 175, x2 = 528, y2 = 237;
     char levels[24];
 
-    if (!s->dirty) {
+    if (!s->full_redraw && !changed) {
         return;
     }
-    fill(ds, 0, 0, WIDTH, HEIGHT, 0xe0e7ee);
-    fill(ds, 240, 100, 288, 152, INK);
-    label(ds, WIDTH / 2, 111, "PCF8574", 2, 0xffffff);
-    label(ds, WIDTH / 2, 144, "I2C0  /  ACTIVE LOW", 1, 0xb9cee1);
+    ds = qemu_console_surface(s->con);
+    if (s->full_redraw) {
+        fill(ds, 0, 0, WIDTH, HEIGHT, 0xe0e7ee);
+        fill(ds, 240, 100, 288, 152, INK);
+        label(ds, WIDTH / 2, 111, "PCF8574", 2, 0xffffff);
+        label(ds, WIDTH / 2, 144, "I2C0  /  ACTIVE LOW", 1, 0xb9cee1);
+    } else {
+        fill(ds, 240, 221, 288, 16, INK);
+    }
     snprintf(levels, sizeof(levels), "SWITCH LEVELS   0x%02X",
              0xffu ^ s->pressed);
     label(ds, WIDTH / 2, 221, s->hold ? "BOOT HOLD" : levels, 1,
           s->hold ? 0xffdf8a : 0xffffff);
     for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
+        const Button *b = &buttons[i];
         bool on = s->pressed & (1u << i);
         char pin[] = { 'P', '0' + i, 0 };
         int x = 272 + 32 * i;
 
+        if (!s->full_redraw && !(changed & (1u << i))) {
+            continue;
+        }
         draw_button(ds, i, on);
         fill(ds, x - 13, 175, 26, 30, on ? 0xffdf8a : 0x101f32);
         label(ds, x, 182, pin, 1, on ? INK : 0xb9cee1);
+        x1 = MIN(x1, b->x - b->radius);
+        y1 = MIN(y1, b->y - b->radius);
+        x2 = MAX(x2, b->x + b->radius + 1);
+        y2 = MAX(y2, b->y + b->radius + 1);
     }
-    s->dirty = false;
-    dpy_gfx_update_full(s->con);
+    s->drawn = s->pressed;
+    /* SDL presents once per update. Combine all damage into one rectangle. */
+    if (s->full_redraw) {
+        s->full_redraw = false;
+        dpy_gfx_update_full(s->con);
+    } else {
+        dpy_gfx_update(s->con, x1, y1, x2 - x1, y2 - y1);
+    }
 }
 
 static int buttons_flags(void *opaque)
@@ -276,7 +304,7 @@ static void buttons_invalidate(void *opaque)
 {
     ESP32Buttons *s = opaque;
 
-    s->dirty = true;
+    s->full_redraw = true;
 }
 
 static const GraphicHwOps buttons_ops = {
@@ -291,7 +319,7 @@ static void buttons_reset(DeviceState *dev)
 
     buttons_release(s);
     s->x = s->y = 0;
-    s->dirty = true;
+    s->full_redraw = true;
 }
 
 static void buttons_realize(DeviceState *dev, Error **errp)
@@ -303,7 +331,7 @@ static void buttons_realize(DeviceState *dev, Error **errp)
     qdev_init_gpio_in_named(dev, buttons_hold, "hold", 1);
     s->con = graphic_console_init(dev, 0, &buttons_ops, s);
     qemu_console_resize(s->con, WIDTH, HEIGHT);
-    s->dirty = true;
+    s->full_redraw = true;
     s->pointer = qemu_input_handler_register(dev, &pointer_handler);
     qemu_input_handler_bind(s->pointer, dev->id, 0, &err);
     if (err) {

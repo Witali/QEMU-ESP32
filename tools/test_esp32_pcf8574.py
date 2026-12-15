@@ -123,7 +123,7 @@ def screen(vm, qmp, tag, width=None):
     return pixels
 
 
-def check_switches(bus, qmp, case):
+def check_switches(bus, qmp, case, idle):
     # A cyclic Gray code changes exactly one switch per step, including
     # the last release. Read more than once without sending another key.
     previous = 0
@@ -162,6 +162,12 @@ def check_switches(bus, qmp, case):
                                  ('w', False, 0xef), ('spc', False, 0xff)]:
         key(qmp, name, down)
         bus.expect(expected, 3)
+        pixels = screen(bus.vm, qmp, f'chord-{expected:02x}')
+        for pin in range(8):
+            offset = (177 * PAD_SIZE[0] + 272 + 32 * pin) * 3
+            color = idle[offset:offset+3] if expected & (1 << pin) else b'\xff\xdf\x8a'
+            need(pixels[offset:offset+3] == color, f'stale indicator P{pin}')
+    need(pixels == idle, 'chord release left stale controller pixels')
 
 
 def check_outputs(vm, case):
@@ -258,7 +264,7 @@ def exercise(vm, qmp, mode, address, case):
     idle = screen(vm, qmp, 'idle')
     lcd = screen(vm, qmp, 'lcd-before', width)
     if mode == 'legacy' and address == 0x20:
-        check_switches(bus, qmp, case)
+        check_switches(bus, qmp, case, idle)
     for i, (name, point) in enumerate(zip(KEYS, CENTERS)):
         case['stage'] = 'pin ' + str(i)
         bit = 1 << i
