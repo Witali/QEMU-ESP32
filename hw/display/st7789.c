@@ -127,7 +127,8 @@ static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
     s->column_start = 0;
     s->column_end = s->visible_width - 1;
     s->row_start = 0;
-    s->row_end = ST7789_HEIGHT - 1;
+    /* At reset MV is clear, so the long GRAM axis is the row. */
+    s->row_end = (s->square ? ST7789_WIDTH : ST7789_HEIGHT) - 1;
     s->shift_left = s->shift_right = false;
     s->ctrl_left = s->ctrl_right = false;
     s->caps_lock = false;
