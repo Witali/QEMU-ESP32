@@ -15,6 +15,7 @@
 #include "hw/sysbus.h"
 #include "hw/registerfields.h"
 #include "hw/misc/esp32c3_reg.h"
+#include "hw/riscv/vendor/esp32c3/interrupt_core0_reg.h"
 
 
 /**
@@ -45,19 +46,29 @@
 /**
  * Index where priority registers start
  */
-#define ESP32C3_INTMATRIX_IO_PRIO_START (0x118 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_REG_INDEX(reg) \
+    (((reg) - DR_REG_INTERRUPT_BASE) / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_PRIO_START \
+    ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_PRI_1_REG)
 
-#define ESP32C3_INTMATRIX_IO_PRIO_END   (0x190 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_PRIO_END \
+    (ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_PRI_31_REG) + 1)
 
 /**
  * The following registers are not part of any "register table", contrarily
  * to the priorities or mapping.
  */
-#define ESP32C3_INTMATRIX_IO_ENABLE_REG (0x104 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_ENABLE_REG \
+    ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_ENABLE_REG)
 
-#define ESP32C3_INTMATRIX_IO_TYPE_REG   (0x108 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_TYPE_REG \
+    ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_TYPE_REG)
 
-#define ESP32C3_INTMATRIX_IO_THRESH_REG (0x194 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_THRESH_REG \
+    ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_THRESH_REG)
+
+#define ESP32C3_INTMATRIX_IO_EIP_REG \
+    ESP32C3_INTMATRIX_REG_INDEX(INTERRUPT_CORE0_CPU_INT_EIP_STATUS_REG)
 
 
 /* Bit value for the type of interrupt trigger  */
@@ -82,6 +93,8 @@ typedef struct ESP32C3IntMatrixState {
 
     /* Fast mirror to access IRQ levels */
     uint64_t irq_levels;
+    /* Enabled, unmasked C3 peripheral lines: the CPU EIP status register. */
+    uint32_t irq_pending;
     EspRISCVCPU *cpu;
 
     /* Output IRQ used to notify the CPU, indexed from 1 to 31, so allocate one more */

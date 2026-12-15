@@ -382,6 +382,23 @@ static void esp32c3_machine_init(MachineState *machine)
 
     /* Initialize SoC */
     object_initialize_child(OBJECT(ms), "soc", &ms->soc, TYPE_ESP_RISCV_CPU);
+    /* ESP32-C3 TRM v1.4, Register 1.6: RV32IMC plus U (misa 0x40101104).
+     * TCG post-init installs generic RV32 defaults after esp_cpu_init(), so
+     * select the C3 capabilities through properties before parent realize.
+     * Keep this board-specific: other Espressif cores have different ISAs. */
+    object_property_set_bool(OBJECT(&ms->soc), "i", true, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "m", true, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "c", true, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "u", true, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "a", false, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "d", false, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "f", false, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "h", false, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "s", false, &error_fatal);
+    /* Restore the existing ESP intent after generic multi-ext defaults;
+     * these require the A/F extensions that the C3 does not implement. */
+    object_property_set_bool(OBJECT(&ms->soc), "zawrs", false, &error_fatal);
+    object_property_set_bool(OBJECT(&ms->soc), "zfa", false, &error_fatal);
     qdev_prop_set_uint64(DEVICE(&ms->soc), "resetvec", ESP32C3_RESET_ADDRESS);
 
     /* Initialize the memory mapping */

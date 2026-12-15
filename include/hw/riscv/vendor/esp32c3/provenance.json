@@ -1,0 +1,26 @@
+[
+  {
+    "file": "reg_base.h",
+    "version": "ESP-IDF v5.5.4",
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.4/components/soc/esp32c3/register/soc/reg_base.h",
+    "sha256": "0c11cb4190afcc8097608a7e508d6bbc12bb432f7c6c73922537c488963f8056",
+    "license": "Apache-2.0",
+    "modified": false
+  },
+  {
+    "file": "interrupt_core0_reg.h",
+    "version": "ESP-IDF v5.5.4",
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.4/components/soc/esp32c3/register/soc/interrupt_core0_reg.h",
+    "sha256": "6165e24b1b35c6812c210bd57fed603737d17f6c555faddc571804a0ef390b78",
+    "license": "Apache-2.0",
+    "modified": false
+  },
+  {
+    "file": "system_reg.h",
+    "version": "ESP-IDF v5.5.4",
+    "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.4/components/soc/esp32c3/register/soc/system_reg.h",
+    "sha256": "373e66719f0c0b762eac103d40d5862b96d2ac6ff1678eb09da8b77505867ce0",
+    "license": "Apache-2.0",
+    "modified": false
+  }
+]
