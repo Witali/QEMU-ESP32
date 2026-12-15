@@ -213,7 +213,7 @@ def exercise(vm, qmp, mode, address, case):
     pointer(qmp, (118, 154), True)  # gap inside the directional pad
     bus.expect(0xff)
     pointer(qmp, (118, 154), False)
-    need(screen(vm, qmp, 'released') == idle, 'button display stuck')
+    need(screen(vm, qmp, 'pad-released') == idle, 'button display stuck')
     need(screen(vm, qmp, 'lcd-after', width) == lcd, 'button events changed LCD')
     case['stage'] = 'HOLD and reset'
     hold = (170 if width == 240 else 226, 260)
