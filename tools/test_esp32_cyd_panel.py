@@ -38,10 +38,11 @@ class Panel(StoppedQTest):
         self.lcd(0x2c, *chunks)
 
 
-def check(vm, qmp, mode):
+def check(vm, qmp, mode, rotation):
     square, ili = mode == 'square', mode == 'ili9341'
     width = 240 if square else 320
-    hold = 170 if square else 225
+    cols, rows = (240, width) if rotation in (90, 270) else (width, 240)
+    hold = 170 if cols == 240 else 225
     identity = 0x28 if ili else 0x60
     expected = {}
 
@@ -49,22 +50,25 @@ def check(vm, qmp, mode):
         path = vm.folder / (name + '.ppm')
         qmp.execute('screendump', filename=str(path))
         magic, size, depth, pixels = path.read_bytes().split(b'\n', 3)
-        need((magic, size, depth) == (b'P6', f'{width} 284'.encode(), b'255')
-             and len(pixels) == width * 284 * 3, f'{mode}/{name} surface')
+        need((magic, size, depth) == (b'P6', f'{cols} {rows + 44}'.encode(), b'255')
+             and len(pixels) == cols * (rows + 44) * 3, f'{mode}/{name} surface')
         lcd = bytearray(width * 240 * 3)
         for (x, y), rgb in expected.items():
-            offset = (y * width + x) * 3
+            # Rotate the expected guest pixels clockwise into console space.
+            for turn in range(rotation // 90):
+                x, y = (width if turn % 2 else 240) - 1 - y, x
+            offset = (y * cols + x) * 3
             lcd[offset:offset + 3] = rgb
         if pixels[:len(lcd)] != lcd:
             i = next(i for i, value in enumerate(lcd) if pixels[i] != value) // 3
-            raise RuntimeError(f'{mode}/{name} mismatch at ({i % width},{i // width})')
-        i = (260 * width + hold) * 3
+            raise RuntimeError(f'{mode}/{name} mismatch at ({i % cols},{i // cols})')
+        i = ((rows + 20) * cols + hold) * 3
         need(pixels[i:i + 3] == (b'\x9b\x35\x35' if held else b'\x20\x24\x2a'),
              f'{mode}/{name} HOLD')
 
     def click(x, y):
         events = [{'type': 'abs', 'data': {'axis': axis, 'value': (v * 32767 + n - 1) // n}}
-                  for axis, v, n in [('x', x, width - 1), ('y', y, 283)]]
+                  for axis, v, n in [('x', x, cols - 1), ('y', y, rows + 43)]]
         events += [{'type': 'btn', 'data': {'button': 'left', 'down': down}}
                    for down in (True, False)]
         qmp.execute('input-send-event', events=events)
@@ -133,13 +137,13 @@ def check(vm, qmp, mode):
         vm.draw(1, 2, R)
         expected[(2, 238) if square else (1, 2)] = RED
     screen('reset')
-    click(hold, 239)
-    if square:
-        click(160, 260)  # Gap before HOLD, inside HOLD if scaled as 320.
+    click(hold, rows - 1)
+    if cols == 240:
+        click(160, rows + 20)  # Gap before HOLD, inside HOLD if scaled as 320.
     screen('outside')
-    click(hold, 260)
+    click(hold, rows + 20)
     screen('held', held=True)
-    click(hold, 260)
+    click(hold, rows + 20)
     screen('released')
 
 
@@ -157,6 +161,8 @@ def main():
             '-serial', 'none', '-monitor', 'none', '-nic', 'none', '-qtest', 'stdio',
             '-qtest-log', 'none', '-M']
     for machine, error in [
+            ('esp32,lcd-rotation=90', b'lcd-rotation requires st7789=on or ili9341=on'),
+            ('esp32,st7789=on,lcd-rotation=45', b'lcd-rotation must be 0, 90, 180 or 270'),
             ('esp32,st7789-square=on', b'st7789-square requires st7789=on and modular=off'),
             ('esp32,ili9341=on,st7789=on', b'ili9341 requires st7789=off and modular=off')]:
         result = subprocess.run(base + [machine], input=b'', capture_output=True, timeout=5)
@@ -165,16 +171,18 @@ def main():
     for mode, machine in [('legacy', 'esp32,st7789=on'),
                           ('square', 'esp32,st7789=on,st7789-square=on'),
                           ('ili9341', 'esp32,ili9341=on')]:
-        folder = out / mode
-        folder.mkdir()
-        p = port()
-        cmd = base + [machine, '-qmp', f'tcp:127.0.0.1:{p},server=on,wait=off']
-        with closing(Panel(cmd, folder)) as vm:
-            vm.read(0x3ff4001c)  # MMIO round trip before connecting to QMP.
-            with closing(QMP(p)) as qmp:
-                check(vm, qmp, mode)
-        need(not vm.errors, f'{mode} QTest cleanup failure')
-        print('PASS', machine)
+        for rotation in (0, 90, 180, 270):
+            option = machine + (f',lcd-rotation={rotation}' if rotation else '')
+            folder = out / (f'{mode}-{rotation}' if rotation else mode)
+            folder.mkdir()
+            p = port()
+            cmd = base + [option, '-qmp', f'tcp:127.0.0.1:{p},server=on,wait=off']
+            with closing(Panel(cmd, folder)) as vm:
+                vm.read(0x3ff4001c)  # MMIO round trip before connecting to QMP.
+                with closing(QMP(p)) as qmp:
+                    check(vm, qmp, mode, rotation)
+            need(not vm.errors, f'{mode} QTest cleanup failure')
+            print('PASS', option)
 
 
 if __name__ == '__main__':

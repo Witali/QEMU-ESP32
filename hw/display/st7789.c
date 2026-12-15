@@ -24,9 +24,8 @@
 #define ST7789_WIDTH  320
 #define ST7789_HEIGHT 240
 #define ST7789_CONTROL_HEIGHT 44
-#define ST7789_SURFACE_HEIGHT (ST7789_HEIGHT + ST7789_CONTROL_HEIGHT)
 
-#define ST7789_BUTTON_Y      248
+#define ST7789_BUTTON_Y      8
 #define ST7789_BUTTON_HEIGHT 28
 typedef struct ST7789Controls {
     int reset_x, boot_x, button_width, hold_x;
@@ -35,7 +34,7 @@ typedef struct ST7789Controls {
 static const ST7789Controls normal_controls = { 16, 118, 90, 222 };
 static const ST7789Controls compact_controls = { 6, 86, 72, 166 };
 
-#define ST7789_HOLD_Y        255
+#define ST7789_HOLD_Y        15
 #define ST7789_CHECK_SIZE    14
 
 #define ST7789_CMD_SWRESET 0x01
@@ -79,6 +78,9 @@ struct ST7789State {
     uint8_t colmod;
     uint8_t ramctrl;
     uint32_t visible_width;
+    uint32_t lcd_rotation;
+    int lcd_width;
+    int lcd_height;
     bool controls;
     bool square;
     bool ili9341;
@@ -578,19 +580,19 @@ static void st7789_draw_text(DisplaySurface *surface, int x, int y,
 }
 
 static void st7789_draw_button(DisplaySurface *surface, int button_x,
-                                int width, bool active, const char *label)
+                               int button_y, int width, bool active,
+                               const char *label)
 {
     int label_width = strlen(label) * 12 - 2;
     int x;
     int y;
 
-    for (y = ST7789_BUTTON_Y;
-         y < ST7789_BUTTON_Y + ST7789_BUTTON_HEIGHT; y++) {
+    for (y = button_y; y < button_y + ST7789_BUTTON_HEIGHT; y++) {
         for (x = button_x; x < button_x + width; x++) {
             bool border = x == button_x ||
                           x == button_x + width - 1 ||
-                          y == ST7789_BUTTON_Y ||
-                          y == ST7789_BUTTON_Y + ST7789_BUTTON_HEIGHT - 1;
+                          y == button_y ||
+                          y == button_y + ST7789_BUTTON_HEIGHT - 1;
 
             if (border) {
                 st7789_put_surface_rgb(surface, x, y,
@@ -607,7 +609,7 @@ static void st7789_draw_button(DisplaySurface *surface, int button_x,
 
     st7789_draw_text(surface,
                      button_x + (width - label_width) / 2,
-                     ST7789_BUTTON_Y + 7, label);
+                     button_y + 7, label);
 }
 
 static void st7789_draw_controls(ST7789State *s, DisplaySurface *surface)
@@ -615,24 +617,26 @@ static void st7789_draw_controls(ST7789State *s, DisplaySurface *surface)
     int x;
     int y;
     const ST7789Controls *layout = s->layout;
+    int button_y = s->lcd_height + ST7789_BUTTON_Y;
+    int hold_y = s->lcd_height + ST7789_HOLD_Y;
 
-    for (y = ST7789_HEIGHT; y < ST7789_SURFACE_HEIGHT; y++) {
-        for (x = 0; x < s->visible_width; x++) {
+    for (y = s->lcd_height; y < s->lcd_height + ST7789_CONTROL_HEIGHT; y++) {
+        for (x = 0; x < s->lcd_width; x++) {
             st7789_put_surface_rgb(surface, x, y, 0x20, 0x24, 0x2a);
         }
     }
 
-    st7789_draw_button(surface, layout->reset_x, layout->button_width,
-                       s->reset_pressed, "RESET");
-    st7789_draw_button(surface, layout->boot_x, layout->button_width,
-                       s->boot_pressed, "BOOT");
+    st7789_draw_button(surface, layout->reset_x, button_y,
+                       layout->button_width, s->reset_pressed, "RESET");
+    st7789_draw_button(surface, layout->boot_x, button_y,
+                       layout->button_width, s->boot_pressed, "BOOT");
 
-    for (y = ST7789_HOLD_Y; y < ST7789_HOLD_Y + ST7789_CHECK_SIZE; y++) {
+    for (y = hold_y; y < hold_y + ST7789_CHECK_SIZE; y++) {
         for (x = layout->hold_x; x < layout->hold_x + ST7789_CHECK_SIZE; x++) {
             bool border = x == layout->hold_x ||
                           x == layout->hold_x + ST7789_CHECK_SIZE - 1 ||
-                          y == ST7789_HOLD_Y ||
-                          y == ST7789_HOLD_Y + ST7789_CHECK_SIZE - 1;
+                          y == hold_y ||
+                          y == hold_y + ST7789_CHECK_SIZE - 1;
 
             if (border) {
                 st7789_put_surface_rgb(surface, x, y,
@@ -647,7 +651,7 @@ static void st7789_draw_controls(ST7789State *s, DisplaySurface *surface)
         }
     }
     st7789_draw_text(surface, layout->hold_x + ST7789_CHECK_SIZE + 6,
-                     ST7789_HOLD_Y, "HOLD");
+                     hold_y, "HOLD");
 }
 
 static void st7789_update_display(void *opaque)
@@ -669,13 +673,32 @@ static void st7789_update_display(void *opaque)
     }
     blanked = !s->backlight || !s->display_on || s->sleeping;
 
-    for (y = 0; y < ST7789_HEIGHT; y++) {
+    /* Rotate the visible aperture after the guest's GRAM transform. */
+    for (y = 0; y < s->lcd_height; y++) {
         uint8_t *dest =
             surface_data(surface) + y * surface_stride(surface);
+        int src, step;
 
-        for (x = 0; x < s->visible_width; x++) {
-            uint16_t color =
-                blanked ? 0 : s->framebuffer[y * ST7789_WIDTH + x];
+        switch (s->lcd_rotation) {
+        case 90:
+            src = (ST7789_HEIGHT - 1) * ST7789_WIDTH + y;
+            step = -ST7789_WIDTH;
+            break;
+        case 180:
+            src = (ST7789_HEIGHT - 1 - y) * ST7789_WIDTH + s->visible_width - 1;
+            step = -1;
+            break;
+        case 270:
+            src = s->visible_width - 1 - y;
+            step = ST7789_WIDTH;
+            break;
+        default:
+            src = y * ST7789_WIDTH;
+            step = 1;
+            break;
+        }
+        for (x = 0; x < s->lcd_width; x++, src += step) {
+            uint16_t color = blanked ? 0 : s->framebuffer[src];
             uint8_t red;
             uint8_t green;
             uint8_t blue;
@@ -915,16 +938,18 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
         InputMoveEvent *move = event->u.abs.data;
 
         if (move->axis == INPUT_AXIS_X) {
-            s->pointer_x = move->value * (s->visible_width - 1) /
+            s->pointer_x = move->value * (s->lcd_width - 1) /
                            INPUT_EVENT_ABS_MAX;
         } else if (move->axis == INPUT_AXIS_Y) {
-            s->pointer_y = move->value * (ST7789_SURFACE_HEIGHT - 1) /
+            s->pointer_y = move->value *
+                           (s->lcd_height + ST7789_CONTROL_HEIGHT - 1) /
                            INPUT_EVENT_ABS_MAX;
         }
         break;
     }
     case INPUT_EVENT_KIND_BTN: {
         InputBtnEvent *button = event->u.btn.data;
+        int control_y = s->pointer_y - s->lcd_height;
 
         if (!s->controls || button->button != INPUT_BUTTON_LEFT ||
             button->down == s->pointer_left) {
@@ -933,20 +958,20 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
 
         s->pointer_left = button->down;
         if (button->down &&
-            st7789_button_contains(s->pointer_x, s->pointer_y,
+            st7789_button_contains(s->pointer_x, control_y,
                                    layout->reset_x, layout->button_width)) {
             s->reset_pressed = true;
             s->redraw = true;
             qemu_set_irq(s->reset_button, 1);
         } else if (button->down &&
-                   st7789_button_contains(s->pointer_x, s->pointer_y,
+                   st7789_button_contains(s->pointer_x, control_y,
                                           layout->boot_x,
                                           layout->button_width)) {
             s->boot_pressed = true;
             s->redraw = true;
             qemu_set_irq(s->boot_button, 1);
         } else if (button->down &&
-                   st7789_hold_contains(layout, s->pointer_x, s->pointer_y)) {
+                   st7789_hold_contains(layout, s->pointer_x, control_y)) {
             s->emulate_boot_hold = !s->emulate_boot_hold;
             s->redraw = true;
             qemu_set_irq(s->boot_button,
@@ -1038,6 +1063,7 @@ static void st7789_reset_pin(void *opaque, int n, int level)
 }
 
 static Property st7789_properties[] = {
+    DEFINE_PROP_UINT32("lcd-rotation", ST7789State, lcd_rotation, 0),
     DEFINE_PROP_UINT32("visible-width", ST7789State, visible_width, ST7789_WIDTH),
     DEFINE_PROP_BOOL("square", ST7789State, square, false),
     DEFINE_PROP_BOOL("controls", ST7789State, controls, true),
@@ -1059,20 +1085,31 @@ static void st7789_realize(SSIPeripheral *dev, Error **errp)
     if (s->square) {
         s->visible_width = ST7789_HEIGHT;
     }
-    if (s->controls && s->visible_width < ST7789_HEIGHT) {
+    if (!s->visible_width || s->visible_width > ST7789_WIDTH) {
+        error_setg(errp, "ST7789 width must be 1..320");
+        return;
+    }
+    if (s->lcd_rotation > 270 || s->lcd_rotation % 90) {
+        error_setg(errp, "lcd-rotation must be 0, 90, 180 or 270");
+        return;
+    }
+    s->lcd_width = s->visible_width;
+    s->lcd_height = ST7789_HEIGHT;
+    if (s->lcd_rotation == 90 || s->lcd_rotation == 270) {
+        s->lcd_width = ST7789_HEIGHT;
+        s->lcd_height = s->visible_width;
+    }
+    if (s->controls && s->lcd_width < ST7789_HEIGHT) {
         error_setg(errp, "ST7789 controls require at least 240 pixels");
         return;
     }
-    s->layout = s->visible_width < ST7789_WIDTH ?
+    s->layout = s->lcd_width < ST7789_WIDTH ?
                 &compact_controls : &normal_controls;
-    if (!s->visible_width || s->visible_width > ST7789_WIDTH) {
-        error_setg(errp,"ST7789 width must be 1..320"); return;
-    }
     s->con = graphic_console_init(device, 0, &st7789_ops, s);
     s->brightness = 1000;
     qdev_init_gpio_in_named(device, st7789_brightness, "brightness", 1);
-    qemu_console_resize(s->con, s->visible_width,
-                        ST7789_HEIGHT + (s->controls ? ST7789_CONTROL_HEIGHT : 0));
+    qemu_console_resize(s->con, s->lcd_width,
+                        s->lcd_height + (s->controls ? ST7789_CONTROL_HEIGHT : 0));
     qdev_init_gpio_in_named(device, st7789_dc, "dc", 1);
     qdev_init_gpio_in_named(device, st7789_reset_pin, "reset-pin", 1);
     qdev_init_gpio_in_named(device, st7789_backlight, "backlight", 1);
