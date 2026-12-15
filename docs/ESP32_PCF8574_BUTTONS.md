@@ -1,9 +1,9 @@
 # ESP32 CYD buttons on I2C0
 
-The [firmware-free regression](validation/esp32-pcf8574-20261215.md)
-passed all 12 PCF configurations and 10 legacy UART key checks on
-`6a1cf61814`. Native SDL focus behavior and guest input still require
-separate verification.
+The [extended regression](validation/esp32-pcf8574-ports-20261215.md)
+passed 13 PCF configurations and 10 legacy UART key checks. It used
+the [original model](validation/esp32-pcf8574-20261215.md) and added
+all 256 switch combinations and an independent output test.
 
 ## Starting the two windows
 
@@ -82,6 +82,25 @@ the output latch keeps that pin low even after the switch opens. The
 switch inputs are active low. No nINT connection is required. The target
 poll period is 5 ms with 15 ms debounce and 250 ms stale release in
 firmware. The emulated buttons supply raw levels only.
+
+## Testing output devices on P0–P7
+
+The output test uses a separate modular machine with one standalone
+expander. The following options replace the CYD display and button
+options for this test.
+
+```sh
+-M esp32,modular=on -device pcf8574,id=pcf-output,bus=/i2c0/i2c,address=0x20
+```
+
+The fixture attaches eight QTest receivers to the unnamed GPIO outputs
+of `/machine/peripheral/pcf-output`. No keyboard, button console or
+button GPIO wiring is involved. The test drives the ESP32 I2C0 registers.
+It checks the GPIO transition sequence on each pin as well as the byte
+read back. A zero drives the line low. A one releases it, so an external
+sink can still hold the line low. The test simulates that load on P0.
+These receivers measure digital transitions only. The CYD button window
+continues to display external switch states.
 
 ## Alternative expanders for a physical controller
 
@@ -164,8 +183,9 @@ python -B tools/test_esp32_pcf8574.py --qemu build/qemu-system-xtensa.exe --rom-
 python -B tools/test_esp32_keyboard_uart.py --qemu build/qemu-system-xtensa.exe --rom-dir pc-bios --out build/uart-test
 ```
 
-The PCF suite covers six rejected configurations, one off-mode control
-and five enabled configurations including both ST7789 sizes at `0x20`.
+The PCF suite covers six rejected configurations, one off-mode control,
+five button configurations including both ST7789 sizes at `0x20`, and
+the separate modular output configuration above.
 It checks command completion, FIFO counts, END/STOP, interrupt levels
 and clearing, address probes, NACK recovery, I2C1 isolation, multi-byte
 latches and reads, repeated START, all eight keys, circular boundaries,
