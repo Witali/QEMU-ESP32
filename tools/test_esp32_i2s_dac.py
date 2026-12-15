@@ -26,6 +26,15 @@ BUFFER = 0x3ffb1000
 DONE, EOF, TEOF = 1 << 11, 1 << 12, 1 << 16
 
 
+def enable_clock_anchor(vm):
+    # QTest advances only while a virtual timer is pending. Keep a masked,
+    # independent TIMG alarm at one second so post-DAC-stop drain/reset checks
+    # really advance time; none of these sub-second controls reaches its alarm.
+    vm.write(0x3ff5f010, 1_000_000)
+    vm.write(0x3ff5f014, 0)
+    vm.write(0x3ff5f000, (1 << 31) | (1 << 30) | (80 << 13) | (1 << 10))
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -37,8 +46,11 @@ class QMP:
         self.stream.readline()
         self.execute('qmp_capabilities')
 
-    def execute(self, command):
-        self.stream.write((json.dumps({'execute': command}) + '\n').encode())
+    def execute(self, command, arguments=None):
+        request = {'execute': command}
+        if arguments is not None:
+            request['arguments'] = arguments
+        self.stream.write((json.dumps(request) + '\n').encode())
         self.stream.flush()
         while True:
             result = json.loads(self.stream.readline())
@@ -52,7 +64,7 @@ class QMP:
 
 
 def run_case(qemu, rom, folder, count=1, samples=315, circular=False,
-             marked=False, reset=False, stop_restart=False):
+             marked=False, reset=False, stop_restart=False, timeline=False):
     folder.mkdir(parents=True, exist_ok=False)
     flash = folder / 'synthetic-flash.bin'
     flash.write_bytes(b'\xff' * (4 * 1024 * 1024))
@@ -122,6 +134,24 @@ def run_case(qemu, rom, folder, count=1, samples=315, circular=False,
             checks['reset_reenable_has_no_stale_irq'] = vm.read(I2S + 0x10) == 0
             vm.command('clock_step 100000000')
             checks['reset_cancels_dma_timer'] = vm.read(I2S + 0x0c) == 0
+        if timeline:
+            # Keep the old payload-only oracle available for pinned binaries.
+            # The corrected model independently accounts for fresh conversions
+            # and for the constant last-code output during a finite-chain gap.
+            total_new = ((22491 if reset else 22050) if circular else samples * count)
+            expected_new = (pcm * (total_new // samples + 1))[:total_new]
+            observed = {name: qmp.execute('qom-get', {'path': '/machine/soc/i2s0', 'property': name})
+                        for name in ('converted-samples-total', 'converted-pcm-sha256-total',
+                                     'held-frames-total', 'host-dropped-frames-total')}
+            result['timeline'] = observed
+            checks['fresh_conversion_count'] = observed['converted-samples-total'] == total_new
+            checks['fresh_conversion_order_sha256'] = observed['converted-pcm-sha256-total'] == hashlib.sha256(expected_new).hexdigest()
+            checks['no_host_staging_overflow'] = observed['host-dropped-frames-total'] == 0
+            vm.write(I2S + 8, 0)
+            # Fixed request count also terminates if QTest has no pending timer
+            # once the already-converted host queue has finished draining.
+            for _ in range(200):
+                vm.command('clock_step 1000000')
         qmp.execute('quit')
         vm.proc.wait(timeout=5)
     finally:
@@ -134,9 +164,12 @@ def run_case(qemu, rom, folder, count=1, samples=315, circular=False,
         captured = recording.readframes(frames)
         checks['capture_format'] = (recording.getframerate(), recording.getnchannels(),
                                     recording.getsampwidth()) == (22050, 1, 1)
-    expected_frames = (22491 if reset else 22050) if circular else samples * count
+    expected_frames = ((22491 if reset else 22050) if circular else
+                       44100 if stop_restart else 22050) if timeline else (
+                           (22491 if reset else 22050) if circular else samples * count)
     checks['all_pcm_reaches_wav'] = frames == expected_frames
-    expected = (pcm * (frames // samples + 1))[:frames]
+    expected = ((pcm * count + bytes((pcm[-1],)) * (expected_frames - samples * count))
+                if timeline and not circular else (pcm * (expected_frames // samples + 1))[:expected_frames])
     checks['pcm_order_and_gain'] = bool(captured) and all(abs(a - b) <= 1 for a, b in zip(captured, expected))
     result['frames'] = frames
     result['passed'] = all(checks.values())
@@ -148,6 +181,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('qemu', 'rom-dir', 'out'):
         parser.add_argument('--' + name, required=True, type=Path)
+    parser.add_argument('--dac-timeline', action='store_true')
     args = parser.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -157,7 +191,8 @@ def main():
              ('marked-finite', {'marked': True}), ('circular315', {'circular': True}),
              ('stop-reenable', {'stop_restart': True}),
              ('full-reset', {'circular': True, 'reset': True})]
-    results = {name: run_case(qemu, rom, out / name, **options) for name, options in cases}
+    results = {name: run_case(qemu, rom, out / name, timeline=args.dac_timeline, **options)
+               for name, options in cases}
     report = {'passed': all(r['passed'] for r in results.values()),
               'qemu_sha256': before, 'qemu_unchanged': digest(qemu) == before,
               'test_sha256': digest(Path(__file__)), 'cases': results}

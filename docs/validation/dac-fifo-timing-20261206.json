@@ -1,0 +1,503 @@
+{
+  "schema": "esp32-bounded-fifo-qualification-v1",
+  "date": "2026-12-06",
+  "source_commit": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "source_parent": "970d9997e22b7a292f5e7629de000069887ad68b",
+  "branch": "codex/hybrid-menu-audio",
+  "executable": ".build/fifo-timing/qemu-system-xtensa-fifo-timing.exe",
+  "executable_sha256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+  "build": {
+    "clean_full_build": false,
+    "freshly_compiled_objects": 8,
+    "compiler_sha256": "d38d4dd6bea387499487881383e644ab7c193ac8f8364dc4252d6e6cc09700e2",
+    "retained_link_inputs_verified": 693,
+    "full_local_manifest": ".build/fifo-timing/provenance.json",
+    "manifest_sha256": "0eb2c8f2f41b4d8cd4cef1339644654087385d41cc0f4ff5c35dee55cf6bb4c5",
+    "source_sha256": {
+      "audio/mixeng.c": "68f97c3af1105d7d453a0981a54bf7e6e6a2af98119053870ff14f9ac133e8d6",
+      "hw/audio/esp32_i2s_dac.c": "ad929bcb6c34c6fffcac95d5377c8d2788023cfb80b7c66e2aadca0adcfb1108",
+      "hw/misc/esp32_dport.c": "7b3a24990c1730a6e3e91af17f228492f7d259bcf4dfff0bdcbbcd011c621433",
+      "hw/xtensa/esp32.c": "3861c0d4d04a33b8e65e5e9c899df5a223bdfc434da388b29735d2e64cd06a72",
+      "hw/xtensa/esp32_intc.c": "26b108f7040b822c8734296c74db3bb09b2cb43723360bd2c4704c63437dfb69",
+      "hw/misc/esp32_crosscore_int.c": "c33384729a61cc4813c50cb23bb02f53d0b141ed27462596e8561d36f7b57262",
+      "hw/misc/esp32_rtc_cntl.c": "d5e9e2cad860a45df1c4a729f1704e01db669dc50f62f25265ac05733ac196c6",
+      "hw/timer/esp32_timg.c": "14c34b9ead574e17e3b861bf5158700abea282fb2c90a4812cb7f592c28f2786",
+      "audio/mixeng_template.h": "08a9a5a2ee5cbacadf9ba86209d4d37337f1dff77888fcb25f5f5d1c84add10c",
+      "include/hw/audio/esp32_i2s_dac.h": "900ac27412f47d17219cbdffbf907230d3dcc2d5a50fb86b0425a5c9c4712e91",
+      "include/hw/misc/esp32_dport.h": "c228b2bf7b53ce35a8e61ee80b703d510898512ad360f4a6523f44a2f60d5cee"
+    },
+    "test_source_sha256": {
+      "tools/test_esp32_dac_timeline.py": "12b3abe8945075444725d90da281ce60bdf631452bbf518e142a2ff766fd88e5",
+      "tools/test_esp32_dac_pcm.py": "ca34e7fe6375bc946d8608bf2756a2a79e9402004746bcf24726e33b641c68a1",
+      "tools/test_esp32_i2s_dac.py": "1d74e509bd52e97b4654c0c5c3cfd5dcb7ec610fe09713a7ef66fc8b50423e88",
+      "tools/run_dac_fixture.py": "7e46126a7837320058e18516503e4528c7c37d5ae5bfbcc2b6e9e97dedfaf7f6",
+      "tools/test_esp32_i2s_reset.py": "238e5fbf2121caa89622ce60bb7d10006147cae1c8054ea16dea9564f5443852",
+      "tools/probe_esp32_i2s_phase.py": "c70d16d598bbcf2f261cffdc914ff645a4d7eab1fa5e87c8b8aa7a60c8db14df"
+    },
+    "old_candidate_objects_and_source_snapshot_verified": true
+  },
+  "controls": {
+    "timeline": {
+      "passed": true,
+      "local_report": ".build/fifo-timeline-b9ef6d5-anchored-20261206/report.json",
+      "report_sha256": "c244f95b9b90a62a1384fe56ee9581b90e83a11db9d78436c693e144769fb2a9",
+      "checks_passed": 178,
+      "cases": 11
+    },
+    "pcm": {
+      "passed": true,
+      "local_report": ".build/fifo-pcm-b9ef6d5-20261206/report.json",
+      "report_sha256": "7a94adb36e444de307f77614cb6df19d063f1224748711e33a8b31ee8bb2ca9c",
+      "checks_passed": 54,
+      "cases": 9
+    },
+    "reset": {
+      "passed": true,
+      "local_report": ".build/fifo-reset-b9ef6d5-20261206/report.json",
+      "report_sha256": "a1225dfb7186fbc7ab069cb54855e86a2aca84e41a3c438b0c51363fdbfe771b",
+      "checks": {
+        "real_completion_pending": true,
+        "dma_running": true,
+        "cpu_reset_preserves_peripheral": true,
+        "cpu_software_reset_cause": true,
+        "unrelated_bit_readback": true,
+        "unrelated_bit_preserves_i2s": true,
+        "i2s_reset_readback": true,
+        "assert_clears_i2s": true,
+        "held_reset_blocks_restart_and_timer": true,
+        "cpu_reset_keeps_peripheral_held": true,
+        "release_retains_clean_i2s": true,
+        "reenable_has_no_stale_irq": true,
+        "old_dma_does_not_resume": true,
+        "fresh_start_completes": true,
+        "second_pulse_clears_fresh_dma": true,
+        "full_reset_clears_latch": true,
+        "full_reset_clears_i2s": true,
+        "full_reset_releases_input": true,
+        "synthetic_flash_unchanged": true
+      }
+    },
+    "dac": {
+      "passed": true,
+      "local_report": ".build/fifo-dac-b9ef6d5-20261206/report.json",
+      "report_sha256": "38c5541952ac2f212fe6ec2e28a690dc32dd9be866c9e5c386bef6952df70d00",
+      "checks_passed": 89,
+      "cases": 6
+    },
+    "stock-fixed": {
+      "passed": true,
+      "local_report": ".build/fifo-stock-fixed-b9ef6d5-20261206/report.json",
+      "report_sha256": "24c1a88f5a12ba826b47fcf5344989ff8be15fef4d35fe2cc93a292a7318a3e4",
+      "checks": {
+        "three_channel_lifecycles": true,
+        "all_writes_completed": true,
+        "exact_15120_new_conversions": true,
+        "fresh_pcm_order_sha256": true,
+        "no_host_staging_overflow": true,
+        "rendered_data_or_constant_source_code": true,
+        "inputs_unchanged": true
+      },
+      "clock": {
+        "mode": "icount",
+        "shift": 3,
+        "sleep": "off"
+      },
+      "timeline": {
+        "converted-samples": 5040,
+        "converted-samples-total": 15120,
+        "converted-pcm-sha256-total": "5d057db83c9f3e096fb922ae4952d1b9dac9b407fe7b387bb2163b5c730951ee",
+        "held-frames": 9680,
+        "held-frames-total": 29041,
+        "fetched-samples-total": 15120,
+        "done-events-total": 96,
+        "eof-events-total": 0,
+        "teof-events-total": 6,
+        "voice-input-frames-total": 44161,
+        "host-dropped-frames-total": 0,
+        "fifo-samples": 0,
+        "fifo-capacity": 64,
+        "last-dac-code": 64,
+        "last-code-valid": 1
+      },
+      "rendered_frames": 44161,
+      "legacy_payload_only_oracle": {
+        "frames_equal_15120": false,
+        "pcm_exact_with_quantizer_tolerance": false
+      }
+    },
+    "stock-sleep-on": {
+      "passed": true,
+      "local_report": ".build/fifo-stock-sleep-b9ef6d5-20261206/report.json",
+      "report_sha256": "cd9e502056cfa5a7a9e8b541149293d659de4f0949a8fca0c03945757e987131",
+      "checks": {
+        "three_channel_lifecycles": true,
+        "all_writes_completed": true,
+        "exact_15120_new_conversions": true,
+        "fresh_pcm_order_sha256": true,
+        "no_host_staging_overflow": true,
+        "rendered_data_or_constant_source_code": true,
+        "inputs_unchanged": true
+      },
+      "clock": {
+        "mode": "icount",
+        "shift": 3,
+        "sleep": "on"
+      },
+      "timeline": {
+        "converted-samples": 5040,
+        "converted-samples-total": 15120,
+        "converted-pcm-sha256-total": "5d057db83c9f3e096fb922ae4952d1b9dac9b407fe7b387bb2163b5c730951ee",
+        "held-frames": 9727,
+        "held-frames-total": 29175,
+        "fetched-samples-total": 15120,
+        "done-events-total": 96,
+        "eof-events-total": 0,
+        "teof-events-total": 6,
+        "voice-input-frames-total": 44295,
+        "host-dropped-frames-total": 0,
+        "fifo-samples": 0,
+        "fifo-capacity": 64,
+        "last-dac-code": 64,
+        "last-code-valid": 1
+      },
+      "rendered_frames": 44295,
+      "legacy_payload_only_oracle": {
+        "frames_equal_15120": false,
+        "pcm_exact_with_quantizer_tolerance": false
+      }
+    },
+    "stock-realtime": {
+      "passed": true,
+      "local_report": ".build/fifo-stock-realtime-b9ef6d5-20261206/report.json",
+      "report_sha256": "f50a27e3a082c3727b914eaa1f44ca541a54abbf9642f1390e2ad3a46cc666f3",
+      "checks": {
+        "three_channel_lifecycles": true,
+        "all_writes_completed": true,
+        "exact_15120_new_conversions": true,
+        "fresh_pcm_order_sha256": true,
+        "no_host_staging_overflow": true,
+        "rendered_data_or_constant_source_code": true,
+        "inputs_unchanged": true
+      },
+      "clock": {
+        "mode": "realtime",
+        "shift": null,
+        "sleep": null
+      },
+      "timeline": {
+        "converted-samples": 5040,
+        "converted-samples-total": 15120,
+        "converted-pcm-sha256-total": "5d057db83c9f3e096fb922ae4952d1b9dac9b407fe7b387bb2163b5c730951ee",
+        "held-frames": 9711,
+        "held-frames-total": 29191,
+        "fetched-samples-total": 15120,
+        "done-events-total": 96,
+        "eof-events-total": 0,
+        "teof-events-total": 3,
+        "voice-input-frames-total": 44311,
+        "host-dropped-frames-total": 0,
+        "fifo-samples": 0,
+        "fifo-capacity": 64,
+        "last-dac-code": 64,
+        "last-code-valid": 1
+      },
+      "rendered_frames": 44311,
+      "legacy_payload_only_oracle": {
+        "frames_equal_15120": false,
+        "pcm_exact_with_quantizer_tolerance": false
+      }
+    },
+    "stock-realtime-repeat": {
+      "passed": true,
+      "local_report": ".build/fifo-stock-realtime-repeat-b9ef6d5-20261206/report.json",
+      "report_sha256": "419fa8aaf7fe7aeba1bceb9a47e5422a1427f3bbfa148bb126fdf309b1d01867",
+      "checks": {
+        "three_channel_lifecycles": true,
+        "all_writes_completed": true,
+        "exact_15120_new_conversions": true,
+        "fresh_pcm_order_sha256": true,
+        "no_host_staging_overflow": true,
+        "rendered_data_or_constant_source_code": true,
+        "inputs_unchanged": true
+      },
+      "clock": {
+        "mode": "realtime",
+        "shift": null,
+        "sleep": null
+      },
+      "timeline": {
+        "converted-samples": 5040,
+        "converted-samples-total": 15120,
+        "converted-pcm-sha256-total": "5d057db83c9f3e096fb922ae4952d1b9dac9b407fe7b387bb2163b5c730951ee",
+        "held-frames": 9708,
+        "held-frames-total": 29151,
+        "fetched-samples-total": 15120,
+        "done-events-total": 96,
+        "eof-events-total": 0,
+        "teof-events-total": 3,
+        "voice-input-frames-total": 44271,
+        "host-dropped-frames-total": 0,
+        "fifo-samples": 0,
+        "fifo-capacity": 64,
+        "last-dac-code": 64,
+        "last-code-valid": 1
+      },
+      "rendered_frames": 44271,
+      "legacy_payload_only_oracle": {
+        "frames_equal_15120": false,
+        "pcm_exact_with_quantizer_tolerance": false
+      }
+    },
+    "idf6-mmio": {
+      "passed": true,
+      "local_report": ".build/fifo-idf6-b9ef6d5-20261206/report.json",
+      "report_sha256": "1fd81d5aa358d7558c302397d1a70ee2ddf8b86b1dbd1894f4a1485e01e9e781",
+      "checks_passed": 274
+    },
+    "sdspi": {
+      "passed": true,
+      "local_report": ".build/fifo-sdspi-b9ef6d5-20261206/report.json",
+      "report_sha256": "1e7c75a49d0de50157964bc6e42e5ff9608d2fab5669ff89f4ff04054b3b39e1",
+      "transfers": 1845,
+      "property_limit_rejections": 5
+    },
+    "warm-fixed": {
+      "passed": true,
+      "local_report": ".build/warm-candidate-fifo-icount-1796558511276665600/report.json",
+      "report_sha256": "0632210c2eef52ba5254bcf3996a50e27ca38aec64eb339d4aacd425eb4b8b52",
+      "checks": {
+        "initial_menu": true,
+        "second_dac_start": true,
+        "real_done_pending": true,
+        "cpu_software_reset_observed": true,
+        "no_firmware_panic": true,
+        "second_menu": true,
+        "inputs_unchanged": true
+      },
+      "elapsed_host_s": 57.782,
+      "exit_code": 0,
+      "frozen_input_hashes": [
+        "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+        "de4aaf66186e72abb0a3c69386dc150ec445b85c360c6d8277f3036804b8805f",
+        "0e6cd4ab403e571663499bc768096b057747d89fd2a0094de9216e1af91c6132",
+        "ef2bf57543fa1eb31fe0edfc5bcd8684961d98ce810b86030fef52607535efe0"
+      ]
+    },
+    "warm-realtime": {
+      "passed": true,
+      "local_report": ".build/warm-candidate-fifo-realtime-1796558613325048200/report.json",
+      "report_sha256": "ce32da87f39af44377864cb06b5a39d2bb144604d502ce440a2b359b1aedbed0",
+      "checks": {
+        "initial_menu": true,
+        "second_dac_start": true,
+        "real_done_pending": true,
+        "cpu_software_reset_observed": true,
+        "no_firmware_panic": true,
+        "second_menu": true,
+        "inputs_unchanged": true
+      },
+      "elapsed_host_s": 63.641,
+      "exit_code": 0,
+      "frozen_input_hashes": [
+        "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+        "de4aaf66186e72abb0a3c69386dc150ec445b85c360c6d8277f3036804b8805f",
+        "0e6cd4ab403e571663499bc768096b057747d89fd2a0094de9216e1af91c6132",
+        "ef2bf57543fa1eb31fe0edfc5bcd8684961d98ce810b86030fef52607535efe0"
+      ]
+    }
+  },
+  "retained_executables_sha256": {
+    "installed": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "base": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "baseline": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
+    "fixed-clock-candidate": "ea85cbf575493eebd0dba25677c3b4ef540b92e2112947c2a8ef00d5e1b005c7"
+  },
+  "exact_new_pcm_oracle": {
+    "samples": 15120,
+    "sha256": "5d057db83c9f3e096fb922ae4952d1b9dac9b407fe7b387bb2163b5c730951ee",
+    "held_frames_are_new_conversions": false
+  },
+  "long_mono_phase": [
+    {
+      "label": "initial-fill",
+      "virtual_ns": 1,
+      "raw": 0,
+      "owner": true,
+      "converted-samples": 0,
+      "converted-samples-total": 0,
+      "converted-pcm-sha256-total": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "held-frames": 0,
+      "held-frames-total": 0,
+      "fetched-samples-total": 64,
+      "done-events-total": 0,
+      "eof-events-total": 0,
+      "teof-events-total": 0,
+      "voice-input-frames-total": 0,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 64,
+      "fifo-capacity": 64,
+      "last-dac-code": 0,
+      "last-code-valid": 0
+    },
+    {
+      "label": "before-final-fetch",
+      "virtual_ns": 89886621,
+      "raw": 0,
+      "owner": true,
+      "converted-samples": 1981,
+      "converted-samples-total": 1981,
+      "converted-pcm-sha256-total": "513150cb394ad343c805d19e1bc6b8a3d9bbd1c05fbca6cfa1834347a2c63f4b",
+      "held-frames": 0,
+      "held-frames-total": 0,
+      "fetched-samples-total": 2045,
+      "done-events-total": 0,
+      "eof-events-total": 0,
+      "teof-events-total": 0,
+      "voice-input-frames-total": 1764,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 64,
+      "fifo-capacity": 64,
+      "last-dac-code": 211,
+      "last-code-valid": 1
+    },
+    {
+      "label": "final-fetch",
+      "virtual_ns": 89886622,
+      "raw": 67584,
+      "owner": false,
+      "converted-samples": 1982,
+      "converted-samples-total": 1982,
+      "converted-pcm-sha256-total": "db8c4f6c0af1cc152d293b21dc4f1b96509eb0163de573cad7743669cb464867",
+      "held-frames": 0,
+      "held-frames-total": 0,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 0,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 1764,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 64,
+      "fifo-capacity": 64,
+      "last-dac-code": 106,
+      "last-code-valid": 1
+    },
+    {
+      "label": "before-last-conversion",
+      "virtual_ns": 92789115,
+      "raw": 67584,
+      "owner": false,
+      "converted-samples": 2045,
+      "converted-samples-total": 2045,
+      "converted-pcm-sha256-total": "71ed45bf72b4e68834ebc28d2db371aed3dbfcc59d36d46c7134577fae14e716",
+      "held-frames": 0,
+      "held-frames-total": 0,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 0,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 1984,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 1,
+      "fifo-capacity": 64,
+      "last-dac-code": 131,
+      "last-code-valid": 1
+    },
+    {
+      "label": "last-conversion",
+      "virtual_ns": 92789116,
+      "raw": 71712,
+      "owner": false,
+      "converted-samples": 2046,
+      "converted-samples-total": 2046,
+      "converted-pcm-sha256-total": "9de06f325fcb3b3959d2a6a601ee92806858182c563578ceb4a390bee76b7457",
+      "held-frames": 0,
+      "held-frames-total": 0,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 1,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 1984,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 0,
+      "fifo-capacity": 64,
+      "last-dac-code": 165,
+      "last-code-valid": 1
+    },
+    {
+      "label": "first-window",
+      "virtual_ns": 200000000,
+      "raw": 71712,
+      "owner": false,
+      "converted-samples": 2046,
+      "converted-samples-total": 2046,
+      "converted-pcm-sha256-total": "9de06f325fcb3b3959d2a6a601ee92806858182c563578ceb4a390bee76b7457",
+      "held-frames": 2364,
+      "held-frames-total": 2364,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 1,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 4410,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 0,
+      "fifo-capacity": 64,
+      "last-dac-code": 165,
+      "last-code-valid": 1
+    },
+    {
+      "label": "before-tx-stop",
+      "virtual_ns": 200000000,
+      "raw": 71712,
+      "owner": false,
+      "converted-samples": 2046,
+      "converted-samples-total": 2046,
+      "converted-pcm-sha256-total": "9de06f325fcb3b3959d2a6a601ee92806858182c563578ceb4a390bee76b7457",
+      "held-frames": 2364,
+      "held-frames-total": 2364,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 1,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 4410,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 0,
+      "fifo-capacity": 64,
+      "last-dac-code": 165,
+      "last-code-valid": 1
+    },
+    {
+      "label": "stopped-drained",
+      "virtual_ns": 400000000,
+      "raw": 71712,
+      "owner": false,
+      "converted-samples": 2046,
+      "converted-samples-total": 2046,
+      "converted-pcm-sha256-total": "9de06f325fcb3b3959d2a6a601ee92806858182c563578ceb4a390bee76b7457",
+      "held-frames": 2364,
+      "held-frames-total": 2364,
+      "fetched-samples-total": 2046,
+      "done-events-total": 1,
+      "eof-events-total": 1,
+      "teof-events-total": 1,
+      "voice-input-frames-total": 4410,
+      "host-dropped-frames-total": 0,
+      "fifo-samples": 0,
+      "fifo-capacity": 64,
+      "last-dac-code": 165,
+      "last-code-valid": 1
+    }
+  ],
+  "excluded_attempt": {
+    "reason": "Harness assumed QTest clock advances without an enabled virtual timer after TX stop",
+    "model_binary_changed": false,
+    "corrected_by": "Independent masked TIMG alarm and fail-fast actual-clock check"
+  },
+  "remaining_limits": [
+    "Exact silicon AHB prefetch and subcycle DONE/TEOF timing not physically measured",
+    "Configured high-byte U8, 16-bit mono/simultaneous DAC subset; not a complete general I2S serializer",
+    "Real IRQ latches may still coalesce under delayed guest service; no ACK gating added",
+    "Full game menu PCM/producer continuity and actual Windows render require consumer controls",
+    "Original GUI interrupt-WDT and reported rasping are not qualified by headless controls"
+  ],
+  "publication_or_device_action": false
+}

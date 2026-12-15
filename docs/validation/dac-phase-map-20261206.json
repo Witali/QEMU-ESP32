@@ -1,0 +1,1923 @@
+{
+  "schema": "esp32-dac-phase-map-v1",
+  "date": "2026-12-06",
+  "source_commit": "04678965a36e5ef924f8c487d40d8b73aebcc37c",
+  "scope": "CPU-free diagnostic phase map; not hardware, host playback or analog acceptance",
+  "register_observation_resolution": "1 ns at the first event; at most 1 ms polling thereafter",
+  "raw_event_maps_identical": true,
+  "executables": [
+    {
+      "name": "baseline",
+      "qemu_sha256": "18ca21a449509ea9254739ec0260a88d845a9f17b2e7dd10dd82b9c10c09f19e",
+      "source_report_sha256": "13279baf325c801174a9ebc52d34c560065dee2204d8f7024c76b3cc62e14ab9",
+      "converter_midpoint_used_for_transport_order": 127,
+      "exact_known_converter_transfer": true,
+      "centered_hardware_pcm_exact": false,
+      "max_centered_hardware_error_s16": 256,
+      "test_sha256": "c70d16d598bbcf2f261cffdc914ff645a4d7eab1fa5e87c8b8aa7a60c8db14df",
+      "cases": [
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 64,
+          "descriptors": 2,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "prompt",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 2048,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE"
+              ]
+            },
+            {
+              "virtual_ns": 10,
+              "raw": 0,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 3000000,
+              "raw": 67584,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            },
+            {
+              "virtual_ns": 4000000,
+              "raw": 0,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": []
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          },
+          "driver_inference": {
+            "done_callbacks_if_handled_as_frozen_driver": 2,
+            "resulting_cur_index": 0,
+            "would_restart_after_teof": false,
+            "actual_driver_executed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 64,
+          "descriptors": 2,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "deferred",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 2048,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE"
+              ]
+            },
+            {
+              "virtual_ns": 3000000,
+              "raw": 67584,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9728,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          },
+          "driver_inference": {
+            "done_callbacks_if_handled_as_frozen_driver": 1,
+            "resulting_cur_index": 1,
+            "would_restart_after_teof": true,
+            "actual_driver_executed": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "candidate",
+      "qemu_sha256": "ea85cbf575493eebd0dba25677c3b4ef540b92e2112947c2a8ef00d5e1b005c7",
+      "source_report_sha256": "2dc410f5feee16f14b7d3c46bb43fe0807f46d115dbcac2ea0f64ce15a6c275a",
+      "converter_midpoint_used_for_transport_order": 128,
+      "exact_known_converter_transfer": true,
+      "centered_hardware_pcm_exact": true,
+      "max_centered_hardware_error_s16": 0,
+      "test_sha256": "c70d16d598bbcf2f261cffdc914ff645a4d7eab1fa5e87c8b8aa7a60c8db14df",
+      "cases": [
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 16,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 16,
+            "submitted_samples": 16,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 725623,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 128,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 512,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 512,
+            "submitted_samples": 512,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 23219954,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 67584,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": false,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 2046,
+          "descriptors": 1,
+          "marked_eof": true,
+          "eof_mode": true,
+          "service": "observe",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 71680,
+              "owners": [
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 1073414144,
+              "flags": [
+                "DONE",
+                "EOF",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 2046,
+            "submitted_samples": 2046,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 92789115,
+            "analog_gap_value_observed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 64,
+          "descriptors": 2,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "prompt",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 2048,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE"
+              ]
+            },
+            {
+              "virtual_ns": 10,
+              "raw": 0,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 3000000,
+              "raw": 67584,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            },
+            {
+              "virtual_ns": 4000000,
+              "raw": 0,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": []
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          },
+          "driver_inference": {
+            "done_callbacks_if_handled_as_frozen_driver": 2,
+            "resulting_cur_index": 0,
+            "would_restart_after_teof": false,
+            "actual_driver_executed": false
+          }
+        },
+        {
+          "samples_per_descriptor": 64,
+          "descriptors": 2,
+          "marked_eof": false,
+          "eof_mode": true,
+          "service": "deferred",
+          "first_done_observed_ns": 1,
+          "events": [
+            {
+              "virtual_ns": 0,
+              "raw": 0,
+              "owners": [
+                true,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": []
+            },
+            {
+              "virtual_ns": 1,
+              "raw": 2048,
+              "owners": [
+                false,
+                true
+              ],
+              "park": false,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE"
+              ]
+            },
+            {
+              "virtual_ns": 3000000,
+              "raw": 67584,
+              "owners": [
+                false,
+                false
+              ],
+              "park": true,
+              "eof_descriptor": 0,
+              "flags": [
+                "DONE",
+                "TEOF"
+              ]
+            }
+          ],
+          "output": {
+            "format": [
+              22050,
+              2,
+              2
+            ],
+            "frames": 128,
+            "submitted_samples": 128,
+            "exact_submitted_pcm": true,
+            "terminal_s16": 9472,
+            "terminal_input_code": 165,
+            "virtual_observation_ns": 200000000,
+            "wav_duration_ns": 5804988,
+            "analog_gap_value_observed": false
+          },
+          "driver_inference": {
+            "done_callbacks_if_handled_as_frozen_driver": 1,
+            "resulting_cur_index": 1,
+            "would_restart_after_teof": true,
+            "actual_driver_executed": false
+          }
+        }
+      ]
+    }
+  ],
+  "held_output_analog_observed": false,
+  "unmodified_stock_lifecycle_oracle": {
+    "expected_frames": 15120,
+    "current_host_paced_frames": 16222,
+    "passed": false
+  },
+  "fifo_envelope": {
+    "documented_words": 64,
+    "bits_per_word": 32,
+    "long_descriptor_samples": 2046,
+    "model_sample_rate": 22050,
+    "conservative_packed_sample_capacity": 128,
+    "fifo_only_minimum_drain_ns": 86984126.98412699,
+    "full_output_duration_ns": 92789115.6462585,
+    "observed_marked_fifo_pop_eof_ns": 1,
+    "caveat": "FIFO-only envelope; AHB prefetch and exact DONE/TEOF phase are not asserted from the EOF-only mode text"
+  }
+}

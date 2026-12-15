@@ -1,0 +1,135 @@
+{
+  "schema": "esp32-hybrid-audio-validation-v1",
+  "date": "2026-12-06",
+  "source_commit": "04678965a36e5ef924f8c487d40d8b73aebcc37c",
+  "source_baseline": "e0f979639a",
+  "candidate_sha256": "ea85cbf575493eebd0dba25677c3b4ef540b92e2112947c2a8ef00d5e1b005c7",
+  "build": {
+    "kind": "isolated incremental, eight compiled objects and retained base objects",
+    "compiled_objects": 8,
+    "link_inputs": 693,
+    "all_link_input_hashes_reverified": true,
+    "all_compiled_source_bytes_reverified": true,
+    "provenance_sha256": "715da6010a2092c2ad614693a82d71127070058751128d502957a62832684bdd",
+    "compiler_sha256": "d38d4dd6bea387499487881383e644ab7c193ac8f8364dc4252d6e6cc09700e2",
+    "working_source_sha256": {
+      "audio/mixeng.c": "68f97c3af1105d7d453a0981a54bf7e6e6a2af98119053870ff14f9ac133e8d6",
+      "hw/audio/esp32_i2s_dac.c": "e74fcee0cdebc90806546ec84fc0d316b6091f0200096e33dfd4ee59fc06865d",
+      "hw/misc/esp32_dport.c": "7b3a24990c1730a6e3e91af17f228492f7d259bcf4dfff0bdcbbcd011c621433",
+      "hw/xtensa/esp32.c": "3861c0d4d04a33b8e65e5e9c899df5a223bdfc434da388b29735d2e64cd06a72",
+      "hw/xtensa/esp32_intc.c": "26b108f7040b822c8734296c74db3bb09b2cb43723360bd2c4704c63437dfb69",
+      "hw/misc/esp32_crosscore_int.c": "c33384729a61cc4813c50cb23bb02f53d0b141ed27462596e8561d36f7b57262",
+      "hw/misc/esp32_rtc_cntl.c": "d5e9e2cad860a45df1c4a729f1704e01db669dc50f62f25265ac05733ac196c6",
+      "hw/timer/esp32_timg.c": "14c34b9ead574e17e3b861bf5158700abea282fb2c90a4812cb7f592c28f2786",
+      "audio/mixeng_template.h": "08a9a5a2ee5cbacadf9ba86209d4d37337f1dff77888fcb25f5f5d1c84add10c",
+      "include/hw/audio/esp32_i2s_dac.h": "f7443be2738542cc9e110cc797b02f841078554cdea0fd477f8081224677bb6b",
+      "include/hw/misc/esp32_dport.h": "c228b2bf7b53ce35a8e61ee80b703d510898512ad360f4a6523f44a2f60d5cee"
+    }
+  },
+  "qualification_scope": "CPU-free exact virtual clocks and stock-IDF/frozen-firmware icount shift 3, align off, sleep off; not realtime, acoustic or physical qualification",
+  "tests": {
+    "pcm": {
+      "passed": true,
+      "cases": 9,
+      "checks": 54,
+      "test_sha256": "6b28a4ac023d1f4ac83aadfbc9eeab64152fa9ec5b8ac578f6a9526b9876a6c1"
+    },
+    "reset": {
+      "passed": true,
+      "checks": {
+        "real_completion_pending": true,
+        "dma_running": true,
+        "cpu_reset_preserves_peripheral": true,
+        "cpu_software_reset_cause": true,
+        "unrelated_bit_readback": true,
+        "unrelated_bit_preserves_i2s": true,
+        "i2s_reset_readback": true,
+        "assert_clears_i2s": true,
+        "held_reset_blocks_restart_and_timer": true,
+        "cpu_reset_keeps_peripheral_held": true,
+        "release_retains_clean_i2s": true,
+        "reenable_has_no_stale_irq": true,
+        "old_dma_does_not_resume": true,
+        "fresh_start_completes": true,
+        "second_pulse_clears_fresh_dma": true,
+        "full_reset_clears_latch": true,
+        "full_reset_clears_i2s": true,
+        "full_reset_releases_input": true,
+        "synthetic_flash_unchanged": true
+      },
+      "test_sha256": "238e5fbf2121caa89622ce60bb7d10006147cae1c8054ea16dea9564f5443852"
+    },
+    "dac": {
+      "passed": true,
+      "checks": 71,
+      "test_sha256": "bb842dcc34f5baf95f1f86523173e7c911f58f86782474473956672ddd8a585a"
+    },
+    "stock_idf_fixed": {
+      "passed": true,
+      "checks": {
+        "three_channel_lifecycles": true,
+        "all_writes_completed": true,
+        "all_samples_reached_wav": true,
+        "pcm_exact_with_quantizer_tolerance": true,
+        "inputs_unchanged": true
+      },
+      "frames": 15120,
+      "clock": {
+        "mode": "icount",
+        "shift": 3
+      },
+      "runner_sha256": "7c2b8eea52284d9a2b7bc366cf3156e7847fa2e9152d1bae625d27124272a137"
+    },
+    "sdspi": {
+      "passed": true,
+      "transfers": 1845,
+      "property_limit_rejections": 5
+    },
+    "idf6_mmio": {
+      "passed": true,
+      "checks": 274
+    }
+  },
+  "warm_restart": {
+    "checks": {
+      "initial_menu": true,
+      "second_dac_start": true,
+      "real_done_pending": true,
+      "cpu_software_reset_observed": true,
+      "no_firmware_panic": true,
+      "second_menu": true,
+      "inputs_unchanged": true
+    },
+    "elapsed_host_s": 50.172,
+    "method": "Physical-MMIO mask and genuine DONE/TEOF; debugger transfers to existing esp_restart_noos immediately after its entry instruction using its 80-byte frame; no dummy-call breakpoints",
+    "baseline_panic": "IntegerDivideByZero",
+    "baseline_elapsed_host_s": 29.688,
+    "inputs_unchanged": true
+  },
+  "frozen_firmware": {
+    "source_commit": "146b23b568d15f3b752305e8d2067f440c25f4c0",
+    "elf_sha256": "de4aaf66186e72abb0a3c69386dc150ec445b85c360c6d8277f3036804b8805f",
+    "flash_sha256": "0e6cd4ab403e571663499bc768096b057747d89fd2a0094de9216e1af91c6132",
+    "sd_sha256": "ef2bf57543fa1eb31fe0edfc5bcd8684961d98ce810b86030fef52607535efe0"
+  },
+  "realtime_stock_idf": {
+    "passed": false,
+    "frames": 16222,
+    "expected_frames": 15120,
+    "scope": "Current eight-object candidate, host-paced TCG; retained open interrupt-coalescing/timing limit; oracle unchanged"
+  },
+  "installed_and_base_sha256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+  "restrictions": {
+    "no_merge": true,
+    "no_push": true,
+    "no_installed_replacement": true,
+    "no_hardware": true,
+    "no_visible_or_speaker_playback": true
+  },
+  "remaining": [
+    "GUI realtime interrupt-WDT cause",
+    "user-reported rasping/distortion and actual host backend",
+    "host-paced stock-IDF sample replay",
+    "physical timing, RAM, latency and acoustic acceptance"
+  ]
+}
