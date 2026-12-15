@@ -1,5 +1,10 @@
 # ESP32 CYD buttons on I2C0
 
+The [firmware-free regression](validation/esp32-pcf8574-20261215.md)
+passed all 12 PCF configurations and 10 legacy UART key checks on
+`6a1cf61814`. Native SDL focus behavior and guest input still require
+separate verification.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
@@ -192,5 +197,4 @@ or native SDL focus coverage.
    exact command registers, FIFO counts and interrupt sequence and first
    reproduce that sequence without firmware.
 
-This entry records source inspection and planned checks only. No runtime
-result is implied by the source freeze.
+Keep SDL and guest results separate from the firmware-free checks above.
