@@ -525,6 +525,10 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
         sys_mem, &s->analog_i2c, DR_REG_ANA_BASE);
 
     qdev_realize(DEVICE(&s->i2s0), &s->periph_bus, &error_fatal);
+    qdev_connect_gpio_out_named(DEVICE(&s->dport),
+                               ESP32_DPORT_I2S0_RESET_GPIO, 0,
+                               qdev_get_gpio_in_named(DEVICE(&s->i2s0),
+                                                     "peripheral-reset", 0));
     esp32_soc_add_periph_device(sys_mem, &s->i2s0, DR_REG_I2S_BASE);
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->i2s0), 0,
                        qdev_get_gpio_in(intmatrix_dev,
