@@ -567,12 +567,15 @@ static bool displaychangelistener_has_dmabuf(DisplayChangeListener *dcl)
     return false;
 }
 
+int graphic_hw_get_flags(QemuConsole *con)
+{
+    return con->hw_ops->get_flags ? con->hw_ops->get_flags(con->hw) : 0;
+}
+
 static bool console_compatible_with(QemuConsole *con,
                                     DisplayChangeListener *dcl, Error **errp)
 {
-    int flags;
-
-    flags = con->hw_ops->get_flags ? con->hw_ops->get_flags(con->hw) : 0;
+    int flags = graphic_hw_get_flags(con);
 
     if (console_has_gl(con) &&
         !con->gl->ops->dpy_gl_ctx_is_compatible_dcl(con->gl, dcl)) {

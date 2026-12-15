@@ -361,6 +361,8 @@ enum {
     GRAPHIC_FLAGS_GL       = 1 << 0,
     /* require a console/display with DMABUF import */
     GRAPHIC_FLAGS_DMABUF   = 1 << 1,
+    /* Host controls use an ungrabbed pointer and momentary inputs. */
+    GRAPHIC_FLAGS_HOST_CONTROLS = 1 << 2,
 };
 
 typedef struct GraphicHwOps {
@@ -381,6 +383,7 @@ void graphic_console_set_hwops(QemuConsole *con,
                                void *opaque);
 void graphic_console_close(QemuConsole *con);
 
+int graphic_hw_get_flags(QemuConsole *con);
 void graphic_hw_update(QemuConsole *con);
 void graphic_hw_update_done(QemuConsole *con);
 void graphic_hw_invalidate(QemuConsole *con);

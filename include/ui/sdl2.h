@@ -42,6 +42,8 @@ struct sdl2_console {
     int updates;
     int idle_counter;
     int ignore_hotkeys;
+    bool host_controls;
+    uint32_t buttons;
     bool gui_keysym;
     SDL_GLContext winctx;
     QKbdState *kbd;
