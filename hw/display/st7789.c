@@ -1,5 +1,5 @@
 /*
- * Sitronix ST7789 SPI LCD controller.
+ * Sitronix ST7789 and Ilitek ILI9341 SPI LCD controllers.
  *
  * This model implements the command subset used by the ESP-IDF ST7789
  * panel driver and a landscape console for the ESP32-2432S028.
@@ -58,6 +58,8 @@ static const ST7789Controls compact_controls = { 6, 86, 72, 166 };
 #define ST7789_MADCTL_BGR  0x08
 #define ST7789_RAMCTRL_LITTLE_ENDIAN 0x08
 
+#define ILI9341_CMD_RDID4 0xd3
+#define TYPE_ILI9341 "ili9341"
 #define TYPE_ST7789 "st7789"
 OBJECT_DECLARE_SIMPLE_TYPE(ST7789State, ST7789)
 
@@ -79,6 +81,7 @@ struct ST7789State {
     uint32_t visible_width;
     bool controls;
     bool square;
+    bool ili9341;
     const ST7789Controls *layout;
     bool panel_inverted;
     uint32_t brightness;
@@ -110,13 +113,18 @@ struct ST7789State {
     uint16_t framebuffer[ST7789_WIDTH * ST7789_HEIGHT];
 };
 
+static bool panel_uses_native_gram(const ST7789State *s)
+{
+    return s->square || s->ili9341;
+}
+
 static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
 {
     s->command = 0;
     s->argument_index = 0;
     s->pixel_byte = 0;
     s->madctl = 0;
-    s->colmod = 0x55;
+    s->colmod = s->ili9341 ? 0x66 : 0x55;
     s->ramctrl = 0xf0;
     s->display_on = false;
     s->sleeping = true;
@@ -125,10 +133,11 @@ static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
     s->column = 0;
     s->row = 0;
     s->column_start = 0;
-    s->column_end = s->visible_width - 1;
+    s->column_end = panel_uses_native_gram(s) ? ST7789_HEIGHT - 1 :
+                    s->visible_width - 1;
     s->row_start = 0;
     /* At reset MV is clear, so the long GRAM axis is the row. */
-    s->row_end = (s->square ? ST7789_WIDTH : ST7789_HEIGHT) - 1;
+    s->row_end = (panel_uses_native_gram(s) ? ST7789_WIDTH : ST7789_HEIGHT) - 1;
     s->shift_left = s->shift_right = false;
     s->ctrl_left = s->ctrl_right = false;
     s->caps_lock = false;
@@ -139,15 +148,17 @@ static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
 }
 
 /*
- * The CYD landscape mount makes MV | MX the identity transform.
+ * The landscape mount makes MV | MX the identity for square ST7789
+ * and MV the identity for ILI9341 (native BGR).
  * GRAM keeps its 320-pixel stride even behind the square aperture.
  * Leave legacy panels (including modular visible-width crops) alone.
  */
 static bool st7789_direct_write(ST7789State *s)
 {
-    unsigned axes = ST7789_MADCTL_MV | ST7789_MADCTL_MX;
+    unsigned mount = ST7789_MADCTL_MV | (s->ili9341 ? 0 : ST7789_MADCTL_MX);
+    unsigned mask = ST7789_MADCTL_MV | ST7789_MADCTL_MX | ST7789_MADCTL_MY;
 
-    return !s->square || (s->madctl & (axes | ST7789_MADCTL_MY)) == axes;
+    return !panel_uses_native_gram(s) || (s->madctl & mask) == mount;
 }
 
 static void st7789_store_pixel(ST7789State *s, uint16_t pixel)
@@ -155,7 +166,7 @@ static void st7789_store_pixel(ST7789State *s, uint16_t pixel)
     unsigned x = s->column;
     unsigned y = s->row;
 
-    if (s->square) {
+    if (panel_uses_native_gram(s)) {
         if (s->column_start > s->column_end || s->row_start > s->row_end) {
             return;
         }
@@ -168,7 +179,7 @@ static void st7789_store_pixel(ST7789State *s, uint16_t pixel)
         if (s->madctl & ST7789_MADCTL_MY) {
             x = ST7789_WIDTH - 1 - x;
         }
-        if (!(s->madctl & ST7789_MADCTL_MX)) {
+        if (!!(s->madctl & ST7789_MADCTL_MX) == s->ili9341) {
             y = ST7789_HEIGHT - 1 - y;
         }
     }
@@ -246,6 +257,10 @@ static void st7789_apply_arguments(ST7789State *s)
         s->colmod = s->argument[0];
         break;
     case ST7789_CMD_RAMCTRL:
+        /* B0 is interface mode control on ILI9341, never RAMCTRL. */
+        if (s->ili9341) {
+            break;
+        }
         s->ramctrl = s->argument[1];
         s->little_endian =
             (s->ramctrl & ST7789_RAMCTRL_LITTLE_ENDIAN) != 0;
@@ -263,7 +278,7 @@ static void st7789_command(ST7789State *s, uint8_t command)
 
     switch (command) {
     case ST7789_CMD_RAMWR:
-        if (s->square) {
+        if (panel_uses_native_gram(s)) {
             s->column = s->column_start;
             s->row = s->row_start;
         }
@@ -300,6 +315,11 @@ static void st7789_command(ST7789State *s, uint8_t command)
     }
 }
 
+static bool panel_rgb565(const ST7789State *s)
+{
+    return s->ili9341 ? (s->colmod & 7) == 5 : (s->colmod & 0x77) == 0x55;
+}
+
 static uint32_t st7789_transfer(SSIPeripheral *dev, uint32_t data)
 {
     ST7789State *s = ST7789(dev);
@@ -311,9 +331,27 @@ static uint32_t st7789_transfer(SSIPeripheral *dev, uint32_t data)
         return 0;
     }
 
+    if (s->ili9341 && s->command == ILI9341_CMD_RDID4) {
+        static const uint8_t id[] = { 0, 0, 0x93, 0x41 };
+
+        return s->argument_index < sizeof(id) ? id[s->argument_index++] : 0;
+    }
+
     if (s->command == ST7789_CMD_RAMWR) {
-        if ((s->colmod & 0x77) == 0x55) {
+        if (panel_rgb565(s)) {
             st7789_write_pixel_byte(s, byte);
+        } else if (s->ili9341 && (s->colmod & 7) == 6) {
+            /* Quantize three MSB-aligned RGB666 bytes to the shared store. */
+            if (s->pixel_byte < 2) {
+                s->argument[s->pixel_byte++] = byte;
+            } else {
+                uint16_t pixel = ((s->argument[0] & 0xf8) << 8) |
+                                 ((s->argument[1] & 0xfc) << 3) | (byte >> 3);
+
+                s->pixel_byte = 0;
+                st7789_store_pixel(s, pixel);
+                st7789_advance_address(s);
+            }
         }
         return 0;
     }
@@ -344,9 +382,13 @@ static void st7789_transfer_buf(SSIPeripheral *dev, const uint8_t *tx,
      * 153600 bytes, which must not become that many QOM callback calls.
      */
     if (!tx || !s->dc || s->command != ST7789_CMD_RAMWR ||
-        (s->colmod & 0x77) != 0x55) {
+        !panel_rgb565(s)) {
         while (offset < len) {
-            st7789_transfer(dev, tx ? tx[offset] : 0xff);
+            uint8_t result = st7789_transfer(dev, tx ? tx[offset] : 0xff);
+
+            if (rx) {
+                rx[offset] = result;
+            }
             offset++;
         }
         return;
@@ -645,7 +687,7 @@ static void st7789_update_display(void *opaque)
             red = ((color >> 11) & 0x1f) * 255 / 31;
             green = ((color >> 5) & 0x3f) * 255 / 63;
             blue = (color & 0x1f) * 255 / 31;
-            if (s->madctl & ST7789_MADCTL_BGR) {
+            if (!!(s->madctl & ST7789_MADCTL_BGR) != s->ili9341) {
                 uint8_t swap = red;
                 red = blue;
                 blue = swap;
@@ -1010,6 +1052,10 @@ static void st7789_realize(SSIPeripheral *dev, Error **errp)
     DeviceState *device = DEVICE(dev);
     ST7789State *s = ST7789(dev);
 
+    if (s->ili9341 && (s->square || s->visible_width != ST7789_WIDTH)) {
+        error_setg(errp, "ILI9341 requires the full 320x240 viewport");
+        return;
+    }
     if (s->square) {
         s->visible_width = ST7789_HEIGHT;
     }
@@ -1074,9 +1120,21 @@ static const TypeInfo st7789_info = {
     .class_init = st7789_class_init,
 };
 
+static void ili9341_init(Object *obj)
+{
+    ST7789(obj)->ili9341 = true;
+}
+
+static const TypeInfo ili9341_info = {
+    .name = TYPE_ILI9341,
+    .parent = TYPE_ST7789,
+    .instance_init = ili9341_init,
+};
+
 static void st7789_register_types(void)
 {
     type_register_static(&st7789_info);
+    type_register_static(&ili9341_info);
 }
 
 type_init(st7789_register_types)
