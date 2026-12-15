@@ -9,6 +9,11 @@ The [PowerManga guest diagnostic](validation/esp32-pcf8574-guest-20261215.md)
 passed 22/22 checks. All eight commands reached the game, but the game
 run failed its final task watchdog check during review of the boot log.
 
+The [controller redraw benchmark](validation/esp32-pcf8574-render-20261215.md)
+measured 12.41 µs per single-switch update after optimization, down from
+201.19 µs in an isolated Pixman fixture. The 102 reference captures
+matched. Guest I2C polling and SDL presentation were outside the timing.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
