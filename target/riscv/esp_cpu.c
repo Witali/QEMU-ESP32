@@ -164,14 +164,24 @@ static void esp_cpu_irq_handler(void *opaque, int n, int level)
 }
 
 
+void esp_cpu_set_irq_cause_provider(EspRISCVCPU *cpu,
+                                   EspRISCVIRQCauseFn provider, void *opaque)
+{
+    cpu->get_irq_cause = provider;
+    cpu->irq_cause_opaque = opaque;
+}
+
 static uint32_t esp_cpu_select_irq_cause(EspRISCVCPU *cpu)
 {
+    if (cpu->get_irq_cause) {
+        return cpu->get_irq_cause(cpu->irq_cause_opaque);
+    }
+    /* Compatibility for platform controllers that do not supply arbitration. */
     for (uint32_t i = 1; i <= ESP_CPU_INT_LINES; i++) {
         if (BIT_SET(cpu->irq_lines, i)) {
             return i;
         }
     }
-
     return 0;
 }
 

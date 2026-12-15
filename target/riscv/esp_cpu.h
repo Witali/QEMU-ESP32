@@ -31,6 +31,7 @@
 
 #define ESP_CPU_INT_LINES   31
 
+typedef uint32_t (*EspRISCVIRQCauseFn)(void *opaque);
 
 /* Define a type that will be used to generate a cycle counter */
 typedef struct {
@@ -62,8 +63,13 @@ typedef struct EspRISCVCPU {
     qemu_irq parent_irq;
     /* Bitmap of interrupt matrix output lines currently asserted on CPU inputs. */
     uint32_t irq_lines;
+    /* Platform controller supplies its own arbitration; called under the BQL. */
+    EspRISCVIRQCauseFn get_irq_cause;
+    void *irq_cause_opaque;
 } EspRISCVCPU;
 
+void esp_cpu_set_irq_cause_provider(EspRISCVCPU *cpu,
+                                   EspRISCVIRQCauseFn provider, void *opaque);
 
 typedef struct EspRISCVCPUClass {
     /*< private >*/

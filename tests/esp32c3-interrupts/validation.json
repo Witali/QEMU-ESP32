@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-02",
+  "baseline": {
+    "passed": false,
+    "hardwareReset": false,
+    "phases": [
+      [
+        "IRQ_CASE_FAIL higher_priority_before_lower_id",
+        "IRQ_CASE_PASS equal_priority_lowest_id_first",
+        "IRQ_CASE_PASS threshold_defers_asserted_level",
+        "IRQ_CASE_FAIL priority_zero_always_masked",
+        "IRQ_CASE_FAIL priority_register_and_irq31",
+        "IRQ_CASE_PASS pending_priority_reconfiguration",
+        "IRQ_CASE_FAIL pending_status_register"
+      ]
+    ],
+    "guestSha256": "ac2f1e6d793da30a1ca397d58ee3575171d03d7031baf1e259ef56255a0c8c91",
+    "qemuSha256": "a74f3324430b306618aa88a52649dbb93c32eac6d0b87926d335754346abbf0b",
+    "elapsedSeconds": 0.2483209999918472
+  },
+  "fixed": {
+    "passed": true,
+    "hardwareReset": true,
+    "phases": [
+      [
+        "IRQ_CASE_PASS higher_priority_before_lower_id",
+        "IRQ_CASE_PASS equal_priority_lowest_id_first",
+        "IRQ_CASE_PASS threshold_defers_asserted_level",
+        "IRQ_CASE_PASS priority_zero_always_masked",
+        "IRQ_CASE_PASS priority_register_and_irq31",
+        "IRQ_CASE_PASS pending_priority_reconfiguration",
+        "IRQ_CASE_PASS pending_status_register"
+      ],
+      [
+        "IRQ_CASE_PASS higher_priority_before_lower_id",
+        "IRQ_CASE_PASS equal_priority_lowest_id_first",
+        "IRQ_CASE_PASS threshold_defers_asserted_level",
+        "IRQ_CASE_PASS priority_zero_always_masked",
+        "IRQ_CASE_PASS priority_register_and_irq31",
+        "IRQ_CASE_PASS pending_priority_reconfiguration",
+        "IRQ_CASE_PASS pending_status_register"
+      ]
+    ],
+    "guestSha256": "ac2f1e6d793da30a1ca397d58ee3575171d03d7031baf1e259ef56255a0c8c91",
+    "qemuSha256": "4785d24053bba009131a1b458a6c1901f7464a3903108c888fbd90f00d0228ea",
+    "elapsedSeconds": 0.2341809000063222
+  },
+  "limits": [
+    "Level-triggered cases only",
+    "No physical board comparison or watchdog-fix claim"
+  ]
+}
