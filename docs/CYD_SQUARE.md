@@ -52,8 +52,8 @@ controls only. No guest touch controller is attached.
 
 Run from the source root with a fresh output directory for each suite.
 Use the [offline build settings](validation/cyd-panels-20261215.md) for
-the private Xtensa executable. The earlier results apply only to the
-earlier binary. The checks below require a new run for this revision.
+the private Xtensa executable. The [reset and DMA results](validation/cyd-square-reset-20261215.md)
+cover all 160 screen comparisons on the updated model.
 
 ```sh
 python -B tools/test_check_cyd_square_frame.py
