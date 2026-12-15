@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-15",
+  "source": "d9fe31944d9e6bd0c7f092235fc34cdad7305ebb",
+  "source_receipt_sha256": "43581f5e253056c3917e6377171291cfbc8108375eb940d8cd95c7bd976d9987",
+  "preflight": {
+    "plan_sha256": "8bb1b322a9599ed71434b5f0aa0679cbcd3a96e0276d4c507213775b7b213c9e",
+    "start_utc": "2026-12-15T12:35:06.6312764Z",
+    "timed_out": false,
+    "body_seconds": 35,
+    "inclusive_limit_seconds": 40,
+    "terminal": true,
+    "exit": 0,
+    "end_utc": "2026-12-15T12:35:07.8858750Z",
+    "host_seconds": 1.446,
+    "stdout_sha256": "f365c1f930d99814de952efb274e5b4e7ff2ea594dca99f27b00c0ca4182d04d",
+    "stderr_sha256": "277bb1490535e12b5571f04cfa4daebbbcf07caa2aff22081fcc09ad2a9ba7b5",
+    "terminal_sha256": "8f7771709f23ae98ce540c1cfddee9555600511329f1d5de2820a93492ba4c80",
+    "actor_absent_after_exit": true,
+    "passed": 10,
+    "total": 10,
+    "pins": 35,
+    "actual_elf_and_dwarf": true,
+    "live_debugger": false,
+    "guest_started": false
+  },
+  "preserved": {
+    "a2": "failed after initial menu and unmatched game begin",
+    "a3": "separate non-reproduction",
+    "failing_host_in_a2": "unknown",
+    "earlier_interleaving_in_a2": "unknown"
+  },
+  "model_changed": false,
+  "firmware_changed": false,
+  "assertion_changed": false,
+  "fix_claimed": false,
+  "stage": "Host contracts and retained ELF only. A live guest requires a separate slot."
+}
