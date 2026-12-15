@@ -46,19 +46,21 @@ def check(vm, qmp, mode, rotation):
     identity = 0x28 if ili else 0x60
     expected = {}
 
-    def screen(name, held=False):
+    def screen(name, held=False, blank=False, inverted=False):
         path = vm.folder / (name + '.ppm')
         qmp.execute('screendump', filename=str(path))
         magic, size, depth, pixels = path.read_bytes().split(b'\n', 3)
         need((magic, size, depth) == (b'P6', f'{cols} {rows + 44}'.encode(), b'255')
              and len(pixels) == cols * (rows + 44) * 3, f'{mode}/{name} surface')
         lcd = bytearray(width * 240 * 3)
-        for (x, y), rgb in expected.items():
+        for (x, y), rgb in (() if blank else expected.items()):
             # Rotate the expected guest pixels clockwise into console space.
             for turn in range(rotation // 90):
                 x, y = (width if turn % 2 else 240) - 1 - y, x
             offset = (y * cols + x) * 3
             lcd[offset:offset + 3] = rgb
+        if inverted:
+            lcd = lcd.translate(bytes(reversed(range(256))))
         if pixels[:len(lcd)] != lcd:
             i = next(i for i, value in enumerate(lcd) if pixels[i] != value) // 3
             raise RuntimeError(f'{mode}/{name} mismatch at ({i % cols},{i // cols})')
@@ -77,6 +79,10 @@ def check(vm, qmp, mode, rotation):
     vm.level(15, False)
     vm.lcd(0x11)
     vm.lcd(0x29)
+    if square:
+        vm.draw(1, 2, b'\0\xfc', b'\0')
+        expected[2, 238] = GREEN
+        screen('power-on-rgb666')
     if ili:
         need(vm.lcd(0xd3, bytes(4)) == b'\0\0\x93\x41', 'ILI9341 RDID4')
         vm.lcd(0xb0, b'\0\x08')  # ST7789 little-endian bit has no effect.
@@ -125,17 +131,41 @@ def check(vm, qmp, mode, rotation):
             expected.update({(1, 10): RED, (0, 10): GREEN})
         screen('little-endian')
 
+    if square:
+        vm.lcd(0x21)
+        screen('inverted', inverted=True)
+        vm.lcd(0x20)
+        vm.lcd(0x28)
+        screen('display-off', blank=True)
+        vm.lcd(0x29)
+        screen('display-on')
+        vm.lcd(0x10)
+        screen('sleep-in', blank=True)
+        vm.lcd(0x11)
+        screen('sleep-out')
+        vm.level(21, False)
+        screen('backlight-off', blank=True)
+        vm.level(21, True)
+        screen('backlight-on')
     vm.lcd(0x01)
-    expected.clear()
-    screen('sleep')
+    if not square:
+        expected.clear()
+    screen('sleep', blank=square)
     vm.lcd(0x11)
     vm.lcd(0x29)
-    if ili:
+    if square:
+        screen('software-reset-gram')
+        # MV|MX|MY and RGB565 survive. RAMCTRL returns to MSB first.
+        vm.lcd(0x2c, *([bytes(64)] * 2 + [bytes(30) + R + G]))
+        expected[239, 0] = GREEN
+        vm.draw(318, 2, R)
+        expected[1, 2] = RED
+    elif ili:
         vm.draw(1, 2, b'\0\xfc', b'\0')
         expected[2, 1] = GREEN
     else:
         vm.draw(1, 2, R)
-        expected[(2, 238) if square else (1, 2)] = RED
+        expected[1, 2] = RED
     screen('reset')
     click(hold, rows - 1)
     if cols == 240:
