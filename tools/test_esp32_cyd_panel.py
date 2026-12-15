@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Firmware-free CYD SPI panel, viewport and pointer checks via QTest and QMP."""
+
+import argparse
+from contextlib import closing
+from pathlib import Path
+import struct
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+from test_esp32_idf6_compat import StoppedQTest, need
+from test_esp32_keyboard_uart import QMP
+from test_esp_modules import VM, port
+
+
+RED, GREEN, BLUE = b'\xff\0\0', b'\0\xff\0', b'\0\0\xff'
+R, G, B = b'\xf8\0', b'\x07\xe0', b'\0\x1f'
+
+
+class Panel(StoppedQTest):
+    soc, gpio = 'esp32', 0x3ff44000
+    w, rd = StoppedQTest.write, StoppedQTest.read
+    spi, level = VM.spi, VM.level
+
+    def lcd(self, cmd, *chunks):
+        self.level(2, False)
+        self.spi(2, bytes([cmd]), 0)
+        self.level(2, True)
+        for chunk in chunks:
+            reply = self.spi(2, chunk, 0)
+        if chunks:
+            return reply
+
+    def draw(self, x, y, *chunks, end_x=None, end_y=None):
+        self.lcd(0x2a, struct.pack('>HH', x, x if end_x is None else end_x))
+        self.lcd(0x2b, struct.pack('>HH', y, y if end_y is None else end_y))
+        self.lcd(0x2c, *chunks)
+
+
+def check(vm, qmp, mode):
+    square, ili = mode == 'square', mode == 'ili9341'
+    width = 240 if square else 320
+    hold = 170 if square else 225
+    identity = 0x28 if ili else 0x60
+    expected = {}
+
+    def screen(name, held=False):
+        path = vm.folder / (name + '.ppm')
+        qmp.execute('screendump', filename=str(path))
+        magic, size, depth, pixels = path.read_bytes().split(b'\n', 3)
+        need((magic, size, depth) == (b'P6', f'{width} 284'.encode(), b'255')
+             and len(pixels) == width * 284 * 3, f'{mode}/{name} surface')
+        lcd = bytearray(width * 240 * 3)
+        for (x, y), rgb in expected.items():
+            offset = (y * width + x) * 3
+            lcd[offset:offset + 3] = rgb
+        if pixels[:len(lcd)] != lcd:
+            i = next(i for i, value in enumerate(lcd) if pixels[i] != value) // 3
+            raise RuntimeError(f'{mode}/{name} mismatch at ({i % width},{i // width})')
+        i = (260 * width + hold) * 3
+        need(pixels[i:i + 3] == (b'\x9b\x35\x35' if held else b'\x20\x24\x2a'),
+             f'{mode}/{name} HOLD')
+
+    def click(x, y):
+        events = [{'type': 'abs', 'data': {'axis': axis, 'value': (v * 32767 + n - 1) // n}}
+                  for axis, v, n in [('x', x, width - 1), ('y', y, 283)]]
+        events += [{'type': 'btn', 'data': {'button': 'left', 'down': down}}
+                   for down in (True, False)]
+        qmp.execute('input-send-event', events=events)
+
+    vm.level(21, True)
+    vm.level(15, False)
+    vm.lcd(0x11)
+    vm.lcd(0x29)
+    if ili:
+        need(vm.lcd(0xd3, bytes(4)) == b'\0\0\x93\x41', 'ILI9341 RDID4')
+        vm.lcd(0xb0, b'\0\x08')  # ST7789 little-endian bit has no effect.
+    if square or ili:
+        vm.lcd(0x36, bytes([identity]))
+        vm.lcd(0x3a, b'\x55')
+    # Legacy ST7789 intentionally starts without MADCTL or COLMOD writes.
+    vm.draw(0, 0, R[:1], R[1:] + G + B, end_x=1, end_y=1)
+    expected.update({(0, 0): RED, (1, 0): GREEN, (0, 1): BLUE})
+    vm.draw(width - 1, 239, B + R, end_x=width)
+    expected[width - 1, 239] = BLUE
+    vm.draw(0, 240, G)
+    vm.draw(320, 0, R)
+    screen('edges')
+
+    if square or ili:
+        vm.draw(4, 5, R, end_x=5)
+        vm.lcd(0x2c, G)
+        expected[4, 5] = GREEN
+        vm.lcd(0x36, bytes([identity ^ 0x80]))
+        vm.draw(79, 8, R + G, end_x=80)
+        if ili:
+            expected[240, 8] = RED
+        expected[239, 8] = GREEN
+        vm.draw(319, 9, B)
+        expected[0, 9] = BLUE
+        vm.lcd(0x36, bytes([identity ^ 0x40]))
+        vm.draw(7, 3, R)
+        expected[7, 236] = RED
+        vm.lcd(0x36, bytes([identity ^ 0x20]))
+        vm.draw(11, 17, G)
+        expected[17, 11] = GREEN
+        vm.draw(240, 1, B)
+        vm.draw(1, 320, B)
+        screen('axes')
+        vm.lcd(0x36, bytes([identity]))
+
+    if not ili:
+        vm.lcd(0xb0, b'\0\x08')
+        vm.draw(6, 7, R[::-1] + B[::-1], end_x=7)
+        expected.update({(6, 7): RED, (7, 7): BLUE})
+        if square:
+            vm.draw(1, 0, B[::-1], end_x=0)
+            vm.lcd(0x36, b'\xe0')
+            vm.draw(318, 10, R[::-1] + G[::-1], end_x=319)
+            expected.update({(1, 10): RED, (0, 10): GREEN})
+        screen('little-endian')
+
+    vm.lcd(0x01)
+    expected.clear()
+    screen('sleep')
+    vm.lcd(0x11)
+    vm.lcd(0x29)
+    if ili:
+        vm.draw(1, 2, b'\0\xfc', b'\0')
+        expected[2, 1] = GREEN
+    else:
+        vm.draw(1, 2, R)
+        expected[(2, 238) if square else (1, 2)] = RED
+    screen('reset')
+    click(hold, 239)
+    if square:
+        click(160, 260)  # Gap before HOLD, inside HOLD if scaled as 320.
+    screen('outside')
+    click(hold, 260)
+    screen('held', held=True)
+    click(hold, 260)
+    screen('released')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for flag in ('qemu', 'rom-dir', 'out'):
+        parser.add_argument('--' + flag, type=Path, required=True)
+    args = parser.parse_args()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    flash = out / 'synthetic-flash.bin'
+    flash.write_bytes(b'\xff' * (4 * 1024 * 1024))
+    base = [str(args.qemu.resolve()), '-L', str(args.rom_dir.resolve()), '-accel', 'qtest',
+            '-drive', f'file={flash},if=mtd,format=raw,snapshot=on', '-display', 'none',
+            '-serial', 'none', '-monitor', 'none', '-nic', 'none', '-qtest', 'stdio',
+            '-qtest-log', 'none', '-M']
+    for machine, error in [
+            ('esp32,st7789-square=on', b'st7789-square requires st7789=on and modular=off'),
+            ('esp32,ili9341=on,st7789=on', b'ili9341 requires st7789=off and modular=off')]:
+        result = subprocess.run(base + [machine], input=b'', capture_output=True, timeout=5)
+        need(result.returncode == 1 and error in result.stderr, f'expected rejection of {machine}')
+        print('PASS rejected', machine)
+    for mode, machine in [('legacy', 'esp32,st7789=on'),
+                          ('square', 'esp32,st7789=on,st7789-square=on'),
+                          ('ili9341', 'esp32,ili9341=on')]:
+        folder = out / mode
+        folder.mkdir()
+        p = port()
+        cmd = base + [machine, '-qmp', f'tcp:127.0.0.1:{p},server=on,wait=off']
+        with closing(Panel(cmd, folder)) as vm:
+            vm.read(0x3ff4001c)  # MMIO round trip before connecting to QMP.
+            with closing(QMP(p)) as qmp:
+                check(vm, qmp, mode)
+        need(not vm.errors, f'{mode} QTest cleanup failure')
+        print('PASS', machine)
+
+
+if __name__ == '__main__':
+    main()
