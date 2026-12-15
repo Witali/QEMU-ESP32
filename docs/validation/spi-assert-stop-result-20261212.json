@@ -1,0 +1,115 @@
+{
+  "kind": "one unchanged-image exact SPI assert-call diagnostic",
+  "date": "2026-12-12",
+  "source_commit": "4be01c23c55131eb9e34d6be7e445b2f6171b4bb",
+  "source_freeze": "8dc80b040a289c62c5a169393b643b31f7815ded",
+  "runtime_source": "cbe64592e0a33c27d8fb2b8e33d1225beb7e5354",
+  "qemu_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "plan_sha256": "d480b87dfa59a6f2c0fbf46d1a084e68de93d00a201c6c9b4375b7b45064ba69",
+  "invocations": 1,
+  "automatic_retry": false,
+  "start_utc": "2026-12-12T17:25:36.3667968Z",
+  "end_utc": "2026-12-12T17:30:28.1733089Z",
+  "diagnostic_status": "bounded-instrumented-non-reproduction",
+  "owner_host_seconds": 290.61186059999454,
+  "controller_exit": 0,
+  "original_controller_exit": 0,
+  "original_shutdown_exit": 0,
+  "original_report_passed": true,
+  "original_checks_count": 40,
+  "original_checks_failed": 0,
+  "progression_updates": 17152,
+  "levels": 42,
+  "guardians": 14,
+  "ending_movie_frames": 140,
+  "timed_out": false,
+  "cleanup_error_type": null,
+  "observer": {
+    "bootstrap_complete": true,
+    "guest_resumed": true,
+    "stop_seen": false,
+    "trigger_verified": false,
+    "capture_qualified": false,
+    "firmware_fatal_seen": false,
+    "same_original_qmp": true,
+    "exact_preceding_interleaving_observed": false,
+    "rsp_target_exit": "W00"
+  },
+  "inputs_unchanged": true,
+  "pinned_files_rehashed_after": 22,
+  "firmware_pass_claimed": false,
+  "owned_process_identities": [
+    {
+      "pid": 8772,
+      "process": "pwsh",
+      "creation_utc": "2026-12-12T17:25:36.1065366Z",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 9420,
+      "process": "python",
+      "creation_utc": "2026-12-12T17:25:36.4490134Z",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 23560,
+      "process": "python",
+      "creation_utc": "2026-12-12T17:25:37.4122855Z",
+      "terminal_pid_absent": true
+    },
+    {
+      "pid": 18144,
+      "process": "qemu-system-xtensa-b9ef6d5f",
+      "creation_utc": "2026-12-12T17:25:38.48208Z",
+      "terminal_pid_absent": true
+    }
+  ],
+  "terminal_identity_check_utc": "2026-12-12T17:30:47.1533708Z",
+  "owned_processes_remaining": 0,
+  "cleanup_forced": false,
+  "constructed_original_argc": 28,
+  "actual_child_argc": 31,
+  "added_arguments": [
+    "-S",
+    "-gdb",
+    "tcp:127.0.0.1:<case-local-port>"
+  ],
+  "assert_snapshot_exists": false,
+  "artifact_sha256": {
+    "constructed-original-argv.json": "055638150861c0eb99b865bd4711d73711fca40ec84ea6ce6da07c6bf2b55ec6",
+    "actual-child-argv.json": "5a9f00c532e4f81303c2ae14c9026982d1ed2626644389bbb0963660a2ec1e69",
+    "elf-state-layout.json": "2d2bea95cfbd08db6a01fbca519111c6404720cf6b53c93e0c61c5fcb46921db",
+    "worker-result.json": "a4ee1f2620471d3c7889562affa12909fe5ff6a8804ef2ce0c8c96712593b8cb",
+    "terminal.json": "ecafe7bf50971aac53768529658480b6ebdecf15a4026cf5796bce678b4f6cad",
+    "state/run.json": "9aac45e7d47681e732f72d0e3e615772e8e7180f8e199a51698ee32a727303c4",
+    "state/report.json": "9e706676c91ba10c13947fe089fdae5c7c30cfe2ff75ab74e7d1eabb4d5cbad4",
+    "state/uart.log": "9ec33eb002a481c2c1a5364d96ec4f08210eb2f1b0c2bff03df32cb206a0311d",
+    "state/qemu.log": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+    "process-witnesses.json": "f9a406394473bc7e1073ea19cc5583806dda3b6bc05dbaa0bbd1cef82c048d7f",
+    "process-terminal-checks.json": "ff1513606d509dd83e4854654f6d36f627ed2e4a839dfbabd792ca708c4f5b7a",
+    "pinned-plan.json": "686e0e109976c24c96721d6760a716003abeec66ff8cd3f3fa6cd3baed2a270f"
+  },
+  "instrumentation_qualification": {
+    "breakpoint_page": "0x40084000..0x40084fff",
+    "target_page_bits": 12,
+    "page_tb_instruction_count": 1,
+    "page_flags": ["CF_NO_GOTO_TB", "CF_BP_PAGE"],
+    "applies_to_both_cpus": true,
+    "guest_instruction_bytes_patched": false,
+    "cause_of_non_reproduction_established": false
+  },
+  "source_git_blobs_at_204c719": {
+    "accel/tcg/cpu-exec.c": "8163295f34bc2bbbf593e8cd56bb0d67af121c80",
+    "accel/tcg/tcg-accel-ops.c": "3c19e68a79e8f9f5cf5e49edc185bc7fc6c0ed26",
+    "cpu-common.c": "0d607bbe493410e89100bd162b7e12ffee4fd7a2",
+    "gdbstub/system.c": "c9f236e94f73e41472d5399f81de3c4c02fdb287",
+    "target/xtensa/cpu-param.h": "0000725f2f9009e4aff7eef111455bf832c3a891"
+  },
+  "limits": [
+    "No exact stop, captured fault ownership or new cause evidence.",
+    "Original selective-LZ4 first failure remains preserved and open.",
+    "Instrumented functional non-reproduction is not uninstrumented stability, model exoneration, realtime or physical admission.",
+    "Z1 adds one-instruction TB behavior on its entire4KiB code page on both CPUs.",
+    "No retry, baseline, firmware/model/SDK/board change or publication follows."
+  ]
+}

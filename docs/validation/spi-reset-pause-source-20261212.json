@@ -1,0 +1,52 @@
+{
+  "kind": "source-only ESP32 SPI post-panic reset-policy audit",
+  "date": "2026-12-12",
+  "qemu_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "qemu_git_blobs": {
+    "system/vl.c": "2f855d83fbb13f27ef9d8521e398cd5c43acaafd",
+    "system/runstate.c": "c2c9afa905a6d807ad36730ac117887788d7bf7f",
+    "system/runstate-action.c": "ae0761a9c3a371b669568ebf674ce1a3aaece81a",
+    "qemu-options.hx": "dacc9790a4b8646683b757584c5d3cf47f4f8763",
+    "qapi/run-state.json": "ce95cfa46b73a52622d7ab85e8200f2c7552225e",
+    "hw/xtensa/esp32.c": "4085d718038954be9d79479065315c5b9fc64634",
+    "hw/misc/esp32_rtc_cntl.c": "5e437320e0ee7d91b56d6029b0dae2ad0ef2d4cb",
+    "hw/misc/esp32_dport.c": "4067a7a990d2c14684f89e4931a1a07554bddd91",
+    "hw/timer/esp32_timg.c": "f0f0d6499bd6ca74c3a4d74365f3a6494fea71b9",
+    "monitor/qmp-cmds.c": "f84a0dc523f9f3efacd39ba8403decaf860036d7",
+    "hw/core/machine.c": "f29fe959647f52586d81969e203d2995a5855bf3"
+  },
+  "sdk_input_sha256": {
+    "panic.c": "b5dcbd162dfde548cf6d297f19a9b1731c3b8bd8b626c396b323683a29c9a2c0",
+    "port/panic_handler.c": "a3d37c5db0afc72325ca0a9e6987ec0f8132d54bff8df77d13f2525171ad50ff",
+    "port/soc/esp32/system_internal.c": "2de9fb9399c5fad0815986245df9a4e08a20c114a5b0eb77b0e6ef24f51f1cae",
+    "port/esp_system_chip.c": "919cfa6faf79b441faa116360c4434d747e2757ff6d240162b1cf5c07976e251"
+  },
+  "runtime_source": "cbe64592e0a33c27d8fb2b8e33d1225beb7e5354",
+  "runtime_elf_sha256": "b271ffbd6b04eeab7463e5e6ee2c970ce4d3a78bc9a9d43e5afe0e525a9496d5",
+  "runtime_sdkconfig_sha256": "b4ab6ded4e09c766ceef5387935ce772360a5bfcf83174945e5723756b8ad670",
+  "original_controller_sha256": "98505b7b3fbbbfd086a99da0f4319382b5bdf497c402aff4772c76d84defdc61",
+  "completed_z1_outcome_commit": "ec4b1d8a606f68b599418155b80667dbda07747c",
+  "proposed_flags": [
+    "-no-reboot",
+    "-action",
+    "shutdown=pause"
+  ],
+  "equivalent_action": "reboot=shutdown,shutdown=pause",
+  "source_supported": true,
+  "subsystem_cpu1_reset_exempt": true,
+  "prior_guest_cleanup_possible": true,
+  "fixed_phase": "post-panic/pre-intercepted-QEMU-reset-handler",
+  "failed_call_seam_preserved": false,
+  "implementation_changed": false,
+  "tests_run": 0,
+  "target_runs": 0,
+  "new_execution_granted": false,
+  "model_defect_or_root_cause_established": false,
+  "limits": [
+    "Source support is not an executed reset-suppression result.",
+    "Prior CPU1 subsystem reset and panic cleanup can change state.",
+    "DPORT model propagates only I2S0 reset from its PERIP_RST register.",
+    "Existing QMP client discards asynchronous events; status alone does not identify reset cause.",
+    "No firmware, driver, model, SDK, board or publication action."
+  ]
+}

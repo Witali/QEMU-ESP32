@@ -1,0 +1,49 @@
+{
+  "kind": "source-frozen assert-stop plan; target unrun",
+  "date": "2026-12-12",
+  "runtime_source": "cbe64592e0a33c27d8fb2b8e33d1225beb7e5354",
+  "qemu_source": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+  "plan_sha256": "d480b87dfa59a6f2c0fbf46d1a084e68de93d00a201c6c9b4375b7b45064ba69",
+  "source_sha256": {
+    "adapter": "7d742e861205dc185ce425f5063f079dc866a0cdf87fa81b911dae3a2e2535e6",
+    "contracts": "77cc0eab8db5b72d02edf25fd745569e8bba581d25884119b0ce8537df1dfe29",
+    "original_observer": "a9d9b390b938a576fe30bf1234bf0f9c8223a3edac05db136f23d467abaa9094"
+  },
+  "input_sha256": {
+    "runner": "2173441891f9768ffd2f50e7ebb5e4968857ad54a988e4aab091beb32d5c54e4",
+    "fatal_predicate": "98505b7b3fbbbfd086a99da0f4319382b5bdf497c402aff4772c76d84defdc61",
+    "shutdown": "400f551db5d9d163b73536ee29b82604541e764c8df0fb646faaf452b58f5601",
+    "board": "4a165f2dabbe8e44091b7948cce545e766f83ab0fe9883310f2e04b3368c0e40",
+    "board_config": "8d3b7c0e75274928e17916278589375fffcef3a704d0f0d966c25666462c54d1",
+    "sd_timing": "9676b4be4e468cd35dda05e7521fab5f2b328a6a3c91a3801ba2d8805e4996ff",
+    "elf": "b271ffbd6b04eeab7463e5e6ee2c970ce4d3a78bc9a9d43e5afe0e525a9496d5",
+    "flash": "2e4515e8ecd6a762c59a78369e686a154c31e7b53e74216046008e64a4a7d652",
+    "app_bin": "74f3619a5bae794d1e557810b01e4813ba049fb3c673f3dad22b1184ad3d9266",
+    "manifest": "5966f50ff77250264daca5b974a8ed66726a83a9c5045eb6860e3764abda578b",
+    "unified_inputs": "2e76383d3ff2d148633f35f6e8a7bd876851f40de433dc244fbadf71f3a9cec2",
+    "overlay": "f440987daedea86d0bd59fc5faa0ab6a056fddec13f5f8f9dfc728dabe0c431a",
+    "sdkconfig": "b4ab6ded4e09c766ceef5387935ce772360a5bfcf83174945e5723756b8ad670",
+    "sdk_receipt": "6b652d891e99089a2a1cde3da110230cbf7d50fe49db58c864a460ca6c754cd2",
+    "original_terminal": "8aec2f6a9a51afb9f6125df885e335b65a604abab9903a79292228777dda9e38",
+    "original_run": "45b5e45c9de07a91dd3462cea9815aa0a373e8b1670113ce61961106e4b84d1d",
+    "original_uart": "9f140515f0db0c5622b86e097430cd6ffe00aa4fce1faa5cc2b64ec1244ae348",
+    "qemu": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "sd": "53a067f10f2945d322c27f571037c2a66a16a309f238556f069af5f489147c2a"
+  },
+  "trigger": {
+    "address": "0x4008431e",
+    "bytes": "252f04",
+    "target": "0x40088610",
+    "kind": "Z1 execution breakpoint metadata before first guest instruction",
+    "software_breakpoint_fallback": false
+  },
+  "bounds": {
+    "controller_seconds": 1400,
+    "outer_seconds": 1410,
+    "capture_seconds": 15,
+    "cleanup_seconds": 10
+  },
+  "pure_test_transaction": "pending; one <=40-second transaction authorized",
+  "target_executed": false,
+  "firmware_pass_claimed": false
+}
