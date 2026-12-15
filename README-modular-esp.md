@@ -64,6 +64,12 @@ visible x=239–0. A guest that sends 320 columns still advances through the
 hidden 80. Set the guest layout to 240×240 to keep all content visible.
 The existing modular `visible-width` crop keeps its original orientation.
 
+The square ST7789 starts in RGB666 after power-on or a board reset.
+Write COLMOD `0x55` before sending RGB565. Software reset retains the
+pixels, MADCTL and COLMOD, resets byte order and address windows, and
+blanks the LCD until sleep exit and display enable. See the
+[square panel profiles and checks](docs/CYD_SQUARE.md).
+
 The ILI9341 subset supports software reset, sleep, display enable, inversion,
 address windows, MADCTL, pixel format, RAMWR and RDID4 (`00 00 93 41`).
 It accepts MSB-first RGB565 (COLMOD `0x55`) and three-byte RGB666 (reset
