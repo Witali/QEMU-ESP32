@@ -13,7 +13,7 @@ Remote-tracking refs were checked locally only and may be stale.
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/cyd-square` | Isolated opt-in ST7789 240×240 and ILI9341 320×240 modes from `cfed8030aa`. Ordinary ST7789 stays 320×240. Firmware-free panel and SPI checks passed at `a5628f5fe6`. See `36dd195b39:docs/validation/cyd-panels-20261215.md`. Guest validation pending. |
+| `codex/cyd-square` | Merged into local main at `2282c6b427` on 2026-12-15. Retained worktree. Opt-in ST7789 240×240 and ILI9341 320×240 modes preserve the ordinary ST7789 320×240 default. [Firmware-free panel and SPI checks](validation/cyd-panels-20261215.md) passed at `a5628f5fe6`. Guest validation pending. |
 | `codex/c3-isa-profile` | Merge-review status: depends on C3 IRQ fix; native rebuild and affected-model regression pending. Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
