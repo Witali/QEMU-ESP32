@@ -725,6 +725,7 @@ struct Esp32MachineState {
     bool st7789;
     bool st7789_square;
     bool ili9341;
+    uint32_t lcd_rotation;
     bool modular;
     uint32_t dac_volume;
     uint32_t dac_rate;
@@ -887,6 +888,7 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
     }
 
     panel = qdev_new(ms->ili9341 ? "ili9341" : "st7789");
+    qdev_prop_set_uint32(panel, "lcd-rotation", ms->lcd_rotation);
     if (ms->st7789_square) {
         qdev_prop_set_bit(panel, "square", true);
     }
@@ -926,6 +928,10 @@ static void esp32_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
 
+    if (ms->lcd_rotation && !ms->st7789 && !ms->ili9341) {
+        error_report("lcd-rotation requires st7789=on or ili9341=on");
+        exit(1);
+    }
     if (ms->ili9341 && (ms->st7789 || ms->modular)) {
         error_report("ili9341 requires st7789=off and modular=off");
         exit(1);
@@ -1131,6 +1137,26 @@ static void esp32_machine_set_st7789(Object *obj, bool value, Error **errp)
     ESP32_MACHINE(obj)->st7789 = value;
 }
 
+static void esp32_machine_get_lcd_rotation(
+    Object *obj, Visitor *visitor, const char *name,
+    void *opaque, Error **errp)
+{
+    uint32_t value = ESP32_MACHINE(obj)->lcd_rotation;
+
+    visit_type_uint32(visitor, name, &value, errp);
+}
+
+static void esp32_machine_set_lcd_rotation(
+    Object *obj, Visitor *visitor, const char *name,
+    void *opaque, Error **errp)
+{
+    uint32_t value = 0;
+
+    if (visit_type_uint32(visitor, name, &value, errp)) {
+        ESP32_MACHINE(obj)->lcd_rotation = value;
+    }
+}
+
 static void esp32_machine_get_dac_volume(
     Object *obj, Visitor *visitor, const char *name,
     void *opaque, Error **errp)
@@ -1222,6 +1248,12 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     object_class_property_set_description(
         oc, "st7789",
         "Attach an ST7789 LCD to ESP32 SPI2 (CS15, DC2, backlight21)");
+    object_class_property_add(
+        oc, "lcd-rotation", "uint32_t",
+        esp32_machine_get_lcd_rotation, esp32_machine_set_lcd_rotation,
+        NULL, NULL);
+    object_class_property_set_description(
+        oc, "lcd-rotation", "Clockwise CYD LCD rotation in degrees (0/90/180/270)");
     object_class_property_add(
         oc, "dac-volume", "uint32_t",
         esp32_machine_get_dac_volume, esp32_machine_set_dac_volume,
