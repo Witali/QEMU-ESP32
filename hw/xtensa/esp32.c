@@ -19,6 +19,7 @@
 #include "hw/boards.h"
 #include "hw/loader.h"
 #include "hw/sysbus.h"
+#include "hw/gpio/pcf8574.h"
 #include "hw/i2c/esp32_i2c.h"
 #include "hw/xtensa/xtensa_memory.h"
 #include "hw/misc/unimp.h"
@@ -741,6 +742,8 @@ struct Esp32MachineState {
     bool st7789;
     bool st7789_square;
     bool ili9341;
+    bool pcf8574_buttons;
+    uint32_t pcf8574_addr;
     uint32_t lcd_rotation;
     bool modular;
     uint32_t dac_volume;
@@ -894,6 +897,22 @@ static void esp32_machine_boot_button(void *opaque, int line, int level)
                                         ESP32_STRAP_MODE_FLASH_BOOT;
 }
 
+static void esp32_machine_init_buttons(Esp32MachineState *ms, DeviceState *panel)
+{
+    I2CBus *bus = ms->esp32.i2c[0].bus;
+    I2CSlave *pcf = i2c_slave_create_simple(bus, TYPE_PCF8574, ms->pcf8574_addr);
+    DeviceState *buttons = qdev_new("esp32-buttons");
+
+    /* Keep console 0 on the LCD. Give the second console its own QMP ID. */
+    buttons->id = g_strdup("pcf8574-buttons");
+    sysbus_realize_and_unref(SYS_BUS_DEVICE(buttons), &error_fatal);
+    for (int i = 0; i < 8; i++) {
+        qdev_connect_gpio_out(buttons, i, qdev_get_gpio_in(DEVICE(pcf), i));
+    }
+    qdev_connect_gpio_out_named(panel, "boot-hold", 0,
+                                qdev_get_gpio_in_named(buttons, "hold", 0));
+}
+
 static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 {
     Esp32SocState *ss = &ms->esp32;
@@ -908,9 +927,17 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
     if (ms->st7789_square) {
         qdev_prop_set_bit(panel, "square", true);
     }
-    object_property_set_link(OBJECT(panel), "keyboard-uart",
-                             OBJECT(&ss->uart[0]), &error_fatal);
+    if (ms->pcf8574_buttons) {
+        qdev_prop_set_bit(panel, "external-buttons", true);
+    } else {
+        object_property_set_link(OBJECT(panel), "keyboard-uart",
+                                 OBJECT(&ss->uart[0]), &error_fatal);
+    }
     ssi_realize_and_unref(panel, ss->spi[2].spi, &error_fatal);
+
+    if (ms->pcf8574_buttons) {
+        esp32_machine_init_buttons(ms, panel);
+    }
 
     qdev_connect_gpio_out_named(
         DEVICE(&ss->gpio), "gpio-out", 15,
@@ -944,6 +971,11 @@ static void esp32_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
 
+    if (ms->pcf8574_buttons &&
+        (ms->modular || (!ms->st7789 && !ms->ili9341))) {
+        error_report("pcf8574-buttons requires a CYD panel and modular=off");
+        exit(1);
+    }
     if (ms->lcd_rotation && !ms->st7789 && !ms->ili9341) {
         error_report("lcd-rotation requires st7789=on or ili9341=on");
         exit(1);
@@ -1153,6 +1185,42 @@ static void esp32_machine_set_st7789(Object *obj, bool value, Error **errp)
     ESP32_MACHINE(obj)->st7789 = value;
 }
 
+static bool esp32_machine_get_buttons(Object *obj, Error **errp)
+{
+    return ESP32_MACHINE(obj)->pcf8574_buttons;
+}
+
+static void esp32_machine_set_buttons(Object *obj, bool value, Error **errp)
+{
+    ESP32_MACHINE(obj)->pcf8574_buttons = value;
+}
+
+static void esp32_machine_get_pcf_addr(Object *obj, Visitor *v,
+                                       const char *name, void *opaque,
+                                       Error **errp)
+{
+    uint32_t addr = ESP32_MACHINE(obj)->pcf8574_addr;
+
+    visit_type_uint32(v, name, &addr, errp);
+}
+
+static void esp32_machine_set_pcf_addr(Object *obj, Visitor *v,
+                                       const char *name, void *opaque,
+                                       Error **errp)
+{
+    uint32_t addr;
+
+    if (!visit_type_uint32(v, name, &addr, errp)) {
+        return;
+    }
+    if (!((addr >= 0x20 && addr <= 0x27) ||
+          (addr >= 0x38 && addr <= 0x3f))) {
+        error_setg(errp, "pcf8574-addr must be 0x20..0x27 or 0x38..0x3f");
+        return;
+    }
+    ESP32_MACHINE(obj)->pcf8574_addr = addr;
+}
+
 static void esp32_machine_get_lcd_rotation(
     Object *obj, Visitor *visitor, const char *name,
     void *opaque, Error **errp)
@@ -1225,6 +1293,7 @@ static void esp32_machine_instance_init(Object *obj)
 
     ms->dac_volume = 70;
     ms->dac_rate = 8000;
+    ms->pcf8574_addr = 0x20;
 }
 
 /* Initialize machine type */
@@ -1253,6 +1322,16 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
                                    esp32_machine_set_ili9341);
     object_class_property_set_description(
         oc, "ili9341", "Attach a landscape ILI9341 to CYD SPI2");
+    object_class_property_add_bool(oc, "pcf8574-buttons",
+                                   esp32_machine_get_buttons,
+                                   esp32_machine_set_buttons);
+    object_class_property_set_description(
+        oc, "pcf8574-buttons", "Route CYD keyboard and button window to I2C0");
+    object_class_property_add(
+        oc, "pcf8574-addr", "uint32_t",
+        esp32_machine_get_pcf_addr, esp32_machine_set_pcf_addr, NULL, NULL);
+    object_class_property_set_description(
+        oc, "pcf8574-addr", "7-bit PCF8574 or PCF8574A address (default 0x20)");
     object_class_property_add_bool(oc, "st7789-square",
                                    esp32_machine_get_square,
                                    esp32_machine_set_square);

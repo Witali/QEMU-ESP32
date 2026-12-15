@@ -31,6 +31,8 @@ config XTENSA_ESP32
     select UNIMP
     select OPENCORES_ETH
     select DWC_SDMMC
+    select I2C
+    select PCF8574
     select TMP105
     select LED
     select ESP_RGB
