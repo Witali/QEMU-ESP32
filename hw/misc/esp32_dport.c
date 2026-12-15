@@ -164,7 +164,11 @@ static void esp32_dport_write(void *opaque, hwaddr addr,
         s->appcpu_boot_addr = value;
         break;
     case A_DPORT_CPU_PER_CONF:
-        s->cpuperiod_sel = value & R_DPORT_CPU_PER_CONF_CPUPERIOD_SEL_MASK;
+        /* Preserve the previous multiplier on reserved selection 3. */
+        if (FIELD_EX32(value, DPORT_CPU_PER_CONF, CPUPERIOD_SEL) == 3) {
+            break;
+        }
+        s->cpuperiod_sel = FIELD_EX32(value, DPORT_CPU_PER_CONF, CPUPERIOD_SEL);
         qemu_irq_pulse(s->clk_update_req);
         break;
     case A_DPORT_WIFI_CLK_EN:

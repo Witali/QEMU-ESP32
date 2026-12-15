@@ -10,6 +10,7 @@
 
 #include "qemu/osdep.h"
 #include "qemu/log.h"
+#include "hw/qdev-clock.h"
 #include "qemu/error-report.h"
 #include "qemu/units.h"
 #include "qapi/error.h"
@@ -221,6 +222,10 @@ static void esp32_cpu_stall(void* opaque, int n, int level)
     }
 
     if (stall != s->cpu[n].env.runstall) {
+        if (!stall) {
+            /* A halt the core never got to take must not stop it again. */
+            cpu_reset_interrupt(CPU(&s->cpu[n]), CPU_INTERRUPT_HALT);
+        }
         xtensa_runstall(&s->cpu[n].env, stall);
     }
 }
@@ -245,8 +250,7 @@ static void esp32_clk_update(void* opaque, int n, int level)
     qdev_prop_set_int32(DEVICE(&s->frc_timer), "apb_freq", apb_clk_freq);
     qdev_prop_set_int32(DEVICE(&s->timg[0]), "apb_freq", apb_clk_freq);
     qdev_prop_set_int32(DEVICE(&s->timg[1]), "apb_freq", apb_clk_freq);
-    clock_update_hz(s->cpu[0].clock, cpu_clk_freq );
-    clock_update_hz(s->cpu[1].clock, cpu_clk_freq );
+    clock_update_hz(s->cpu_clk, cpu_clk_freq);
 }
 
 static void esp32_soc_add_periph_device(MemoryRegion *dest, void* dev, hwaddr dport_base_addr)
@@ -342,7 +346,7 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
                                 qdev_get_gpio_in_named(dev, ESP32_RTC_CPU_RESET_GPIO, 1));
     qdev_connect_gpio_out_named(DEVICE(&s->dport), ESP32_DPORT_APPCPU_STALL_GPIO, 0,
                                 qdev_get_gpio_in_named(dev, ESP32_RTC_CPU_STALL_GPIO, 1));
-    qdev_connect_gpio_out_named(DEVICE(&s->rtc_cntl), ESP32_DPORT_CLK_UPDATE_GPIO, 0,
+    qdev_connect_gpio_out_named(DEVICE(&s->dport), ESP32_DPORT_CLK_UPDATE_GPIO, 0,
                                 qdev_get_gpio_in_named(dev, ESP32_RTC_CLK_UPDATE_GPIO, 0));
 
     for (int i = 0; i < ESP32_CPU_COUNT; ++i) {
@@ -597,6 +601,12 @@ static void esp32_soc_init(Object *obj)
 
         const uint32_t cpuid[ESP32_CPU_COUNT] = { 0xcdcd, 0xabab };
         s->cpu[i].env.sregs[PRID] = cpuid[i];
+
+        if (i == 0) {
+            s->cpu_clk = clock_new(obj, "cpu-clk");
+            clock_set_hz(s->cpu_clk, clock_get_hz(s->cpu[0].clock));
+        }
+        qdev_connect_clock_in(DEVICE(&s->cpu[i]), "clk-in", s->cpu_clk);
 
         snprintf(name, sizeof(name), "cpu%d-mem", i);
         memory_region_init(&s->cpu_specific_mem[i], NULL, name, UINT32_MAX);
