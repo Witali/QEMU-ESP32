@@ -723,6 +723,7 @@ struct Esp32MachineState {
     bool sdspi;
     bool sdspi_timing;
     bool st7789;
+    bool st7789_square;
     bool modular;
     uint32_t dac_volume;
     uint32_t dac_rate;
@@ -885,6 +886,9 @@ static void esp32_machine_init_st7789(Esp32MachineState *ms)
     }
 
     panel = qdev_new("st7789");
+    if (ms->st7789_square) {
+        qdev_prop_set_bit(panel, "square", true);
+    }
     object_property_set_link(OBJECT(panel), "keyboard-uart",
                              OBJECT(&ss->uart[0]), &error_fatal);
     ssi_realize_and_unref(panel, ss->spi[2].spi, &error_fatal);
@@ -920,6 +924,11 @@ static void esp32_machine_init(MachineState *machine)
     Esp32MachineState *ms = ESP32_MACHINE(machine);
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
+
+    if (ms->st7789_square && (!ms->st7789 || ms->modular)) {
+        error_report("st7789-square requires st7789=on and modular=off");
+        exit(1);
+    }
 
     qdev_prop_set_bit(DEVICE(&ss->spi[3]), "wire-timing", ms->sdspi_timing);
 
@@ -1086,6 +1095,16 @@ static bool esp32_modular_get(Object *obj, Error **errp)
 static void esp32_modular_set(Object *obj, bool value, Error **errp)
 { ESP32_MACHINE(obj)->modular=value; }
 
+static bool esp32_machine_get_square(Object *obj, Error **errp)
+{
+    return ESP32_MACHINE(obj)->st7789_square;
+}
+
+static void esp32_machine_set_square(Object *obj, bool value, Error **errp)
+{
+    ESP32_MACHINE(obj)->st7789_square = value;
+}
+
 static bool esp32_machine_get_st7789(Object *obj, Error **errp)
 {
     return ESP32_MACHINE(obj)->st7789;
@@ -1171,6 +1190,11 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     object_class_property_set_description(
         oc, "sdspi-timing", "Time SPI3 USER transfers using SPI_CLOCK (80 MHz APB)");
     object_class_property_add_bool(oc,"modular",esp32_modular_get,esp32_modular_set);
+    object_class_property_add_bool(oc, "st7789-square",
+                                   esp32_machine_get_square,
+                                   esp32_machine_set_square);
+    object_class_property_set_description(
+        oc, "st7789-square", "Use a 240x240 CYD viewport with st7789=on");
     object_class_property_add_bool(oc, "st7789",
                                    esp32_machine_get_st7789,
                                    esp32_machine_set_st7789);

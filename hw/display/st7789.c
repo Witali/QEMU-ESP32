@@ -2,7 +2,7 @@
  * Sitronix ST7789 SPI LCD controller.
  *
  * This model implements the command subset used by the ESP-IDF ST7789
- * panel driver and a 320x240 landscape console for the ESP32-2432S028.
+ * panel driver and a landscape console for the ESP32-2432S028.
  *
  * Copyright (c) 2026 HLV codec contributors
  *
@@ -28,10 +28,13 @@
 
 #define ST7789_BUTTON_Y      248
 #define ST7789_BUTTON_HEIGHT 28
-#define ST7789_RESET_X       16
-#define ST7789_BOOT_X        118
-#define ST7789_BUTTON_WIDTH  90
-#define ST7789_HOLD_X        222
+typedef struct ST7789Controls {
+    int reset_x, boot_x, button_width, hold_x;
+} ST7789Controls;
+
+static const ST7789Controls normal_controls = { 16, 118, 90, 222 };
+static const ST7789Controls compact_controls = { 6, 86, 72, 166 };
+
 #define ST7789_HOLD_Y        255
 #define ST7789_CHECK_SIZE    14
 
@@ -49,6 +52,9 @@
 #define ST7789_CMD_COLMOD  0x3a
 #define ST7789_CMD_RAMCTRL 0xb0
 
+#define ST7789_MADCTL_MY   0x80
+#define ST7789_MADCTL_MX   0x40
+#define ST7789_MADCTL_MV   0x20
 #define ST7789_MADCTL_BGR  0x08
 #define ST7789_RAMCTRL_LITTLE_ENDIAN 0x08
 
@@ -72,6 +78,8 @@ struct ST7789State {
     uint8_t ramctrl;
     uint32_t visible_width;
     bool controls;
+    bool square;
+    const ST7789Controls *layout;
     bool panel_inverted;
     uint32_t brightness;
     bool dc;
@@ -129,15 +137,53 @@ static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
     s->redraw = true;
 }
 
+/*
+ * The CYD landscape mount makes MV | MX the identity transform.
+ * GRAM keeps its 320-pixel stride even behind the square aperture.
+ * Leave legacy panels (including modular visible-width crops) alone.
+ */
+static bool st7789_direct_write(ST7789State *s)
+{
+    unsigned axes = ST7789_MADCTL_MV | ST7789_MADCTL_MX;
+
+    return !s->square || (s->madctl & (axes | ST7789_MADCTL_MY)) == axes;
+}
+
+static void st7789_store_pixel(ST7789State *s, uint16_t pixel)
+{
+    unsigned x = s->column;
+    unsigned y = s->row;
+
+    if (s->square) {
+        if (s->column_start > s->column_end || s->row_start > s->row_end) {
+            return;
+        }
+        if (!(s->madctl & ST7789_MADCTL_MV)) {
+            unsigned tmp = x;
+
+            x = y;
+            y = tmp;
+        }
+        if (s->madctl & ST7789_MADCTL_MY) {
+            x = ST7789_WIDTH - 1 - x;
+        }
+        if (!(s->madctl & ST7789_MADCTL_MX)) {
+            y = ST7789_HEIGHT - 1 - y;
+        }
+    }
+    if (x < ST7789_WIDTH && y < ST7789_HEIGHT) {
+        s->framebuffer[y * ST7789_WIDTH + x] = pixel;
+        s->redraw = true;
+    }
+}
+
 static void st7789_advance_address(ST7789State *s)
 {
-    s->column++;
-    if (s->column > s->column_end) {
+    if (s->column >= s->column_end) {
         s->column = s->column_start;
-        s->row++;
-        if (s->row > s->row_end) {
-            s->row = s->row_start;
-        }
+        s->row = s->row >= s->row_end ? s->row_start : s->row + 1;
+    } else {
+        s->column++;
     }
 }
 
@@ -158,10 +204,7 @@ static void st7789_write_pixel_byte(ST7789State *s, uint8_t data)
     }
     s->pixel_byte = 0;
 
-    if (s->column < ST7789_WIDTH && s->row < ST7789_HEIGHT) {
-        s->framebuffer[s->row * ST7789_WIDTH + s->column] = pixel;
-        s->redraw = true;
-    }
+    st7789_store_pixel(s, pixel);
     st7789_advance_address(s);
 }
 
@@ -218,6 +261,12 @@ static void st7789_command(ST7789State *s, uint8_t command)
     s->pixel_byte = 0;
 
     switch (command) {
+    case ST7789_CMD_RAMWR:
+        if (s->square) {
+            s->column = s->column_start;
+            s->row = s->row_start;
+        }
+        break;
     case ST7789_CMD_SWRESET:
         st7789_reset_state(s, true);
         break;
@@ -317,24 +366,22 @@ static void st7789_transfer_buf(SSIPeripheral *dev, const uint8_t *tx,
             s->row = s->row_start;
         }
 
+        if (s->column_start > s->column_end || s->row_start > s->row_end) {
+            return;
+        }
         row_pixels = s->column_end - s->column + 1;
         row_pixels = MIN(row_pixels, pixels);
 
-        if (s->little_endian && s->column < ST7789_WIDTH &&
+        if (s->little_endian && st7789_direct_write(s) &&
+            s->column < ST7789_WIDTH &&
             s->row < ST7789_HEIGHT &&
             row_pixels <= ST7789_WIDTH - s->column) {
             memcpy(&s->framebuffer[s->row * ST7789_WIDTH + s->column],
                    tx + offset, row_pixels * sizeof(uint16_t));
             s->redraw = true;
             offset += row_pixels * sizeof(uint16_t);
-            s->column += row_pixels;
-            if (s->column > s->column_end) {
-                s->column = s->column_start;
-                s->row++;
-                if (s->row > s->row_end) {
-                    s->row = s->row_start;
-                }
-            }
+            s->column += row_pixels - 1;
+            st7789_advance_address(s);
         } else {
             st7789_write_pixel_byte(s, tx[offset++]);
             st7789_write_pixel_byte(s, tx[offset++]);
@@ -488,7 +535,7 @@ static void st7789_draw_text(DisplaySurface *surface, int x, int y,
 }
 
 static void st7789_draw_button(DisplaySurface *surface, int button_x,
-                                bool active, const char *label)
+                                int width, bool active, const char *label)
 {
     int label_width = strlen(label) * 12 - 2;
     int x;
@@ -496,9 +543,9 @@ static void st7789_draw_button(DisplaySurface *surface, int button_x,
 
     for (y = ST7789_BUTTON_Y;
          y < ST7789_BUTTON_Y + ST7789_BUTTON_HEIGHT; y++) {
-        for (x = button_x; x < button_x + ST7789_BUTTON_WIDTH; x++) {
+        for (x = button_x; x < button_x + width; x++) {
             bool border = x == button_x ||
-                          x == button_x + ST7789_BUTTON_WIDTH - 1 ||
+                          x == button_x + width - 1 ||
                           y == ST7789_BUTTON_Y ||
                           y == ST7789_BUTTON_Y + ST7789_BUTTON_HEIGHT - 1;
 
@@ -516,7 +563,7 @@ static void st7789_draw_button(DisplaySurface *surface, int button_x,
     }
 
     st7789_draw_text(surface,
-                     button_x + (ST7789_BUTTON_WIDTH - label_width) / 2,
+                     button_x + (width - label_width) / 2,
                      ST7789_BUTTON_Y + 7, label);
 }
 
@@ -524,20 +571,23 @@ static void st7789_draw_controls(ST7789State *s, DisplaySurface *surface)
 {
     int x;
     int y;
+    const ST7789Controls *layout = s->layout;
 
     for (y = ST7789_HEIGHT; y < ST7789_SURFACE_HEIGHT; y++) {
-        for (x = 0; x < ST7789_WIDTH; x++) {
+        for (x = 0; x < s->visible_width; x++) {
             st7789_put_surface_rgb(surface, x, y, 0x20, 0x24, 0x2a);
         }
     }
 
-    st7789_draw_button(surface, ST7789_RESET_X, s->reset_pressed, "RESET");
-    st7789_draw_button(surface, ST7789_BOOT_X, s->boot_pressed, "BOOT");
+    st7789_draw_button(surface, layout->reset_x, layout->button_width,
+                       s->reset_pressed, "RESET");
+    st7789_draw_button(surface, layout->boot_x, layout->button_width,
+                       s->boot_pressed, "BOOT");
 
     for (y = ST7789_HOLD_Y; y < ST7789_HOLD_Y + ST7789_CHECK_SIZE; y++) {
-        for (x = ST7789_HOLD_X; x < ST7789_HOLD_X + ST7789_CHECK_SIZE; x++) {
-            bool border = x == ST7789_HOLD_X ||
-                          x == ST7789_HOLD_X + ST7789_CHECK_SIZE - 1 ||
+        for (x = layout->hold_x; x < layout->hold_x + ST7789_CHECK_SIZE; x++) {
+            bool border = x == layout->hold_x ||
+                          x == layout->hold_x + ST7789_CHECK_SIZE - 1 ||
                           y == ST7789_HOLD_Y ||
                           y == ST7789_HOLD_Y + ST7789_CHECK_SIZE - 1;
 
@@ -553,7 +603,7 @@ static void st7789_draw_controls(ST7789State *s, DisplaySurface *surface)
             }
         }
     }
-    st7789_draw_text(surface, ST7789_HOLD_X + ST7789_CHECK_SIZE + 6,
+    st7789_draw_text(surface, layout->hold_x + ST7789_CHECK_SIZE + 6,
                      ST7789_HOLD_Y, "HOLD");
 }
 
@@ -638,17 +688,17 @@ static void st7789_backlight(void *opaque, int line, int level)
     }
 }
 
-static bool st7789_button_contains(int x, int y, int button_x)
+static bool st7789_button_contains(int x, int y, int button_x, int width)
 {
-    return x >= button_x && x < button_x + ST7789_BUTTON_WIDTH &&
+    return x >= button_x && x < button_x + width &&
            y >= ST7789_BUTTON_Y &&
            y < ST7789_BUTTON_Y + ST7789_BUTTON_HEIGHT;
 }
 
-static bool st7789_hold_contains(int x, int y)
+static bool st7789_hold_contains(const ST7789Controls *layout, int x, int y)
 {
-    return x >= ST7789_HOLD_X &&
-           x < ST7789_HOLD_X + ST7789_CHECK_SIZE + 6 + 4 * 12 &&
+    return x >= layout->hold_x &&
+           x < layout->hold_x + ST7789_CHECK_SIZE + 6 + 4 * 12 &&
            y >= ST7789_HOLD_Y && y < ST7789_HOLD_Y + ST7789_CHECK_SIZE;
 }
 
@@ -808,6 +858,7 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
                                 InputEvent *event)
 {
     ST7789State *s = ST7789(device);
+    const ST7789Controls *layout = s->layout;
 
     if (src && src != s->con) {
         return;
@@ -821,7 +872,7 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
         InputMoveEvent *move = event->u.abs.data;
 
         if (move->axis == INPUT_AXIS_X) {
-            s->pointer_x = move->value * (ST7789_WIDTH - 1) /
+            s->pointer_x = move->value * (s->visible_width - 1) /
                            INPUT_EVENT_ABS_MAX;
         } else if (move->axis == INPUT_AXIS_Y) {
             s->pointer_y = move->value * (ST7789_SURFACE_HEIGHT - 1) /
@@ -832,7 +883,7 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
     case INPUT_EVENT_KIND_BTN: {
         InputBtnEvent *button = event->u.btn.data;
 
-        if (button->button != INPUT_BUTTON_LEFT ||
+        if (!s->controls || button->button != INPUT_BUTTON_LEFT ||
             button->down == s->pointer_left) {
             break;
         }
@@ -840,18 +891,19 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
         s->pointer_left = button->down;
         if (button->down &&
             st7789_button_contains(s->pointer_x, s->pointer_y,
-                                   ST7789_RESET_X)) {
+                                   layout->reset_x, layout->button_width)) {
             s->reset_pressed = true;
             s->redraw = true;
             qemu_set_irq(s->reset_button, 1);
         } else if (button->down &&
                    st7789_button_contains(s->pointer_x, s->pointer_y,
-                                          ST7789_BOOT_X)) {
+                                          layout->boot_x,
+                                          layout->button_width)) {
             s->boot_pressed = true;
             s->redraw = true;
             qemu_set_irq(s->boot_button, 1);
         } else if (button->down &&
-                   st7789_hold_contains(s->pointer_x, s->pointer_y)) {
+                   st7789_hold_contains(layout, s->pointer_x, s->pointer_y)) {
             s->emulate_boot_hold = !s->emulate_boot_hold;
             s->redraw = true;
             qemu_set_irq(s->boot_button,
@@ -944,6 +996,7 @@ static void st7789_reset_pin(void *opaque, int n, int level)
 
 static Property st7789_properties[] = {
     DEFINE_PROP_UINT32("visible-width", ST7789State, visible_width, ST7789_WIDTH),
+    DEFINE_PROP_BOOL("square", ST7789State, square, false),
     DEFINE_PROP_BOOL("controls", ST7789State, controls, true),
     DEFINE_PROP_BOOL("panel-inverted", ST7789State, panel_inverted, false),
     DEFINE_PROP_LINK("keyboard-uart", ST7789State, keyboard_uart,
@@ -956,6 +1009,15 @@ static void st7789_realize(SSIPeripheral *dev, Error **errp)
     DeviceState *device = DEVICE(dev);
     ST7789State *s = ST7789(dev);
 
+    if (s->square) {
+        s->visible_width = ST7789_HEIGHT;
+    }
+    if (s->controls && s->visible_width < ST7789_HEIGHT) {
+        error_setg(errp, "ST7789 controls require at least 240 pixels");
+        return;
+    }
+    s->layout = s->visible_width < ST7789_WIDTH ?
+                &compact_controls : &normal_controls;
     if (!s->visible_width || s->visible_width > ST7789_WIDTH) {
         error_setg(errp,"ST7789 width must be 1..320"); return;
     }
