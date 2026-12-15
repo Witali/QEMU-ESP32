@@ -13,7 +13,7 @@ Remote-tracking refs were checked locally only and may be stale.
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/cyd-rotation` | Active isolated work from `83a2a51c0b` to select the startup orientation of the CYD LCD independently of board controls. |
+| `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged into local main at `2282c6b427` on 2026-12-15. Retained worktree. Opt-in ST7789 240×240 and ILI9341 320×240 modes preserve the ordinary ST7789 320×240 default. [Firmware-free panel and SPI checks](validation/cyd-panels-20261215.md) passed at `a5628f5fe6`. Guest validation pending. |
 | `codex/c3-isa-profile` | Merge-review status: depends on C3 IRQ fix; native rebuild and affected-model regression pending. Existing worktree. Fix ESP32-C3 CPU ISA properties before realization |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
@@ -28,7 +28,7 @@ Remote-tracking refs were checked locally only and may be stale.
 | `codex/spi-lcd-handoff-diagnosis` | Diagnostic history through `c531d77209c45b9c0488595b0d1f17477e96eccd` is merged into main at `cdb9dc7307c27888db38a3b0ad3ebb965aa2ea20`. Later local follow-ups are not integrated: `574ace4` MTTCG/DAC audit; `8dc80b0`/`4be01c2` exact-CALL8 adapter/18 pure contracts; `ec4b1d8` one unchanged Z1 non-reproduction (original 40/40, strict zero, no fault witness), qualified by page-wide one-instruction TBs on both CPUs. `1bd0399` audits reset-to-shutdown/pause; `73a4e0f`/`66c4d4e` prepare its host-only observer and one 20/20 pure transaction. Current checkpoint `1f1eebedbc9e23e25ce8760716b37ab47cf74801` preserves one actual no-GDB reset-policy non-reproduction: original 40/40, strict zero, 22 unchanged pins, no fatal/shutdown interception/capture-path exercise or ownership proof; all four actors verified absent. Latest explicit human target is powermanga-hybrid for the actual game; modules/separate apps serve isolated algorithm tests. This supersedes the short-lived sd-modular interpretation in `c511359`; the hot99 result is directly relevant but exact-image functional only, with no later-build/stability/timing admission. Lane stopped pending another explicit grant; old failures/source limits and open cur_cs/playback gates remain. No model/SDK/firmware/default/board change, new code merge or publication. |
 | `fix/c3-irq-browser` | Merge-review status: retained level-only IRQ proof; current native/shared-CPU regression required. Existing worktree. Fix ESP32-C3 interrupt arbitration and pending status |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
-| `main` | Existing worktree. Document combined QEMU main regression results |
+| `main` | Integration branch. Includes CYD ST7789 square mode, ILI9341 and selectable startup LCD rotation. |
 
 ## Remote-tracking refs
 
@@ -48,7 +48,7 @@ Remote-tracking refs were checked locally only and may be stale.
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Document combined QEMU main regression results. Fetched without pruning on 2026-12-12; remote ref retained. |
+| `origin/main` | Remote integration branch. Verified at `e0f979639a` before the 2026-12-15 display update. Other remote refs were not refreshed. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
