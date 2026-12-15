@@ -13,28 +13,32 @@
 #define TYPE_ESP32_BUTTONS "esp32-buttons"
 OBJECT_DECLARE_SIMPLE_TYPE(ESP32Buttons, ESP32_BUTTONS)
 
-#define WIDTH 600
-#define HEIGHT 276
-#define KEY_HEIGHT 64
+#define WIDTH 768
+#define HEIGHT 300
+enum {
+    BLUE = 0x2873ad, RED = 0xce4848, GREEN = 0x32846b,
+    VIOLET = 0x6e6687, INK = 0x26364a,
+};
 
 typedef struct Button {
-    int x, y, w;
+    int x, y, radius;
+    uint32_t color;
     const char *label;
     const char *hint;
     QKeyCode keys[3];
 } Button;
 
-/* Array index is the PCF8574 pin. Keep hit boxes and captions together. */
+/* Adapt the PowerManga buttons-layout.svg front view. Index is the PCF pin. */
 static const Button buttons[] = {
-    { 112,  52,  88, "UP",      "P0  W",   { Q_KEY_CODE_UP, Q_KEY_CODE_W } },
-    { 112, 196,  88, "DOWN",    "P1  S",   { Q_KEY_CODE_DOWN, Q_KEY_CODE_S } },
-    {  16, 124,  88, "LEFT",    "P2  A",   { Q_KEY_CODE_LEFT, Q_KEY_CODE_A } },
-    { 208, 124,  88, "RIGHT",   "P3  D",   { Q_KEY_CODE_RIGHT, Q_KEY_CODE_D } },
-    { 320,  88, 128, "FIRE",    "P4  SPACE/RET",
+    { 118,  87, 34, BLUE, "UP",    "W", { Q_KEY_CODE_UP, Q_KEY_CODE_W } },
+    { 118, 221, 34, BLUE, "DOWN",  "S", { Q_KEY_CODE_DOWN, Q_KEY_CODE_S } },
+    {  51, 154, 34, BLUE, "LEFT",  "A", { Q_KEY_CODE_LEFT, Q_KEY_CODE_A } },
+    { 185, 154, 34, BLUE, "RIGHT", "D", { Q_KEY_CODE_RIGHT, Q_KEY_CODE_D } },
+    { 681, 206, 58, RED, "FIRE", "SPACE / RET",
       { Q_KEY_CODE_SPC, Q_KEY_CODE_RET, Q_KEY_CODE_KP_ENTER } },
-    { 456,  88, 128, "UPGRADE", "P5  U",   { Q_KEY_CODE_U } },
-    { 320, 160, 128, "PAUSE",   "P6  P",   { Q_KEY_CODE_P } },
-    { 456, 160, 128, "MENU",    "P7  ESC", { Q_KEY_CODE_ESC } },
+    { 587, 128, 43, GREEN,  "UPGRADE",     "U",   { Q_KEY_CODE_U } },
+    { 304,  40, 23, VIOLET, "PAUSE",       "P",   { Q_KEY_CODE_P } },
+    { 464,  40, 23, VIOLET, "MENU / BACK", "ESC", { Q_KEY_CODE_ESC } },
 };
 
 struct ESP32Buttons {
@@ -111,6 +115,14 @@ static void buttons_key(DeviceState *dev, QemuConsole *src, InputEvent *event)
     }
 }
 
+static bool inside(const Button *b, int x, int y)
+{
+    int64_t dx = x - b->x;
+    int64_t dy = y - b->y;
+
+    return dx * dx + dy * dy <= b->radius * b->radius;
+}
+
 static void buttons_pointer(DeviceState *dev, QemuConsole *src,
                             InputEvent *event)
 {
@@ -139,10 +151,7 @@ static void buttons_pointer(DeviceState *dev, QemuConsole *src,
             s->mouse[id] = 0;
         } else if (!s->mouse[id]) {
             for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
-                const Button *b = &buttons[i];
-
-                if (s->x >= b->x && s->x < b->x + b->w &&
-                    s->y >= b->y && s->y < b->y + KEY_HEIGHT) {
+                if (inside(&buttons[i], s->x, s->y)) {
                     s->mouse[id] = 1u << i;
                     break;
                 }
@@ -196,31 +205,63 @@ static void label(DisplaySurface *ds, int cx, int y, const char *text,
     }
 }
 
+static void draw_button(DisplaySurface *ds, int pin, bool on)
+{
+    const Button *b = &buttons[pin];
+    int r = b->radius;
+    int shift = on ? 2 : 0;
+    uint32_t text = on ? INK : 0xffffff;
+
+    for (int y = b->y - r; y <= b->y + r; y++) {
+        for (int x = b->x - r; x <= b->x + r; x++) {
+            int dx = x - b->x, dy = y - b->y + (on ? 0 : 2);
+            uint32_t color = on ? 0xffdf8a : b->color;
+
+            if (!inside(b, x, y)) {
+                continue;
+            }
+            if (dx * dx + dy * dy > (r - 4) * (r - 4)) {
+                color = on ? b->color : INK;
+            }
+            fill(ds, x, y, 1, 1, color);
+        }
+    }
+    if (pin >= 6) {
+        label(ds, b->x, b->y - 9 + shift, b->hint, 1, text);
+        label(ds, b->x, b->y + r + 5, b->label, 1, INK);
+    } else {
+        int scale = pin == 4 ? 2 : 1;
+
+        label(ds, b->x, b->y - 16 * scale + shift, b->label, scale, text);
+        label(ds, b->x, b->y + 1 + shift, b->hint, 1, text);
+    }
+}
+
 static void buttons_draw(void *opaque)
 {
     ESP32Buttons *s = opaque;
     DisplaySurface *ds = qemu_console_surface(s->con);
+    char levels[24];
 
     if (!s->dirty) {
         return;
     }
-    fill(ds, 0, 0, WIDTH, HEIGHT, 0x101923);
-    label(ds, 72, 9, "PCF8574", 2, 0xf2f7fa);
-    label(ds, 215, 16, "I2C0 / ACTIVE LOW", 1, 0x91a8bf);
-    label(ds, 530, 16, s->hold ? "BOOT HOLD" : "P0 - P7", 1,
-          s->hold ? 0xffb464 : 0x91a8bf);
+    fill(ds, 0, 0, WIDTH, HEIGHT, 0xe0e7ee);
+    fill(ds, 240, 100, 288, 152, INK);
+    label(ds, WIDTH / 2, 111, "PCF8574", 2, 0xffffff);
+    label(ds, WIDTH / 2, 144, "I2C0  /  ACTIVE LOW", 1, 0xb9cee1);
+    snprintf(levels, sizeof(levels), "SWITCH LEVELS   0x%02X",
+             0xffu ^ s->pressed);
+    label(ds, WIDTH / 2, 221, s->hold ? "BOOT HOLD" : levels, 1,
+          s->hold ? 0xffdf8a : 0xffffff);
     for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
-        const Button *b = &buttons[i];
         bool on = s->pressed & (1u << i);
-        int cx = b->x + b->w / 2;
-        uint32_t accent = i < 4 ? 0x69daf2 : 0xffc071;
+        char pin[] = { 'P', '0' + i, 0 };
+        int x = 272 + 32 * i;
 
-        fill(ds, 320 + i * 18, 18, 12, 10, on ? accent : 0x344454);
-        fill(ds, b->x, b->y, b->w, KEY_HEIGHT, on ? accent : 0x27394a);
-        fill(ds, b->x, b->y + KEY_HEIGHT - 3, b->w, 3,
-             on ? 0xf2f7fa : 0x42576b);
-        label(ds, cx, b->y + 7, b->label, 2, on ? 0x101923 : 0xf2f7fa);
-        label(ds, cx, b->y + 39, b->hint, 1, on ? 0x101923 : accent);
+        draw_button(ds, i, on);
+        fill(ds, x - 13, 175, 26, 30, on ? 0xffdf8a : 0x101f32);
+        label(ds, x, 182, pin, 1, on ? INK : 0xb9cee1);
     }
     s->dirty = false;
     dpy_gfx_update_full(s->con);
