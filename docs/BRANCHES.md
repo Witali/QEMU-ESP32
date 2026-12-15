@@ -16,7 +16,7 @@ upstream/esp-develop, which had advanced to `093b0c343e`.
 | --- | --- |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
-| `codex/cyd-square` | Merged into local main at `2282c6b427` on 2026-12-15. Retained worktree. Opt-in ST7789 240×240 and ILI9341 320×240 modes preserve the ordinary ST7789 320×240 default. [Firmware-free panel and SPI checks](validation/cyd-panels-20261215.md) passed at `a5628f5fe6`. Guest validation pending. |
+| `codex/cyd-square` | Active again from `f57d14e7e7` for ST7789 240×240 reset semantics, DMA, controls and native guest validation. The [earlier panel work](validation/cyd-panels-20261215.md) merged in `2282c6b427`. Its results predate these changes. |
 | `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
