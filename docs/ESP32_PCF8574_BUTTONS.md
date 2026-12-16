@@ -27,6 +27,12 @@ The [guest latency check](validation/esp32-pcf8574-latency-20261216.md)
 observed all 22 transitions on both builds. The optimized build averaged
 21.43 ms to filtered input, with a maximum of 25.77 ms.
 
+The [matched game comparison](validation/esp32-pcf8574-game-20261216.md)
+measured 40.33 updates/s without the sampler and 34.92 with it on the
+optimized model. All 16 scenes matched. Four boots reported an IDLE0
+watchdog warning during warmup. The two disabled-panel comparisons
+disagreed on the direction of the change.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
