@@ -30,8 +30,10 @@ observed all 22 transitions on both builds. The optimized build averaged
 The [matched game comparison](validation/esp32-pcf8574-game-20261216.md)
 measured 40.33 updates/s without the sampler and 34.92 with it on the
 optimized model. All 16 scenes matched. Four boots reported an IDLE0
-watchdog warning during warmup. The two disabled-panel comparisons
-disagreed on the direction of the change.
+watchdog warning during warmup. A concurrent workload affected the
+first disabled-panel pair. The remaining pair showed 7.94% fewer
+updates/s with the new build under higher system load. This single
+pair leaves the disabled-panel result inconclusive.
 
 ## Starting the two windows
 
