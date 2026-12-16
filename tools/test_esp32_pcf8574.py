@@ -48,12 +48,16 @@ class Master:
             self.vm.write(self.tx_fifo, byte)
         need((self.vm.read(self.base + 8) >> 18) & 63 == len(data), 'TX count')
 
-    def phase(self, commands, expected, count=0):
+    def phase(self, commands, expected, count=0, *, before_start=None, after_start=None):
         vm, base = self.vm, self.base
         for i, command in enumerate(commands):
             vm.write(base + 0x58 + 4 * i, command)
+        if before_start:
+            before_start()
         vm.write(base + 4, 0x30)  # master mode, TRANS_START
         need(vm.read(base + 4) == 0x10, 'TRANS_START clears')
+        if after_start:
+            after_start()
         raw = vm.read(base + 0x20)
         need(raw == expected and vm.read(base + 0x2c) == expected,
              f'interrupt {raw:#x}, expected {expected:#x}')
@@ -124,6 +128,32 @@ def screen(vm, qmp, tag, width=None):
 
 
 def check_switches(bus, qmp, case, idle):
+    case['stage'] = 'input changes around TRANS_START'
+    commands = [START, WRITE | CHECK_ACK | 1, READ | LAST_NACK | 1, END]
+
+    def press_after_setup():
+        key(qmp, 'w', True)
+        need(bus.vm.read(bus.base + 8) == 1 << 18, 'key modified FIFO before START')
+        need(bus.vm.read(bus.base + 0x20) == 0, 'key raised controller IRQ')
+        for i, cmd in enumerate(commands):
+            need(bus.vm.read(bus.base + 0x58 + i * 4) == cmd, 'premature DONE')
+
+    def release_before_drain():
+        key(qmp, 'w', False)
+        key(qmp, 'spc', True)
+
+    # The expander is sampled by READ. A later key must not replace the
+    # queued byte or clear the pending END interrupt before the VM sees it.
+    bus.begin((bus.address << 1) | 1)
+    data = bus.phase(commands, END_DETECT, 1, before_start=press_after_setup,
+                     after_start=release_before_drain)
+    need(data == bytes([0xfe]), 'received byte did not reflect READ-time pins')
+    bus.phase([STOP], COMPLETE)
+    bus.expect(0xef)
+    key(qmp, 'spc', False)
+    bus.expect(0xff)
+    case['ordered_reads'] = [0xfe, 0xef, 0xff]
+
     # A cyclic Gray code changes exactly one switch per step, including
     # the last release. Read more than once without sending another key.
     previous = 0
