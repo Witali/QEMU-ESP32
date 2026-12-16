@@ -23,6 +23,9 @@ showed no aggregate slowdown against the pre-PCF QEMU build.
 The [key lookup and command-order checks](validation/esp32-pcf8574-keys-20261216.md)
 cover overlapping key and mouse sources and changes on either side of
 TRANS_START. Pin changes leave earlier bytes in the RX FIFO intact.
+The [guest latency check](validation/esp32-pcf8574-latency-20261216.md)
+observed all 22 transitions on both builds. The optimized build averaged
+21.43 ms to filtered input, with a maximum of 25.77 ms.
 
 ## Starting the two windows
 
