@@ -25,20 +25,42 @@ typedef struct Button {
     uint32_t color;
     const char *label;
     const char *hint;
-    QKeyCode keys[3];
 } Button;
 
 /* Adapt the PowerManga buttons-layout.svg front view. Index is the PCF pin. */
 static const Button buttons[] = {
-    { 118,  87, 34, BLUE, "UP",    "W", { Q_KEY_CODE_UP, Q_KEY_CODE_W } },
-    { 118, 221, 34, BLUE, "DOWN",  "S", { Q_KEY_CODE_DOWN, Q_KEY_CODE_S } },
-    {  51, 154, 34, BLUE, "LEFT",  "A", { Q_KEY_CODE_LEFT, Q_KEY_CODE_A } },
-    { 185, 154, 34, BLUE, "RIGHT", "D", { Q_KEY_CODE_RIGHT, Q_KEY_CODE_D } },
-    { 681, 206, 58, RED, "FIRE", "SPACE / RET",
-      { Q_KEY_CODE_SPC, Q_KEY_CODE_RET, Q_KEY_CODE_KP_ENTER } },
-    { 587, 128, 43, GREEN,  "UPGRADE",     "U",   { Q_KEY_CODE_U } },
-    { 304,  40, 23, VIOLET, "PAUSE",       "P",   { Q_KEY_CODE_P } },
-    { 464,  40, 23, VIOLET, "MENU / BACK", "ESC", { Q_KEY_CODE_ESC } },
+    { 118,  87, 34, BLUE,   "UP",          "W" },
+    { 118, 221, 34, BLUE,   "DOWN",        "S" },
+    {  51, 154, 34, BLUE,   "LEFT",        "A" },
+    { 185, 154, 34, BLUE,   "RIGHT",       "D" },
+    { 681, 206, 58, RED,    "FIRE",        "SPACE / RET" },
+    { 587, 128, 43, GREEN,  "UPGRADE",     "U" },
+    { 304,  40, 23, VIOLET, "PAUSE",       "P" },
+    { 464,  40, 23, VIOLET, "MENU / BACK", "ESC" },
+};
+
+/* Each switch has three independent key bits. Zero means unbound. */
+typedef struct ButtonKey {
+    uint8_t pin;
+    uint8_t source;
+} ButtonKey;
+
+static const ButtonKey keymap[Q_KEY_CODE__MAX] = {
+    [Q_KEY_CODE_UP]    = { 0, 1 }, [Q_KEY_CODE_W]   = { 0, 2 },
+    [Q_KEY_CODE_DOWN]  = { 1, 1 }, [Q_KEY_CODE_S]   = { 1, 2 },
+    [Q_KEY_CODE_LEFT]  = { 2, 1 }, [Q_KEY_CODE_A]   = { 2, 2 },
+    [Q_KEY_CODE_RIGHT] = { 3, 1 }, [Q_KEY_CODE_D]   = { 3, 2 },
+    [Q_KEY_CODE_SPC]   = { 4, 1 }, [Q_KEY_CODE_RET] = { 4, 2 },
+    [Q_KEY_CODE_KP_ENTER] = { 4, 4 },
+    [Q_KEY_CODE_U]     = { 5, 1 },
+    [Q_KEY_CODE_P]     = { 6, 1 },
+    [Q_KEY_CODE_ESC]   = { 7, 1 },
+};
+
+static const uint8_t mouse_bits[INPUT_BUTTON__MAX] = {
+    [INPUT_BUTTON_LEFT]   = 1u << 3,
+    [INPUT_BUTTON_MIDDLE] = 1u << 4,
+    [INPUT_BUTTON_RIGHT]  = 1u << 5,
 };
 
 struct ESP32Buttons {
@@ -48,8 +70,8 @@ struct ESP32Buttons {
     QemuInputHandlerState *pointer;
     VMChangeStateEntry *vmstate;
     qemu_irq pins[ARRAY_SIZE(buttons)];
-    bool down[Q_KEY_CODE__MAX];
-    uint8_t mouse[INPUT_BUTTON__MAX];
+    uint8_t sources[ARRAY_SIZE(buttons)];
+    uint8_t mouse[INPUT_BUTTON__MAX]; /* Captured pin + 1, zero if free. */
     int x, y;
     uint8_t pressed;
     uint8_t drawn;
@@ -57,33 +79,28 @@ struct ESP32Buttons {
     bool full_redraw;
 };
 
-static void buttons_update(ESP32Buttons *s)
+static void buttons_set(ESP32Buttons *s, unsigned pin, uint8_t bit, bool down)
 {
-    uint8_t pressed = 0;
+    uint8_t old = s->sources[pin];
+    uint8_t next = down ? old | bit : old & ~bit;
 
-    for (int i = 0; i < ARRAY_SIZE(s->mouse); i++) {
-        pressed |= s->mouse[i];
+    if (old == next) {
+        return;
     }
-    for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
-        const Button *b = &buttons[i];
-
-        for (int j = 0; j < ARRAY_SIZE(b->keys); j++) {
-            if (b->keys[j] && s->down[b->keys[j]]) {
-                pressed |= 1u << i;
-            }
-        }
-        if ((s->pressed ^ pressed) & (1u << i)) {
-            qemu_set_irq(s->pins[i], !(pressed & (1u << i)));
-        }
+    s->sources[pin] = next;
+    /* Only the first press and last release change the electrical level. */
+    if (!old || !next) {
+        s->pressed ^= 1u << pin;
+        qemu_set_irq(s->pins[pin], !next);
     }
-    s->pressed = pressed;
 }
 
 static void buttons_release(ESP32Buttons *s)
 {
-    memset(s->down, 0, sizeof(s->down));
     memset(s->mouse, 0, sizeof(s->mouse));
-    buttons_update(s);
+    for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
+        buttons_set(s, i, UINT8_MAX, false);
+    }
 }
 
 static void buttons_hold(void *opaque, int line, int level)
@@ -109,9 +126,8 @@ static void buttons_key(DeviceState *dev, QemuConsole *src, InputEvent *event)
     InputKeyEvent *key = event->u.key.data;
     unsigned code = qemu_input_key_value_to_qcode(key->key);
 
-    if (!s->hold && code < ARRAY_SIZE(s->down) && s->down[code] != key->down) {
-        s->down[code] = key->down;
-        buttons_update(s);
+    if (!s->hold && code < ARRAY_SIZE(keymap) && keymap[code].source) {
+        buttons_set(s, keymap[code].pin, keymap[code].source, key->down);
     }
 }
 
@@ -140,24 +156,24 @@ static void buttons_pointer(DeviceState *dev, QemuConsole *src,
         }
     } else {
         InputBtnEvent *click = event->u.btn.data;
-        InputButton id = click->button;
+        unsigned id = click->button;
 
-        if (s->hold || (id != INPUT_BUTTON_LEFT && id != INPUT_BUTTON_RIGHT &&
-                        id != INPUT_BUTTON_MIDDLE)) {
+        if (s->hold || id >= ARRAY_SIZE(mouse_bits) || !mouse_bits[id]) {
             return;
         }
         /* Capture until release, even if the pointer moves off the button. */
-        if (!click->down) {
+        if (!click->down && s->mouse[id]) {
+            buttons_set(s, s->mouse[id] - 1, mouse_bits[id], false);
             s->mouse[id] = 0;
-        } else if (!s->mouse[id]) {
+        } else if (click->down && !s->mouse[id]) {
             for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
                 if (inside(&buttons[i], s->x, s->y)) {
-                    s->mouse[id] = 1u << i;
+                    s->mouse[id] = i + 1;
+                    buttons_set(s, i, mouse_bits[id], true);
                     break;
                 }
             }
         }
-        buttons_update(s);
     }
 }
 

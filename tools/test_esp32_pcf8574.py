@@ -156,6 +156,45 @@ def check_switches(bus, qmp, case, idle):
         bus.expect(0xff)
     case['overlap_pins'] = len(KEYS)
 
+    # Each source must keep FIRE asserted when released last. Include
+    # autorepeat, a drag across another switch and a late duplicate up.
+    sources = ('spc', 'ret', 'kp_enter', 'left', 'middle', 'right')
+
+    def fire(name, down):
+        if name in sources[:3]:
+            key(qmp, name, down)
+        else:
+            pointer(qmp, CENTERS[4] if down else CENTERS[5], down, name)
+
+    for last in sources:
+        case['stage'] = f'last FIRE source {last}'
+        for name in sources:
+            fire(name, True)
+        key(qmp, 'spc', True)
+        pointer(qmp, CENTERS[5], True, 'middle')
+        key(qmp, 'f8', True)
+        key(qmp, 'f8', False)
+        bus.expect(0xef)
+        for name in sources:
+            if name != last:
+                fire(name, False)
+                fire(name, False)
+                bus.expect(0xef)
+        fire(last, False)
+        bus.expect(0xff)
+    case['fire_last_sources'] = len(sources)
+
+    # Both press and release reach I2C even without an intervening paint.
+    case['stage'] = 'rapid alternate key ordering'
+    for pin, alias in enumerate(('w', 's', 'a', 'd')):
+        for first, last in ((KEYS[pin], alias), (alias, KEYS[pin])):
+            key(qmp, first, True)
+            key(qmp, last, True, pad=True)
+            key(qmp, first, False)
+            bus.expect(0xff ^ (1 << pin))
+            key(qmp, last, False, pad=True)
+            bus.expect(0xff)
+
     case['stage'] = 'diagonal and fire, independent releases'
     for name, down, expected in [('w', True, 0xfe), ('a', True, 0xfa),
                                  ('spc', True, 0xea), ('a', False, 0xee),
