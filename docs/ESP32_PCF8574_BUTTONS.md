@@ -20,6 +20,10 @@ fixed scene, or 12.29% in pairs without warmup warnings. The separate
 [disabled-panel comparison](validation/esp32-pcf8574-disabled-20261215.md)
 showed no aggregate slowdown against the pre-PCF QEMU build.
 
+The [key lookup and command-order checks](validation/esp32-pcf8574-keys-20261216.md)
+cover overlapping key and mouse sources and changes on either side of
+TRANS_START. Pin changes leave earlier bytes in the RX FIFO intact.
+
 ## Starting the two windows
 
 Use a build containing the PCF8574 button option. Keep the normal ROM,
