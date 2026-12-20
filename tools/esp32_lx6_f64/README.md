@@ -47,6 +47,22 @@ inferred from the serial session.
 
 ## Replay
 
+The [recorded synthetic registers](../../docs/validation/esp32-lx6-f64-20261220/)
+allow regression testing without connecting to a board. The three JSON
+files contain only test inputs, forms, numeric outputs, checksums and the
+probe image digest. Replay verifies the same CRC after XZ decompression.
+The offline tests also verify the SHA-256 of each original JSON file.
+
+```sh
+for group in smoke basis check; do
+  python -B tools/esp32_lx6_f64/replay.py --qemu build/qemu-system-xtensa \
+    --receipt "docs/validation/esp32-lx6-f64-20261220/$group.json.xz" \
+    --out ".build/replay-$group" || exit 1
+done
+```
+
+Control-only and fresh-data examples follow.
+
 ```sh
 python -B tools/esp32_lx6_f64/replay.py --qemu build/qemu-system-xtensa --out .build/dfp-controls
 python -B tools/esp32_lx6_f64/replay.py --qemu build/qemu-system-xtensa --receipt .build/dfp-check/results.json --out .build/dfp-compare

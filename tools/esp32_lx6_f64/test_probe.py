@@ -12,7 +12,7 @@ import zlib
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import board
-from replay import checked_rows
+from replay import checked_rows, read_receipt
 from vectors import forms, instruction, vectors
 
 
@@ -79,6 +79,18 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(len({n for n, _, _ in self.ops}), 12)
         self.assertEqual(len({instruction(n, args) for n, args, _ in self.ops}), 54)
         self.assertFalse(set(vectors('basis')) & set(vectors('check')))
+
+    def test_board_corpus(self):
+        folder = Path(__file__).resolve().parents[2] / 'docs/validation/esp32-lx6-f64-20261220'
+        for group, count, sha in (
+            ('smoke', 3, '10eeb7509cbb57950ac15ca3875bd8580520d63788c61f391cff9e7386603bbb'),
+            ('basis', 810, '38c152f1f3734483614af7a063c0165b038a30a21bfa581f2aa2e0c7d026de93'),
+            ('check', 128, '8737214863917a8c49fa75154a65788c8a962cc9380875a278210b0660b9e9f8'),
+        ):
+            digest, (inputs, rows) = read_receipt(folder / (group + '.json.xz'))
+            self.assertEqual(sha, digest)
+            self.assertEqual(len(inputs), count)
+            self.assertEqual(len(rows), count * 54)
 
     def test_round_trip(self):
         frame = self.packet()

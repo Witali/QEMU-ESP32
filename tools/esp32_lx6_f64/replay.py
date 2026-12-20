@@ -5,6 +5,7 @@ import argparse
 import collections
 import hashlib
 import json
+import lzma
 from pathlib import Path
 import struct
 import sys
@@ -22,6 +23,14 @@ from test_esp32_lx6 import MODES, decoder, jump, rsr, wsr
 BATCH = 40
 INPUT = (DRAM + 0x100, DRAM + 0x800)
 OUTPUT = (DRAM + 0x1000, DRAM + 0x11000)
+
+
+def read_receipt(path):
+    """Hash and validate the original JSON regardless of storage format."""
+    data = path.read_bytes()
+    if path.suffix == '.xz':
+        data = lzma.decompress(data)
+    return hashlib.sha256(data).hexdigest(), checked_rows(json.loads(data))
 
 
 def checked_rows(receipt):
@@ -131,9 +140,7 @@ def main():
     all_ops = list(forms())
     receipt_hash = None
     if args.receipt:
-        data = args.receipt.read_bytes()
-        receipt_hash = hashlib.sha256(data).hexdigest()
-        inputs, rows = checked_rows(json.loads(data))
+        receipt_hash, (inputs, rows) = read_receipt(args.receipt)
         names = {n for n, _, _ in all_ops}
         selected = set(args.only) | {'nop'} if args.only else names
         need(selected <= names, 'unknown opcode')
