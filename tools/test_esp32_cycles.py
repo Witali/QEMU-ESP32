@@ -482,7 +482,8 @@ def check_clocks(vm, stream, result):
     mailbox(vm, stream, [PRO_DONE, APP_DONE], 2)
 
 
-def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False):
+def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
+             previous=False):
     folder.mkdir()
     for name, code in zip(ROM_NAMES, roms):
         (folder / name).write_bytes(code)
@@ -494,7 +495,7 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False):
         need(len(cpus) == 2 and result["threads"] == (1 if mode == "single" else 2),
              "vCPU thread assignment")
         case(vm, stream, result)
-        if case != check_normal:
+        if case != check_normal and not previous:
             for key, prop in (("paired", "paired-insns"), ("memory", "memory-pairs"),
                               ("ordered", "ordered-groups"),
                               ("handoffs", "handoffs")):
@@ -549,9 +550,37 @@ def check_grants(qemu, out):
                 need(run["ordered"] > 0, name + " skipped ordered access")
 
 
+def compare_memory(previous, candidate, out, loops, samples):
+    """Run the same ROMs on the earlier two-thread build and the candidate."""
+    binaries = {"previous": previous, "candidate": candidate}
+    report = {"sha256": {k: hashlib.sha256(v.read_bytes()).hexdigest()
+                         for k, v in binaries.items()}, "loops": loops}
+    need(len(set(report["sha256"].values())) == 2, "identical builds")
+    for name in ("dram", "alias"):
+        roms = programs(name, loops)
+        times = {k: [] for k in binaries}
+        expected = None
+        for sample in range(samples):
+            for key in list(binaries)[::(-1 if sample % 2 else 1)]:
+                work = run_case(binaries[key], out / f"{name}-{key}-{sample}",
+                                "multi", roms, benchmark(loops, name),
+                                previous=key == "previous")
+                if expected is None:
+                    expected = work["work"]
+                need(work["work"] == expected, name + " changed guest output")
+                times[key].append(work["host_s"])
+        medians = {k: statistics.median(v) for k, v in times.items()}
+        report[name] = dict(words=expected, samples_s=times, median_s=medians,
+                            ratio=medians["previous"] / medians["candidate"])
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    print(json.dumps(report))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qemu", required=True, type=Path)
+    parser.add_argument("--previous-qemu", type=Path,
+                        help="only compare multi-thread DRAM time with an older build")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--samples", type=int, choices=range(1, 12), default=1)
     parser.add_argument("--loops", type=int, default=64)
@@ -566,6 +595,10 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True)
     need(not any(Path(n).exists() for n in ROM_NAMES), "ROM shadow")
+    if args.previous_qemu:
+        compare_memory(args.previous_qemu.resolve(strict=True), qemu, out,
+                       args.memory_loops, args.samples)
+        return
     incompatible = subprocess.run(
         [qemu, "-machine", "esp32,cycle-timing=on", "-accel", "tcg,thread=single",
          "-icount", "shift=0", "-smp", "2", "-display", "none", "-nic", "none"],
