@@ -1,10 +1,11 @@
 # Classic ESP32 estimated-cycle clock
 
 Experimental, 20 December 2026. See the
-[current instruction coverage, DRAM scheduling and measurements](ESP32_CYCLE_PARALLEL.md).
-Use **single** as a reference and for workloads with frequent conflicts on
-one word. Both modes produce the same guest results and cycle counts in the
-matched tests below. The estimate has no silicon calibration.
+[instruction coverage and DRAM scheduling](ESP32_CYCLE_PARALLEL.md) and
+[shared-word synchronization and measurements](ESP32_CYCLE_SHARED_WORD.md).
+Use **single** as a reference. Both modes produce the same guest results
+and cycle counts in the matched tests below. The estimate has no silicon
+calibration.
 
 ## Running a firmware image
 

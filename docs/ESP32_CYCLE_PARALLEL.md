@@ -1,8 +1,9 @@
 # Parallel LX6 execution in estimated-cycle mode
 
-Classic ESP32, Windows x64, 20 December 2026. For independent arithmetic or
-separate DRAM words, two vCPU threads finished faster in these test programs.
-For two cores repeatedly modifying the same word, use one vCPU thread.
+Classic ESP32, Windows x64, 20 December 2026. This snapshot measured the
+first scheduler for independent DRAM words. See the subsequent
+[shared-word scheduler and three-way results](ESP32_CYCLE_SHARED_WORD.md)
+for the current behavior when both cores touch one word.
 The [clock model and launch options](ESP32_CYCLE_TIMING.md) are unchanged.
 Cycle timing remains opt-in. Enable it with `-M esp32,cycle-timing=on -smp 2`
 and select `-accel tcg,thread=single` or `-accel tcg,thread=multi`.
@@ -82,9 +83,10 @@ updating bank occupancy and rotating priority.
 
 Different words can run concurrently if the same 32 KiB bank is never
 needed by both cores in one issue slot. Collisions return to the ordinary
-arbiter. Accesses to one word execute in timestamp order with at most one
-change of owner per group. The second core can start only after the first
-has completed its planned accesses. Unknown addresses, MMIO, atomics and
+arbiter. In this build, accesses to one word executed in timestamp order
+with at most one change of owner per group. The current multi-threaded
+implementation can hand off the word within the group.
+Unknown addresses, MMIO, atomics and
 other unsupported effects keep the conservative path.
 
 Read the following counters with QMP `qom-get` on `/machine`.
@@ -93,7 +95,7 @@ Read the following counters with QMP `qom-get` on `/machine`.
 | --- | --- |
 | `cycle-paired-insns` | Smaller retired instruction count from each joint dispatch, accumulated across register and disjoint memory groups |
 | `cycle-memory-pairs` | Disjoint groups in which both cores accessed DRAM |
-| `cycle-ordered-groups` | Same-word groups in which both cores accessed DRAM in sequence |
+| `cycle-ordered-groups` | Same-word groups in which both cores accessed DRAM, including interleaved groups in newer builds |
 | `cycle-handoffs` | Dispatches to the APP worker in multi mode |
 
 The counters describe scheduling decisions. Use `query-cpus-fast` to
