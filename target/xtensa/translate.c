@@ -2053,8 +2053,11 @@ static void translate_quou(DisasContext *dc, const OpcodeArg arg[],
 static void translate_read_impwire(DisasContext *dc, const OpcodeArg arg[],
                                    const uint32_t par[])
 {
-    /* TODO: GPIO32 may be a part of coprocessor */
+#ifndef CONFIG_USER_ONLY
+    gen_helper_read_impwire(arg[0].out, tcg_env);
+#else
     tcg_gen_movi_i32(arg[0].out, 0);
+#endif
 }
 
 static void translate_remu(DisasContext *dc, const OpcodeArg arg[],
@@ -2102,6 +2105,56 @@ static void translate_retw(DisasContext *dc, const OpcodeArg arg[],
     tcg_gen_deposit_i32(tmp, tmp, cpu_R[0], 0, 30);
     gen_helper_retw(tcg_env, cpu_R[0]);
     gen_jump(dc, tmp);
+}
+
+static void translate_ocd(DisasContext *dc, const OpcodeArg arg[],
+                          const uint32_t par[])
+{
+#ifdef CONFIG_USER_ONLY
+    gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+#else
+    bool leave = par[0];
+    bool store_or_dispatch = par[1];
+
+    if (strcmp(dc->config->name, "esp32") != 0) {
+        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        return;
+    }
+    /* InOCDMode is independent of the software debug exception level.
+     * Check it at execution, even on a cached TB, before touching DDR. */
+    gen_helper_ocd_check(tcg_env, tcg_constant_i32(dc->pc),
+                         tcg_constant_i32(leave));
+    if (leave) {
+        unsigned level = dc->config->debug_level;
+
+        if (store_or_dispatch) {
+            TCGv_i32 dest = tcg_temp_new_i32();
+            uint32_t offset = dc->config->exception_vector[EXC_DEBUG] -
+                              dc->config->vecbase;
+
+            tcg_gen_addi_i32(dest, cpu_SR[VECBASE], offset);
+            gen_jump(dc, dest);
+        } else {
+            tcg_gen_mov_i32(cpu_SR[PS], cpu_SR[EPS2 + level - 2]);
+            gen_jump(dc, cpu_SR[EPC1 + level - 1]);
+        }
+    } else {
+        TCGv_i32 addr = tcg_temp_new_i32();
+        MemOp mop;
+
+        tcg_gen_mov_i32(addr, arg[0].in);
+        mop = gen_load_store_alignment(dc, MO_TEUL, addr);
+        if (esp32_cycles_enabled) {
+            gen_helper_esp32_address(tcg_env, addr, tcg_constant_i32(4));
+        }
+        if (store_or_dispatch) {
+            tcg_gen_qemu_st_tl(cpu_SR[DDR], addr, dc->cring, mop);
+        } else {
+            tcg_gen_qemu_ld_tl(cpu_SR[DDR], addr, dc->cring, mop);
+        }
+        tcg_gen_addi_i32(arg[0].out, arg[0].in, 4);
+    }
+#endif
 }
 
 static void translate_rfde(DisasContext *dc, const OpcodeArg arg[],
@@ -2698,12 +2751,6 @@ static void translate_wur(DisasContext *dc, const OpcodeArg arg[],
                           const uint32_t par[])
 {
     tcg_gen_mov_i32(cpu_UR[par[0]], arg[0].in);
-}
-
-static void translate_xur_f64(DisasContext *dc, const OpcodeArg arg[],
-                              const uint32_t par[])
-{
-    /* no-op */
 }
 
 static void translate_xor(DisasContext *dc, const OpcodeArg arg[],
@@ -3753,15 +3800,28 @@ static const XtensaOpcodeOps core_ops[] = {
         .test_exceptions = test_exceptions_retw,
         .op_flags = XTENSA_OP_UNDERFLOW | XTENSA_OP_NAME_ARRAY,
     }, {
+        .name = "lddr32.p",
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){false, false},
+        .op_flags = XTENSA_OP_LOAD,
+    }, {
+        .name = "sddr32.p",
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){false, true},
+        .op_flags = XTENSA_OP_STORE,
+    }, {
         .name = "rfdd",
-        .op_flags = XTENSA_OP_ILL,
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){true, true},
     }, {
         .name = "rfde",
         .translate = translate_rfde,
         .op_flags = XTENSA_OP_PRIVILEGED,
     }, {
         .name = "rfdo",
-        .op_flags = XTENSA_OP_ILL,
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){true, false},
+        .op_flags = XTENSA_OP_CHECK_INTERRUPTS,
     }, {
         .name = "rfe",
         .translate = translate_rfe,
@@ -5479,22 +5539,28 @@ static const XtensaOpcodeOps core_ops[] = {
         .par = (const uint32_t[]){EXPSTATE},
     }, {
         .name = "wur.f64r_lo",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64R_LO},
     }, {
         .name = "wur.f64r_hi",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64R_HI},
     }, {
         .name = "wur.f64s",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64S},
     }, {
         .name = "rur.f64r_lo",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64R_LO},
     }, {
         .name = "rur.f64r_hi",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64R_HI},
     }, {
         .name = "rur.f64s",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64S},
     }, {
         .name = "wur.threadptr",
         .translate = translate_wur,

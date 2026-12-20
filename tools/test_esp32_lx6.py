@@ -142,15 +142,15 @@ def encoding(n, base):
 # These names are present in the generated ISA but absent from the
 # classic core's translator lists, or explicitly rejected by the translator.
 UNSUPPORTED = set("""
-    recip0.s rsqrt0.s lddr32.p sddr32.p rfdo rfdd
+    recip0.s rsqrt0.s
     f64iter f64rnd f64addc f64subc f64sig f64cmpl f64cmph f64norm f64sexp
     rf64r wf64r
 """.split())
+OCD_ONLY = {'lddr32.p', 'sddr32.p', 'rfdo', 'rfdd'}
 REJECTED = {'ill', 'ill.n', 'wsr.configid0', 'wsr.debugcause', 'xsr.debugcause'}
 DISABLED = {'rsr.litbase', 'wsr.litbase', 'xsr.litbase', 'wsr.mmid'}
 STUBS = set("""
-    sqrt0.s div0.s maddn.s divn.s nexp01.s addexp.s read_impwire
-    rur.f64r_lo rur.f64r_hi rur.f64s wur.f64r_lo wur.f64r_hi wur.f64s
+    sqrt0.s div0.s maddn.s divn.s nexp01.s addexp.s
 """.split())
 
 
@@ -191,6 +191,7 @@ class Fixture:
         self.save_link = False
         self.wanted_mem = self.seed
         self.address = self.scratch
+        self.inputs = []
 
     def emit(self, *words):
         for word in words:
@@ -221,7 +222,7 @@ class Fixture:
         for i, op in enumerate(ops):
             self.code[at + i * 3:at + i * 3 + 3] = op.to_bytes(3, 'little')
 
-    def build(self, code):
+    def build(self, code, prepare=None):
         self.vector(0x300, False)
         self.vector(0x280, True)
         struct.pack_into('<I', self.code, 0x100, self.seed)
@@ -234,7 +235,7 @@ class Fixture:
         self.literal(6, self.scratch)
         self.literal(9, 0)
         self.literal(13, 0)
-        configure(self)
+        (prepare or configure)(self)
         self.pad(SITE - 3)
         self.emit(rsr(234, 7))
         self.code.extend(packed(self.name, code))
@@ -275,11 +276,10 @@ class Fixture:
 def special(p):
     n = p.name
     op, key = n.split('.')
-    if n in STUBS:
-        p.kind = 'stub'
-        return
     if op in ('rur', 'wur'):
         value = {'fcr': 2, 'fsr': 0x380}.get(key, 0x12ab)
+        if key.startswith('f64'):
+            value = 0xf1234567 ^ (p.app << 27) ^ p.bases['wur.' + key]
         if op == 'rur':
             p.literal(15, value)
             p.emit(p.bases['wur.' + key] | 0xf0)
@@ -496,8 +496,9 @@ def arithmetic(p):
 def configure(p):
     n = p.name
     stem = n.split('.')[0]
-    if n in UNSUPPORTED | REJECTED | DISABLED | {'syscall', 'break', 'break.n'}:
+    if n in UNSUPPORTED | REJECTED | DISABLED | OCD_ONLY | {'syscall', 'break', 'break.n'}:
         p.kind = ('unsupported' if n in UNSUPPORTED else
+                  'ocd-only' if n in OCD_ONLY else
                   'disabled' if n in DISABLED else 'exception')
         cause = {'syscall': 1, 'break': 8, 'break.n': 16}.get(n, 0)
         p.expected = {3: BASE + SITE, 9: cause, 13: 1}
@@ -546,8 +547,10 @@ def configure(p):
         p.expected[9] = {'setb_expstate': 8, 'clrb_expstate': 0,
                          'wrmsk_expstate': p.initial & 0x80030005}[n]
     elif n == 'read_impwire':
-        p.kind = 'stub'
-        p.expected[3] = 0
+        p.expected[3] = 0x80010008 if p.app else 0x42000001
+        p.inputs = [('impwire', bit, 1) for bit in range(32)
+                    if p.expected[3] & (1 << bit)]
+        p.inputs.extend([('impwire', 5, 1), ('impwire', 5, 0)])
     elif 'tlb' in n:
         # Region zero starts with attribute 2. Leave the ROM and DRAM
         # regions in use by the fixture alone. Read back both writes.
@@ -577,6 +580,8 @@ def sample(vm, stream, fixtures, mode):
     for p in fixtures:
         vm.write(p.address, p.seed)
         vm.write(DRAM + 4 * (2 + p.app * 10), 0xbad0cafe)
+        for line, pin, level in p.inputs:
+            vm.command(f'set_irq_in /machine/soc/cpu{p.app} {line} {pin} {level}')
     release(vm)
     qmp(stream, 'cont')
     deadline = time.monotonic() + 1.5

@@ -37,6 +37,28 @@
 #ifndef CONFIG_USER_ONLY
 #include "hw/xtensa/esp32_cycles.h"
 
+static XtensaLX6Inputs *lx6_inputs(CPUXtensaState *env)
+{
+    return strcmp(env->config->name, "esp32") == 0 ? env->ext : NULL;
+}
+
+uint32_t HELPER(read_impwire)(CPUXtensaState *env)
+{
+    XtensaLX6Inputs *inputs = lx6_inputs(env);
+
+    return inputs ? qatomic_read(&inputs->impwire) : 0;
+}
+
+void HELPER(ocd_check)(CPUXtensaState *env, uint32_t pc, uint32_t leave)
+{
+    XtensaLX6Inputs *inputs = lx6_inputs(env);
+
+    if (!inputs || !(leave ? qatomic_xchg(&inputs->in_ocd, 0) :
+                     qatomic_read(&inputs->in_ocd))) {
+        HELPER(exception_cause)(env, pc, ILLEGAL_INSTRUCTION_CAUSE);
+    }
+}
+
 static int64_t compare_time(XtensaCPU *cpu, uint64_t now, uint64_t delta)
 {
     if (esp32_cycles_enabled) {

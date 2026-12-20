@@ -104,6 +104,9 @@ enum {
     THREADPTR = 231,
     FCR = 232,
     FSR = 233,
+    F64R_LO = 234,
+    F64R_HI = 235,
+    F64S = 236,
 };
 
 enum {
@@ -505,6 +508,12 @@ enum {
     FP_F32_HIGH,
 };
 #endif
+
+/* External signals of a classic ESP32 core, owned by its SoC. */
+typedef struct XtensaLX6Inputs {
+    uint32_t impwire;
+    uint32_t in_ocd;
+} XtensaLX6Inputs;
 
 struct CPUArchState {
     const XtensaConfig *config;

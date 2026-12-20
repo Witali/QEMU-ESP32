@@ -203,11 +203,13 @@ static void esp32_soc_reset(DeviceState *dev)
         device_cold_reset(DEVICE(&s->i2s0));
     }
     if (s->requested_reset & ESP32_SOC_RESET_PROCPU) {
+        s->inputs[0].in_ocd = 0;
         xtensa_select_static_vectors(&s->cpu[0].env, s->rtc_cntl.stat_vector_sel[0]);
         remove_cpu_watchpoints(&s->cpu[0]);
         cpu_reset(CPU(&s->cpu[0]));
     }
     if (s->requested_reset & ESP32_SOC_RESET_APPCPU) {
+        s->inputs[1].in_ocd = 0;
         xtensa_select_static_vectors(&s->cpu[1].env, s->rtc_cntl.stat_vector_sel[1]);
         remove_cpu_watchpoints(&s->cpu[1]);
         cpu_reset(CPU(&s->cpu[1]));
@@ -603,6 +605,24 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
     qemu_register_reset((QEMUResetHandler*) esp32_soc_reset, dev);
 }
 
+static void esp32_impwire(void *opaque, int n, int level)
+{
+    XtensaLX6Inputs *inputs = XTENSA_CPU(opaque)->env.ext;
+
+    if (level) {
+        qatomic_or(&inputs->impwire, 1u << n);
+    } else {
+        qatomic_and(&inputs->impwire, ~(1u << n));
+    }
+}
+
+static void esp32_ocd_mode(void *opaque, int n, int level)
+{
+    XtensaLX6Inputs *inputs = XTENSA_CPU(opaque)->env.ext;
+
+    qatomic_set(&inputs->in_ocd, !!level);
+}
+
 static void esp32_soc_init(Object *obj)
 {
     Esp32SocState *s = ESP32_SOC(obj);
@@ -619,6 +639,11 @@ static void esp32_soc_init(Object *obj)
     for (int i = 0; i < ms->smp.cpus; ++i) {
         snprintf(name, sizeof(name), "cpu%d", i);
         object_initialize_child(obj, name, &s->cpu[i], TYPE_ESP32_CPU);
+        s->cpu[i].env.ext = &s->inputs[i];
+        qdev_init_gpio_in_named(DEVICE(&s->cpu[i]), esp32_impwire,
+                                "impwire", 32);
+        qdev_init_gpio_in_named(DEVICE(&s->cpu[i]), esp32_ocd_mode,
+                                "ocd-mode", 1);
 
         const uint32_t cpuid[ESP32_CPU_COUNT] = { 0xcdcd, 0xabab };
         s->cpu[i].env.sregs[PRID] = cpuid[i];
