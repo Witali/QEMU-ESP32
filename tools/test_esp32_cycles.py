@@ -265,6 +265,37 @@ def arithmetic(app, repeat, memory):
     return finish_loop(p, app, start)
 
 
+def density_memory(app, repeat, same_word=False):
+    # The encoded displacement is nonzero. TCG and preflight must agree on
+    # its scale. Use identical instructions for both bank and address tests.
+    addr = DRAM + 64 + (0x8000 if app and not same_word else 0)
+    p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=repeat,
+                a8=addr - 4)
+    p.emit(0x03ea60)
+    start = len(p.code)
+    p.code.extend(bytes.fromhex("38 18 1b 33 39 18"))  # L32I.N, ADDI.N, S32I.N
+    p.emit(0xffc552)
+    return finish_loop(p, app, start)
+
+
+def dynamic_address(app):
+    # L32I changes its own base register. Both resulting pointers alias.
+    p = Program(a2=DRAM, a3=11 + int(app), a4=APP_DONE if app else PRO_DONE,
+                a8=DRAM + 64 + 0x8000 * int(app))
+    p.emit(0x002882, 0x006832, 0x03ea70)
+    p.store(7, 2 + int(app))
+    return p.finish(app)
+
+
+def check_dynamic(vm, stream, result):
+    for addr in (DRAM + 64, DRAM + 64 + 0x8000):
+        vm.write(addr, DRAM + 128)
+    release(vm)
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 4)
+    result["work"] = words[2:] + [vm.read(DRAM + 128)]
+    need(result["work"] == [8, 9, 12], f"changed address {result}")
+
+
 def finish_loop(p, app, start):
     need(len(p.code) + 4 - start <= 2048, "BNEZ range")
     p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12)  # BNEZ a5
@@ -315,6 +346,13 @@ def benchmark(repeat, name):
             for _ in range(MIXED_BLOCKS * repeat):
                 accumulators = [(max(v, 3) & 0x7fff) + 1 for v in accumulators]
             expected = [8, end, accumulators[0], 8, end, accumulators[1]]
+        elif name in ("banks", "alias"):
+            alias = name == "alias"
+            end = 4 + repeat * 8 - 1
+            expected = [4, end, repeat, 4, end + int(alias), repeat]
+            need(vm.read(DRAM + 64) == repeat and
+                 vm.read(DRAM + 64 + 0x8000) == (0 if alias else repeat),
+                 "compact memory or alias result")
         elif name == "dram":
             # Five instructions, a load-use bubble and a taken branch (+2).
             # The APP core loses the initial same-cycle bank arbitration.
@@ -383,7 +421,7 @@ def check_clocks(vm, stream, result):
     mailbox(vm, stream, [PRO_DONE, APP_DONE], 2)
 
 
-def run_case(qemu, folder, mode, roms, case, realtime=False):
+def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False):
     folder.mkdir()
     for name, code in zip(ROM_NAMES, roms):
         (folder / name).write_bytes(code)
@@ -396,16 +434,46 @@ def run_case(qemu, folder, mode, roms, case, realtime=False):
              "vCPU thread assignment")
         case(vm, stream, result)
         if case != check_normal:
-            result["paired"] = qmp(stream, "qom-get", path="/machine",
-                                   property="cycle-paired-insns")
+            for key, prop in (("paired", "paired-insns"), ("memory", "memory-pairs"),
+                              ("handoffs", "handoffs")):
+                result[key] = qmp(stream, "qom-get", path="/machine",
+                                  property="cycle-" + prop)
 
     options = ",cycle-timing=on" + (",cycle-realtime=on" if realtime else "")
     if case == check_normal:
         options = ""
-    run_machine(qemu, folder, folder, result, ["-accel", "tcg,thread=" + mode],
-                check, options)
+    accel = "tcg,thread=" + mode
+    if reference:
+        accel += ",one-insn-per-tb=on"
+    run_machine(qemu, folder, folder, result, ["-accel", accel], check, options)
+    if reference:
+        need(result["paired"] == result["memory"] == 0, "reference was batched")
     print(json.dumps(result), flush=True)
     return result
+
+
+def programs(name, repeat):
+    if name == "mixed":
+        return [mixed_program(i, repeat) for i in (False, True)]
+    if name in ("banks", "alias"):
+        return [density_memory(i, repeat, name == "alias") for i in (False, True)]
+    return [arithmetic(i, repeat, name == "dram") for i in (False, True)]
+
+
+def check_grants(qemu, out):
+    for name in ("mixed", "dram", "banks", "alias", "dynamic"):
+        if name == "dynamic":
+            roms = [dynamic_address(i) for i in (False, True)]
+            check = check_dynamic
+        else:
+            roms, check = programs(name, 11), benchmark(11, name)
+        ref = run_case(qemu, out / (name + "-ref"), "single", roms, check,
+                       reference=True)
+        for mode in ("single", "multi"):
+            run = run_case(qemu, out / (name + "-" + mode), mode, roms, check)
+            need(run["work"] == ref["work"], name + " diverged from single step")
+            need(bool(run["memory"]) == (name in ("dram", "banks")),
+                 f"incorrect memory path for {name}")
 
 
 def main():
@@ -449,13 +517,13 @@ def main():
         run_case(qemu, parent / "stops", mode,
                  [arithmetic(i, 1024, False) for i in (False, True)], check_stops)
 
+    check_grants(qemu, out)
     report = dict(sha256=hashlib.sha256(qemu.read_bytes()).hexdigest(),
                   loops=args.loops, hz=40000000)
-    for name in ("alu", "mixed", "dram"):
+    for name in ("alu", "mixed", "dram", "banks"):
         samples = {"single": [], "multi": []}
         cpu = {"single": [], "multi": []}
-        roms = [mixed_program(i, args.loops) if name == "mixed" else
-                arithmetic(i, args.loops, name == "dram") for i in (False, True)]
+        roms = programs(name, args.loops)
         for sample in range(args.samples):
             for mode in list(samples)[::(-1 if sample % 2 else 1)]:
                 work = run_case(qemu, out / mode / f"{name}-{sample}", mode,
@@ -463,9 +531,10 @@ def main():
                 if name == "mixed":
                     need(work["paired"] >= len(MIXED) * MIXED_BLOCKS * args.loops,
                          "incomplete register coverage")
-                else:
-                    need((work["paired"] > 0) != (name == "dram"),
-                         "wrong parallel path")
+                elif name in ("dram", "banks") and args.loops > 2:
+                    need(work["memory"] > 0, "no shared-memory grants")
+                elif name == "alu":
+                    need(work["paired"] > 0, "no register grants")
                 samples[mode].append(work["host_s"])
                 cpu[mode].append(work["cpu_s"])
         medians = {mode: statistics.median(t) for mode, t in samples.items()}
