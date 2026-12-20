@@ -8,9 +8,10 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_esp32_cycles import run_machine
 from test_esp32_lx6 import (
-    BASE, MODES, ROM_NAMES, SITE, Fixture, decoder, digest, encoding, execute, need,
-    rsr, validate, wsr,
+    BASE, DFP, DFP_BASE, MODES, ROM_NAMES, SITE, Fixture, decoder, digest,
+    encoding, execute, move, need, rsr, sample, validate, wsr,
 )
 
 
@@ -57,6 +58,43 @@ def independent(p):
         p.emit(p.bases['wur.' + key] | 0xf0)
         p.expected[(3, 9, 6)[i]] = value
     p.after.extend([p.bases['rur.f64r_hi'] | 0x9000, p.bases['rur.f64s'] | 0x6000])
+
+
+def dfp_shift(p):
+    """An earlier SSL must not supply SLL's shift after CMPH or NORM."""
+    _, s, t, _, _, flags, _ = DFP_BASE
+    p.literal(5, s)
+    p.literal(6, t)
+    p.literal(15, flags)
+    p.emit(p.bases['wur.f64s'] | 0xf0)
+    # Keep the three instructions adjacent and away from the CCOUNT probes.
+    p.after.extend([move(12, 4), encoding('ssl', p.bases['ssl']),
+                    encoding(p.name, p.bases[p.name]),
+                    p.bases['sll'] | 0x3c00, rsr(3, 9)])
+    sar = 1 if p.name == 'f64cmph' else 32
+    p.expected = {3: (0x80030005 << (32 - sar)) & 0xffffffff, 9: sar}
+
+
+def dfp_add_chain(p):
+    # ADDC a6,a6,1,0 initializes a carry consumed by ADDC a6,a5,0,0.
+    p.literal(6, 0x80000000 if p.app else 0)
+    p.literal(5, 42)
+    p.literal(15, 0x80000)
+    p.emit(p.bases['wur.f64s'] | 0xf0)
+    p.after.extend([encoding(p.name, p.bases[p.name]), move(3, 6),
+                    p.bases['rur.f64s'] | 0x9000])
+    p.expected = {3: 42 + p.app, 9: 0x80000}
+
+
+def dfp_compare_chain(p):
+    # Equal high words. Only the comparison of low words distinguishes CPUs.
+    p.literal(5, 2 if p.app else 1)
+    p.literal(6, 1 if p.app else 2)
+    p.literal(12, 0x3ff00000)
+    p.after.extend([move(5, 12), move(6, 12),
+                    encoding('f64cmph', p.bases['f64cmph']) | (5 << 20),
+                    move(3, 4)])
+    p.expected = {3: int(not p.app), 9: 0}
 
 
 def cp_disabled(p):
@@ -168,6 +206,10 @@ def arithmetic_cases(bases):
 
 
 def cases(bases):
+    for name in ('f64cmph', 'f64norm'):
+        yield name + '-sar', name, bases['nop'], dfp_shift
+    yield 'dfp-carry-chain', 'f64addc', bases['f64addc'] | 0x2660, dfp_add_chain
+    yield 'dfp-cmp-chain', 'f64cmpl', encoding('f64cmpl', bases['f64cmpl']), dfp_compare_chain
     for name in ('lddr32.p', 'sddr32.p'):
         yield name, name, bases[name] | 0x600, debug
         yield name + '-mixed', name, bases[name] | 0x600, mixed_debug
@@ -179,6 +221,22 @@ def cases(bases):
                  'mkdadj.s', 'mksadj.s', 'nexp01.s', 'addexp.s', 'addexpm.s'):
         yield name + '-disabled', name, encoding(name, bases[name]), cp_disabled
     yield from arithmetic_cases(bases)
+
+
+def normal_dfp(qemu, folder, fixtures, roms, expected):
+    """Ordinary TCG may translate an entire dependency chain in one TB."""
+    folder.mkdir()
+    for name, code in zip(ROM_NAMES, roms):
+        (folder / name).write_bytes(code)
+
+    def check(vm, stream, result):
+        rows = sample(vm, stream, fixtures, 'single')
+        for got, want in zip(rows, expected):
+            # Exclude both local CCOUNT reads and the peer synchronization time.
+            need(got[:2] + got[4:9] + got[10:] == want[:2] + want[4:9] + want[10:],
+                 f'ordinary TCG result {got} differs from step {want}')
+
+    run_machine(qemu, folder, folder, {}, ['-accel', 'tcg,thread=single'], check, '')
 
 
 def main():
@@ -194,6 +252,7 @@ def main():
     bases = decoder()
     failures = []
     results = {}
+    normal = []
     for label, name, word, setup in cases(bases):
         need(label not in results, 'duplicate case')
         fixtures = [Fixture(name, bases, c) for c in range(2)]
@@ -209,11 +268,19 @@ def main():
             except (OSError, RuntimeError) as exc:
                 failures.append((label, mode))
                 print(label, mode, str(exc)[:240], flush=True)
+        if name in DFP and 'step' in runs:
+            try:
+                normal_dfp(qemu, out / f'{label}-normal', fixtures, roms, runs['step'])
+                normal.append(label)
+            except (OSError, RuntimeError) as exc:
+                failures.append((label, 'normal'))
+                print(label, 'normal', str(exc)[:240], flush=True)
     need(original == digest(qemu), 'executable changed')
     meta = dict(qemu_sha256=original, controller_sha256=digest(Path(__file__)),
-                failures=failures, cases=results)
+                failures=failures, cases=results, normal_dfp=normal)
     (out / 'summary.json').write_text(json.dumps(meta, indent=2) + '\n', encoding='ascii')
-    print(len(results), 'cases', len(results) * len(MODES), 'VMs', len(failures), 'errors')
+    print(len(results), 'cases', len(results) * len(MODES) + len(normal), 'VMs',
+          len(failures), 'errors')
     need(not failures, 'extension tests failed')
 
 
