@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Execute small LX6 ROMs to check ESP32 estimated-cycle execution."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -167,15 +168,46 @@ def check_peripherals(vm, stream, result):
     result["peripheral"] = words[1:]
 
 
+def dependencies():
+    p = Program(a2=DRAM, a4=PRO_DONE, a5=7)
+    p.emit(0x03ea60, 0xc23450, 0x823350, 0x01c332, 0x03ea70)
+    # RSR, QUOU a3,a4,a5, MULL a3,a3,a5, dependent ADDI, RSR.
+    for word, reg in enumerate((6, 7, 3), 1):
+        p.store(reg, word)
+    return p.finish()
+
+
+def check_reset(vm, stream, result):
+    for attempt in range(2):
+        if attempt:
+            vm.write(DRAM, 0)
+            qmp(stream, "system_reset")
+        words = mailbox(vm, stream, [PRO_DONE], 4)
+        need(words[2] - words[1] == 12 and words[3] == PRO_DONE // 7 * 7 + 1,
+             f"divider, multiply or reset {words}")
+    result["dependency_cycles"] = words[2] - words[1]
+
+
+def check_normal(vm, stream, result):
+    release(vm)
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 2)
+    result["normal"] = words
+
+
 WIDTH = 256
 
 
-def arithmetic(app, repeat):
+def arithmetic(app, repeat, memory):
     p = Program(a2=DRAM, a3=int(app), a4=APP_DONE if app else PRO_DONE,
                 a5=repeat)
     p.emit(0x03ea60)  # RSR a6, CCOUNT
     start = len(p.code)
-    p.emit(*([0x01c332] * WIDTH), 0xffc552)  # ADDI a3,+1 and ADDI a5,-1
+    if memory:
+        # Separate words on a shared bank. L32I, ADDI, S32I, ADDI.
+        offset = (8 + int(app)) << 16
+        p.emit(offset | 0x2232, 0x01c332, offset | 0x6232, 0xffc552)
+    else:
+        p.emit(*([0x01c332] * WIDTH), 0xffc552)  # ADDI a3,+1 and ADDI a5,-1
     p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12)  # BNEZ a5
     p.emit(0x03ea70)
     for word, reg in enumerate((6, 7, 3), 5 if app else 2):
@@ -183,7 +215,7 @@ def arithmetic(app, repeat):
     return p.finish(app)
 
 
-def benchmark(repeat):
+def benchmark(repeat, memory):
     def check(vm, stream, result):
         release(vm)
         start = time.perf_counter()
@@ -191,12 +223,34 @@ def benchmark(repeat):
         result["host_s"] = time.perf_counter() - start
         result["work"] = words[2:]
         # Each taken BNEZ costs two extra cycles. Both cores start together.
-        delta = repeat * (WIDTH + 4) - 1
-        expected = [4, 4 + delta, WIDTH * repeat]
-        need(words[2:5] == expected and words[5:8] == expected[:2] +
-             [expected[2] + 1], f"arithmetic or timeline {words}")
+        if memory:
+            # Five instructions, a load-use bubble and a taken branch (+2).
+            # The APP core loses the initial same-cycle bank arbitration.
+            end = 4 + repeat * 8 - 1
+            expected = [4, end, repeat, 4, end + 1, repeat]
+            need([vm.read(DRAM + 4 * i) for i in (8, 9)] == [repeat, repeat],
+                 "shared bank results")
+        else:
+            end = 4 + repeat * (WIDTH + 4) - 1
+            expected = [4, end, WIDTH * repeat, 4, end, WIDTH * repeat + 1]
+        need(words[2:] == expected, f"arithmetic or timeline {words}")
 
     return check
+
+
+def check_stops(vm, stream, result):
+    release(vm)
+    for delay in (.002, .004, .003):
+        qmp(stream, "cont")
+        time.sleep(delay)
+        qmp(stream, "stop")
+        stopped = snapshot(stream)
+        time.sleep(.003)
+        need(snapshot(stream) == stopped, "worker moved after stop")
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 8)
+    need(words[2:] == [4, 266243, 262144, 4, 266243, 262145],
+         f"interrupted grant {words}")
+    result["resumes"] = 3
 
 
 def mailbox(vm, stream, markers, count):
@@ -249,10 +303,13 @@ def run_case(qemu, folder, mode, roms, case, realtime=False):
         need(len(cpus) == 2 and result["threads"] == (1 if mode == "single" else 2),
              "vCPU thread assignment")
         case(vm, stream, result)
-        result["paired"] = qmp(stream, "qom-get", path="/machine",
-                               property="cycle-paired-insns")
+        if case != check_normal:
+            result["paired"] = qmp(stream, "qom-get", path="/machine",
+                                   property="cycle-paired-insns")
 
     options = ",cycle-timing=on" + (",cycle-realtime=on" if realtime else "")
+    if case == check_normal:
+        options = ""
     run_machine(qemu, folder, folder, result, ["-accel", "tcg,thread=" + mode],
                 check, options)
     print(json.dumps(result), flush=True)
@@ -280,6 +337,8 @@ def main():
     for mode in ("single", "multi"):
         parent = out / mode
         parent.mkdir()
+        run_case(qemu, parent / "normal", mode,
+                 [stub(False), stub(True)], check_normal)
         run_case(qemu, parent / "clock", mode,
                  [stub(False, 1400), stub(True)], check_clocks)
         run_case(qemu, parent / "edges", mode, [edges(), stub(True)], check_edges)
@@ -291,21 +350,28 @@ def main():
                  [atomic(False), atomic(True)], check_atomic)
         run_case(qemu, parent / "timers", mode,
                  [peripherals(), stub(True)], check_peripherals)
+        run_case(qemu, parent / "reset", mode,
+                 [dependencies(), stub(True)], check_reset)
         run_case(qemu, parent / "paced", mode,
                  [sleep_irq(compare=4000000), stub(True)], check_realtime, True)
+        run_case(qemu, parent / "stops", mode,
+                 [arithmetic(i, 1024, False) for i in (False, True)], check_stops)
 
-    samples = {"single": [], "multi": []}
-    roms = [arithmetic(i, args.loops) for i in (False, True)]
-    for sample in range(args.samples):
-        for mode in list(samples)[::(-1 if sample % 2 else 1)]:
-            work = run_case(qemu, out / mode / f"alu-{sample}", mode, roms,
-                            benchmark(args.loops))
-            need(work["paired"] > 0, "no private intervals executed")
-            samples[mode].append(work["host_s"])
-    medians = {mode: statistics.median(times) for mode, times in samples.items()}
-    report = dict(samples_s=samples, median_s=medians,
-                  ratio=medians["single"] / medians["multi"],
-                  cycles=args.loops * (WIDTH + 4) - 1, hz=40000000)
+    report = dict(sha256=hashlib.sha256(qemu.read_bytes()).hexdigest(),
+                  loops=args.loops, hz=40000000)
+    for name, memory in (("alu", False), ("dram", True)):
+        samples = {"single": [], "multi": []}
+        roms = [arithmetic(i, args.loops, memory) for i in (False, True)]
+        for sample in range(args.samples):
+            for mode in list(samples)[::(-1 if sample % 2 else 1)]:
+                work = run_case(qemu, out / mode / f"{name}-{sample}", mode,
+                                roms, benchmark(args.loops, memory))
+                need((work["paired"] > 0) != memory, "wrong parallel path")
+                samples[mode].append(work["host_s"])
+        medians = {mode: statistics.median(t) for mode, t in samples.items()}
+        report[name] = dict(samples_s=samples, median_s=medians,
+                            ratio=medians["single"] / medians["multi"],
+                            words=work["work"], paired=work["paired"])
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     print(json.dumps(report))
 
