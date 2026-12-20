@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-20",
+  "machine": "esp32",
+  "cpu_hz": 240000000,
+  "guest_core": 1,
+  "group": 0,
+  "rounds": 3,
+  "reps": 8,
+  "directed_checks_per_decoder": 5974,
+  "source_slot": 1,
+  "input_bytes": 4523,
+  "expanded_bytes": 8171,
+  "dataset_sha256": "5a10ec1c1f60e44e47b8673695d0ffb89c50a38147a3e898f83cf704578a3711",
+  "board_source": "e13f82f8da553e1c7140c5aeb8cd86b07aa6693f",
+  "board_rows_sha256": "9ee7d270b2ffd3f19a00985980196834efc156b493a486a9e883932407615b38",
+  "board_result_sha256": "8fa80455b03d78e05d3a7172a5d364a273e4cec4b2f2083967d97097e277c4c3",
+  "board_elf_sha256": "97c15437bf8e59b2c740058878ff7838cc948c28c2bda2862670e784461430dc",
+  "qemu_elf_sha256": "b74ec6c2f2f693a045b767924115580d4967485fa831724c40ae1c4beb305aac",
+  "controller_sha256": "2773d29ea4a5ca3e5a4c6a44c6b759a175aab6d3b396bb1d434cdffe07ed0317",
+  "model_source": "5d751c9e1357c72c5def937115c70f41ec25f421",
+  "baseline_source": "d8ed7d58de6009338cf9c45504163bae20528a75",
+  "sessions": {
+    "baseline_single": {
+      "executable_sha256": "6d82acc6676f145adda132e78af72e5fabe174a64388167cb6b8f915b2fcff39",
+      "summary_sha256": "d278be0f38de79db85d1dc5e144c8d82a5d4d68c3e1932222d19f40a476caebc",
+      "host_s": {
+        "sync": 4.055288,
+        "directed": 118.094781,
+        "group0": 167.545025,
+        "stopped": 167.548858
+      },
+      "stopped": {
+        "ticks": 945322659,
+        "ns": 4223752945,
+        "handoffs": 0,
+        "paired-insns": 0,
+        "memory-pairs": 0
+      },
+      "exit": 0,
+      "descendants": 0,
+      "forced": false,
+      "afterpins": true
+    },
+    "single": {
+      "executable_sha256": "a1639d274a52002a8a7aa954eeba76464645a4875788bae9f53d6bbe4f468ecd",
+      "summary_sha256": "253c63ddbd0a2fa372f6abfcc9594f76c8f5676f5bd66aa944427dd1b74f797a",
+      "host_s": {
+        "sync": 3.305233,
+        "directed": 11.527888,
+        "group0": 16.759595,
+        "stopped": 16.764662
+      },
+      "stopped": {
+        "ticks": 946127494,
+        "ns": 4227106425,
+        "handoffs": 0,
+        "paired-insns": 0,
+        "memory-pairs": 0,
+        "solo-grants": 12589042,
+        "solo-insns": 443630539
+      },
+      "exit": 0,
+      "descendants": 0,
+      "forced": false,
+      "afterpins": true
+    },
+    "multi": {
+      "executable_sha256": "a1639d274a52002a8a7aa954eeba76464645a4875788bae9f53d6bbe4f468ecd",
+      "summary_sha256": "ca3fcf875eec541e2609b5cb8343a968740fa57504c609d415a77088fcfd4863",
+      "host_s": {
+        "sync": 3.79167,
+        "directed": 17.248754,
+        "group0": 26.770427,
+        "stopped": 26.774593
+      },
+      "stopped": {
+        "ticks": 945645939,
+        "ns": 4225099945,
+        "handoffs": 4729630,
+        "paired-insns": 0,
+        "memory-pairs": 0,
+        "solo-grants": 5693154,
+        "solo-insns": 444305935
+      },
+      "exit": 0,
+      "descendants": 0,
+      "forced": false,
+      "afterpins": true
+    }
+  },
+  "decoders": [
+    "original_c",
+    "literals_c",
+    "short_c",
+    "compact_c",
+    "short_asm",
+    "compact_asm"
+  ],
+  "row_columns": [
+    "round",
+    "codec",
+    "board_us",
+    "board_cycles",
+    "baseline_single_us",
+    "baseline_single_cycles",
+    "single_us",
+    "single_cycles",
+    "multi_us",
+    "multi_cycles"
+  ],
+  "totals": {
+    "board_us": 49308,
+    "board_cycles": 11813774,
+    "baseline_single_us": 42776,
+    "baseline_single_cycles": 10255701,
+    "single_us": 42776,
+    "single_cycles": 10255700,
+    "multi_us": 42776,
+    "multi_cycles": 10255700
+  },
+  "rows": [
+    [0, 0, 3800, 910996, 3169, 760021, 3169, 760021, 3169, 760021],
+    [0, 1, 3370, 807073, 2834, 679566, 2834, 679566, 2834, 679566],
+    [0, 2, 2842, 681373, 2466, 591195, 2466, 591195, 2466, 591195],
+    [0, 3, 2451, 586980, 2183, 523224, 2183, 523224, 2183, 523224],
+    [0, 4, 2203, 527545, 1967, 471732, 1967, 471732, 1967, 471732],
+    [0, 5, 1770, 423462, 1627, 389922, 1627, 389922, 1627, 389922],
+    [1, 0, 3816, 914875, 3188, 764385, 3188, 764385, 3188, 764385],
+    [1, 1, 3354, 804003, 2834, 679566, 2834, 679566, 2834, 679566],
+    [1, 2, 2842, 681373, 2466, 591195, 2466, 591195, 2466, 591195],
+    [1, 3, 2451, 586978, 2183, 523224, 2183, 523224, 2183, 523224],
+    [1, 4, 2203, 527543, 1967, 471732, 1967, 471732, 1967, 471732],
+    [1, 5, 1769, 423463, 1627, 389922, 1627, 389922, 1627, 389922],
+    [2, 0, 3817, 914835, 3188, 764378, 3188, 764377, 3188, 764377],
+    [2, 1, 3354, 803915, 2834, 679566, 2834, 679566, 2834, 679566],
+    [2, 2, 2842, 681373, 2466, 591195, 2466, 591195, 2466, 591195],
+    [2, 3, 2451, 586980, 2183, 523224, 2183, 523224, 2183, 523224],
+    [2, 4, 2203, 527545, 1967, 471732, 1967, 471732, 1967, 471732],
+    [2, 5, 1770, 423462, 1627, 389922, 1627, 389922, 1627, 389922]
+  ]
+}

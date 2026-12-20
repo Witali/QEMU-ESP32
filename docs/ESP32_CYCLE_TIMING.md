@@ -201,7 +201,7 @@ The DRAM case completed zero paired instructions. Both words ended at
 8,192 and multi took 3.21× the single wall time. Worker CPU medians were
 31 ms and 94 / 94 ms respectively. Thread times have coarse resolution.
 
-These are controlled instruction streams. Application throughput, physical
-cycle error, full-firmware boot in cycle mode and behavior under external
-input still need independent validation. See the
+These are controlled instruction streams. The later
+[PowerManga LZ4 check](ESP32_CYCLE_LZ4.md) measures a normal firmware
+boot and compares one group with recorded board timings. See the
 [design snapshot](ESP32_CYCLE_TIMING_DESIGN.md) for broader goals.
