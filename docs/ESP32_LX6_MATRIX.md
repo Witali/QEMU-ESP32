@@ -1,6 +1,6 @@
 # Classic ESP32 LX6 instruction matrix
 
-The [current matrix](validation/esp32-lx6-extensions-20261220.csv) has one row
+The [current matrix](validation/esp32-lx6-f64-20261220/matrix.csv) has one row
 for every named opcode in the ESP32 core table at
 `target/xtensa/core-esp32/xtensa-modules.inc.c`. This includes 197 RSR,
 WSR and XSR register variants. It covers this project's LX6 configuration.
@@ -46,11 +46,16 @@ are unsuitable as a table of individual instruction latencies.
 
 ## Current coverage
 
-The [extension checks](ESP32_LX6_EXTENSIONS.md) describe the additional
-programs, the functional approximations and the eleven accelerator opcodes
-that still lack arithmetic semantics. The current matrix separates
-`ocd-only` (requires an external debugger) and `model` (model-specific
-intermediate values) from the ordinary result checks.
+The [DFP hardware comparison](ESP32_LX6_F64.md) covers the eleven
+accelerator opcodes previously marked unsupported. Each `hardware` row
+uses the first measured vector with selector zero. The separate replay
+checks all 53 forms. The other 502 rows match the
+[previous matrix](validation/esp32-lx6-extensions-20261220.csv).
+The [extension checks](ESP32_LX6_EXTENSIONS.md) describe the
+`ocd-only` tests requiring a debugger and the `model` tests for
+model-specific intermediate results. All 513 rows passed in all three
+modes including the peer exchanges. Some rows intentionally expect
+exceptions or test disabled features.
 
 ## Original coverage before the extension work
 

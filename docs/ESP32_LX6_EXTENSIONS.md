@@ -1,9 +1,11 @@
 # ESP32 LX6 extension coverage
 
-The [new matrix](validation/esp32-lx6-extensions-20261220.csv) follows
-the [original matrix](ESP32_LX6_MATRIX.md) on both guest cores. Of the
-30 previously missing or stubbed entries, 19 now have functional models.
-Eleven DFP acceleration instructions still trap. The [additional
+The [intermediate matrix](validation/esp32-lx6-extensions-20261220.csv)
+covered 19 of the 30 previously missing or stubbed entries.
+Eleven DFP acceleration instructions still trapped at this checkpoint.
+The [subsequent hardware comparison](ESP32_LX6_F64.md) covers those
+eleven instructions in the [current matrix](ESP32_LX6_MATRIX.md).
+The [additional
 cases](validation/esp32-lx6-cases-20261220.csv) exercise inputs, state
 transitions and numerical sequences beyond one vector per opcode.
 
@@ -94,7 +96,7 @@ All cases include a two-core producer and consumer exchange. The CSV
 shows the common observations after equality across modes. The auxiliary
 register holds FSR for numerical programs and the cause for traps.
 
-## Remaining DFP acceleration gap
+## DFP acceleration before the hardware probe
 
 The ESP32 [configuration](../target/xtensa/core-esp32/core-isa.h) enables
 DFP acceleration separately from a full double-precision FPU. The generated
@@ -110,11 +112,10 @@ reviewed here does not specify the following transformations.
 | F64NORM | Normalization control, SAR and F64S updates |
 | RF64R, WF64R | Selector semantics and mapping of register halves |
 
-The eleven `unsupported` tests verify an illegal-instruction trap at the
-expected PC in this emulator. They provide no evidence of the hardware
-result. Implementing these operations requires the corresponding TIE
-semantics or independent input and output traces that include hidden
-state. No hardware measurements were made in this run.
+The eleven `unsupported` tests in this intermediate run verified an
+illegal-instruction trap at the expected PC. No hardware measurements
+were made in that run. The current implementation uses separately
+collected input and output traces including F64R, F64S and SAR.
 
 ## Reproduction
 
