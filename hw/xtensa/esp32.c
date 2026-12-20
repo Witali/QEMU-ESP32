@@ -252,9 +252,18 @@ static void esp32_clk_update(void* opaque, int n, int level)
         apb_clk_freq = s->rtc_cntl.xtal_apb_freq;
         cpu_clk_freq = apb_clk_freq;
     }
-    qdev_prop_set_int32(DEVICE(&s->frc_timer), "apb_freq", apb_clk_freq);
-    qdev_prop_set_int32(DEVICE(&s->timg[0]), "apb_freq", apb_clk_freq);
-    qdev_prop_set_int32(DEVICE(&s->timg[1]), "apb_freq", apb_clk_freq);
+    if (esp32_cycles_enabled) {
+        for (unsigned i = 0; i < ESP32_FRC_COUNT; ++i) {
+            esp32_frc_timer_rebase_apb(&s->frc_timer[i], apb_clk_freq);
+        }
+        for (unsigned i = 0; i < ESP32_TIMG_COUNT; ++i) {
+            esp32_timg_rebase_apb(&s->timg[i], apb_clk_freq);
+        }
+    } else {
+        qdev_prop_set_int32(DEVICE(&s->frc_timer), "apb_freq", apb_clk_freq);
+        qdev_prop_set_int32(DEVICE(&s->timg[0]), "apb_freq", apb_clk_freq);
+        qdev_prop_set_int32(DEVICE(&s->timg[1]), "apb_freq", apb_clk_freq);
+    }
     clock_update_hz(s->cpu_clk, cpu_clk_freq);
 }
 

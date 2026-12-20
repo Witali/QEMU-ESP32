@@ -113,6 +113,37 @@ def check_atomic(vm, stream, result):
     result["atomic"] = words[2:]
 
 
+TIMG = 0x3ff5f000
+FRC1 = 0x3ff47020
+
+
+def peripherals():
+    p = Program(a2=DRAM, a4=PRO_DONE, a5=PLL, a6=RTC_CLK, a7=TIMG + 0x70,
+                a8=FRC1, a9=0)
+    # Three cycles per peripheral access. LACT uses APB/2 and FRC1 uses APB.
+    p.emit(*([0x0020f0] * 33), 0x046792, 0x0227a2)  # UPDATE at cycle 40
+    p.emit(0x0020f0, 0x0020f0, 0x006652)             # PLL at cycle 48
+    p.emit(*([0x0020f0] * 141), 0x046792, 0x0227b2)  # UPDATE at cycle 192
+    p.emit(*([0x0020f0] * 10), 0x006692)             # XTAL at cycle 208
+    p.emit(*([0x0020f0] * 37), 0x046792, 0x0227c2)   # UPDATE at cycle 248
+    p.emit(0x0128d2)                                 # FRC1 at cycle 254
+    for word, reg in enumerate((10, 11, 12, 13), 1):
+        p.store(reg, word)
+    return p.finish()
+
+
+def check_peripherals(vm, stream, result):
+    vm.write(PERIOD, 1)
+    vm.write(RTC_CLK, 0)
+    vm.write(TIMG + 0x84, 82)
+    vm.write(TIMG + 0x70, 0xc0004c00)
+    vm.write(FRC1 + 8, 0x80)
+    words = mailbox(vm, stream, [PRO_DONE], 5)
+    need(words[1:] == [20, 60, 84, 174], f"APB rebase {words}")
+    need(vm.read(TIMG + 0x9c) & 8, "LACT alarm")
+    result["peripheral"] = words[1:]
+
+
 WIDTH = 256
 
 
@@ -234,6 +265,8 @@ def main():
         need(busy["paired"] > 0, "IRQ did not interrupt paired work")
         run_case(qemu, parent / "atomic", mode,
                  [atomic(False), atomic(True)], check_atomic)
+        run_case(qemu, parent / "timers", mode,
+                 [peripherals(), stub(True)], check_peripherals)
 
     samples = {"single": [], "multi": []}
     roms = [arithmetic(i, args.loops) for i in (False, True)]

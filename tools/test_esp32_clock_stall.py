@@ -252,7 +252,8 @@ def run_machine(qemu, rom, folder, result, accel, check, options=""):
                 quit_ok and e == "QEMU exited before owner cleanup")]
             result.update(exit_code=vm.proc.returncode, qmp_quit=quit_ok,
                           eof=vm.eof.is_set(), controller_errors=len(errors))
-        need(quit_ok and not errors and result["eof"], "VM cleanup")
+        need(quit_ok and not errors and result["eof"],
+             f"VM cleanup exit={vm.proc.returncode} errors={errors}")
 
 
 def main():

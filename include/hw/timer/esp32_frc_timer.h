@@ -35,6 +35,8 @@ typedef struct Esp32FrcTimerState {
     uint32_t alarm_reg;
 } Esp32FrcTimerState;
 
+void esp32_frc_timer_rebase_apb(Esp32FrcTimerState *s, uint32_t hz);
+
 REG32(FRC_TIMER_LOAD, 0x00)
 REG32(FRC_TIMER_COUNT, 0x04)
 REG32(FRC_TIMER_CTRL, 0x08)

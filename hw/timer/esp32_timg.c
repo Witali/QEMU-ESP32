@@ -502,6 +502,41 @@ static uint64_t esp32_timg_wdt_get_count(Esp32TimgWdtState *ws, uint64_t ns_now)
     return count;
 }
 
+void esp32_timg_rebase_apb(Esp32TimgState *s, uint32_t hz)
+{
+    Esp32TimgTimerState *timers[] = { &s->t0, &s->t1, &s->lact };
+    Esp32TimgWdtState *wdt = &s->wdt;
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+
+    if (s->apb_freq_hz == hz) {
+        return;
+    }
+    /* Commit whole ticks at the old APB rate before rearming. Leave
+     * already due callbacks in the queue, including pending watchdogs. */
+    for (unsigned i = 0; i < ARRAY_SIZE(timers); ++i) {
+        Esp32TimgTimerState *t = timers[i];
+
+        t->count_base = esp32_timg_timer_get_count(t, now);
+        t->ns_base = now;
+    }
+    wdt->count_base = esp32_timg_wdt_get_count(wdt, now);
+    wdt->ns_base = now;
+    s->apb_freq_hz = hz;
+    for (unsigned i = 0; i < ARRAY_SIZE(timers); ++i) {
+        Esp32TimgTimerState *t = timers[i];
+
+        if (timer_pending(&t->alarm_timer) &&
+            timer_expire_time_ns(&t->alarm_timer) > now) {
+            timer_del(&t->alarm_timer);
+            esp32_timg_timer_update_alarm(t, now);
+        }
+    }
+    if (timer_pending(&wdt->stage_timer) &&
+        timer_expire_time_ns(&wdt->stage_timer) > now) {
+        esp32_timg_wdt_arm(wdt, now);
+    }
+}
+
 static void esp32_timg_wdt_update_config(Esp32TimgWdtState *ws)
 {
     Esp32TimgState *s = ws->parent;
