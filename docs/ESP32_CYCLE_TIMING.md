@@ -131,6 +131,10 @@ The baseline and separate UART executables retained their original hashes.
 
 ## LX6 test coverage
 
+The [complete opcode matrix](ESP32_LX6_MATRIX.md) adds one test per
+decoder entry on both cores in all three modes. It separates expected
+exceptions and known model limitations from ordinary instruction results.
+
 The ESP32 opcode table in `target/xtensa/core-esp32/xtensa-modules.inc.c`
 contains 513 named entries, including 197 register-specific RSR, WSR and
 XSR variants. The 39 `test_*.S` files in `tests/tcg/xtensa` target the
@@ -150,7 +154,8 @@ samples 12, 21, 28, 36 and 51 in the step reference and both optimized modes.
 | Call, integer and branch | CALLX0, ADDI, RET | 8 |
 | Store, load, divide, multiply and integer | S32I, L32I, QUOU, MULL, ADDI | 15 |
 
-With `--loops 2048 --memory-loops 8192 --samples 2` the suite completed
+Before the subword and atomic extensions, the run with
+`--loops 2048 --memory-loops 8192 --samples 2` completed
 147 VMs with QMP quit, EOF, zero exit and no controller errors. The
 incompatible icount launch was rejected separately. The suite included 19
 two-core and 16 solo/wakeup cases compared in all three modes. These cover
