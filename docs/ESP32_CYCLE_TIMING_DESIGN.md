@@ -1,5 +1,9 @@
 # ESP32 time from estimated cycles with one or two host threads
 
+See [the experimental implementation, test commands and measurements](ESP32_CYCLE_TIMING.md)
+for the subset implemented after this design snapshot. The wider cache,
+ordering and calibration requirements below remain design goals.
+
 Design only, 20 December 2026. **Give each ESP32 core its own host thread
 when parallel execution is selected.** Retain a single-threaded reference
 that produces the same modeled events. Choose 1× playback or maximum
