@@ -12,6 +12,9 @@ Local snapshot refreshed 2026-12-15 for the [integration plan](ESP32_INTEGRATION
 The remote heads matched the local tracking refs on that date except
 upstream/esp-develop, which had advanced to `093b0c343e`.
 
+The 2026-12-20 inventory covers local branches and locally known remote
+tracking refs. No remotes were refreshed for the PCF8575 work.
+
 | Branch | Purpose / known status |
 | --- | --- |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
@@ -27,6 +30,7 @@ upstream/esp-develop, which had advanced to `093b0c343e`.
 | `codex/input-diagnosis` | Merged into main at `ce4a8a71fd843b6959ce84340ab41ffd2a487e8c`. Retained worktree and topic ref preserve the frozen published diagnosis `5619b7192efad62141a150de6841061bdee19e82` and local GPL/UART controls. Ten historical firmware-free keyboard checks; no model implementation change. Historical application qualification limits remain explicit. |
 | `codex/intro-audio-diagnosis` | Already contained in main by ancestry; no new merge needed. Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
 | `codex/pcf8574-buttons` | Active local work from `a50c38bcfe` on 2026-12-15. Optional eight-button window on ESP32 I2C0 using the PCF8574 GPIO expander. No remote refresh for this entry. |
+| `codex/pcf8575-buttons` | Active local work from `codex/pcf8574-buttons` at `f217d8a4bc`. Add an optional 16-bit PCF8575 on ESP32 I2C0 using the existing CYD button window. |
 | `codex/esp32-cache-resume` | Local experiment from the tested PCF model `6a1cf61814` on 2026-12-15. Measure ESP32 flash cache re-enabling and avoid needless translated code invalidation. No remote refresh. |
 | `codex/recover-wifi-link-pre-amend` | Merge-review status: superseded by main commit 962cda7a6f; same model/test files with corrected README path, so no merge is needed. Retained historical snapshot. Model graceful external Wi-Fi AP shutdown and recovery |
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
