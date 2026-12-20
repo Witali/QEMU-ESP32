@@ -201,6 +201,42 @@ def check_normal(vm, stream, result):
     result["normal"] = words
 
 
+def timing_classes(app):
+    """Exercise all ten lx6-estimate-v1 classes on each guest core."""
+    p = Program(a2=DRAM, a3=27 if app else 13, a4=APP_DONE if app else PRO_DONE,
+                a5=7, a8=0x40200000 if app else 0x3fc00000, a9=0x40000600,
+                a10=DRAM + 256 + int(app) * 32768, a11=1)
+    p.emit(0x13e0b0, 0x002010)  # WSR CPENABLE, RSYNC
+    p.emit(0x03ea60, 0x0020c0, 0x002000, 0x002010, 0x002030)  # MEMW, I/R/DSYNC
+    p.emit(0x03ea70, 0xfa8850, 0x0a8880, 0xfa8840)  # WFR, ADD.S, RFR
+    p.emit(0x03eac0, 0x0009c0)  # CALLX0 a9
+    p.emit(0x03ead0, 0x006a32, 0x002ab2)  # S32I, L32I in separate banks
+    p.emit(0xc23b50, 0x823350, 0x01c332, 0x03eae0)  # QUOU, MULL, ADDI
+    for word, reg in enumerate((6, 7, 12, 13, 14, 8, 11, 3), 2 + 8 * int(app)):
+        p.store(reg, word)
+    p.finish(app)
+    p.code.extend(bytes(0x600 - len(p.code)))
+    p.emit(0x01c332, 0x000080)  # ADDI a3, a3, 1, RET
+    return p.code
+
+
+def check_classes(vm, stream, result):
+    release(vm)
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 18)
+    for core, start in enumerate((2, 10)):
+        stamps = words[start:start + 5]
+        elapsed = [b - a for a, b in zip(stamps, stamps[1:])]
+        # Each interval includes one RSR.CCOUNT. Four barriers, three FPU
+        # operations, a taken call and return around ADDI, then a dependent
+        # chain with load-use and multiply-use stalls of one cycle each.
+        need(elapsed == [9, 7, 8, 15], f"core {core} class timing {stamps}")
+        value = 28 if core else 14
+        need(words[start + 5:start + 8] ==
+             [0x40a00000 if core else 0x40400000, value, value + 1],
+             f"core {core} class results {words}")
+    result["work"] = words[2:]
+
+
 WIDTH = 256
 
 # Assembled with xtensa-esp32-elf-as, no transform. Each block saves the
@@ -719,6 +755,7 @@ def check_solo(qemu, out):
 
 def check_grants(qemu, out):
     fixtures = {"dynamic": (dynamic_address, check_dynamic),
+                "classes": (timing_classes, check_classes),
                 "io": (peripheral_read, check_io),
                 "irq": (memory_irq, check_memory_irq)}
     branches = ("bltz", "bgez", "beqz")
@@ -741,7 +778,8 @@ def check_grants(qemu, out):
         for mode in ("single", "multi"):
             run = run_case(qemu, out / (name + "-" + mode), mode, roms, check)
             need(run["work"] == ref["work"], name + " diverged from single step")
-            need(bool(run["memory"]) == (name in ("dram", "banks", "irq", *branches)),
+            expected_memory = name in ("dram", "banks", "irq", "classes", *branches)
+            need(bool(run["memory"]) == expected_memory,
                  f"incorrect memory path for {name}")
             if name in SHARED_WRITERS or name in edges:
                 need(run["ordered"] > 0, name + " skipped ordered access")

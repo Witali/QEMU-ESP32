@@ -16,6 +16,7 @@ one of these sets of machine and accelerator arguments.
 | Purpose | Arguments |
 | --- | --- |
 | One vCPU thread, two guest cores | `-M esp32,cycle-timing=on -smp 2 -accel tcg,thread=single` |
+| Single-step timing reference, grouping disabled | `-M esp32,cycle-timing=on -smp 2 -accel tcg,thread=single,one-insn-per-tb=on` |
 | Two vCPU threads, two guest cores | `-M esp32,cycle-timing=on -smp 2 -accel tcg,thread=multi` |
 | Two vCPU threads, cap at 1× | `-M esp32,cycle-timing=on,cycle-realtime=on -smp 2 -accel tcg,thread=multi` |
 
@@ -39,6 +40,9 @@ the [additional scheduling counters](ESP32_CYCLE_PARALLEL.md#scheduling).
 * `cycle-paired-insns` counts completed pairs of eligible instructions.
   Single executes these grants sequentially. Multi dispatches them to both
   workers. The counter measures eligibility and completion, not host overlap.
+* `cycle-solo-grants` counts dispatches to a sole runnable core with a
+  multi-cycle budget. `cycle-solo-insns` counts instructions retired in
+  those dispatches, including continuations on the APP worker.
 
 ## Model and scope
 
@@ -46,7 +50,7 @@ The timing class and integer operand masks are emitted by the Xtensa
 translator. Execution helpers run on TB hits as well as first execution.
 The model rotates masks by WINDOW_BASE and checks readiness before the
 instruction has visible effects. Each core has its own accounting transaction.
-Only the coordinator advances the common clock. The next runnable issue
+One thread at a time advances the common clock. The next runnable issue
 or virtual timer determines the next boundary. A waiting core rejoins at
 the current time. Equal issue times use a rotating priority. A kick before
 entry leaves priority unchanged.
@@ -81,6 +85,17 @@ register operations, selected branches and checked DRAM accesses. MTTCG
 keeps CPU affinity and uses a BQL condition wait outside guest execution
 to join work. Asynchronous host input is not recorded or replayed.
 
+When only one core can run, both modes use the same bounded TCG path.
+The translator marks instructions eligible for local execution. Each
+issue checks operand readiness and the earlier of the next virtual timer
+and a 384-cycle limit. Memory instructions also check the runtime address.
+MMIO, atomics and unclassified effects require individual scheduling.
+When PRO sleeps and the coordinator is waiting, the APP worker can handle
+up to 64 additional runs per dispatch with the big QEMU lock held between
+runs. It rechecks both cores, pending events and frequency before advancing
+time. Timer callbacks stay with the coordinator. Real-time pacing disables
+this continuation.
+
 Time accumulates in twelfths of a nanosecond at 40, 80, 160 and 240 MHz.
 CCOUNT uses clock edges plus the guest's write offset. CCOMPARE uses the
 same absolute phase and the existing Xtensa interrupt timer. Other timers
@@ -113,6 +128,36 @@ used the existing MinGW Xtensa compile database and unchanged link inputs
 from the retained `388818e164` build, with all eleven selected translation
 units compiled in a separate directory. This was an incremental build.
 The baseline and separate UART executables retained their original hashes.
+
+## LX6 test coverage
+
+The ESP32 opcode table in `target/xtensa/core-esp32/xtensa-modules.inc.c`
+contains 513 named entries, including 197 register-specific RSR, WSR and
+XSR variants. The 39 `test_*.S` files in `tests/tcg/xtensa` target the
+sim machine with dc232b and icount by default. Their feature guards matter.
+For example, dc232b disables `XCHAL_HAVE_FP` and the ESP32 enables it.
+Those files were outside this run.
+
+The `timing_classes` ROM in `tools/test_esp32_cycles.py` exercises all ten
+classes of the current profile on both LX6 cores. The expected intervals
+include the initial RSR.CCOUNT in each row. Both cores returned CCOUNT
+samples 12, 21, 28, 36 and 51 in the step reference and both optimized modes.
+
+| Classes exercised | Instructions between samples | Cycles |
+| --- | --- | ---: |
+| System and barrier | MEMW, ISYNC, RSYNC, DSYNC | 9 |
+| Floating point | WFR, ADD.S, RFR, with distinct core inputs | 7 |
+| Call, integer and branch | CALLX0, ADDI, RET | 8 |
+| Store, load, divide, multiply and integer | S32I, L32I, QUOU, MULL, ADDI | 15 |
+
+With `--loops 2048 --memory-loops 8192 --samples 2` the suite completed
+147 VMs with QMP quit, EOF, zero exit and no controller errors. The
+incompatible icount launch was rejected separately. The suite included 19
+two-core and 16 solo/wakeup cases compared in all three modes. These cover
+all 34 operations in the paired register allowlist, DRAM arbitration,
+shared-word ordering, narrow accesses, exception delivery and timer
+boundaries. The suite checks representative programs. It does not establish
+per-opcode coverage, all operand combinations or silicon timing accuracy.
 
 ## Original ADDI and NOP build results
 
