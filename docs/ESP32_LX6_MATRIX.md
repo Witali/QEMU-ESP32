@@ -1,6 +1,6 @@
 # Classic ESP32 LX6 instruction matrix
 
-The [coverage matrix](validation/esp32-lx6-matrix-20261220.csv) has one row
+The [current matrix](validation/esp32-lx6-extensions-20261220.csv) has one row
 for every named opcode in the ESP32 core table at
 `target/xtensa/core-esp32/xtensa-modules.inc.c`. This includes 197 RSR,
 WSR and XSR register variants. It covers this project's LX6 configuration.
@@ -44,7 +44,17 @@ samples around the test and after the peer read. These include fixture
 instructions, control flow and possible counter writes. Their differences
 are unsuitable as a table of individual instruction latencies.
 
-## Interpretation
+## Current coverage
+
+The [extension checks](ESP32_LX6_EXTENSIONS.md) describe the additional
+programs, the functional approximations and the eleven accelerator opcodes
+that still lack arithmetic semantics. The current matrix separates
+`ocd-only` (requires an external debugger) and `model` (model-specific
+intermediate values) from the ordinary result checks.
+
+## Original coverage before the extension work
+
+The table below describes the [original matrix](validation/esp32-lx6-matrix-20261220.csv).
 
 | Check | Entries | Meaning of a successful check |
 | --- | ---: | --- |
@@ -55,7 +65,7 @@ are unsuitable as a table of individual instruction latencies.
 | exception | 8 | Expected illegal, syscall or debug exception |
 | disabled | 4 | LITBASE variants and WSR.MMID raised illegal instruction in this configuration |
 | unsupported | 17 | Missing or explicitly rejected translation raised illegal instruction |
-| stub | 13 | Simplified result or unchanged destination in the current implementation |
+| stub | 13 | Simplified result or unchanged destination in the original implementation |
 | unmapped | 2 | RER and WER accessed an unpopulated external register address |
 
 In particular, the 17 unsupported entries include RECIP0.S, RSQRT0.S,
@@ -88,7 +98,7 @@ tools run separately, pass `--disassembly` with the output of
 `xtensa-esp32-elf-objdump -D -z -b binary -m xtensa stimuli.bin`.
 The controller rechecks the full stream against that listing.
 
-## Recorded run on 20 December 2026
+## Original run on 20 December 2026
 
 Windows x64, cycle model at `5d751c9e13`, GNU Xtensa objdump 2.43.1 and
 a separate listing verified against the exact generated instruction stream.
