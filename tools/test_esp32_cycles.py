@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Execute small LX6 ROMs to check ESP32 estimated-cycle execution."""
 import argparse
+import ctypes
 import hashlib
 import json
 from pathlib import Path
@@ -215,12 +216,39 @@ def arithmetic(app, repeat, memory):
     return p.finish(app)
 
 
+def cpu_seconds(vm, tids):
+    """Sample only this VM's vCPUs when Windows exposes thread accounting."""
+    if sys.platform != "win32":
+        return []
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenThread.restype = ctypes.c_void_p
+    values = []
+    for tid in tids:
+        handle = ctypes.c_void_p(kernel.OpenThread(0x0800, False, tid))
+        if not handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            need(kernel.GetProcessIdOfThread(handle) == vm.proc.pid, "vCPU owner")
+            times = [ctypes.c_uint64() for _ in range(4)]
+            if not kernel.GetThreadTimes(handle, *(ctypes.byref(t) for t in times)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            values.append((times[2].value + times[3].value) / 1e7)
+        finally:
+            kernel.CloseHandle(handle)
+    return values
+
+
 def benchmark(repeat, memory):
     def check(vm, stream, result):
         release(vm)
+        cpus = sorted(qmp(stream, "query-cpus-fast"), key=lambda c: c["cpu-index"])
+        tids = list(dict.fromkeys(c["thread-id"] for c in cpus))
+        before = cpu_seconds(vm, tids)
         start = time.perf_counter()
         words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 8)
         result["host_s"] = time.perf_counter() - start
+        after = cpu_seconds(vm, tids)
+        result["cpu_s"] = [b - a for a, b in zip(before, after)]
         result["work"] = words[2:]
         # Each taken BNEZ costs two extra cycles. Both cores start together.
         if memory:
@@ -361,6 +389,7 @@ def main():
                   loops=args.loops, hz=40000000)
     for name, memory in (("alu", False), ("dram", True)):
         samples = {"single": [], "multi": []}
+        cpu = {"single": [], "multi": []}
         roms = [arithmetic(i, args.loops, memory) for i in (False, True)]
         for sample in range(args.samples):
             for mode in list(samples)[::(-1 if sample % 2 else 1)]:
@@ -368,8 +397,9 @@ def main():
                                 roms, benchmark(args.loops, memory))
                 need((work["paired"] > 0) != memory, "wrong parallel path")
                 samples[mode].append(work["host_s"])
+                cpu[mode].append(work["cpu_s"])
         medians = {mode: statistics.median(t) for mode, t in samples.items()}
-        report[name] = dict(samples_s=samples, median_s=medians,
+        report[name] = dict(samples_s=samples, median_s=medians, cpu_s=cpu,
                             ratio=medians["single"] / medians["multi"],
                             words=work["work"], paired=work["paired"])
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
