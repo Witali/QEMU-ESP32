@@ -950,6 +950,10 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 
 static void esp32_machine_init(MachineState *machine)
 {
+    if (esp32_cycles_realtime && !esp32_cycles_enabled) {
+        error_report("cycle-realtime requires cycle-timing=on");
+        exit(1);
+    }
     if (esp32_cycles_enabled) {
         static Error *blocker;
 
@@ -961,9 +965,7 @@ static void esp32_machine_init(MachineState *machine)
         }
         error_setg(&blocker, "ESP32 cycle timing cannot be migrated");
         migrate_add_blocker(&blocker, &error_fatal);
-        esp32_cycles_init();
-        object_property_add_uint64_ptr(OBJECT(machine), "cycle-paired-insns",
-                                       &esp32_cycles_paired, OBJ_PROP_FLAG_READ);
+        esp32_cycles_init(OBJECT(machine));
     }
     BlockBackend* blk = NULL;
     DriveInfo *dinfo = drive_get(IF_MTD, 0, 0);
@@ -1275,6 +1277,20 @@ static void esp32_machine_set_cycles(Object *obj, bool value, Error **errp)
     esp32_cycles_enabled = value;
 }
 
+static bool esp32_machine_get_realtime(Object *obj, Error **errp)
+{
+    return esp32_cycles_realtime;
+}
+
+static void esp32_machine_set_realtime(Object *obj, bool value, Error **errp)
+{
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "cycle-realtime must be set at machine creation");
+        return;
+    }
+    esp32_cycles_realtime = value;
+}
+
 /* Initialize machine type */
 static void esp32_machine_class_init(ObjectClass *oc, void *data)
 {
@@ -1290,6 +1306,11 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
                                    esp32_machine_set_cycles);
     object_class_property_set_description(
         oc, "cycle-timing", "Use estimated LX6 cycles for virtual time");
+    object_class_property_add_bool(oc, "cycle-realtime",
+                                   esp32_machine_get_realtime,
+                                   esp32_machine_set_realtime);
+    object_class_property_set_description(
+        oc, "cycle-realtime", "Limit estimated cycle execution to 1x");
     object_class_property_add_bool(oc, "sdspi",
                                    esp32_machine_get_sdspi,
                                    esp32_machine_set_sdspi);

@@ -24,7 +24,8 @@ typedef struct CycleCore {
 } CycleCore;
 
 bool esp32_cycles_enabled;
-uint64_t esp32_cycles_paired;
+bool esp32_cycles_realtime;
+static uint64_t paired;
 /* BQL protected. No worker parks within cpu_exec_start/end. */
 static bool dispatched;
 static CycleCore cores[ESP32_TIMING_CORES];
@@ -82,8 +83,14 @@ void esp32_cycles_reset(CPUState *cpu)
     reset_core(&cores[cpu->cpu_index]);
 }
 
-void esp32_cycles_init(void)
+void esp32_cycles_init(Object *machine)
 {
+    object_property_add_uint64_ptr(machine, "cycle-paired-insns",
+                                   &paired, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-ticks",
+                                   &ticks, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-ns",
+                                   &elapsed.ns, OBJ_PROP_FLAG_READ);
     for (unsigned i = 0; i < ARRAY_SIZE(cores); i++) {
         reset_core(&cores[i]);
     }
@@ -353,8 +360,8 @@ static void dispatch(CPUState *owner, CPUState *peer, bool pro, bool app,
         current_cpu = owner;
     }
     if (pro && app) {
-        esp32_cycles_paired += MIN(cores[0].model.core[0].retired - before[0],
-                                  cores[1].model.core[0].retired - before[1]);
+        paired += MIN(cores[0].model.core[0].retired - before[0],
+                      cores[1].model.core[0].retired - before[1]);
     }
 }
 
@@ -419,7 +426,7 @@ void esp32_cycles_run(CPUState *owner)
                 next = at;
             }
         }
-        if (!selected && ns < 0) {
+        if (!selected && ns < 0 && !esp32_cycles_realtime) {
             qemu_cond_wait_bql(owner->halt_cond);
             continue;
         }
@@ -431,6 +438,20 @@ void esp32_cycles_run(CPUState *owner)
             limit = MIN(limit, until);
         }
         if (next != ticks) {
+            if (esp32_cycles_realtime) {
+                /* VIRTUAL_RT measures running host time, excluding VM stops.
+                 * It may delay a grant, never supply cycles or skip events.
+                 * Bound idle leaps to one millisecond and recheck after kicks. */
+                int64_t ahead;
+
+                next = MIN(next, ticks + hz / 1000);
+                ahead = esp32_cycles_compare(next - ticks, hz) -
+                        qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL_RT);
+                if (ahead > 0) {
+                    qemu_cond_timedwait_bql(owner->halt_cond, 1);
+                    continue;
+                }
+            }
             advance(next - ticks, hz);
             continue;
         }

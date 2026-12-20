@@ -6,11 +6,11 @@
 
 /* Fixed at machine creation. Only classic ESP32 exposes this option. */
 extern bool esp32_cycles_enabled;
-extern uint64_t esp32_cycles_paired;
+extern bool esp32_cycles_realtime;
 void esp32_cycles_set_rom(unsigned index, const uint8_t *rom,
                           uint32_t base, uint32_t size);
 unsigned esp32_cycles_limit(CPUState *cpu);
-void esp32_cycles_init(void);
+void esp32_cycles_init(Object *machine);
 void esp32_cycles_reset(CPUState *cpu);
 void esp32_cycles_run(CPUState *cpu) G_NORETURN;
 int64_t esp32_cycles_ns(void);

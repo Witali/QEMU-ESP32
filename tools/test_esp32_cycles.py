@@ -65,8 +65,8 @@ def check_edges(vm, stream, result):
     result["edges"] = words[1:]
 
 
-def sleep_irq(busy=False):
-    p = Program(a2=DRAM, a4=PRO_DONE, a6=0, a8=4096, a9=TIMER0)
+def sleep_irq(busy=False, compare=4096):
+    p = Program(a2=DRAM, a4=PRO_DONE, a6=0, a8=compare, a9=TIMER0)
     p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080)
     if busy:
         p.emit(*([0x01c332] * 4200))
@@ -88,6 +88,29 @@ def check_sleep(vm, stream, result):
 def check_busy(vm, stream, result):
     release(vm)
     check_sleep(vm, stream, result)
+
+
+def snapshot(stream):
+    return [qmp(stream, "qom-get", path="/machine", property="cycle-" + prop)
+            for prop in ("ticks", "ns")]
+
+
+def check_realtime(vm, stream, result):
+    start = time.perf_counter()
+    qmp(stream, "cont")
+    time.sleep(.015)
+    qmp(stream, "stop")
+    first = time.perf_counter() - start
+    paused = snapshot(stream)
+    need(0 < paused[0] < 4000000 and paused[1] == paused[0] * 25,
+         f"paced 40 MHz idle {paused}")
+    time.sleep(.06)
+    need(paused == snapshot(stream), "clock advanced during stop")
+    start = time.perf_counter()
+    words = mailbox(vm, stream, [PRO_DONE], 2)
+    host = first + time.perf_counter() - start
+    need(words[1] == 4000000 and host >= .099, f"paced IRQ {words}, {host}")
+    result.update(paced_s=host, wake=words[1])
 
 
 def atomic(app):
@@ -214,7 +237,7 @@ def check_clocks(vm, stream, result):
     mailbox(vm, stream, [PRO_DONE, APP_DONE], 2)
 
 
-def run_case(qemu, folder, mode, roms, case):
+def run_case(qemu, folder, mode, roms, case, realtime=False):
     folder.mkdir()
     for name, code in zip(ROM_NAMES, roms):
         (folder / name).write_bytes(code)
@@ -229,8 +252,9 @@ def run_case(qemu, folder, mode, roms, case):
         result["paired"] = qmp(stream, "qom-get", path="/machine",
                                property="cycle-paired-insns")
 
+    options = ",cycle-timing=on" + (",cycle-realtime=on" if realtime else "")
     run_machine(qemu, folder, folder, result, ["-accel", "tcg,thread=" + mode],
-                check, ",cycle-timing=on")
+                check, options)
     print(json.dumps(result), flush=True)
     return result
 
@@ -267,6 +291,8 @@ def main():
                  [atomic(False), atomic(True)], check_atomic)
         run_case(qemu, parent / "timers", mode,
                  [peripherals(), stub(True)], check_peripherals)
+        run_case(qemu, parent / "paced", mode,
+                 [sleep_irq(compare=4000000), stub(True)], check_realtime, True)
 
     samples = {"single": [], "multi": []}
     roms = [arithmetic(i, args.loops) for i in (False, True)]
