@@ -2719,15 +2719,20 @@ static void translate_wsr_rasid(DisasContext *dc, const OpcodeArg arg[],
 #endif
 }
 
-static void translate_wsr_sar(DisasContext *dc, const OpcodeArg arg[],
-                              const uint32_t par[])
+static void invalidate_sar_tracker(DisasContext *dc)
 {
-    tcg_gen_andi_i32(cpu_SR[par[0]], arg[0].in, 0x3f);
     if (dc->sar_m32_5bit) {
         tcg_gen_discard_i32(dc->sar_m32);
     }
     dc->sar_5bit = false;
     dc->sar_m32_5bit = false;
+}
+
+static void translate_wsr_sar(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    tcg_gen_andi_i32(cpu_SR[par[0]], arg[0].in, 0x3f);
+    invalidate_sar_tracker(dc);
 }
 
 static void translate_wsr_windowbase(DisasContext *dc, const OpcodeArg arg[],
@@ -2751,6 +2756,83 @@ static void translate_wur(DisasContext *dc, const OpcodeArg arg[],
                           const uint32_t par[])
 {
     tcg_gen_mov_i32(cpu_UR[par[0]], arg[0].in);
+}
+
+static void translate_rf64r(DisasContext *dc, const OpcodeArg arg[],
+                            const uint32_t par[])
+{
+    tcg_gen_mov_i32(arg[0].out, cpu_UR[arg[1].imm ? F64R_HI : F64R_LO]);
+}
+
+static void translate_wf64r(DisasContext *dc, const OpcodeArg arg[],
+                            const uint32_t par[])
+{
+    tcg_gen_mov_i32(cpu_UR[F64R_HI], arg[0].in);
+    tcg_gen_mov_i32(cpu_UR[F64R_LO],
+                    arg[2].imm ? tcg_constant_i32(0) : arg[1].in);
+}
+
+static void translate_f64sig(DisasContext *dc, const OpcodeArg arg[],
+                             const uint32_t par[])
+{
+    TCGv_i32 implicit = tcg_temp_new_i32();
+
+    tcg_gen_andi_i32(implicit, arg[1].in, 0x7ff00000);
+    tcg_gen_setcondi_i32(TCG_COND_NE, implicit, implicit, 0);
+    tcg_gen_deposit_i32(arg[0].out, arg[1].in, implicit, 20, 12);
+}
+
+static void translate_f64sexp(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    tcg_gen_deposit_i32(arg[0].out, arg[1].in, arg[2].in, 20, 12);
+}
+
+static void translate_f64cmpl(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64cmpl(arg[0].out, tcg_env, arg[1].in, arg[2].in);
+}
+
+static void translate_f64cmph(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64cmph(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                       tcg_constant_i32(arg[3].imm));
+    invalidate_sar_tracker(dc);
+}
+
+static void translate_f64norm(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64norm(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                       tcg_constant_i32(arg[3].imm));
+    invalidate_sar_tracker(dc);
+}
+
+static void translate_f64addsub(DisasContext *dc, const OpcodeArg arg[],
+                                const uint32_t par[])
+{
+    unsigned op = arg[2].imm | (arg[3].imm << 2) | (par[0] << 3);
+
+    gen_helper_f64addsub(arg[0].out, tcg_env, arg[0].in, arg[1].in,
+                         tcg_constant_i32(op));
+}
+
+static void translate_f64iter(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    unsigned op = arg[3].imm | (arg[4].imm << 2);
+
+    gen_helper_f64iter(arg[0].out, tcg_env, arg[0].in, arg[1].in,
+                       arg[2].in, tcg_constant_i32(op));
+}
+
+static void translate_f64rnd(DisasContext *dc, const OpcodeArg arg[],
+                             const uint32_t par[])
+{
+    gen_helper_f64rnd(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                      tcg_constant_i32(arg[3].imm));
 }
 
 static void translate_xor(DisasContext *dc, const OpcodeArg arg[],
@@ -5537,6 +5619,41 @@ static const XtensaOpcodeOps core_ops[] = {
         .name = "wur.expstate",
         .translate = translate_wur,
         .par = (const uint32_t[]){EXPSTATE},
+    }, {
+        .name = "rf64r",
+        .translate = translate_rf64r,
+    }, {
+        .name = "wf64r",
+        .translate = translate_wf64r,
+    }, {
+        .name = "f64sig",
+        .translate = translate_f64sig,
+    }, {
+        .name = "f64sexp",
+        .translate = translate_f64sexp,
+    }, {
+        .name = "f64cmpl",
+        .translate = translate_f64cmpl,
+    }, {
+        .name = "f64cmph",
+        .translate = translate_f64cmph,
+    }, {
+        .name = "f64norm",
+        .translate = translate_f64norm,
+    }, {
+        .name = "f64addc",
+        .translate = translate_f64addsub,
+        .par = (const uint32_t[]){0},
+    }, {
+        .name = "f64subc",
+        .translate = translate_f64addsub,
+        .par = (const uint32_t[]){1},
+    }, {
+        .name = "f64iter",
+        .translate = translate_f64iter,
+    }, {
+        .name = "f64rnd",
+        .translate = translate_f64rnd,
     }, {
         .name = "wur.f64r_lo",
         .translate = translate_wur,

@@ -5,6 +5,7 @@ xtensa_ss.add(files(xtensa_cores.strip().split('\n')))
 
 xtensa_ss.add(files(
   'cpu.c',
+  'dfp_helper.c',
   'exc_helper.c',
   'fpu_helper.c',
   'gdbstub.c',

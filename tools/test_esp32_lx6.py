@@ -19,6 +19,7 @@ import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from esp32_lx6_f64.vectors import BASE as DFP_BASE, forms, instruction
 from test_esp32_cycles import (
     APP_DONE, DRAM, PRO_DONE, ROM_NAMES, TIMER0, need, qmp, release, run_machine,
 )
@@ -75,6 +76,8 @@ def verify_codes(objdump, listing, out, ops):
 
 def encoding(n, base):
     """Choose a legal operand tuple. Most formats use r=3, s=4, t=5."""
+    if n in DFP:
+        return instruction(n, DFP[n][0])
     stem = n.split('.')[0]
     if stem in ('rsr', 'wsr', 'xsr', 'wur'):
         return base | 0x30
@@ -141,10 +144,10 @@ def encoding(n, base):
 
 # These names are present in the generated ISA but absent from the
 # classic core's translator lists, or explicitly rejected by the translator.
-UNSUPPORTED = set("""
-    f64iter f64rnd f64addc f64subc f64sig f64cmpl f64cmph f64norm f64sexp
-    rf64r wf64r
-""".split())
+DFP = {}
+for mnemonic, operands, dest_t in forms():
+    if mnemonic != 'nop':
+        DFP.setdefault(mnemonic, (operands, dest_t))
 OCD_ONLY = {'lddr32.p', 'sddr32.p', 'rfdo', 'rfdd'}
 REJECTED = {'ill', 'ill.n', 'wsr.configid0', 'wsr.debugcause', 'xsr.debugcause'}
 DISABLED = {'rsr.litbase', 'wsr.litbase', 'xsr.litbase', 'wsr.mmid'}
@@ -497,12 +500,43 @@ def arithmetic(p):
     p.expected[3] = values[n] & MASK
 
 
+def dfp(p):
+    """First smoke vector, selector zero. Full state/selector replay is separate."""
+    r, s, t, lo, hi, flags, sar = DFP_BASE
+    golden = {
+        'rf64r':    (lo, flags, lo, hi),
+        'wf64r':    (r, flags, t, s),
+        'f64sig':   (0x00112345, flags, lo, hi),
+        'f64sexp':  (0x89a12345, flags, lo, hi),
+        'f64cmpl':  (0x14, 0x14, lo, hi),
+        'f64cmph':  (0x00120c00, 0x00120c00, 0, 0),
+        'f64norm':  (0x13138bdf, 0x13138bdf, lo, hi),
+        'f64addc':  (0x7ff79be0, 0x13539bdf, lo, hi),
+        'f64subc':  (0x00155555, flags, lo, hi),
+        'f64iter':  (0x5357fbdf, 0x89abcdef, 0xa2f86620, 0xd3667899),
+        'f64rnd':   (0xfff00000, flags, 0, 0xfff00000),
+    }
+    for reg, value in enumerate((r, s, t), 4):
+        p.literal(reg, value)
+    for name, value in (('f64r_lo', lo), ('f64r_hi', hi), ('f64s', flags)):
+        p.literal(15, value)
+        p.emit(p.bases['wur.' + name] | 0xf0)
+    p.set_sr(3, sar)
+    p.after.extend([move(3, 6 if DFP[p.name][1] else 4),
+                    p.bases['rur.f64s'] | 0x9000,
+                    p.bases['rur.f64r_lo'] | 0x6000,
+                    p.bases['rur.f64r_hi'] | 0xd000])
+    p.expected = dict(zip((3, 9, 6, 13), golden[p.name]))
+    p.kind = 'hardware'
+
+
 def configure(p):
     n = p.name
     stem = n.split('.')[0]
-    if n in UNSUPPORTED | REJECTED | DISABLED | OCD_ONLY | {'syscall', 'break', 'break.n'}:
-        p.kind = ('unsupported' if n in UNSUPPORTED else
-                  'ocd-only' if n in OCD_ONLY else
+    if n in DFP:
+        dfp(p)
+    elif n in REJECTED | DISABLED | OCD_ONLY | {'syscall', 'break', 'break.n'}:
+        p.kind = ('ocd-only' if n in OCD_ONLY else
                   'disabled' if n in DISABLED else 'exception')
         cause = {'syscall': 1, 'break': 8, 'break.n': 16}.get(n, 0)
         p.expected = {3: BASE + SITE, 9: cause, 13: 1}

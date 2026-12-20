@@ -50,6 +50,13 @@ DEF_HELPER_3(wsr_dbreaka, void, env, i32, i32)
 DEF_HELPER_3(wsr_dbreakc, void, env, i32, i32)
 #endif
 
+DEF_HELPER_3(f64cmpl, i32, env, i32, i32)
+DEF_HELPER_4(f64cmph, i32, env, i32, i32, i32)
+DEF_HELPER_4(f64norm, i32, env, i32, i32, i32)
+DEF_HELPER_4(f64addsub, i32, env, i32, i32, i32)
+DEF_HELPER_5(f64iter, i32, env, i32, i32, i32, i32)
+DEF_HELPER_4(f64rnd, i32, env, i32, i32, i32)
+
 DEF_HELPER_2(wur_fpu2k_fcr, void, env, i32)
 DEF_HELPER_FLAGS_1(abs_s, TCG_CALL_NO_RWG_SE, f32, f32)
 DEF_HELPER_FLAGS_1(neg_s, TCG_CALL_NO_RWG_SE, f32, f32)
