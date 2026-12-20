@@ -148,7 +148,7 @@ class StoppedQTest:
     def read(self, address):
         return int(self.command(f"readl {address:#x}"), 0)
 
-    def close(self):
+    def close(self, *, expected_exit=False):
         if self.closed:
             return
         self.closed = True
@@ -156,7 +156,7 @@ class StoppedQTest:
             if self.proc.poll() is None:
                 self.cleanup_method = "terminate-owned-paused-qtest-process"
                 self.proc.terminate()
-            else:
+            elif not expected_exit or self.proc.returncode != 0:
                 self.errors.append("QEMU exited before owner cleanup")
             try:
                 self.proc.wait(timeout=3)

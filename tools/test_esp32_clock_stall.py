@@ -245,11 +245,10 @@ def run_machine(qemu, rom, folder, result, accel, check, options=""):
                 qmp(stream, "quit")
                 quit_ok = vm.proc.wait(timeout=3) == 0
         finally:
-            vm.close()
-            # The generic controller expects to terminate its own running
-            # child. An observed successful QMP quit is intentional here.
-            errors = [e for e in vm.errors if not (
-                quit_ok and e == "QEMU exited before owner cleanup")]
+            # Do not briefly publish an expected exit as a reader error:
+            # the watchdog can observe it before a post-close filter runs.
+            vm.close(expected_exit=quit_ok)
+            errors = vm.errors
             result.update(exit_code=vm.proc.returncode, qmp_quit=quit_ok,
                           eof=vm.eof.is_set(), controller_errors=len(errors))
         need(quit_ok and not errors and result["eof"],
