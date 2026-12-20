@@ -137,6 +137,36 @@ def check_atomic(vm, stream, result):
     # The last L32R feeds the immediately following WSR (+1 load-use cycle).
     need(words[2:] == [0, PRO_DONE, PRO_DONE, 10, 11], f"shared memory {words}")
     result["atomic"] = words[2:]
+    result["work"] = words[2:]
+
+
+def narrow_alias(app, byte_offset, app_first):
+    """Publish two subword stores, then inspect the same word from both cores."""
+    p = Program(a2=DRAM, a3=0xc5 if app else 0x8123, a4=APP_DONE if app else PRO_DONE,
+                a5=DRAM + 64)
+    if app != app_first:
+        p.emit(*([0x0020f0] * 3))
+    # APP writes one byte. PRO writes the low halfword. After the release
+    # each side must see both writes in issue order, including the sign bit.
+    p.emit(0x004532 | byte_offset << 16 if app else 0x005532)
+    p.emit(0x0020c0, 0x00f242 | (10 + app) << 16)  # MEMW, S32RI
+    p.emit(0x00b2c2 | (11 - app) << 16, 0xff9c16)  # L32AI, BEQZ a12
+    p.emit(0x00b572, 0x009582, 0x010592, 0x03eaa0)  # L32AI, L16SI, L8UI, CCOUNT
+    for i, reg in enumerate((7, 8, 9, 10)):
+        p.store(reg, 2 + 4 * app + i)
+    return p.finish(app)
+
+
+def check_narrow(expected):
+    def check(vm, stream, result):
+        vm.write(DRAM + 64, 0x12345678)
+        release(vm)
+        words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 12)
+        values = [expected, expected | 0xffff0000, (expected >> 8) & 255]
+        need(words[2:5] == words[6:9] == values and words[10:] == words[:2] and
+             vm.read(DRAM + 64) == expected, f"subword ordering {words}")
+        result["work"] = words[2:]
+    return check
 
 
 TIMG = 0x3ff5f000
@@ -756,12 +786,21 @@ def check_solo(qemu, out):
 def check_grants(qemu, out):
     fixtures = {"dynamic": (dynamic_address, check_dynamic),
                 "classes": (timing_classes, check_classes),
+                "atomic": (atomic, check_atomic),
                 "io": (peripheral_read, check_io),
                 "irq": (memory_irq, check_memory_irq)}
+    narrow = {"byte-last": (1, False, 0x1234c523),
+              "half-last": (1, True, 0x12348123),
+              "different-bytes": (2, False, 0x12c58123)}
     branches = ("bltz", "bgez", "beqz")
     edges = {f"word-irq-{t}": t for t in (37, 38, 39)}
-    for name in ("mixed", "dram", "banks", *SHARED_WRITERS, *fixtures, *branches, *edges):
-        if name in edges:
+    for name in ("mixed", "dram", "banks", *SHARED_WRITERS, *fixtures,
+                 *narrow, *branches, *edges):
+        if name in narrow:
+            offset, first, expected = narrow[name]
+            roms = [narrow_alias(i, offset, first) for i in (False, True)]
+            check = check_narrow(expected)
+        elif name in edges:
             roms = [memory_irq(i, True, edges[name]) for i in (False, True)]
             check = word_irq(edges[name])
         elif name in fixtures:
@@ -887,8 +926,6 @@ def main():
         busy = run_case(qemu, parent / "busy", mode,
                         [sleep_irq(True)] * 2, check_busy)
         need(busy["paired"] > 0, "IRQ did not interrupt paired work")
-        run_case(qemu, parent / "atomic", mode,
-                 [atomic(False), atomic(True)], check_atomic)
         run_case(qemu, parent / "timers", mode,
                  [peripherals(), stub(True)], check_peripherals)
         run_case(qemu, parent / "reset", mode,
