@@ -19,6 +19,7 @@ tracking refs. No remotes were refreshed for the PCF8575, UART or clock design w
 | --- | --- |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Local design only from `44bbe19ef7`. Estimate elapsed time with one or two host workers, preserving the existing fast mode. No timing implementation or calibration. |
+| `codex/esp32-cycles` | Active local implementation from `4df3e06021`. Compare single-thread and parallel ESP32 cycle estimates on the same LX6 workloads. |
 | `codex/uart-fast-rx` | Local opt-in UART receive mode from `388818e164`. Firmware-free checks at `274033149e` passed with pacing on and off. Baud pacing stays the default. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Active again from `f57d14e7e7` for ST7789 240×240 reset semantics, DMA, controls and native guest validation. The [earlier panel work](validation/cyd-panels-20261215.md) merged in `2282c6b427`. Its results predate these changes. |
