@@ -18,6 +18,34 @@ The profile compiler explicitly enables modular mode: `esp32,modular=on` or
 `esp32c2/esp32c3,default-peripherals=off`. GPIO routing checks apply to those
 profiles. Devices are composed at startup; live hotplug is unsupported.
 
+## UART receive pacing for tests
+
+For bulk test input on the classic ESP32, append this pair of arguments
+to the usual QEMU command. In PowerShell, quote the entire second argument.
+
+```sh
+-global 'driver=esp_soc.uart,property=fast-rx,value=on'
+```
+
+The long form is required because the device name contains a dot. This
+setting applies to all matching UARTs from startup. It lets the backend
+refill each free RX FIFO slot immediately. The FIFO still holds 128 bytes.
+Keep normal guest baud negotiation, flow control and integrity checks.
+TX, CPU clocks and the guest's baud-derived RX idle timeout are unchanged.
+
+Omit the option or use `value=off` for the original pacing, including ROM
+serial downloads and timing-sensitive work. Filling the FIFO then blocks
+further input for 1,280 bit times at the modeled baud. A timeout due by
+that deadline moves to 10 ms after it. Fast RX skips this hold and its
+timeout adjustment. Neither mode measures physical UART or CPU speed.
+
+Run the firmware-free TCP and MMIO regression in a fresh directory.
+Optionally pass `--baseline` with a pre-change executable for comparison.
+
+```sh
+python -B tools/test_esp32_uart_rx.py --qemu build/qemu-system-xtensa.exe --rom-dir pc-bios --out build/uart-rx-test
+```
+
 ## CYD display options
 
 Choose one direct SPI2 attachment at startup. Add `,sdspi=on` independently

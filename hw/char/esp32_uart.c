@@ -59,10 +59,11 @@ void esp32_uart_set_rx_timeout(ESP32UARTState *s)
     if (s->rx_tout_ena) {
         int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         int64_t rx_timeout_ns = now + s->rx_tout_thres * NANOSECONDS_PER_SECOND / s->baud_rate;
-        /* If throttling is done, make sure timeout doesn't happen before more data
-         * is allowed to come. Offset it by 1ms.
+        /*
+         * Only paced RX needs the 10 ms grace period after a full FIFO.
+         * Fast RX still honors the guest's programmed idle timeout.
          */
-        if (rx_timeout_ns <= s->throttle_timer.expire_time) {
+        if (!s->fast_rx && rx_timeout_ns <= s->throttle_timer.expire_time) {
             rx_timeout_ns = s->throttle_timer.expire_time + 10000000;
         }
         timer_mod_ns(&s->rx_timeout_timer, rx_timeout_ns);
@@ -267,7 +268,7 @@ static void uart_receive(void *opaque, const uint8_t *buf, int size)
      * This doesn't need to be very precise, so only add the delay if the FIFO is full
      * (which most likely means that more data will come).
      */
-    if (fifo8_is_full(&s->rx_fifo)) {
+    if (!s->fast_rx && fifo8_is_full(&s->rx_fifo)) {
         s->throttle_rx = true;
         const int bits_per_symbol = 10;
         int64_t throttle_time_ns = (int64_t) UART_FIFO_LENGTH * bits_per_symbol * NANOSECONDS_PER_SECOND / s->baud_rate;
@@ -385,6 +386,7 @@ static void esp32_uart_init(Object *obj)
 
 static Property esp32_uart_properties[] = {
     DEFINE_PROP_CHR("chardev", ESP32UARTState, chr),
+    DEFINE_PROP_BOOL("fast-rx", ESP32UARTState, fast_rx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 
