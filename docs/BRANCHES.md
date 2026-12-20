@@ -13,11 +13,12 @@ The remote heads matched the local tracking refs on that date except
 upstream/esp-develop, which had advanced to `093b0c343e`.
 
 The 2026-12-20 inventory covers local branches and locally known remote
-tracking refs. No remotes were refreshed for the PCF8575 work.
+tracking refs. No remotes were refreshed for the PCF8575 or UART work.
 
 | Branch | Purpose / known status |
 | --- | --- |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
+| `codex/uart-fast-rx` | Active local work from the Xtensa validation baseline `388818e164`. Add opt-in unpaced UART receive for tests and retain baud pacing by default. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Active again from `f57d14e7e7` for ST7789 240×240 reset semantics, DMA, controls and native guest validation. The [earlier panel work](validation/cyd-panels-20261215.md) merged in `2282c6b427`. Its results predate these changes. |
 | `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
