@@ -1,5 +1,8 @@
 # ESP32 CYD buttons on I2C0
 
+For a 16-bit expander, see [PCF8575 mode](#pcf8575-mode). The following
+historical measurements apply to the eight-bit PCF8574.
+
 The [extended regression](validation/esp32-pcf8574-ports-20261215.md)
 passed 13 PCF configurations and 10 legacy UART key checks. It used
 the [original model](validation/esp32-pcf8574-20261215.md) and added
@@ -132,6 +135,74 @@ sink can still hold the line low. The test simulates that load on P0.
 These receivers measure digital transitions only. The CYD button window
 continues to display external switch states.
 
+## PCF8575 mode
+
+Select one expander for the CYD button window. Both are off by default.
+For a landscape ST7789, include these arguments in the usual launch command.
+
+```sh
+-M esp32,st7789=on,pcf8575-buttons=on,pcf8575-addr=0x20 -display sdl
+```
+
+Add `st7789-square=on` for a square panel, or use `ili9341=on` in place
+of `st7789=on`. The board requires `modular=off`. The address defaults to
+`0x20` and accepts seven-bit values from `0x20` through `0x27`. The PCF8574A
+range is specific to the eight-bit option. The board rejects enabling
+both button options because they share the same eight switches.
+
+The LCD remains console 0. Use QMP device `pcf8575-buttons`, head 0, for
+the controller pointer and screendumps. Untargeted key events use the
+same mappings as the PCF8574. The panel omits its keyboard-to-UART0 link
+when either expander is active. The center display shows the eight raw
+switch levels before the output latch.
+
+On I2C0, P00 through P07 correspond to Up, Down, Left, Right, Fire,
+Upgrade, Pause and Menu in order. P10 through P17 have no switches.
+All 16 pins start released. A zero in either latch byte holds the
+corresponding pin low. To sample the switches, write `ff ff` once, then
+read two bytes per sample. Send no register index. For example, with
+only Fire held, the wire bytes are `ef ff`.
+
+The [TI PCF8575 data sheet, section 8.1](https://www.ti.com/lit/ds/symlink/pcf8575.pdf)
+describes the two-byte transfers. Each address phase starts at port 0.
+Reads alternate port 0 and port 1. A complete write pair updates both
+ports together. An unmatched final byte has no effect on the latch.
+The ESP32 controller keeps the current byte position across END commands
+until STOP or a repeated START. The model supplies digital levels for
+polling. It omits nINT, electrical timing, and switch bounce.
+
+Run the headless QTest suite with a fresh output directory.
+
+```sh
+python -B tools/test_esp32_pcf8575.py --qemu build/qemu-system-xtensa.exe --rom-dir pc-bios --out build/pcf8575-test
+```
+
+The suite drives I2C0 without guest firmware, checks all eight addresses,
+paired transfers, reset, keyboard and pointer input, UART isolation and
+the three CYD panel modes. A standalone `-device pcf8575` fixture on the
+modular machine checks each GPIO output and external input. Run the
+PCF8574 and legacy UART suites below for compatibility.
+
+### Headless validation on 2026-12-20
+
+The PCF8574 build at the start of this work rejected `pcf8575-buttons`
+at machine configuration time. The existing ESP32 I2C controller already
+supports multi-byte transfers. The new device (`27a9a01463`) and machine
+wiring (`4199cde178`) leave that controller and the PCF8574 model unchanged.
+
+The full offline Windows Xtensa build used SDL, Pixman, Slirp and gcrypt
+with static linking. Its SHA-256 was
+`ecf1d98470a99aab596a3bb75465fb73cc534da721e84478694dc7f48d7c9e49`.
+Tests at `9370d5e1c5` passed 18 PCF8575 configurations, 13 PCF8574
+configurations and 10 legacy keyboard-to-UART cases. Both switch sweeps
+covered all 256 button combinations. All 108 PCF8574 reference captures
+matched byte for byte. In 67 matched captures across expander modes,
+differences were confined to the chip and pin labels.
+
+These checks used QTest and QMP with the display backend disabled.
+They do not measure guest latency or verify native SDL focus handling,
+guest firmware or physical hardware.
+
 ## Alternative expanders for a physical controller
 
 For eight buttons, the **PCA8574** keeps the single-byte port format and
@@ -162,11 +233,9 @@ Check the exact package, address straps, 3.3 V operation and pull-ups
 before substituting a component. In particular, the
 [PCF8575C](https://www.ti.com/product/PCF8575C) requires a 4.5–5.5 V supply.
 
-These are hardware design options. The tested QEMU path models the
-PCF8574 single-byte latch and its A-range address option. A multi-byte
-read of that latch repeats the same port. It cannot test a second bank.
-The firmware build selects its input backend at compile time. Any new
-backend needs its own validation before use.
+Match the firmware backend to the selected QEMU device. Multi-byte reads
+of the PCF8574 repeat one port. Use PCF8575 mode for paired port reads.
+The other chips in the table are hardware design options only.
 
 ## Source inspection and verification plan, 2026-12-15
 
