@@ -32,6 +32,8 @@ PAD_SIZE = (768, 300)
 class Master:
     """Use the classic ESP32 APB write alias and DPORT reads, as IDF does."""
 
+    ports = 1
+
     def __init__(self, vm, address, controller=0):
         self.vm = vm
         self.address = address
@@ -90,6 +92,10 @@ class Master:
         self.phase([STOP], COMPLETE)
 
     def expect(self, value, count=1, *, empty_first=False):
+        self.expect_bytes(bytes([value]) * count, empty_first=empty_first)
+
+    def expect_bytes(self, expected, *, empty_first=False):
+        count = len(expected)
         self.begin((self.address << 1) | 1)
         prefix = [START, WRITE | CHECK_ACK | 1]
         # Leave the bus open between END_DETECT and the independent STOP.
@@ -100,13 +106,17 @@ class Master:
             prefix = []
         data += self.phase(prefix + [READ | LAST_NACK | 1, END], END_DETECT, 1)
         self.phase([STOP], COMPLETE)
-        need(data == bytes([value]) * count, f'expected {value:#x}, got {data.hex()}')
+        need(data == expected, f'expected {expected.hex()}, got {data.hex()}')
         need(self.vm.read(UART_STATUS) & 255 == 0, 'keyboard leaked to UART0')
+
+
+def pad_target(qmp):
+    return {'device': getattr(qmp, 'device', DEVICE)}
 
 
 def key(qmp, name, down, *, pad=False):
     event = {'type': 'key', 'data': {'down': down, 'key': {'type': 'qcode', 'data': name}}}
-    qmp.execute('input-send-event', events=[event], **({'device': DEVICE} if pad else {}))
+    qmp.execute('input-send-event', events=[event], **(pad_target(qmp) if pad else {}))
 
 
 def pointer(qmp, point, down, button='left', lcd_width=None):
@@ -114,12 +124,12 @@ def pointer(qmp, point, down, button='left', lcd_width=None):
     events = [{'type': 'abs', 'data': {'axis': axis, 'value': (v * 32767 + n - 2) // (n - 1)}}
               for axis, v, n in zip('xy', point, size)]
     events.append({'type': 'btn', 'data': {'button': button, 'down': down}})
-    qmp.execute('input-send-event', events=events, **({} if lcd_width else {'device': DEVICE}))
+    qmp.execute('input-send-event', events=events, **({} if lcd_width else pad_target(qmp)))
 
 
 def screen(vm, qmp, tag, width=None):
     path = vm.folder / (tag + '.ppm')
-    qmp.execute('screendump', filename=str(path), **({} if width else {'device': DEVICE}))
+    qmp.execute('screendump', filename=str(path), **({} if width else pad_target(qmp)))
     magic, size, depth, pixels = path.read_bytes().split(b'\n', 3)
     w, h = (width, 284) if width else PAD_SIZE
     need((magic, size, depth) == (b'P6', f'{w} {h}'.encode(), b'255')
@@ -302,7 +312,6 @@ def check_outputs(vm, case):
 
 
 def exercise(vm, qmp, mode, address, case):
-    width = 240 if mode == 'square' else 320
     bus = Master(vm, address)
     case['stage'] = 'addresses'
     bus.probe(0x48, True)  # original TMP105
@@ -329,10 +338,17 @@ def exercise(vm, qmp, mode, address, case):
                 READ | 2, READ | LAST_NACK | 1, STOP]
     need(bus.phase(commands, COMPLETE, 3) == b'\x5a' * 3, 'repeated START')
     bus.write(0xff)
+    check_controls(bus, qmp, mode, case)
+
+
+def check_controls(bus, qmp, mode, case):
+    """Drive the same CYD switches with either expander on I2C0."""
+    vm = bus.vm
+    width = 240 if mode == 'square' else 320
     case['stage'] = 'console routing'
     idle = screen(vm, qmp, 'idle')
     lcd = screen(vm, qmp, 'lcd-before', width)
-    if mode == 'legacy' and address == 0x20:
+    if mode == 'legacy' and bus.address == 0x20:
         check_switches(bus, qmp, case, idle)
     for i, (name, point) in enumerate(zip(KEYS, CENTERS)):
         case['stage'] = 'pin ' + str(i)
@@ -410,7 +426,8 @@ def exercise(vm, qmp, mode, address, case):
     key(qmp, 'p', True)
     pointer(qmp, CENTERS[0], True)
     bus.expect(0xbe)
-    bus.write(0x00)
+    bus.write(*bytes(bus.ports))
+    bus.expect_bytes(bytes(bus.ports))
     qmp.execute('system_reset')
     for _ in range(100):
         if vm.read(bus.base + 4) == 0:
