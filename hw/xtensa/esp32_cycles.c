@@ -188,10 +188,11 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
         if (m->pending) {
             checked(esp32_timing_finish(m, ESP32_TIMING_RETIRED));
         }
-        if (pc != s->expected_pc || insn.op != ESP32_TIMING_ALU || len != 3) {
+        if (pc != s->expected_pc || insn.op != ESP32_TIMING_ALU ||
+            (len != 2 && len != 3)) {
             defer_issue(env, pc, m->core[0].next_issue);
         }
-        s->expected_pc += 3;
+        s->expected_pc += len;
     }
     at = m->core[0].next_issue;
 
@@ -280,37 +281,105 @@ static void execute(CPUState *cpu)
     }
 }
 
-/*
- * A conservative grant needs no rollback. Only straight-line, one-cycle
- * integer instructions from each core's own immutable IROM can run ahead.
- * Do not probe a guest address space: even a debug read could touch MMIO.
- */
+/* Use the same LX6 decoder as TCG. Only accept register operations with
+ * one-cycle issue and latency, no special state, exceptions or control flow.
+ * In particular, variable shifts depend on SAR and are not on this list. */
+static bool local_alu(const char *name)
+{
+    static const char *const names[] = {
+        "nop", "nop.n", "mov.n", "movi", "movi.n",
+        "add", "add.n", "addi", "addi.n", "addmi", "addx2", "addx4", "addx8",
+        "sub", "subx2", "subx4", "subx8", "abs", "neg", "and", "or", "xor",
+        "min", "max", "minu", "maxu", "moveqz", "movnez", "movltz", "movgez",
+        "slli", "srli", "srai", "extui",
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(names); i++) {
+        if (!strcmp(name, names[i])) {
+            return true;
+        }
+    }
+    return false;
+}
+
+typedef struct CycleOp {
+    uint32_t encoding;
+    uint8_t len;
+} CycleOp;
+
+/* Only the coordinator touches this cache. Use instruction bytes, never a
+ * bare guest PC, so reset, debugger writes and the two ROMs cannot alias. */
+static CycleOp decode(CPUXtensaState *env, const uint8_t *p, unsigned bytes)
+{
+    static CycleOp cache[1024];
+    xtensa_isa isa = env->config->isa;
+    xtensa_insnbuf_word insn[MAX_INSNBUF_LENGTH], slot[MAX_INSNBUF_LENGTH];
+    xtensa_format fmt;
+    xtensa_opcode opc;
+    unsigned len = xtensa_isa_length_from_chars(isa, p);
+    uint32_t key;
+    CycleOp *op;
+
+    if (len > bytes || (len != 2 && len != 3)) {
+        return (CycleOp) { 0 };
+    }
+    key = p[0] | (p[1] << 8) | (len == 3 ? p[2] << 16 : 0);
+    op = &cache[(key * 0x9e3779b1u) >> 22];
+    if (op->encoding == key) {
+        return *op;
+    }
+    *op = (CycleOp) { .encoding = key };
+    xtensa_insnbuf_from_chars(isa, insn, p, len);
+    fmt = xtensa_format_decode(isa, insn);
+    if (fmt == XTENSA_UNDEFINED || xtensa_format_num_slots(isa, fmt) != 1 ||
+        xtensa_format_get_slot(isa, fmt, 0, insn, slot)) {
+        return *op;
+    }
+    opc = xtensa_opcode_decode(isa, fmt, 0, slot);
+    if (opc != XTENSA_UNDEFINED && env->config->opcode_ops[opc] &&
+        local_alu(xtensa_opcode_name(isa, opc))) {
+        op->len = len;
+    }
+    return *op;
+}
+
+static bool direct_access(CPUXtensaState *env, uint32_t addr, int type)
+{
+    uint32_t phys, size;
+    unsigned access;
+
+    return !xtensa_get_physical_addr(env, false, addr, type,
+                                     xtensa_get_cring(env), &phys, &size,
+                                     &access) && phys == addr;
+}
+
+/* Never read an arbitrary guest address for preflight. Even a debug read
+ * can invoke MMIO. Limit each scan to one executable private ROM page. */
 static unsigned private_prefix(CPUState *cpu, unsigned limit)
 {
     CycleCore *s = &cores[cpu->cpu_index];
     CPUXtensaState *env = cpu_env(cpu);
     uint32_t off = env->pc - s->base;
-    unsigned n;
+    unsigned n, bytes;
 
     if (!s->rom || off >= s->size || s->model.core[0].completion > ticks ||
         cpu->singlestep_enabled || !QTAILQ_EMPTY(&cpu->breakpoints) ||
+        !QTAILQ_EMPTY(&cpu->watchpoints) ||
         cpu->cflags_next_tb != -1 || qatomic_read(&cpu->interrupt_request) ||
         env->sregs[ICOUNTLEVEL] || env->sregs[IBREAKENABLE] ||
+        !direct_access(env, env->pc, 2) ||
         (env->sregs[PS] & (PS_WOE | PS_EXCM)) == PS_WOE) {
         return 0;
     }
-    limit = MIN(limit, (s->size - off) / 3);
-    limit = MIN(limit, (TARGET_PAGE_SIZE - (env->pc & ~TARGET_PAGE_MASK)) / 3);
-    for (n = 0; n < limit; n++) {
-        const uint8_t *p = s->rom + off + 3 * n;
-        unsigned code = p[0] | (p[1] << 8) | (p[2] << 16);
+    bytes = MIN(s->size - off, TARGET_PAGE_SIZE - (env->pc & ~TARGET_PAGE_MASK));
+    for (n = 0; n < limit && bytes >= 2; n++) {
+        CycleOp op = decode(env, s->rom + off, bytes);
 
-        if (code != 0x0020f0 && (code & 0xf00f) != 0xc002) { /* NOP, ADDI */
+        if (!op.len || s->base + off + op.len == env->sregs[LEND]) {
             break;
         }
-        if (env->pc + 3 * (n + 1) == env->sregs[LEND]) {
-            break;
-        }
+        off += op.len;
+        bytes -= op.len;
     }
     return n;
 }

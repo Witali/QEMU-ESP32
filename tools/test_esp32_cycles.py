@@ -197,6 +197,59 @@ def check_normal(vm, stream, result):
 
 WIDTH = 256
 
+# Assembled with xtensa-esp32-elf-as, no transform. Each block saves the
+# initial accumulator in a14, restores it through MIN/MAX, then increments
+# its low 15 bits. Every allowed register encoding occurs at least once.
+MIXED = (
+    (0x0020f0, 3),  # nop
+    (0xf03d, 2),    # nop.n
+    (0x85a0c2, 3),  # movi a12, 133
+    (0x3d0c, 2),    # movi.n a13, 3
+    (0x03ed, 2),    # mov.n a14, a3
+    (0x8033c0, 3),  # add a3, a3, a12
+    (0x33da, 2),    # add.n a3, a3, a13
+    (0xf9c332, 3),  # addi a3, a3, -7
+    (0x334b, 2),    # addi.n a3, a3, 4
+    (0x01d332, 3),  # addmi a3, a3, 256
+    (0x903380, 3),  # addx2 a3, a3, a8
+    (0xa03390, 3),  # addx4 a3, a3, a9
+    (0xb03380, 3),  # addx8 a3, a3, a8
+    (0xc03390, 3),  # sub a3, a3, a9
+    (0xd03380, 3),  # subx2 a3, a3, a8
+    (0xe03390, 3),  # subx4 a3, a3, a9
+    (0xf03380, 3),  # subx8 a3, a3, a8
+    (0x603030, 3),  # neg a3, a3
+    (0x603130, 3),  # abs a3, a3
+    (0x1033b0, 3),  # and a3, a3, a11
+    (0x203380, 3),  # or a3, a3, a8
+    (0x3033c0, 3),  # xor a3, a3, a12
+    (0x4333b0, 3),  # min a3, a3, a11
+    (0x5333e0, 3),  # max a3, a3, a14
+    (0x6333b0, 3),  # minu a3, a3, a11
+    (0x733380, 3),  # maxu a3, a3, a8
+    (0x833890, 3),  # moveqz a3, a8, a9
+    (0x9339a0, 3),  # movnez a3, a9, a10
+    (0xa33ca0, 3),  # movltz a3, a12, a10
+    (0xb339b0, 3),  # movgez a3, a9, a11
+    (0x1133b0, 3),  # slli a3, a3, 5
+    (0x413130, 3),  # srli a3, a3, 1
+    (0x213230, 3),  # srai a3, a3, 2
+    (0xe43230, 3),  # extui a3, a3, 2, 15
+    (0x331b, 2),    # addi.n a3, a3, 1
+)
+MIXED_BLOCKS = 7
+
+
+def mixed_program(app, repeat):
+    p = Program(a2=DRAM, a3=4 + int(app), a4=APP_DONE if app else PRO_DONE,
+                a5=repeat, a8=3, a9=1, a10=0, a11=0xffffffff)
+    p.emit(0x03ea60)
+    start = len(p.code)
+    for instruction, size in MIXED * MIXED_BLOCKS:
+        p.code.extend(instruction.to_bytes(size, "little"))
+    p.emit(0xffc552)
+    return finish_loop(p, app, start)
+
 
 def arithmetic(app, repeat, memory):
     p = Program(a2=DRAM, a3=int(app), a4=APP_DONE if app else PRO_DONE,
@@ -209,6 +262,11 @@ def arithmetic(app, repeat, memory):
         p.emit(offset | 0x2232, 0x01c332, offset | 0x6232, 0xffc552)
     else:
         p.emit(*([0x01c332] * WIDTH), 0xffc552)  # ADDI a3,+1 and ADDI a5,-1
+    return finish_loop(p, app, start)
+
+
+def finish_loop(p, app, start):
+    need(len(p.code) + 4 - start <= 2048, "BNEZ range")
     p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12)  # BNEZ a5
     p.emit(0x03ea70)
     for word, reg in enumerate((6, 7, 3), 5 if app else 2):
@@ -238,7 +296,7 @@ def cpu_seconds(vm, tids):
     return values
 
 
-def benchmark(repeat, memory):
+def benchmark(repeat, name):
     def check(vm, stream, result):
         release(vm)
         cpus = sorted(qmp(stream, "query-cpus-fast"), key=lambda c: c["cpu-index"])
@@ -251,7 +309,13 @@ def benchmark(repeat, memory):
         result["cpu_s"] = [b - a for a, b in zip(before, after)]
         result["work"] = words[2:]
         # Each taken BNEZ costs two extra cycles. Both cores start together.
-        if memory:
+        if name == "mixed":
+            end = 8 + repeat * (len(MIXED) * MIXED_BLOCKS + 4) - 1
+            accumulators = [4, 5]
+            for _ in range(MIXED_BLOCKS * repeat):
+                accumulators = [(max(v, 3) & 0x7fff) + 1 for v in accumulators]
+            expected = [8, end, accumulators[0], 8, end, accumulators[1]]
+        elif name == "dram":
             # Five instructions, a load-use bubble and a taken branch (+2).
             # The APP core loses the initial same-cycle bank arbitration.
             end = 4 + repeat * 8 - 1
@@ -387,15 +451,21 @@ def main():
 
     report = dict(sha256=hashlib.sha256(qemu.read_bytes()).hexdigest(),
                   loops=args.loops, hz=40000000)
-    for name, memory in (("alu", False), ("dram", True)):
+    for name in ("alu", "mixed", "dram"):
         samples = {"single": [], "multi": []}
         cpu = {"single": [], "multi": []}
-        roms = [arithmetic(i, args.loops, memory) for i in (False, True)]
+        roms = [mixed_program(i, args.loops) if name == "mixed" else
+                arithmetic(i, args.loops, name == "dram") for i in (False, True)]
         for sample in range(args.samples):
             for mode in list(samples)[::(-1 if sample % 2 else 1)]:
                 work = run_case(qemu, out / mode / f"{name}-{sample}", mode,
-                                roms, benchmark(args.loops, memory))
-                need((work["paired"] > 0) != memory, "wrong parallel path")
+                                roms, benchmark(args.loops, name))
+                if name == "mixed":
+                    need(work["paired"] >= len(MIXED) * MIXED_BLOCKS * args.loops,
+                         "incomplete register coverage")
+                else:
+                    need((work["paired"] > 0) != (name == "dram"),
+                         "wrong parallel path")
                 samples[mode].append(work["host_s"])
                 cpu[mode].append(work["cpu_s"])
         medians = {mode: statistics.median(t) for mode, t in samples.items()}
