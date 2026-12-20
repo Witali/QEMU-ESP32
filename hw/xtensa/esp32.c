@@ -303,6 +303,11 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
         memory_region_init_rom(irom, NULL, name,
                             memmap[ESP32_MEMREGION_IROM].size, &error_fatal);
         memory_region_add_subregion(&s->cpu_specific_mem[i], memmap[ESP32_MEMREGION_IROM].base, irom);
+        if (esp32_cycles_enabled) {
+            esp32_cycles_set_rom(i, memory_region_get_ram_ptr(irom),
+                                 memmap[ESP32_MEMREGION_IROM].base,
+                                 memmap[ESP32_MEMREGION_IROM].size);
+        }
 
 
         snprintf(name, sizeof(name), "esp32.drom.cpu%d", i);
@@ -940,15 +945,16 @@ static void esp32_machine_init(MachineState *machine)
         static Error *blocker;
 
         if (!tcg_enabled() || icount_enabled() ||
-            replay_mode != REPLAY_MODE_NONE || machine->smp.cpus != 2 ||
-            qemu_tcg_mttcg_enabled()) {
-            error_report("cycle-timing requires -smp 2 -accel tcg,thread=single "
+            replay_mode != REPLAY_MODE_NONE || machine->smp.cpus != 2) {
+            error_report("cycle-timing requires -smp 2 and TCG "
                          "without icount or replay");
             exit(1);
         }
         error_setg(&blocker, "ESP32 cycle timing cannot be migrated");
         migrate_add_blocker(&blocker, &error_fatal);
         esp32_cycles_init();
+        object_property_add_uint64_ptr(OBJECT(machine), "cycle-paired-insns",
+                                       &esp32_cycles_paired, OBJ_PROP_FLAG_READ);
     }
     BlockBackend* blk = NULL;
     DriveInfo *dinfo = drive_get(IF_MTD, 0, 0);

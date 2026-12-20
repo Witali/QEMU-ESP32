@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import struct
+import statistics
 import subprocess
 import sys
 import time
@@ -64,9 +65,12 @@ def check_edges(vm, stream, result):
     result["edges"] = words[1:]
 
 
-def sleep_irq():
+def sleep_irq(busy=False):
     p = Program(a2=DRAM, a4=PRO_DONE, a6=0, a8=4096, a9=TIMER0)
-    p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080, 0x007000, 0xffff06)
+    p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080)
+    if busy:
+        p.emit(*([0x01c332] * 4200))
+    p.emit(0x007000, 0xffff06)
     # Kernel level 1 vector. The first RSR must see the match itself.
     handler = (0x03ea70, 0x016272, 0x006242, 0xffff06)
     for i, insn in enumerate(handler):
@@ -79,6 +83,34 @@ def check_sleep(vm, stream, result):
     words = mailbox(vm, stream, [PRO_DONE], 2)
     need(words[1] == 4096, f"WAITI/IRQ delivery {words}")
     result["wake"] = words[1]
+
+
+def check_busy(vm, stream, result):
+    release(vm)
+    check_sleep(vm, stream, result)
+
+
+def atomic(app):
+    marker = APP_DONE if app else PRO_DONE
+    p = Program(a2=DRAM, a4=marker, a6=0, a7=marker, a8=0x15)
+    p.emit(0x136380)  # WSR ATOMCTL, allow compare/exchange in bypass memory
+    p.emit(0x130c60, 0x04e242)  # WSR SCOMPARE1, S32C1I at DRAM + 16
+    p.store(4, 2 + int(app))
+    p.emit(0x03ea80)
+    p.store(8, 5 + int(app))
+    p.store(7, int(app))
+    p.emit(0x007000, 0xffff06)
+    return p.code
+
+
+def check_atomic(vm, stream, result):
+    release(vm)
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 7)
+    # One winner, loser observes the winning store. Both immediately attempt
+    # stores to the same DRAM bank. Only the second incurs a one-cycle stall.
+    # The last L32R feeds the immediately following WSR (+1 load-use cycle).
+    need(words[2:] == [0, PRO_DONE, PRO_DONE, 10, 11], f"shared memory {words}")
+    result["atomic"] = words[2:]
 
 
 WIDTH = 256
@@ -163,6 +195,8 @@ def run_case(qemu, folder, mode, roms, case):
         need(len(cpus) == 2 and result["threads"] == (1 if mode == "single" else 2),
              "vCPU thread assignment")
         case(vm, stream, result)
+        result["paired"] = qmp(stream, "qom-get", path="/machine",
+                               property="cycle-paired-insns")
 
     run_machine(qemu, folder, folder, result, ["-accel", "tcg,thread=" + mode],
                 check, ",cycle-timing=on")
@@ -174,7 +208,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qemu", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--samples", type=int, choices=range(1, 12), default=1)
+    parser.add_argument("--loops", type=int, default=64)
     args = parser.parse_args()
+    need(1 <= args.loops <= 16384, "loop range")
     qemu = args.qemu.resolve(strict=True)
     out = args.out.resolve()
     out.mkdir(parents=True)
@@ -185,11 +222,33 @@ def main():
         capture_output=True, timeout=5, check=False)
     need(incompatible.returncode != 0 and b"cycle-timing requires" in
          incompatible.stderr, "icount must be rejected")
-    run_case(qemu, out / "clock", "single", [stub(False, 1400), stub(True)], check_clocks)
-    run_case(qemu, out / "edges", "single", [edges(), stub(True)], check_edges)
-    run_case(qemu, out / "sleep", "single", [sleep_irq(), stub(True)], check_sleep)
-    run_case(qemu, out / "alu", "single",
-             [arithmetic(i, 64) for i in (False, True)], benchmark(64))
+    for mode in ("single", "multi"):
+        parent = out / mode
+        parent.mkdir()
+        run_case(qemu, parent / "clock", mode,
+                 [stub(False, 1400), stub(True)], check_clocks)
+        run_case(qemu, parent / "edges", mode, [edges(), stub(True)], check_edges)
+        run_case(qemu, parent / "sleep", mode, [sleep_irq(), stub(True)], check_sleep)
+        busy = run_case(qemu, parent / "busy", mode,
+                        [sleep_irq(True)] * 2, check_busy)
+        need(busy["paired"] > 0, "IRQ did not interrupt paired work")
+        run_case(qemu, parent / "atomic", mode,
+                 [atomic(False), atomic(True)], check_atomic)
+
+    samples = {"single": [], "multi": []}
+    roms = [arithmetic(i, args.loops) for i in (False, True)]
+    for sample in range(args.samples):
+        for mode in list(samples)[::(-1 if sample % 2 else 1)]:
+            work = run_case(qemu, out / mode / f"alu-{sample}", mode, roms,
+                            benchmark(args.loops))
+            need(work["paired"] > 0, "no private intervals executed")
+            samples[mode].append(work["host_s"])
+    medians = {mode: statistics.median(times) for mode, times in samples.items()}
+    report = dict(samples_s=samples, median_s=medians,
+                  ratio=medians["single"] / medians["multi"],
+                  cycles=args.loops * (WIDTH + 4) - 1, hz=40000000)
+    (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
+    print(json.dumps(report))
 
 
 if __name__ == "__main__":

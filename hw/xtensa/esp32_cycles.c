@@ -17,9 +17,16 @@ typedef struct CycleCore {
     Esp32TimingLine lines[ESP32_TIMING_CORES];
     uint32_t sequential_pc;
     bool fault;
+    const uint8_t *rom;
+    uint32_t base, size;
+    uint32_t expected_pc;
+    unsigned limit;
 } CycleCore;
 
 bool esp32_cycles_enabled;
+uint64_t esp32_cycles_paired;
+/* BQL protected. No worker parks within cpu_exec_start/end. */
+static bool dispatched;
 static CycleCore cores[ESP32_TIMING_CORES];
 static Esp32TimingClock elapsed;
 static uint64_t ticks;
@@ -80,6 +87,19 @@ void esp32_cycles_init(void)
     for (unsigned i = 0; i < ARRAY_SIZE(cores); i++) {
         reset_core(&cores[i]);
     }
+}
+
+void esp32_cycles_set_rom(unsigned index, const uint8_t *rom,
+                          uint32_t base, uint32_t size)
+{
+    cores[index].rom = rom;
+    cores[index].base = base;
+    cores[index].size = size;
+}
+
+unsigned esp32_cycles_limit(CPUState *cpu)
+{
+    return cores[cpu->cpu_index].limit;
 }
 
 int64_t esp32_cycles_ns(void)
@@ -153,14 +173,27 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
         .fetch = { true, ESP32_TIMING_ROM, pc, len, ESP32_TIMING_NO_BANK },
     };
     uint64_t regs = insn.read_regs | insn.write_regs;
-    uint64_t at = ticks;
+    uint64_t at;
+
+    if (s->limit > 1) {
+        /* An earlier instruction in this grant completed normally. The last
+         * instruction is committed only after the TB actually returned. */
+        if (m->pending) {
+            checked(esp32_timing_finish(m, ESP32_TIMING_RETIRED));
+        }
+        if (pc != s->expected_pc || insn.op != ESP32_TIMING_ALU || len != 3) {
+            defer_issue(env, pc, m->core[0].next_issue);
+        }
+        s->expected_pc += 3;
+    }
+    at = m->core[0].next_issue;
 
     /* Stall before touching registers, counters or memory. */
     while (regs) {
         at = MAX(at, m->core[0].ready[ctz64(regs)]);
         regs &= regs - 1;
     }
-    if (at != ticks) {
+    if (at != m->core[0].next_issue) {
         defer_issue(env, pc, at);
     }
     s->sequential_pc = pc + len;
@@ -207,6 +240,7 @@ static void execute(CPUState *cpu)
 
     current_cpu = cpu;
     s->fault = false;
+    s->expected_pc = cpu_env(cpu)->pc;
     checked(esp32_timing_core_at(m, 0, ticks));
     bql_unlock();
     ret = tcg_cpu_exec(cpu);
@@ -239,19 +273,113 @@ static void execute(CPUState *cpu)
     }
 }
 
+/*
+ * A conservative grant needs no rollback. Only straight-line, one-cycle
+ * integer instructions from each core's own immutable IROM can run ahead.
+ * Do not probe a guest address space: even a debug read could touch MMIO.
+ */
+static unsigned private_prefix(CPUState *cpu, unsigned limit)
+{
+    CycleCore *s = &cores[cpu->cpu_index];
+    CPUXtensaState *env = cpu_env(cpu);
+    uint32_t off = env->pc - s->base;
+    unsigned n;
+
+    if (!s->rom || off >= s->size || s->model.core[0].completion > ticks ||
+        cpu->singlestep_enabled || !QTAILQ_EMPTY(&cpu->breakpoints) ||
+        cpu->cflags_next_tb != -1 || qatomic_read(&cpu->interrupt_request) ||
+        env->sregs[ICOUNTLEVEL] || env->sregs[IBREAKENABLE] ||
+        (env->sregs[PS] & (PS_WOE | PS_EXCM)) == PS_WOE) {
+        return 0;
+    }
+    limit = MIN(limit, (s->size - off) / 3);
+    limit = MIN(limit, (TARGET_PAGE_SIZE - (env->pc & ~TARGET_PAGE_MASK)) / 3);
+    for (n = 0; n < limit; n++) {
+        const uint8_t *p = s->rom + off + 3 * n;
+        unsigned code = p[0] | (p[1] << 8) | (p[2] << 16);
+
+        if (code != 0x0020f0 && (code & 0xf00f) != 0xc002) { /* NOP, ADDI */
+            break;
+        }
+        if (env->pc + 3 * (n + 1) == env->sregs[LEND]) {
+            break;
+        }
+    }
+    return n;
+}
+
+static G_NORETURN void app_worker(CPUState *cpu)
+{
+    for (;;) {
+        qemu_wait_io_event_common(cpu);
+        if (dispatched) {
+            if (cpu_can_run(cpu) && !cpu_thread_is_idle(cpu)) {
+                execute(cpu);
+            }
+            dispatched = false;
+            /* A stop or work kick during execution must not be lost when
+             * this worker goes back to sleep. */
+            qemu_wait_io_event_common(cpu);
+        }
+        qemu_cond_signal(first_cpu->halt_cond);
+        qemu_cond_wait_bql(cpu->halt_cond);
+    }
+}
+
+static void dispatch(CPUState *owner, CPUState *peer, bool pro, bool app,
+                     unsigned limit)
+{
+    uint64_t before[2];
+    bool threaded = app && qemu_tcg_mttcg_enabled();
+
+    for (unsigned i = 0; i < 2; i++) {
+        cores[i].limit = limit;
+        before[i] = cores[i].model.core[0].retired;
+    }
+    if (threaded) {
+        dispatched = true;
+        qemu_cond_signal(peer->halt_cond);
+    }
+    if (pro) {
+        execute(owner);
+    }
+    if (threaded) {
+        while (dispatched) {
+            qemu_cond_wait_bql(owner->halt_cond);
+            qemu_wait_io_event_common(owner);
+        }
+    } else if (app) {
+        execute(peer);
+        current_cpu = owner;
+    }
+    if (pro && app) {
+        esp32_cycles_paired += MIN(cores[0].model.core[0].retired - before[0],
+                                  cores[1].model.core[0].retired - before[1]);
+    }
+}
+
 void esp32_cycles_run(CPUState *owner)
 {
     CPUState *cpu;
     unsigned turn = 0;
     unsigned idle_events = 0;
 
+    if (owner->cpu_index == 1) {
+        app_worker(owner);
+    }
     for (;;) {
         CPUState *selected = NULL;
+        CPUState *peer;
+        unsigned ready = 0;
+        unsigned limit = 256;
         uint64_t next = UINT64_MAX;
         uint32_t hz;
         int64_t ns;
 
         CPU_FOREACH(cpu) {
+            if (qemu_tcg_mttcg_enabled() && cpu != owner) {
+                continue;
+            }
             current_cpu = cpu;
             qemu_wait_io_event_common(cpu);
         }
@@ -280,8 +408,13 @@ void esp32_cycles_run(CPUState *owner)
             CycleCore *s = &cores[cpu->cpu_index];
             uint64_t at = MAX(ticks, s->model.core[0].next_issue);
 
-            if (cpu_can_run(cpu) && !cpu_thread_is_idle(cpu) &&
-                (at < next || (at == next && cpu->cpu_index == turn))) {
+            if (!cpu_can_run(cpu) || cpu_thread_is_idle(cpu)) {
+                continue;
+            }
+            if (at == ticks) {
+                ready |= 1u << cpu->cpu_index;
+            }
+            if (at < next || (at == next && cpu->cpu_index == turn)) {
                 selected = cpu;
                 next = at;
             }
@@ -292,13 +425,26 @@ void esp32_cycles_run(CPUState *owner)
         }
         hz = clock_get_hz(XTENSA_CPU(owner)->clock);
         if (ns > 0) {
-            next = MIN(next, ticks + until_event(ns, hz));
+            uint64_t until = until_event(ns, hz);
+
+            next = MIN(next, ticks + until);
+            limit = MIN(limit, until);
         }
         if (next != ticks) {
             advance(next - ticks, hz);
             continue;
         }
-        execute(selected);
+        peer = CPU_NEXT(owner);
+        if (ready == 3 && limit > 1) {
+            limit = private_prefix(owner, limit);
+            limit = private_prefix(peer, limit);
+            if (limit > 1) {
+                dispatch(owner, peer, true, true, limit);
+                idle_events = 0;
+                continue;
+            }
+        }
+        dispatch(owner, peer, selected == owner, selected == peer, 1);
         idle_events = 0;
         turn = selected->cpu_index ^ 1;
     }

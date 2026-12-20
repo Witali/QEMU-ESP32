@@ -981,7 +981,10 @@ cpu_exec_loop(CPUState *cpu, SyncClocks *sc)
                 cflags = curr_cflags(cpu);
 #if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
                 if (unlikely(esp32_cycles_enabled)) {
-                    cflags |= CF_NO_GOTO_TB | CF_NO_GOTO_PTR | 1;
+                    cflags |= CF_NO_GOTO_TB | CF_NO_GOTO_PTR;
+                    if (!(cflags & CF_COUNT_MASK)) {
+                        cflags |= esp32_cycles_limit(cpu);
+                    }
                 }
 #endif
             } else {
