@@ -38,6 +38,7 @@ bool esp32_cycles_enabled;
 bool esp32_cycles_realtime;
 static uint64_t paired;
 static uint64_t memory_pairs;
+static uint64_t ordered_groups;
 static uint64_t handoffs;
 /* BQL protected. No worker parks within cpu_exec_start/end. */
 static bool dispatched;
@@ -128,6 +129,8 @@ void esp32_cycles_init(Object *machine)
                                    &paired, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-memory-pairs",
                                    &memory_pairs, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-ordered-groups",
+                                   &ordered_groups, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-handoffs",
                                    &handoffs, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-ticks",
@@ -234,7 +237,7 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     uint64_t at;
     uint64_t slot = 0;
 
-    if (s->limit > 1) {
+    if (s->limit > 1 || s->grant.issue) {
         /* An earlier instruction in this grant completed normally. The last
          * instruction is committed only after the TB actually returned. */
         if (m->pending) {
@@ -665,8 +668,24 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
     uint64_t first = MAX(s->model.core[0].next_issue, ticks);
     unsigned at;
 
-    if (first - ticks >= limit || s->model.core[0].completion > first) {
+    if (first - ticks >= limit) {
         return 0;
+    }
+    if (s->model.core[0].completion > first) {
+        /* A preceding grant may have stopped just after a load. Carry
+         * the one outstanding readiness slot into this scan. */
+        unsigned shift = (env->sregs[WINDOW_BASE] * 4) & 63;
+
+        if (s->model.core[0].completion != first + 1) {
+            return 0;
+        }
+        for (unsigned i = 0; i < 16; i++) {
+            if (s->model.core[0].ready[(i + shift) & 63] > first) {
+                load |= 1u << i;
+            }
+        }
+        /* An entry bubble is not part of a steady-state loop period. */
+        unstable = UINT16_MAX;
     }
     at = first - ticks;
     memcpy(values, env->regs, sizeof(values));
@@ -726,17 +745,25 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
     return at;
 }
 
-static bool plan_memory(CPUState *owner, CPUState *peer, unsigned a, unsigned b,
-                        unsigned limit)
+typedef enum MemoryOrder {
+    NO_GRANT, DISJOINT, PRO_FIRST, APP_FIRST
+} MemoryOrder;
+
+static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
+                               unsigned b, unsigned limit)
 {
     MemoryGrant plan[2] = { 0 };
+    MemoryOrder order = DISJOINT;
     uint64_t mask;
 
     /* Neither stream may pass the other's first unverified instruction. */
     limit = memory_prefix(owner, a, MIN(limit, 64), &plan[0]);
+    if (!plan[0].access) {
+        return NO_GRANT;
+    }
     limit = memory_prefix(peer, b, limit, &plan[1]);
-    if (limit < 2) {
-        return false;
+    if (limit < 2 || !plan[1].access) {
+        return NO_GRANT;
     }
     mask = UINT64_MAX >> (64 - limit);
     /* If the peer ended one cycle earlier, avoid starting a new iteration
@@ -751,27 +778,41 @@ static bool plan_memory(CPUState *owner, CPUState *peer, unsigned a, unsigned b,
             mask &= UINT64_MAX >> (64 - end);
         }
     }
+    if (plan[0].addr == plan[1].addr) {
+        /* One address, strictly ordered. Keep at most one transfer of
+         * ownership: A's accesses, then B's, ending before A's next one.
+         * Never let a later store overtake an earlier load. */
+        unsigned first = ctz64(plan[0].access) > ctz64(plan[1].access);
+        uint64_t other = plan[first ^ 1].access;
+        uint64_t start = other & -other;
+        uint64_t resume = plan[first].access & ~(start - 1);
+
+        if (resume) {
+            mask &= (resume & -resume) - 1;
+        }
+        order = first ? APP_FIRST : PRO_FIRST;
+    }
     for (unsigned i = 0; i < 2; ++i) {
         plan[i].issue &= mask;
         plan[i].access &= mask;
-        if (!plan[i].access || ctpop64(plan[i].issue) < 2 ||
+        if (!plan[i].access ||
+            (order == DISJOINT && ctpop64(plan[i].issue) < 2) ||
             (bank_now(plan[i].addr)->busy & plan[i].access)) {
-            return false;
+            return NO_GRANT;
         }
     }
     /* Distinct words can share a bank only at different issue times. Let
      * the normal arbiter establish priority if two requests arrive together. */
-    if (plan[0].addr == plan[1].addr ||
-        (bank_index(plan[0].addr) == bank_index(plan[1].addr) &&
-         (plan[0].access & plan[1].access))) {
-        return false;
+    if (bank_index(plan[0].addr) == bank_index(plan[1].addr) &&
+        (plan[0].access & plan[1].access)) {
+        return NO_GRANT;
     }
     cores[0].grant = plan[0];
     cores[1].grant = plan[1];
-    return true;
+    return order;
 }
 
-static void join_memory(unsigned *turn)
+static void join_memory(unsigned *turn, MemoryOrder order)
 {
     uint64_t different = cores[0].grant.started ^ cores[1].grant.started;
 
@@ -783,7 +824,11 @@ static void join_memory(unsigned *turn)
         *turn = !!(cores[0].grant.started & last);
     }
     if (cores[0].grant.accessed && cores[1].grant.accessed) {
-        memory_pairs++;
+        if (order == DISJOINT) {
+            memory_pairs++;
+        } else {
+            ordered_groups++;
+        }
     }
     for (unsigned i = 0; i < 2; ++i) {
         MemoryGrant *g = &cores[i].grant;
@@ -952,9 +997,24 @@ void esp32_cycles_run(CPUState *owner)
                 idle_events = 0;
                 continue;
             }
-            if (a && b && plan_memory(owner, peer, a, b, limit)) {
-                dispatch(owner, peer, true, true, 0);
-                join_memory(&turn);
+            MemoryOrder order = a && b ? plan_memory(owner, peer, a, b, limit)
+                                       : NO_GRANT;
+            if (order != NO_GRANT) {
+                if (order == DISJOINT) {
+                    dispatch(owner, peer, true, true, 0);
+                } else {
+                    bool app = order == APP_FIRST;
+                    MemoryGrant *first = &cores[app].grant;
+
+                    dispatch(owner, peer, !app, app, 0);
+                    /* An early exit cannot give the second worker ownership. */
+                    if (first->started == first->issue &&
+                        first->accessed == first->access &&
+                        cpu_can_run(owner) && cpu_can_run(peer)) {
+                        dispatch(owner, peer, app, !app, 0);
+                    }
+                }
+                join_memory(&turn, order);
                 idle_events = 0;
                 continue;
             }

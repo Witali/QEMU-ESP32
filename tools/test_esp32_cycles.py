@@ -175,7 +175,12 @@ def dependencies():
     # RSR, QUOU a3,a4,a5, MULL a3,a3,a5, dependent ADDI, RSR.
     for word, reg in enumerate((6, 7, 3), 1):
         p.store(reg, word)
-    return p.finish()
+    # Keep the reset probe runnable. With both cores asleep after a system
+    # reset, idle time can leap straight to the rearmed boot watchdog and
+    # execute the reset vector again while the host is reading the mailbox.
+    p.store(4, 0)
+    p.emit(0xffff06)
+    return p.code
 
 
 def check_reset(vm, stream, result):
@@ -265,7 +270,7 @@ def arithmetic(app, repeat, memory):
     return finish_loop(p, app, start)
 
 
-def density_memory(app, repeat, same_word=False, branch="bnez"):
+def density_memory(app, repeat, same_word=False, branch="bnez", app_first=False):
     # The encoded displacement is nonzero. TCG and preflight must agree on
     # its scale. Use identical instructions for both bank and address tests.
     addr = DRAM + 64 + (0x8000 if app and not same_word else 0)
@@ -278,8 +283,13 @@ def density_memory(app, repeat, same_word=False, branch="bnez"):
     p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=initial & 0xffffffff,
                 a8=addr - 4)
     p.emit(0x03ea60)
+    if app_first and not app:
+        p.emit(0x0020f0)
     start = len(p.code)
-    p.code.extend(bytes.fromhex("38 18 1b 33 39 18"))  # L32I.N, ADDI.N, S32I.N
+    # Use distinct increments on a shared word so a store reordering is
+    # visible in both the accumulator sequence and the final DRAM value.
+    inc = 0x2b if same_word and app else 0x1b
+    p.code.extend((0x38, 0x18, inc, 0x33, 0x39, 0x18))  # L32I.N, ADDI.N, S32I.N
     p.emit(((step & 255) << 16) | 0xc552)
     return finish_loop(p, app, start, opcode)
 
@@ -393,12 +403,16 @@ def benchmark(repeat, name):
             for _ in range(MIXED_BLOCKS * repeat):
                 accumulators = [(max(v, 3) & 0x7fff) + 1 for v in accumulators]
             expected = [8, end, accumulators[0], 8, end, accumulators[1]]
-        elif name in ("banks", "alias"):
-            alias = name == "alias"
+        elif name in ("banks", "alias", "reverse"):
             end = 4 + repeat * 8 - 1
-            expected = [4, end, repeat, 4, end + int(alias), repeat]
-            need(vm.read(DRAM + 64) == repeat and
-                 vm.read(DRAM + 64 + 0x8000) == (0 if alias else repeat),
+            if name == "alias":
+                expected = [4, end, 2 * repeat - 1, 4, end + 1, 2 * repeat]
+            elif name == "reverse":
+                expected = [4, end + 1, repeat, 4, end, repeat + 1]
+            else:
+                expected = [4, end, repeat, 4, end, repeat]
+            need(vm.read(DRAM + 64) == repeat * (2 if name == "alias" else 1) and
+                 vm.read(DRAM + 64 + 0x8000) == (repeat if name == "banks" else 0),
                  "compact memory or alias result")
         elif name == "dram":
             # Five instructions, a load-use bubble and a taken branch (+2).
@@ -482,6 +496,7 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False):
         case(vm, stream, result)
         if case != check_normal:
             for key, prop in (("paired", "paired-insns"), ("memory", "memory-pairs"),
+                              ("ordered", "ordered-groups"),
                               ("handoffs", "handoffs")):
                 result[key] = qmp(stream, "qom-get", path="/machine",
                                   property="cycle-" + prop)
@@ -502,8 +517,9 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False):
 def programs(name, repeat):
     if name == "mixed":
         return [mixed_program(i, repeat) for i in (False, True)]
-    if name in ("banks", "alias"):
-        return [density_memory(i, repeat, name == "alias") for i in (False, True)]
+    if name in ("banks", "alias", "reverse"):
+        return [density_memory(i, repeat, name != "banks", app_first=name == "reverse")
+                for i in (False, True)]
     return [arithmetic(i, repeat, name == "dram") for i in (False, True)]
 
 
@@ -512,7 +528,7 @@ def check_grants(qemu, out):
                 "io": (peripheral_read, check_io),
                 "irq": (memory_irq, check_memory_irq)}
     branches = ("bltz", "bgez", "beqz")
-    for name in ("mixed", "dram", "banks", "alias", *fixtures, *branches):
+    for name in ("mixed", "dram", "banks", "alias", "reverse", *fixtures, *branches):
         if name in fixtures:
             generator, check = fixtures[name]
             roms = [generator(i) for i in (False, True)]
@@ -529,6 +545,8 @@ def check_grants(qemu, out):
             need(run["work"] == ref["work"], name + " diverged from single step")
             need(bool(run["memory"]) == (name in ("dram", "banks", "irq", *branches)),
                  f"incorrect memory path for {name}")
+            if name in ("alias", "reverse"):
+                need(run["ordered"] > 0, name + " skipped ordered access")
 
 
 def main():
@@ -537,8 +555,13 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--samples", type=int, choices=range(1, 12), default=1)
     parser.add_argument("--loops", type=int, default=64)
+    parser.add_argument("--memory-loops", type=int,
+                        help="longer samples for the short memory loops")
     args = parser.parse_args()
     need(1 <= args.loops <= 16384, "loop range")
+    if args.memory_loops is None:
+        args.memory_loops = args.loops
+    need(1 <= args.memory_loops <= 131072, "memory loop range")
     qemu = args.qemu.resolve(strict=True)
     out = args.out.resolve()
     out.mkdir(parents=True)
@@ -575,24 +598,35 @@ def main():
     check_grants(qemu, out)
     report = dict(sha256=hashlib.sha256(qemu.read_bytes()).hexdigest(),
                   loops=args.loops, hz=40000000)
-    for name in ("alu", "mixed", "dram", "banks"):
+    for name in ("alu", "mixed", "dram", "banks", "alias"):
+        loops = args.loops if name in ("alu", "mixed") else args.memory_loops
         samples = {"single": [], "multi": []}
         cpu = {"single": [], "multi": []}
         handoffs = []
         grants = []
-        roms = programs(name, args.loops)
+        ordered = []
+        roms = programs(name, loops)
+        expected = None
         for sample in range(args.samples):
             for mode in list(samples)[::(-1 if sample % 2 else 1)]:
                 work = run_case(qemu, out / mode / f"{name}-{sample}", mode,
-                                roms, benchmark(args.loops, name))
+                                roms, benchmark(loops, name))
+                if expected is None:
+                    expected = work["work"]
+                need(work["work"] == expected, name + " differs between runs")
                 if name == "mixed":
-                    need(work["paired"] >= len(MIXED) * MIXED_BLOCKS * args.loops,
+                    need(work["paired"] >= len(MIXED) * MIXED_BLOCKS * loops,
                          "incomplete register coverage")
-                elif name in ("dram", "banks") and args.loops > 2:
+                elif name in ("dram", "banks") and loops > 2:
                     need(work["memory"] > 0, "no shared-memory grants")
-                    if args.loops >= 256 and mode == "multi":
-                        need(work["handoffs"] < args.loops,
+                    if loops >= 256 and mode == "multi":
+                        need(work["handoffs"] < loops,
                              "loop synchronization was not amortized")
+                elif name == "alias":
+                    need(work["memory"] == 0, "conflicting writes were paired")
+                    if loops >= 256 and mode == "multi":
+                        need(work["ordered"] and work["handoffs"] < 3 * loops,
+                             "serialized address grouping")
                 elif name == "alu":
                     need(work["paired"] > 0, "no register grants")
                 samples[mode].append(work["host_s"])
@@ -600,11 +634,13 @@ def main():
                 if mode == "multi":
                     handoffs.append(work["handoffs"])
                     grants.append(work["memory"])
+                    ordered.append(work["ordered"])
         medians = {mode: statistics.median(t) for mode, t in samples.items()}
-        report[name] = dict(samples_s=samples, median_s=medians, cpu_s=cpu,
+        report[name] = dict(loops=loops, samples_s=samples, median_s=medians, cpu_s=cpu,
                             ratio=medians["single"] / medians["multi"],
-                            words=work["work"], paired=work["paired"],
-                            handoffs=handoffs, memory_grants=grants)
+                            words=expected, paired=work["paired"],
+                            handoffs=handoffs, memory_grants=grants,
+                            ordered_groups=ordered)
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     print(json.dumps(report))
 
