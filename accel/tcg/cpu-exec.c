@@ -979,17 +979,21 @@ cpu_exec_loop(CPUState *cpu, SyncClocks *sc)
             cflags = cpu->cflags_next_tb;
             if (cflags == -1) {
                 cflags = curr_cflags(cpu);
-#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
-                if (unlikely(esp32_cycles_enabled)) {
-                    cflags |= CF_NO_GOTO_TB | CF_NO_GOTO_PTR;
-                    if (!(cflags & CF_COUNT_MASK)) {
-                        cflags |= esp32_cycles_limit(cpu);
-                    }
-                }
-#endif
             } else {
                 cpu->cflags_next_tb = -1;
             }
+#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
+            if (unlikely(esp32_cycles_enabled)) {
+                uint32_t limit = esp32_cycles_limit(cpu);
+                uint32_t count = cflags & CF_COUNT_MASK;
+
+                /* Preserve a stricter watchpoint or precise-SMC limit. */
+                cflags |= CF_NO_GOTO_TB | CF_NO_GOTO_PTR;
+                if (!count || count > limit) {
+                    cflags = (cflags & ~CF_COUNT_MASK) | limit;
+                }
+            }
+#endif
 
             if (check_for_breakpoints(cpu, pc, &cflags)) {
                 break;

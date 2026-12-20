@@ -465,8 +465,14 @@ void esp32_cycles_run(CPUState *owner)
                 continue;
             }
         }
+        Esp32TimingCore *core = &cores[selected->cpu_index].model.core[0];
+        uint64_t attempted = core->attempted;
+
         dispatch(owner, peer, selected == owner, selected == peer, 1);
         idle_events = 0;
-        turn = selected->cpu_index ^ 1;
+        /* A kick before entry must not change the arbiter's tie break. */
+        if (core->attempted != attempted) {
+            turn = selected->cpu_index ^ 1;
+        }
     }
 }
