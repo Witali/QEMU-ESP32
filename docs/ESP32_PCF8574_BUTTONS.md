@@ -203,6 +203,10 @@ These checks used QTest and QMP with the display backend disabled.
 They do not measure guest latency or verify native SDL focus handling,
 guest firmware or physical hardware.
 
+The [subsequent PowerManga runs](validation/esp32-pcf8575-game-20261220.md)
+cover the ordinary game, a separate guest input audit and its intermittent
+enemy-count assertion during pause.
+
 ## Alternative expanders for a physical controller
 
 For eight buttons, the **PCA8574** keeps the single-byte port format and
