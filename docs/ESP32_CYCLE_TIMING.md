@@ -1,10 +1,10 @@
 # Classic ESP32 estimated-cycle clock
 
-Experimental, 20 December 2026. Use **single** for the reference and for
-workloads with frequent shared memory accesses. **Multi** can run independent
-instructions concurrently. In the matched tests below both modes produce
-the same guest results and cycle counts. The estimate has no silicon
-calibration. Keep this in mind when interpreting firmware timing.
+Experimental, 20 December 2026. See the
+[current instruction coverage, DRAM scheduling and measurements](ESP32_CYCLE_PARALLEL.md).
+Use **single** as a reference and for workloads with frequent conflicts on
+one word. Both modes produce the same guest results and cycle counts in the
+matched tests below. The estimate has no silicon calibration.
 
 ## Running a firmware image
 
@@ -30,11 +30,12 @@ the host falls behind. The cap cannot guarantee real-time performance.
 For throughput measurements leave `cycle-realtime` off.
 
 QMP `query-cpus-fast` reports the actual thread IDs. With timing enabled,
-`qom-get` at path `/machine` exposes three read-only counters.
+`qom-get` at path `/machine` exposes the following read-only counters and
+the [additional scheduling counters](ESP32_CYCLE_PARALLEL.md#scheduling).
 
 * `cycle-ticks` counts shared CPU clock edges, independent of CCOUNT writes.
 * `cycle-ns` is virtual time rounded down to a whole nanosecond.
-* `cycle-paired-insns` counts completed pairs of private instructions.
+* `cycle-paired-insns` counts completed pairs of eligible instructions.
   Single executes these grants sequentially. Multi dispatches them to both
   workers. The counter measures eligibility and completion, not host overlap.
 
@@ -72,14 +73,12 @@ dependencies and individual pipeline penalties still require modeling.
 The profile makes no precision claim for the costs of those operations.
 
 Both schedulers bound translated execution and disable block chaining in
-this mode. Grants span at most 256 straight-line 24-bit ADDI or NOP
-instructions in each core's private IROM. They stop at a page or loop
-boundary and before a pending timer. A pending interrupt, register hazard,
-active window check or debugging constraint forces conservative execution.
-Other instructions, shared code, branches, MMIO and clock changes use
-individual grants. MTTCG keeps CPU affinity and uses a BQL condition wait
-outside guest execution to join work. The serial path can dominate elapsed
-time. Asynchronous host input is not recorded or replayed.
+this mode. The original build measured below grouped at most 256 straight-line
+24-bit ADDI or NOP instructions in each core's private IROM. The
+[current scheduler](ESP32_CYCLE_PARALLEL.md#scheduling) also groups other
+register operations, selected branches and checked DRAM accesses. MTTCG
+keeps CPU affinity and uses a BQL condition wait outside guest execution
+to join work. Asynchronous host input is not recorded or replayed.
 
 Time accumulates in twelfths of a nanosecond at 40, 80, 160 and 240 MHz.
 CCOUNT uses clock edges plus the guest's write offset. CCOMPARE uses the
@@ -114,7 +113,7 @@ from the retained `388818e164` build, with all eleven selected translation
 units compiled in a separate directory. This was an incremental build.
 The baseline and separate UART executables retained their original hashes.
 
-## Observed results
+## Original ADDI and NOP build results
 
 The [machine-readable samples](validation/esp32-cycle-comparison-20261220.json)
 identify the tested executable. The implementation through `8a9acb00fb`

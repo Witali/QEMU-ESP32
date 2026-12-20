@@ -1,6 +1,7 @@
 # ESP32 time from estimated cycles with one or two host threads
 
-See [the experimental implementation, test commands and measurements](ESP32_CYCLE_TIMING.md)
+See [the experimental implementation](ESP32_CYCLE_TIMING.md) and
+[parallel scheduling tests and measurements](ESP32_CYCLE_PARALLEL.md)
 for the subset implemented after this design snapshot. The wider cache,
 ordering and calibration requirements below remain design goals.
 
