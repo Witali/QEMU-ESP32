@@ -244,22 +244,205 @@ float64 HELPER(mkdadj_d)(CPUXtensaState *env, float64 a, float64 b)
     return float64_div(b, a, &env->fp_status);
 }
 
-float32 HELPER(mkdadj_s)(CPUXtensaState *env, float32 a, float32 b)
+/* Xtensa ISA, Divide and Square Root Sequences. Keep all intermediate
+ * state in the guest FP registers, including across spills and TB exits.
+ */
+static int single_exponent(float32 v)
 {
-    xtensa_use_first_nan(env, env->config->use_first_nan);
-    return float32_div(b, a, &env->fp_status);
+    uint32_t mag = float32_abs(v);
+
+    /* Nonzero finite operands only. */
+    return mag >> 23 ? (int)(mag >> 23) - 127 : -118 - clz32(mag);
+}
+
+static float32 narrow_s(float32 v)
+{
+    uint32_t sign = v & 0x80000000u;
+    uint32_t mag = float32_abs(v);
+    int exp;
+
+    if (!mag) {
+        return sign | 0x40000000;
+    }
+    if (mag >= 0x7f800000) {
+        return sign | float32_one | (mag & 0x7fffff);
+    }
+    exp = single_exponent(v);
+    if (exp < -126) {
+        mag <<= -126 - exp;
+    }
+    return sign | ((127u + (exp & 1)) << 23) | (mag & 0x7fffff);
+}
+
+float32 HELPER(nexp01_s)(float32 v)
+{
+    return float32_chs(narrow_s(v));
+}
+
+float32 HELPER(addexp_s)(float32 r, float32 s)
+{
+    unsigned exponent = ((r >> 23) + (s >> 23) - 127) & 255;
+
+    return ((r ^ s) & 0x80000000u) | (exponent << 23) | (r & 0x7fffff);
+}
+
+/* The ISA specifies refinement accuracy, but no table contents. Quantize
+ * a SoftFloat estimate to ten significant bits, retaining the exact
+ * operation's flags for RECIP0 and RSQRT0 only. */
+float32 HELPER(fp_seed_s)(CPUXtensaState *env, float32 s, uint32_t op)
+{
+    float_status st = env->fp_status;
+    bool root = op & XTENSA_SEED_RSQRT;
+    bool narrow = op & XTENSA_SEED_NARROW;
+    float32 value;
+
+    set_float_exception_flags(0, &st);
+    if (narrow) {
+        s = narrow_s(s);
+        if (root) {
+            s = float32_abs(s);
+        }
+        set_float_rounding_mode(float_round_nearest_even, &st);
+    }
+    if (root) {
+        float64 x = float32_to_float64(s, &st);
+        float64 y = float64_div(float64_one, float64_sqrt(x, &st), &st);
+
+        value = float64_to_float32(y, &st);
+    } else {
+        value = float32_div(float32_one, s, &st);
+    }
+    if (!narrow) {
+        float_raise(get_float_exception_flags(&st), &env->fp_status);
+    }
+    if (float32_is_normal(value)) {
+        uint32_t rounded = (value + 0x1fff + ((value >> 14) & 1)) & ~0x3fffu;
+
+        if (!float32_is_infinity(rounded)) {
+            return rounded;
+        }
+    }
+    return value;
+}
+
+float32 HELPER(maddn_s)(CPUXtensaState *env, float32 r, float32 s, float32 t)
+{
+    float_status st = env->fp_status;
+
+    set_float_rounding_mode(float_round_nearest_even, &st);
+    return float32_muladd(s, t, r, 0, &st);
+}
+
+/* The two sign/exponent fields are architectural. The encoding within
+ * them is implementation-specific. The model splits a signed ten-bit
+ * exponent correction across the high five bits of each exponent,
+ * reserving codes outside [-276, 276] for exceptional results. */
+enum {
+    ADJ_ZERO = 300,
+    ADJ_NEG_ZERO,
+    ADJ_INF,
+    ADJ_NEG_INF,
+    ADJ_NAN,
+};
+
+static float32 pack_adjustment(unsigned code)
+{
+    unsigned high = (127 + ((code >> 5) & 31) * 8) & 255;
+    unsigned low = (127 + (code & 31) * 8) & 255;
+
+    return (high << 23) | (low << 14);
+}
+
+static float32 special_adjustment(CPUXtensaState *env, float32 result,
+                                  float_status *st)
+{
+    float_raise(get_float_exception_flags(st) &
+                (float_flag_invalid | float_flag_divbyzero), &env->fp_status);
+    if (float32_is_any_nan(result)) {
+        return pack_adjustment(ADJ_NAN);
+    }
+    return pack_adjustment((float32_is_zero(result) ? ADJ_ZERO : ADJ_INF)
+                           + float32_is_neg(result));
+}
+
+float32 HELPER(mkdadj_s)(CPUXtensaState *env, float32 b, float32 a)
+{
+    if (float32_is_zero(a) || float32_is_zero(b) ||
+        float32_abs(a) >= 0x7f800000 || float32_abs(b) >= 0x7f800000) {
+        float_status st = env->fp_status;
+
+        set_float_exception_flags(0, &st);
+        return special_adjustment(env, float32_div(a, b, &st), &st);
+    }
+    return pack_adjustment((single_exponent(a) & ~1) -
+                           (single_exponent(b) & ~1));
+}
+
+float32 HELPER(mksadj_s)(CPUXtensaState *env, float32 v)
+{
+    if (float32_is_zero(v) || float32_is_neg(v) ||
+        float32_is_infinity(v) || float32_is_any_nan(v)) {
+        float_status st = env->fp_status;
+
+        set_float_exception_flags(0, &st);
+        return special_adjustment(env, float32_sqrt(v, &st), &st);
+    }
+    return pack_adjustment((single_exponent(v) & ~1) / 2);
+}
+
+static unsigned unpack_adjustment(float32 *operand)
+{
+    /* The reduced quotient, reciprocal and half reciprocal square root
+     * all fit the biased exponent interval [124, 131]. */
+    unsigned exp = ((*operand >> 23) - 124) & 255;
+
+    *operand = deposit32(*operand, 23, 8, 124 + (exp & 7));
+    return exp >> 3;
+}
+
+float32 HELPER(divn_s)(CPUXtensaState *env, float32 r, float32 s, float32 t)
+{
+    unsigned code = unpack_adjustment(&r) | (unpack_adjustment(&t) << 5);
+    int scale = sextract32(code, 0, 10);
+    float_status st = env->fp_status;
+    float64 a, b, c, sum;
+    float32 result;
+
+    switch (code) {
+    case ADJ_ZERO:
+        return 0;
+    case ADJ_NEG_ZERO:
+        return 0x80000000u;
+    case ADJ_INF:
+        return 0x7f800000;
+    case ADJ_NEG_INF:
+        return 0xff800000;
+    case ADJ_NAN:
+        return 0x7fc00000;
+    }
+
+    /* Round to odd in the wider format to preserve sticky information
+     * through scaling. Only the final conversion rounds to guest precision,
+     * including when the result is subnormal. */
+    set_float_exception_flags(0, &st);
+    set_float_rounding_mode(float_round_to_odd, &st);
+    a = float32_to_float64(r, &st);
+    b = float32_to_float64(s, &st);
+    c = float32_to_float64(t, &st);
+    sum = float64_muladd(b, c, a, 0, &st);
+    sum = float64_scalbn(sum, scale, &st);
+    set_float_rounding_mode(get_float_rounding_mode(&env->fp_status), &st);
+    result = float64_to_float32(sum, &st);
+    float_raise(get_float_exception_flags(&st) &
+                (float_flag_overflow | float_flag_underflow | float_flag_inexact),
+                &env->fp_status);
+    return result;
 }
 
 float64 HELPER(mksadj_d)(CPUXtensaState *env, float64 v)
 {
     xtensa_use_first_nan(env, true);
     return float64_sqrt(v, &env->fp_status);
-}
-
-float32 HELPER(mksadj_s)(CPUXtensaState *env, float32 v)
-{
-    xtensa_use_first_nan(env, env->config->use_first_nan);
-    return float32_sqrt(v, &env->fp_status);
 }
 
 uint32_t HELPER(ftoi_d)(CPUXtensaState *env, float64 v,

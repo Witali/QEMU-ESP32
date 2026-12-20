@@ -110,6 +110,11 @@ enum {
 };
 
 enum {
+    XTENSA_SEED_RSQRT = 1,
+    XTENSA_SEED_NARROW = 2,
+};
+
+enum {
     LBEG = 0,
     LEND = 1,
     LCOUNT = 2,

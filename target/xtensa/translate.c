@@ -7251,6 +7251,56 @@ static void translate_sub_s(DisasContext *dc, const OpcodeArg arg[],
     }
 }
 
+static void translate_nexp01_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[2];
+
+    get_f32_o1_i1(arg, a, 0, 1);
+    gen_helper_nexp01_s(a[0].out, a[1].in);
+    put_f32_o1_i1(arg, a, 0, 1);
+}
+
+static void translate_fp_seed_s(DisasContext *dc, const OpcodeArg arg[],
+                                const uint32_t par[])
+{
+    OpcodeArg a[2];
+
+    get_f32_o1_i1(arg, a, 0, 1);
+    gen_helper_fp_seed_s(a[0].out, tcg_env, a[1].in, tcg_constant_i32(par[0]));
+    put_f32_o1_i1(arg, a, 0, 1);
+}
+
+static void translate_addexp_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[2];
+    TCGv_i32 adjust;
+
+    get_f32_o1_i2(arg, a, 0, 0, 1);
+    adjust = a[1].in;
+    if (par[0]) {
+        adjust = tcg_temp_new_i32();
+        tcg_gen_shli_i32(adjust, a[1].in, 9);
+    }
+    gen_helper_addexp_s(a[0].out, a[0].in, adjust);
+    put_f32_o1_i2(arg, a, 0, 0, 1);
+}
+
+static void translate_refine_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[3];
+
+    get_f32_o1_i3(arg, a, 0, 0, 1, 2);
+    if (par[0]) {
+        gen_helper_divn_s(a[0].out, tcg_env, a[0].in, a[1].in, a[2].in);
+    } else {
+        gen_helper_maddn_s(a[0].out, tcg_env, a[0].in, a[1].in, a[2].in);
+    }
+    put_f32_o1_i3(arg, a, 0, 0, 1, 2);
+}
+
 static void translate_mkdadj_d(DisasContext *dc, const OpcodeArg arg[],
                                const uint32_t par[])
 {
@@ -7324,7 +7374,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "addexp.s",
-        .translate = translate_nop,
+        .translate = translate_addexp_s,
+        .par = (const uint32_t[]){false},
         .coprocessor = 0x1,
     }, {
         .name = "addexpm.d",
@@ -7332,7 +7383,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "addexpm.s",
-        .translate = translate_mov_s,
+        .translate = translate_addexp_s,
+        .par = (const uint32_t[]){true},
         .coprocessor = 0x1,
     }, {
         .name = "ceil.d",
@@ -7366,7 +7418,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "div0.s",
-        .translate = translate_nop,
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_NARROW},
         .coprocessor = 0x1,
     }, {
         .name = "divn.d",
@@ -7374,7 +7427,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "divn.s",
-        .translate = translate_nop,
+        .translate = translate_refine_s,
+        .par = (const uint32_t[]){true},
         .coprocessor = 0x1,
     }, {
         .name = "float.d",
@@ -7482,7 +7536,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "maddn.s",
-        .translate = translate_nop,
+        .translate = translate_refine_s,
+        .par = (const uint32_t[]){false},
         .coprocessor = 0x1,
     }, {
         .name = "mkdadj.d",
@@ -7598,7 +7653,17 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "nexp01.s",
-        .translate = translate_nop,
+        .translate = translate_nexp01_s,
+        .coprocessor = 0x1,
+    }, {
+        .name = "recip0.s",
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){0},
+        .coprocessor = 0x1,
+    }, {
+        .name = "rsqrt0.s",
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_RSQRT},
         .coprocessor = 0x1,
     }, {
         .name = "oeq.d",
@@ -7699,7 +7764,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "sqrt0.s",
-        .translate = translate_nop,
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_RSQRT | XTENSA_SEED_NARROW},
         .coprocessor = 0x1,
     }, {
         .name = "ssi",

@@ -142,16 +142,12 @@ def encoding(n, base):
 # These names are present in the generated ISA but absent from the
 # classic core's translator lists, or explicitly rejected by the translator.
 UNSUPPORTED = set("""
-    recip0.s rsqrt0.s
     f64iter f64rnd f64addc f64subc f64sig f64cmpl f64cmph f64norm f64sexp
     rf64r wf64r
 """.split())
 OCD_ONLY = {'lddr32.p', 'sddr32.p', 'rfdo', 'rfdd'}
 REJECTED = {'ill', 'ill.n', 'wsr.configid0', 'wsr.debugcause', 'xsr.debugcause'}
 DISABLED = {'rsr.litbase', 'wsr.litbase', 'xsr.litbase', 'wsr.mmid'}
-STUBS = set("""
-    sqrt0.s div0.s maddn.s divn.s nexp01.s addexp.s
-""".split())
 
 
 def rsr(index, reg):
@@ -361,8 +357,6 @@ def floating(p):
     p.literal(4, 7)
     p.literal(5, 4)
     p.set_sr(4, 32)
-    if n in STUBS:
-        p.kind = 'stub'
     if n.startswith(('ls', 'ss')):
         # Post-increment forms transfer at the original base.
         if not n.endswith('p'):
@@ -381,13 +375,23 @@ def floating(p):
         p.expected[3] = {'rfr': fp(2.25), 'ceil.s': 3}.get(n, 2)
         return
     else:
+        # The table seeds and adjustment bit layout are model-specific.
+        # The extension suite checks the final numerical results separately.
+        model = {'div0.s': 0x3ee38000, 'recip0.s': 0x3ee38000,
+                 'sqrt0.s': 0x3f2ac000, 'rsqrt0.s': 0x3f2ac000,
+                 'mkdadj.s': 0x3f9fc000, 'mksadj.s': 0x3f9fc000}
         values = {'abs.s': 2.25, 'neg.s': -2.25, 'mov.s': 2.25,
                   'moveqz.s': 2, 'movnez.s': 2.25, 'movltz.s': 2,
                   'movgez.s': 2.25, 'movf.s': 2, 'movt.s': 2.25,
                   'float.s': 7, 'ufloat.s': 7, 'add.s': 6.25, 'sub.s': -1.75,
                   'mul.s': 9, 'madd.s': 11, 'msub.s': -7, 'const.s': 1,
-                  'addexpm.s': 2.25, 'mkdadj.s': 1.125, 'mksadj.s': 1.5}
-        expected = 7 if n == 'wfr' else fp(2 if n in STUBS else values[n])
+                  'maddn.s': 11, 'divn.s': 11, 'nexp01.s': -2.25,
+                  'addexp.s': 4, 'addexpm.s': 2 ** -62}
+        if n in model:
+            p.kind = 'model'
+            expected = model[n]
+        else:
+            expected = 7 if n == 'wfr' else fp(values[n])
     p.after.append(0xfa3340)  # RFR a3, f3
     p.expected[3] = expected
 
