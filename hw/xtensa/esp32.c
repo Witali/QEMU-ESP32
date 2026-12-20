@@ -26,6 +26,11 @@
 #include "hw/i2c/i2c.h"
 #include "hw/qdev-properties.h"
 #include "hw/xtensa/esp32.h"
+#include "hw/xtensa/esp32_cycles.h"
+#include "sysemu/tcg.h"
+#include "sysemu/cpu-timers.h"
+#include "exec/replay-core.h"
+#include "migration/blocker.h"
 #include "hw/misc/ssi_psram.h"
 #include "hw/sd/sd.h"
 #include "hw/sd/dwc_sdmmc.h"
@@ -931,6 +936,20 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 
 static void esp32_machine_init(MachineState *machine)
 {
+    if (esp32_cycles_enabled) {
+        static Error *blocker;
+
+        if (!tcg_enabled() || icount_enabled() ||
+            replay_mode != REPLAY_MODE_NONE || machine->smp.cpus != 2 ||
+            qemu_tcg_mttcg_enabled()) {
+            error_report("cycle-timing requires -smp 2 -accel tcg,thread=single "
+                         "without icount or replay");
+            exit(1);
+        }
+        error_setg(&blocker, "ESP32 cycle timing cannot be migrated");
+        migrate_add_blocker(&blocker, &error_fatal);
+        esp32_cycles_init();
+    }
     BlockBackend* blk = NULL;
     DriveInfo *dinfo = drive_get(IF_MTD, 0, 0);
     if (dinfo) {
@@ -1227,6 +1246,20 @@ static void esp32_machine_instance_init(Object *obj)
     ms->dac_rate = 8000;
 }
 
+static bool esp32_machine_get_cycles(Object *obj, Error **errp)
+{
+    return esp32_cycles_enabled;
+}
+
+static void esp32_machine_set_cycles(Object *obj, bool value, Error **errp)
+{
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "cycle-timing must be set at machine creation");
+        return;
+    }
+    esp32_cycles_enabled = value;
+}
+
 /* Initialize machine type */
 static void esp32_machine_class_init(ObjectClass *oc, void *data)
 {
@@ -1237,6 +1270,11 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     mc->default_cpus = 2;
     mc->default_ram_size = 0;
     mc->fixup_ram_size = esp32_fixup_ram_size;
+    object_class_property_add_bool(oc, "cycle-timing",
+                                   esp32_machine_get_cycles,
+                                   esp32_machine_set_cycles);
+    object_class_property_set_description(
+        oc, "cycle-timing", "Use estimated LX6 cycles for virtual time");
     object_class_property_add_bool(oc, "sdspi",
                                    esp32_machine_get_sdspi,
                                    esp32_machine_set_sdspi);

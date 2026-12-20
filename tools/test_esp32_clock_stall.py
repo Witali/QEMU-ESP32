@@ -31,7 +31,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def stub(app):
+def stub(app, compare=1024):
     """Encode 24-bit little-endian LX6 instructions from core-esp32 ISA tables."""
     # Both CPUs start at 0x40000400, each with its own IROM. L32R reads
     # literals before that vector relative to the next word boundary.
@@ -61,7 +61,7 @@ def stub(app):
         literal(4, RTC_CLK)
         literal(5, PLL)
         literal(6, 0)
-        literal(8, 1024)
+        literal(8, compare)
         emit(0x13ea00 | 6 << 4)  # WSR a6, CCOUNT
         emit(0x13f000 | 8 << 4)  # WSR a8, CCOMPARE0
         # With shift=3 an instruction is 8 virtual ns. CPU1 remains
@@ -202,6 +202,20 @@ def run(qemu, rom, folder, phase, result):
         for i, filename in enumerate(ROM_NAMES):
             (rom / filename).write_bytes(stub(i == 1))
         result["stub_sha256"] = [digest(rom / name) for name in ROM_NAMES]
+    accel = (["-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on"]
+             if phase == "tcg" else ["-accel", "qtest"])
+
+    def check(vm, stream, result):
+        if phase == "tcg":
+            exercise(vm, stream, result)
+        else:
+            clocks(vm, stream, result)
+            interrupt_status(vm, stream, result)
+
+    run_machine(qemu, rom, folder, result, accel, check)
+
+
+def run_machine(qemu, rom, folder, result, accel, check, options=""):
     name = "clock-stall-" + uuid.uuid4().hex
     # QEMU connects to an already bound local socket, with no QMP listener
     # exposed by the emulator. Only the child owned by the helper is stopped.
@@ -209,10 +223,8 @@ def run(qemu, rom, folder, phase, result):
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
         listener.settimeout(4)
-        accel = (["-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on"]
-                 if phase == "tcg" else ["-accel", "qtest"])
         command = [str(qemu), "-L", str(rom), "-name", name,
-                   "-machine", "esp32,audiodev=quiet", "-smp", "2", *accel,
+                   "-machine", "esp32,audiodev=quiet" + options, "-smp", "2", *accel,
                    "-S", "-nic", "none", "-display", "none",
                    "-monitor", "none", "-serial", "none", "-audiodev", "none,id=quiet",
                    "-qtest", "stdio", "-qtest-log", "none",
@@ -229,11 +241,7 @@ def run(qemu, rom, folder, phase, result):
                 qmp(stream, "qmp_capabilities")
                 need(qmp(stream, "query-name")["name"] == name, "QMP owner")
                 need(not qmp(stream, "query-status")["running"], "Expected -S")
-                if phase == "tcg":
-                    exercise(vm, stream, result)
-                else:
-                    clocks(vm, stream, result)
-                    interrupt_status(vm, stream, result)
+                check(vm, stream, result)
                 qmp(stream, "quit")
                 quit_ok = vm.proc.wait(timeout=3) == 0
         finally:

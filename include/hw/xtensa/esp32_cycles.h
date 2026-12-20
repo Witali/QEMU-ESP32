@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#ifndef HW_XTENSA_ESP32_CYCLES_H
+#define HW_XTENSA_ESP32_CYCLES_H
+
+#include "hw/xtensa/esp32_timing.h"
+
+/* Fixed at machine creation. Only classic ESP32 exposes this option. */
+extern bool esp32_cycles_enabled;
+void esp32_cycles_init(void);
+void esp32_cycles_reset(CPUState *cpu);
+void esp32_cycles_run(CPUState *cpu) G_NORETURN;
+int64_t esp32_cycles_ns(void);
+uint64_t esp32_cycles_ticks(void);
+int64_t esp32_cycles_compare(uint64_t delta, uint64_t hz);
+void esp32_cycles_exception(CPUState *cpu);
+
+#endif

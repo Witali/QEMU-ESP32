@@ -35,6 +35,15 @@
 #include "qemu/timer.h"
 
 #ifndef CONFIG_USER_ONLY
+#include "hw/xtensa/esp32_cycles.h"
+
+static int64_t compare_time(XtensaCPU *cpu, uint64_t now, uint64_t delta)
+{
+    if (esp32_cycles_enabled) {
+        return esp32_cycles_compare(delta, clock_get_hz(cpu->clock));
+    }
+    return now + clock_ticks_to_ns(cpu->clock, delta);
+}
 
 void HELPER(update_ccount)(CPUXtensaState *env)
 {
@@ -42,6 +51,10 @@ void HELPER(update_ccount)(CPUXtensaState *env)
     uint64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
 
     env->ccount_time = now;
+    if (esp32_cycles_enabled) {
+        env->sregs[CCOUNT] = env->ccount_base + esp32_cycles_ticks();
+        return;
+    }
     env->sregs[CCOUNT] = env->ccount_base +
         (uint32_t)clock_ns_to_ticks(cpu->clock, now - env->time_base);
 }
@@ -61,7 +74,9 @@ void xtensa_cpu_clock_changed(void *opaque, ClockEvent event)
 
     if (event == ClockPreUpdate) {
         HELPER(update_ccount)(env);
-        env->ccount_base = env->sregs[CCOUNT];
+        if (!esp32_cycles_enabled) {
+            env->ccount_base = env->sregs[CCOUNT];
+        }
         env->time_base = env->ccount_time;
         return;
     }
@@ -71,9 +86,8 @@ void xtensa_cpu_clock_changed(void *opaque, ClockEvent event)
         if (timer && timer_pending(timer) &&
             timer_expire_time_ns(timer) > env->time_base) {
             uint64_t dcc = (uint64_t)(env->sregs[CCOMPARE + i] -
-                                      env->ccount_base - 1) + 1;
-            timer_mod(timer,
-                      env->time_base + clock_ticks_to_ns(cpu->clock, dcc));
+                                      env->sregs[CCOUNT] - 1) + 1;
+            timer_mod(timer, compare_time(cpu, env->time_base, dcc));
         }
     }
 }
@@ -98,8 +112,7 @@ void HELPER(update_ccompare)(CPUXtensaState *env, uint32_t i)
                ~(1u << env->config->timerint[i]));
     HELPER(update_ccount)(env);
     dcc = (uint64_t)(env->sregs[CCOMPARE + i] - env->sregs[CCOUNT] - 1) + 1;
-    timer_mod(env->ccompare[i].timer,
-              env->ccount_time + clock_ticks_to_ns(cpu->clock, dcc));
+    timer_mod(env->ccompare[i].timer, compare_time(cpu, env->ccount_time, dcc));
     env->yield_needed = 1;
 }
 

@@ -48,6 +48,9 @@
 #undef  HELPER_H
 
 #include "translate.h"
+#ifndef CONFIG_USER_ONLY
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 static TCGv_i32 cpu_pc;
 static TCGv_i32 cpu_R[16];
@@ -806,6 +809,46 @@ static int arg_copy_compare(const void *a, const void *b)
         -1 : (pa->resource > pb->resource ? 1 : 0);
 }
 
+#ifndef CONFIG_USER_ONLY
+static Esp32TimingClass cycle_class(xtensa_isa isa, xtensa_opcode opc,
+                                    uint32_t flags, bool fpu)
+{
+    const char *name = xtensa_opcode_name(isa, opc);
+
+    if (xtensa_opcode_is_call(isa, opc)) {
+        return ESP32_TIMING_CALL;
+    }
+    if (xtensa_opcode_is_branch(isa, opc) || xtensa_opcode_is_jump(isa, opc) ||
+        xtensa_opcode_is_loop(isa, opc)) {
+        return ESP32_TIMING_BRANCH;
+    }
+    if (flags & XTENSA_OP_STORE) {
+        return ESP32_TIMING_STORE;
+    }
+    if (flags & XTENSA_OP_LOAD) {
+        return ESP32_TIMING_LOAD;
+    }
+    if (fpu) {
+        return ESP32_TIMING_FPU;
+    }
+    if (g_str_has_prefix(name, "mul")) {
+        return ESP32_TIMING_MUL;
+    }
+    if (g_str_has_prefix(name, "quo") || g_str_has_prefix(name, "rem")) {
+        return ESP32_TIMING_DIV;
+    }
+    if (!strcmp(name, "memw") || !strcmp(name, "isync") ||
+        !strcmp(name, "dsync") || !strcmp(name, "rsync")) {
+        return ESP32_TIMING_BARRIER;
+    }
+    if ((flags & XTENSA_OP_PRIVILEGED) || g_str_has_prefix(name, "rsr") ||
+        g_str_has_prefix(name, "wsr") || g_str_has_prefix(name, "xsr")) {
+        return ESP32_TIMING_SYSTEM;
+    }
+    return ESP32_TIMING_ALU;
+}
+#endif
+
 static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
 {
     xtensa_isa isa = dc->config->isa;
@@ -823,6 +866,9 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
     uint32_t debug_cause = 0;
     uint32_t windowed_register = 0;
     uint32_t coprocessor = 0;
+#ifndef CONFIG_USER_ONLY
+    uint32_t reads = 0, writes = 0;
+#endif
 
     if (len == XTENSA_UNDEFINED) {
         qemu_log_mask(LOG_GUEST_ERROR,
@@ -879,6 +925,18 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
                                              dc->slotbuf, &v);
                     xtensa_operand_decode(isa, opc, opnd, &v);
                     windowed_register |= 1u << v;
+#ifndef CONFIG_USER_ONLY
+                    if (esp32_cycles_enabled) {
+                        char dir = xtensa_operand_inout(isa, opc, opnd);
+
+                        if (dir != 'o') {
+                            reads |= 1u << v;
+                        }
+                        if (dir != 'i') {
+                            writes |= 1u << v;
+                        }
+                    }
+#endif
                 }
             }
             if (xtensa_operand_is_visible(isa, opc, opnd)) {
@@ -927,6 +985,17 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             windowed_register |= ops->test_overflow(dc, arg, ops->par);
         }
         coprocessor |= ops->coprocessor;
+#ifndef CONFIG_USER_ONLY
+        if (esp32_cycles_enabled) {
+            /* LX6 has one slot. Emit at execution, including TB cache hits. */
+            Esp32TimingClass op = cycle_class(isa, opc, op_flags, coprocessor);
+
+            gen_helper_esp32_issue(tcg_env, tcg_constant_i32(dc->pc),
+                                   tcg_constant_i32(len | (op << 8)),
+                                   tcg_constant_i32(reads),
+                                   tcg_constant_i32(writes));
+        }
+#endif
 
         if (slots > 1) {
             slot_prop[slot].n_in = 0;
@@ -1639,6 +1708,11 @@ static void translate_ldst(DisasContext *dc, const OpcodeArg arg[],
 
     tcg_gen_addi_i32(addr, arg[1].in, arg[2].imm);
     mop = gen_load_store_alignment(dc, par[0], addr);
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled) {
+        gen_helper_esp32_address(tcg_env, addr, tcg_constant_i32(memop_size(mop)));
+    }
+#endif
 
     if (par[2]) {
         if (par[1]) {
@@ -1670,6 +1744,11 @@ static void translate_l32r(DisasContext *dc, const OpcodeArg arg[],
     } else {
         tmp = tcg_constant_i32(arg[1].imm);
     }
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled) {
+        gen_helper_esp32_address(tcg_env, tmp, tcg_constant_i32(4));
+    }
+#endif
     tcg_gen_qemu_ld_i32(arg[0].out, tmp, dc->cring, MO_TEUL);
 }
 

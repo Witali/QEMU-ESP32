@@ -16,6 +16,8 @@ DEF_HELPER_1(simcall, void, env)
 #endif
 
 #ifndef CONFIG_USER_ONLY
+DEF_HELPER_5(esp32_issue, void, env, i32, i32, i32, i32)
+DEF_HELPER_3(esp32_address, void, env, i32, i32)
 DEF_HELPER_3(waiti, void, env, i32, i32)
 DEF_HELPER_1(update_ccount, void, env)
 DEF_HELPER_2(wsr_ccount, void, env, i32)

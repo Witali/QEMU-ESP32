@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Execute small LX6 ROMs to check ESP32 estimated-cycle execution."""
+import argparse
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_esp32_clock_stall import (
+    APP_CLK, APP_DONE, APP_STALL, DRAM, PERIOD, PRO_DONE, ROM_NAMES,
+    PLL, RTC_CLK, TIMER0, need, qmp, run_machine, stub,
+)
+
+
+class Program:
+    """24-bit LX6 instructions, little endian, reset vector at IROM + 0x400."""
+
+    def __init__(self, **literals):
+        self.code = bytearray(0x400)
+        for name, value in literals.items():
+            reg = int(name[1:])
+            slot = reg * 4
+            struct.pack_into("<I", self.code, slot, value)
+            rel = (slot - ((len(self.code) + 3) & ~3)) // 4
+            self.emit(1 | reg << 4 | (rel & 0xffff) << 8)  # L32R
+
+    def emit(self, *instructions):
+        for insn in instructions:
+            self.code.extend(insn.to_bytes(3, "little"))
+
+    def store(self, reg, word):
+        self.emit(0x6202 | reg << 4 | word << 16)  # S32I to [a2 + 4 * word]
+
+    def finish(self, app=False):
+        self.store(4, int(app))
+        self.emit(0x007000, 0xffff06)  # WAITI 0, J .
+        return self.code
+
+
+def edges():
+    p = Program(a2=DRAM, a4=PRO_DONE, a6=0xfffffffc, a8=0, a9=2)
+    # WSR CCOUNT = -4, compare at zero, sample at -2, -1 and 0.
+    p.emit(0x13ea60, 0x13f080, 0x03e2a0, 0x03e2b0, 0x03e2c0, 0x03ea70)
+    # Write compare equal to the current value (2). Next match is a wrap away.
+    p.emit(0x13f090, 0x03e2d0)
+    for word, reg in enumerate((10, 11, 12, 7, 13), 1):
+        p.store(reg, word)
+    return p.finish()
+
+
+def check_edges(vm, stream, result):
+    vm.write(PERIOD, 2)
+    vm.write(RTC_CLK, PLL)
+    words = mailbox(vm, stream, [PRO_DONE], 6)
+    # CCOMPARE1 and 2 still have their reset compare value of zero.
+    other = (1 << 15) | (1 << 16)
+    need(words[1:] == [0, 0, TIMER0 | other, 1, other],
+         f"240 MHz compare edge {words}")
+    result["edges"] = words[1:]
+
+
+def sleep_irq():
+    p = Program(a2=DRAM, a4=PRO_DONE, a6=0, a8=4096, a9=TIMER0)
+    p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080, 0x007000, 0xffff06)
+    # Kernel level 1 vector. The first RSR must see the match itself.
+    handler = (0x03ea70, 0x016272, 0x006242, 0xffff06)
+    for i, insn in enumerate(handler):
+        off = 0x300 + 3 * i
+        p.code[off:off + 3] = insn.to_bytes(3, "little")
+    return p.code
+
+
+def check_sleep(vm, stream, result):
+    words = mailbox(vm, stream, [PRO_DONE], 2)
+    need(words[1] == 4096, f"WAITI/IRQ delivery {words}")
+    result["wake"] = words[1]
+
+
+WIDTH = 256
+
+
+def arithmetic(app, repeat):
+    p = Program(a2=DRAM, a3=int(app), a4=APP_DONE if app else PRO_DONE,
+                a5=repeat)
+    p.emit(0x03ea60)  # RSR a6, CCOUNT
+    start = len(p.code)
+    p.emit(*([0x01c332] * WIDTH), 0xffc552)  # ADDI a3,+1 and ADDI a5,-1
+    p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12)  # BNEZ a5
+    p.emit(0x03ea70)
+    for word, reg in enumerate((6, 7, 3), 5 if app else 2):
+        p.store(reg, word)
+    return p.finish(app)
+
+
+def benchmark(repeat):
+    def check(vm, stream, result):
+        release(vm)
+        start = time.perf_counter()
+        words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 8)
+        result["host_s"] = time.perf_counter() - start
+        result["work"] = words[2:]
+        # Each taken BNEZ costs two extra cycles. Both cores start together.
+        delta = repeat * (WIDTH + 4) - 1
+        expected = [4, 4 + delta, WIDTH * repeat]
+        need(words[2:5] == expected and words[5:8] == expected[:2] +
+             [expected[2] + 1], f"arithmetic or timeline {words}")
+
+    return check
+
+
+def mailbox(vm, stream, markers, count):
+    qmp(stream, "cont")
+    end = time.monotonic() + 8
+    while time.monotonic() < end:
+        if all(vm.read(DRAM + 4 * i) == m for i, m in enumerate(markers)):
+            break
+        time.sleep(.002)
+    qmp(stream, "stop")
+    need(not qmp(stream, "query-status")["running"], "stop failed")
+    words = [vm.read(DRAM + 4 * i) for i in range(count)]
+    need(words[:len(markers)] == markers, f"guest markers {words}")
+    return words
+
+
+def release(vm):
+    vm.write(APP_CLK, 1)
+    vm.write(APP_STALL, 1)
+    vm.write(APP_STALL, 0)
+
+
+def check_clocks(vm, stream, result):
+    vm.write(APP_CLK, 0)
+    vm.write(APP_STALL, 1)
+    vm.write(APP_STALL, 0)
+    vm.write(PERIOD, 1)
+    vm.write(RTC_CLK, 0)
+    words = mailbox(vm, stream, [PRO_DONE], 10)
+    result["clock"] = words
+    _, app, early, before, after, late, irq, back, pending, cleared = words
+    need(app == 0, "APP ran while gated")
+    need(before == 1028 and after - before == 5 and late - after == 770
+         and back - late == 7, f"clock or frequency transition {words}")
+    need(not early & TIMER0 and irq & TIMER0, f"compare IRQ {words}")
+    need(pending & TIMER0 and not cleared & TIMER0, f"IRQ acknowledge {words}")
+    release(vm)
+    mailbox(vm, stream, [PRO_DONE, APP_DONE], 2)
+
+
+def run_case(qemu, folder, mode, roms, case):
+    folder.mkdir()
+    for name, code in zip(ROM_NAMES, roms):
+        (folder / name).write_bytes(code)
+    result = {"mode": mode}
+
+    def check(vm, stream, result):
+        cpus = qmp(stream, "query-cpus-fast")
+        result["threads"] = len({c["thread-id"] for c in cpus})
+        need(len(cpus) == 2 and result["threads"] == (1 if mode == "single" else 2),
+             "vCPU thread assignment")
+        case(vm, stream, result)
+
+    run_machine(qemu, folder, folder, result, ["-accel", "tcg,thread=" + mode],
+                check, ",cycle-timing=on")
+    print(json.dumps(result), flush=True)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--qemu", required=True, type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    args = parser.parse_args()
+    qemu = args.qemu.resolve(strict=True)
+    out = args.out.resolve()
+    out.mkdir(parents=True)
+    need(not any(Path(n).exists() for n in ROM_NAMES), "ROM shadow")
+    incompatible = subprocess.run(
+        [qemu, "-machine", "esp32,cycle-timing=on", "-accel", "tcg,thread=single",
+         "-icount", "shift=0", "-smp", "2", "-display", "none", "-nic", "none"],
+        capture_output=True, timeout=5, check=False)
+    need(incompatible.returncode != 0 and b"cycle-timing requires" in
+         incompatible.stderr, "icount must be rejected")
+    run_case(qemu, out / "clock", "single", [stub(False, 1400), stub(True)], check_clocks)
+    run_case(qemu, out / "edges", "single", [edges(), stub(True)], check_edges)
+    run_case(qemu, out / "sleep", "single", [sleep_irq(), stub(True)], check_sleep)
+    run_case(qemu, out / "alu", "single",
+             [arithmetic(i, 64) for i in (False, True)], benchmark(64))
+
+
+if __name__ == "__main__":
+    main()

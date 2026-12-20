@@ -1,0 +1,305 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/* Experimental classic ESP32 clock. Only the coordinator advances time. */
+#include "qemu/osdep.h"
+#include "cpu.h"
+#include "exec/exec-all.h"
+#include "exec/helper-proto.h"
+#include "qemu/atomic.h"
+#include "qemu/error-report.h"
+#include "qemu/host-utils.h"
+#include "qemu/main-loop.h"
+#include "qemu/timer.h"
+#include "accel/tcg/tcg-accel-ops.h"
+#include "hw/xtensa/esp32_cycles.h"
+
+typedef struct CycleCore {
+    Esp32TimingModel model;
+    Esp32TimingLine lines[ESP32_TIMING_CORES];
+    uint32_t sequential_pc;
+    bool fault;
+} CycleCore;
+
+bool esp32_cycles_enabled;
+static CycleCore cores[ESP32_TIMING_CORES];
+static Esp32TimingClock elapsed;
+static uint64_t ticks;
+static int64_t published_ns;
+/* One cycle of service per 32 KiB DRAM bank. Only the serial path uses it. */
+static uint64_t available[ESP32_TIMING_BANKS];
+
+#define COST(kind, issue, latency, taken) \
+    [ESP32_TIMING_##kind] = { true, ESP32_TIMING_##kind, issue, latency, \
+                              issue, taken }
+
+static const Esp32TimingProfile profile = {
+    .schema = ESP32_TIMING_SCHEMA,
+    .id = "lx6-estimate-v1",
+    .source_kind = "estimate",
+    .calibration_required = true,
+    .fault_cost_covered = true,
+    .fault_cycles = 3,
+    .cache_sets = 1, .cache_ways = 1, .cache_line_bytes = 32,
+    .op = {
+        COST(ALU, 1, 1, 0), COST(LOAD, 1, 2, 0), COST(STORE, 1, 1, 0),
+        COST(BRANCH, 1, 1, 2), COST(CALL, 1, 1, 2), COST(MUL, 1, 2, 0),
+        COST(DIV, 8, 8, 0), COST(BARRIER, 2, 2, 0), COST(FPU, 2, 2, 0),
+        COST(SYSTEM, 1, 1, 0),
+    },
+    /* Flat fetch and internal RAM, no speculative cache fills. */
+    .region = {
+        [ESP32_TIMING_ROM] = { .covered = true },
+        [ESP32_TIMING_SRAM] = { .covered = true },
+        [ESP32_TIMING_MMIO] = {
+            .covered = true, .block_issue = true, .hit_extra_cycles = 2,
+        },
+    },
+};
+
+static void checked(Esp32TimingResult status)
+{
+    if (unlikely(status != ESP32_TIMING_OK)) {
+        error_report("ESP32 cycle accounting failed (%u)", status);
+        exit(1);
+    }
+}
+
+static void reset_core(CycleCore *s)
+{
+    checked(esp32_timing_init(&s->model, ESP32_TIMING_ACCOUNT_ONLY,
+                              &profile, s->lines, ARRAY_SIZE(s->lines)));
+    s->fault = false;
+}
+
+void esp32_cycles_reset(CPUState *cpu)
+{
+    reset_core(&cores[cpu->cpu_index]);
+}
+
+void esp32_cycles_init(void)
+{
+    for (unsigned i = 0; i < ARRAY_SIZE(cores); i++) {
+        reset_core(&cores[i]);
+    }
+}
+
+int64_t esp32_cycles_ns(void)
+{
+    return qatomic_read_i64(&published_ns);
+}
+
+uint64_t esp32_cycles_ticks(void)
+{
+    return ticks;
+}
+
+int64_t esp32_cycles_compare(uint64_t delta, uint64_t hz)
+{
+    Esp32TimingClock deadline = elapsed;
+
+    checked(esp32_timing_clock_add(&deadline, delta, hz));
+    /* Both the deadline and the published time use the same absolute floor.
+     * Consecutive CPU edges are at least four integer nanoseconds apart. */
+    return deadline.ns;
+}
+
+static void advance(uint64_t count, uint32_t hz)
+{
+    checked(esp32_timing_clock_add(&elapsed, count, hz));
+    if (elapsed.ns > INT64_MAX || count > UINT64_MAX - ticks) {
+        checked(ESP32_TIMING_OVERFLOW);
+    }
+    ticks += count;
+    qatomic_set_i64(&published_ns, elapsed.ns);
+}
+
+/* First CPU edge at or beyond the integer deadline. Bound idle leaps so
+ * multiplication stays exact even when a device uses INT64_MAX. */
+static uint64_t until_event(int64_t ns, uint32_t hz)
+{
+    uint64_t period = 12000000000ULL / hz;
+    uint64_t units = MIN(ns, NANOSECONDS_PER_SECOND) * 12;
+
+    return DIV_ROUND_UP(units - elapsed.twelfths, period);
+}
+
+/* One transaction per CPU, no shared mutable scoreboard. */
+static CycleCore *state(CPUXtensaState *env)
+{
+    return &cores[env_cpu(env)->cpu_index];
+}
+
+static void defer_issue(CPUXtensaState *env, uint32_t pc, uint64_t ready)
+{
+    Esp32TimingModel *m = &state(env)->model;
+
+    m->pending = false;
+    m->core[0].next_issue = ready;
+    env->pc = pc;
+    env_cpu(env)->exception_index = EXCP_INTERRUPT;
+    cpu_loop_exit(env_cpu(env));
+}
+
+void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
+                         uint32_t reads, uint32_t writes)
+{
+    CycleCore *s = state(env);
+    Esp32TimingModel *m = &s->model;
+    unsigned shift = (env->sregs[WINDOW_BASE] * 4) & 63;
+    unsigned len = encoded & 255;
+    Esp32TimingInstruction insn = {
+        .op = encoded >> 8,
+        .read_regs = rol64(reads, shift),
+        .write_regs = rol64(writes, shift),
+        .fetch = { true, ESP32_TIMING_ROM, pc, len, ESP32_TIMING_NO_BANK },
+    };
+    uint64_t regs = insn.read_regs | insn.write_regs;
+    uint64_t at = ticks;
+
+    /* Stall before touching registers, counters or memory. */
+    while (regs) {
+        at = MAX(at, m->core[0].ready[ctz64(regs)]);
+        regs &= regs - 1;
+    }
+    if (at != ticks) {
+        defer_issue(env, pc, at);
+    }
+    s->sequential_pc = pc + len;
+    checked(esp32_timing_begin(m, &insn));
+}
+
+void HELPER(esp32_address)(CPUXtensaState *env, uint32_t addr, uint32_t size)
+{
+    Esp32TimingModel *m = &state(env)->model;
+    Esp32TimingInstruction *insn = &m->instruction;
+    bool io = (addr >= 0x3ff00000 && addr < 0x3ff80000) ||
+              (addr >= 0x60000000 && addr < 0x60100000);
+
+    if (addr >= 0x3ffae000 && addr < 0x40000000) {
+        unsigned bank = (addr >> 15) & 15;
+
+        if (available[bank] > ticks) {
+            defer_issue(env, insn->fetch.physical_address, available[bank]);
+        }
+        available[bank] = ticks + 1;
+    }
+    insn->data = (Esp32TimingAccess) {
+        true, io ? ESP32_TIMING_MMIO : ESP32_TIMING_SRAM,
+        addr, size, ESP32_TIMING_NO_BANK,
+    };
+}
+
+void esp32_cycles_exception(CPUState *cpu)
+{
+    CycleCore *s = &cores[cpu->cpu_index];
+
+    /* WAITI can leave via EXCP_HLT or a plain exit with an IRQ ready. */
+    if (cpu->exception_index >= 0 && cpu->exception_index < EXCP_INTERRUPT) {
+        s->fault = true;
+    }
+}
+
+static void execute(CPUState *cpu)
+{
+    CycleCore *s = &cores[cpu->cpu_index];
+    Esp32TimingModel *m = &s->model;
+    Esp32TimingInstruction *insn = &m->instruction;
+    int ret;
+
+    current_cpu = cpu;
+    s->fault = false;
+    checked(esp32_timing_core_at(m, 0, ticks));
+    bql_unlock();
+    ret = tcg_cpu_exec(cpu);
+    if (ret == EXCP_ATOMIC) {
+        /* The first attempt had no architectural effect. */
+        m->pending = false;
+        cpu_exec_step_atomic(cpu);
+    }
+    bql_lock();
+    if (ret == EXCP_DEBUG) {
+        cpu_handle_guest_debug(cpu);
+    }
+    if (s->fault && !m->pending) {
+        /* Fetch or illegal decode, before the generated entry helper. */
+        Esp32TimingInstruction fault = { .op = ESP32_TIMING_SYSTEM };
+
+        checked(esp32_timing_begin(m, &fault));
+    }
+    if (m->pending) {
+        Esp32TimingOutcome outcome = ESP32_TIMING_RETIRED;
+
+        if (s->fault) {
+            outcome = insn->data.present ? ESP32_TIMING_FAULT_AFTER_DATA :
+                                           ESP32_TIMING_FAULT_BEFORE_DATA;
+        }
+        if (insn->op == ESP32_TIMING_BRANCH || insn->op == ESP32_TIMING_CALL) {
+            insn->taken = cpu_env(cpu)->pc != s->sequential_pc;
+        }
+        checked(esp32_timing_finish(m, outcome));
+    }
+}
+
+void esp32_cycles_run(CPUState *owner)
+{
+    CPUState *cpu;
+    unsigned turn = 0;
+    unsigned idle_events = 0;
+
+    for (;;) {
+        CPUState *selected = NULL;
+        uint64_t next = UINT64_MAX;
+        uint32_t hz;
+        int64_t ns;
+
+        CPU_FOREACH(cpu) {
+            current_cpu = cpu;
+            qemu_wait_io_event_common(cpu);
+        }
+        current_cpu = owner;
+        if (!cpu_can_run(owner)) {
+            qemu_cond_wait_bql(owner->halt_cond);
+            continue;
+        }
+        ns = qemu_clock_deadline_ns_all(QEMU_CLOCK_VIRTUAL, QEMU_TIMER_ATTR_ALL);
+        if (ns == 0) {
+            if (!qemu_clock_run_timers(QEMU_CLOCK_VIRTUAL)) {
+                /* A different AioContext owns a due callback. */
+                qemu_clock_notify(QEMU_CLOCK_VIRTUAL);
+                qemu_cond_timedwait_bql(owner->halt_cond, 1);
+            }
+            /* Both CPUs may be asleep with a periodic source still active.
+             * Keep monitor stop and queued work responsive during idle leaps. */
+            if (++idle_events == 64) {
+                bql_unlock();
+                bql_lock();
+                idle_events = 0;
+            }
+            continue;
+        }
+        CPU_FOREACH(cpu) {
+            CycleCore *s = &cores[cpu->cpu_index];
+            uint64_t at = MAX(ticks, s->model.core[0].next_issue);
+
+            if (cpu_can_run(cpu) && !cpu_thread_is_idle(cpu) &&
+                (at < next || (at == next && cpu->cpu_index == turn))) {
+                selected = cpu;
+                next = at;
+            }
+        }
+        if (!selected && ns < 0) {
+            qemu_cond_wait_bql(owner->halt_cond);
+            continue;
+        }
+        hz = clock_get_hz(XTENSA_CPU(owner)->clock);
+        if (ns > 0) {
+            next = MIN(next, ticks + until_event(ns, hz));
+        }
+        if (next != ticks) {
+            advance(next - ticks, hz);
+            continue;
+        }
+        execute(selected);
+        idle_events = 0;
+        turn = selected->cpu_index ^ 1;
+    }
+}

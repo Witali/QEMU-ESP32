@@ -36,6 +36,9 @@
 #include "tcg-accel-ops.h"
 #include "tcg-accel-ops-rr.h"
 #include "tcg-accel-ops-icount.h"
+#ifdef TARGET_XTENSA
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 /* Kick all RR vCPUs */
 void rr_kick_vcpu_thread(CPUState *unused)
@@ -207,6 +210,11 @@ static void *rr_cpu_thread_fn(void *arg)
         }
     }
 
+#ifdef TARGET_XTENSA
+    if (esp32_cycles_enabled) {
+        esp32_cycles_run(first_cpu);
+    }
+#endif
     rr_start_kick_timer();
 
     cpu = first_cpu;
