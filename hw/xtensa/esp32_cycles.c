@@ -8,6 +8,7 @@
 #include "qemu/error-report.h"
 #include "qemu/host-utils.h"
 #include "qemu/main-loop.h"
+#include "qemu/processor.h"
 #include "qemu/timer.h"
 #include "accel/tcg/tcg-accel-ops.h"
 #include "hw/xtensa/esp32_cycles.h"
@@ -16,8 +17,11 @@
 typedef struct MemoryGrant {
     uint64_t issue;
     uint64_t access;
+    uint64_t stores;
     uint64_t started;
     uint64_t accessed;
+    uint64_t peer_access;
+    uint64_t peer_stores;
     uint32_t addr;
     unsigned block, period;
 } MemoryGrant;
@@ -39,7 +43,14 @@ bool esp32_cycles_realtime;
 static uint64_t paired;
 static uint64_t memory_pairs;
 static uint64_t ordered_groups;
+static uint64_t interleaved_groups;
 static uint64_t handoffs;
+
+/* One writer per element during a dispatch. Keep polling off the lines
+ * containing the register scoreboards and actual instruction masks. */
+static struct {
+    unsigned through;
+} QEMU_ALIGNED(64) progress[ESP32_TIMING_CORES];
 /* BQL protected. No worker parks within cpu_exec_start/end. */
 static bool dispatched;
 static CycleCore cores[ESP32_TIMING_CORES];
@@ -131,6 +142,8 @@ void esp32_cycles_init(Object *machine)
                                    &memory_pairs, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-ordered-groups",
                                    &ordered_groups, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-interleaved-groups",
+                                   &interleaved_groups, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-handoffs",
                                    &handoffs, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-ticks",
@@ -220,6 +233,43 @@ static void defer_issue(CPUXtensaState *env, uint32_t pc, uint64_t ready)
     cpu_loop_exit(env_cpu(env));
 }
 
+/* The address helper precedes the actual TCG load/store. Publish only
+ * after that instruction retired, including at a TB boundary. A slot is
+ * encoded as its index plus one, leaving zero for an untouched word. */
+static void publish_access(CycleCore *s)
+{
+    if (s->grant.peer_access && (s->grant.stores || s->grant.peer_stores) &&
+        s->model.instruction.data.present) {
+        qatomic_store_release(&progress[s - cores].through,
+                              64 - clz64(s->grant.accessed));
+    }
+}
+
+static bool word_ready(CycleCore *s, uint64_t slot)
+{
+    /* Two loads can overlap. A store follows every earlier access and
+     * a load must see every earlier store. Bank slots are still distinct. */
+    MemoryGrant *g = &s->grant;
+    uint64_t conflicts = (slot & g->stores) ? g->peer_access : g->peer_stores;
+    uint64_t earlier = conflicts & (slot - 1);
+
+    if (earlier) {
+        unsigned needed = 64 - clz64(earlier);
+        unsigned *peer = &progress[(s - cores) ^ 1].through;
+
+        /* A peer can leave its TB early or be descheduled. Never park a
+         * vCPU in cpu_exec or make forward progress depend on a spin. */
+        for (unsigned i = 0; i < 1024; ++i) {
+            if (qatomic_load_acquire(peer) >= needed) {
+                return true;
+            }
+            cpu_relax();
+        }
+        return false;
+    }
+    return true;
+}
+
 void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
                          uint32_t reads, uint32_t writes)
 {
@@ -242,6 +292,7 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
          * instruction is committed only after the TB actually returned. */
         if (m->pending) {
             checked(esp32_timing_finish(m, ESP32_TIMING_RETIRED));
+            publish_access(s);
         }
         if (pc != s->expected_pc || (len != 2 && len != 3)) {
             defer_issue(env, pc, m->core[0].next_issue);
@@ -254,12 +305,16 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
 
             slot = remaining & -remaining;
             if (!slot || data != !!(g->access & slot) ||
+                (insn.op == ESP32_TIMING_STORE) != !!(g->stores & slot) ||
                 m->core[0].next_issue > ticks + ctz64(slot) ||
                 (!data && insn.op != ESP32_TIMING_ALU &&
                  insn.op != ESP32_TIMING_BRANCH)) {
                 defer_issue(env, pc, m->core[0].next_issue);
             }
             checked(esp32_timing_core_at(m, 0, ticks + ctz64(slot)));
+            if (data && g->peer_access && !word_ready(s, slot)) {
+                defer_issue(env, pc, m->core[0].next_issue);
+            }
         } else if (insn.op != ESP32_TIMING_ALU &&
                    insn.op != ESP32_TIMING_BRANCH) {
             defer_issue(env, pc, m->core[0].next_issue);
@@ -372,6 +427,9 @@ static void execute(CPUState *cpu)
             insn->taken = cpu_env(cpu)->pc != s->sequential_pc;
         }
         checked(esp32_timing_finish(m, outcome));
+        if (outcome == ESP32_TIMING_RETIRED) {
+            publish_access(s);
+        }
     }
 }
 
@@ -631,7 +689,7 @@ static unsigned repeat_loop(MemoryGrant *g, CycleOp op, unsigned first,
                             uint32_t delta)
 {
     unsigned period = end - first;
-    uint64_t issue = g->issue, access = g->access;
+    uint64_t issue = g->issue, access = g->access, stores = g->stores;
     unsigned count = ctpop64(issue);
 
     while (end + period <= limit) {
@@ -641,8 +699,10 @@ static unsigned repeat_loop(MemoryGrant *g, CycleOp op, unsigned first,
         }
         issue <<= period;
         access <<= period;
+        stores <<= period;
         g->issue |= issue;
         g->access |= access;
+        g->stores |= stores;
         g->block = count;
         g->period = period;
         end += period;
@@ -710,6 +770,9 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
             }
             g->addr = addr;
             g->access |= 1ULL << at;
+            if (op.kind == ESP32_TIMING_STORE) {
+                g->stores |= 1ULL << at;
+            }
             bases |= 1u << op.base;
         }
         g->issue |= 1ULL << at++;
@@ -746,7 +809,7 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
 }
 
 typedef enum MemoryOrder {
-    NO_GRANT, DISJOINT, PRO_FIRST, APP_FIRST
+    NO_GRANT, DISJOINT, PRO_FIRST, APP_FIRST, INTERLEAVED
 } MemoryOrder;
 
 static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
@@ -754,7 +817,7 @@ static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
 {
     MemoryGrant plan[2] = { 0 };
     MemoryOrder order = DISJOINT;
-    uint64_t mask;
+    uint64_t mask, verified;
 
     /* Neither stream may pass the other's first unverified instruction. */
     limit = memory_prefix(owner, a, MIN(limit, 64), &plan[0]);
@@ -765,12 +828,13 @@ static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
     if (limit < 2 || !plan[1].access) {
         return NO_GRANT;
     }
-    mask = UINT64_MAX >> (64 - limit);
-    /* If the peer ended one cycle earlier, avoid starting a new iteration
-     * just for its first load. Both cores can then rejoin at loop headers. */
+    verified = mask = UINT64_MAX >> (64 - limit);
+    /* Round each stream against the original window. Rounding the second
+     * against an already shortened first can keep cutting alternate loops
+     * when one stream consumes the other's just-written value. */
     for (unsigned i = 0; i < 2; ++i) {
         MemoryGrant *g = &plan[i];
-        unsigned count = ctpop64(g->issue & mask);
+        unsigned count = ctpop64(g->issue & verified);
 
         if (g->block && count > g->block && count % g->block) {
             unsigned end = ctz64(g->issue) + (count / g->block) * g->period;
@@ -779,22 +843,35 @@ static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
         }
     }
     if (plan[0].addr == plan[1].addr) {
-        /* One address, strictly ordered. Keep at most one transfer of
-         * ownership: A's accesses, then B's, ending before A's next one.
-         * Never let a later store overtake an earlier load. */
+        /* A single worker handles one change of owner per group. With
+         * two workers, hand off the word inside the checked window if
+         * several changes of owner are needed and no bank slot ties. */
         unsigned first = ctz64(plan[0].access) > ctz64(plan[1].access);
         uint64_t other = plan[first ^ 1].access;
         uint64_t start = other & -other;
         uint64_t resume = plan[first].access & ~(start - 1);
 
-        if (resume) {
-            mask &= (resume & -resume) - 1;
+        if ((resume & mask) && qemu_tcg_mttcg_enabled() &&
+            !(plan[0].access & plan[1].access & mask)) {
+            order = INTERLEAVED;
+        } else {
+            if (resume) {
+                mask &= (resume & -resume) - 1;
+            }
+            order = first ? APP_FIRST : PRO_FIRST;
         }
-        order = first ? APP_FIRST : PRO_FIRST;
     }
     for (unsigned i = 0; i < 2; ++i) {
-        plan[i].issue &= mask;
+        /* Cutting at the leading loop header can strand the other core
+         * between its last store and its branch. Finish a verified private
+         * tail within the original deadline if no memory access was cut
+         * from that core. Both loops can then restart at their own phase. */
+        bool tail = plan[0].addr == plan[1].addr && qemu_tcg_mttcg_enabled() &&
+                    !(plan[i].access & verified & ~mask);
+
+        plan[i].issue &= tail ? verified : mask;
         plan[i].access &= mask;
+        plan[i].stores &= mask;
         if (!plan[i].access ||
             (order == DISJOINT && ctpop64(plan[i].issue) < 2) ||
             (bank_now(plan[i].addr)->busy & plan[i].access)) {
@@ -806,6 +883,13 @@ static MemoryOrder plan_memory(CPUState *owner, CPUState *peer, unsigned a,
     if (bank_index(plan[0].addr) == bank_index(plan[1].addr) &&
         (plan[0].access & plan[1].access)) {
         return NO_GRANT;
+    }
+    if (order == INTERLEAVED) {
+        for (unsigned i = 0; i < 2; ++i) {
+            plan[i].peer_access = plan[i ^ 1].access;
+            plan[i].peer_stores = plan[i ^ 1].stores;
+            qatomic_set(&progress[i].through, 0);
+        }
     }
     cores[0].grant = plan[0];
     cores[1].grant = plan[1];
@@ -828,6 +912,7 @@ static void join_memory(unsigned *turn, MemoryOrder order)
             memory_pairs++;
         } else {
             ordered_groups++;
+            interleaved_groups += order == INTERLEAVED;
         }
     }
     for (unsigned i = 0; i < 2; ++i) {
@@ -883,7 +968,7 @@ static void dispatch(CPUState *owner, CPUState *peer, bool pro, bool app,
         execute(peer);
         current_cpu = owner;
     }
-    if (pro && app) {
+    if (pro && app && !cores[0].grant.peer_access) {
         paired += MIN(cores[0].model.core[0].retired - before[0],
                       cores[1].model.core[0].retired - before[1]);
     }
@@ -1000,7 +1085,7 @@ void esp32_cycles_run(CPUState *owner)
             MemoryOrder order = a && b ? plan_memory(owner, peer, a, b, limit)
                                        : NO_GRANT;
             if (order != NO_GRANT) {
-                if (order == DISJOINT) {
+                if (order == DISJOINT || order == INTERLEAVED) {
                     dispatch(owner, peer, true, true, 0);
                 } else {
                     bool app = order == APP_FIRST;

@@ -4,6 +4,7 @@
 import argparse
 import ctypes
 import hashlib
+import itertools
 import json
 from pathlib import Path
 import struct
@@ -270,7 +271,8 @@ def arithmetic(app, repeat, memory):
     return finish_loop(p, app, start)
 
 
-def density_memory(app, repeat, same_word=False, branch="bnez", app_first=False):
+def density_memory(app, repeat, same_word=False, branch="bnez", app_first=False,
+                   store=True, stagger=False):
     # The encoded displacement is nonzero. TCG and preflight must agree on
     # its scale. Use identical instructions for both bank and address tests.
     addr = DRAM + 64 + (0x8000 if app and not same_word else 0)
@@ -285,21 +287,29 @@ def density_memory(app, repeat, same_word=False, branch="bnez", app_first=False)
     p.emit(0x03ea60)
     if app_first and not app:
         p.emit(0x0020f0)
+    if stagger and app:
+        # APP reads one cycle after PRO stores. Its own store is in slot
+        # seven, immediately before PRO reads again in the next iteration.
+        p.emit(*([0x0020f0] * 4))
     start = len(p.code)
     # Use distinct increments on a shared word so a store reordering is
     # visible in both the accumulator sequence and the final DRAM value.
     inc = 0x2b if same_word and app else 0x1b
-    p.code.extend((0x38, 0x18, inc, 0x33, 0x39, 0x18))  # L32I.N, ADDI.N, S32I.N
+    p.code.extend((0x38, 0x18, inc, 0x33))  # L32I.N, ADDI.N
+    if store:
+        p.code.extend((0x39, 0x18))  # S32I.N
+    else:
+        p.emit(0x0020f0)  # NOP keeps the same issue pattern for a reader.
     p.emit(((step & 255) << 16) | 0xc552)
     return finish_loop(p, app, start, opcode)
 
 
-def memory_irq(app):
+def memory_irq(app, shared=False, compare=37):
     p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=2048, a6=0,
-                a8=37, a9=TIMER0, a10=DRAM + 64 + int(app) * 0x8000)
+                a8=compare, a9=TIMER0, a10=DRAM + 64 + int(app and not shared) * 0x8000)
     p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080)
     start = len(p.code)
-    p.emit(0x002a32, 0x01c332, 0x006a32, 0xffc552)
+    p.emit(0x002a32, 0x02c332 if app and shared else 0x01c332, 0x006a32, 0xffc552)
     p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12, 0xffff06)
     # An IRQ due at the fifth store must see the fourth stored value, but
     # the increment has already retired. Capture both cores independently.
@@ -318,6 +328,19 @@ def check_memory_irq(vm, stream, result):
     result["work"] = words[2:] + [vm.read(DRAM + 64 + i * 0x8000)
                                   for i in range(2)]
     need(result["work"] == [37, 37, 5, 5, 4, 4], f"memory IRQ {result}")
+
+
+def word_irq(compare):
+    def check(vm, stream, result):
+        release(vm)
+        words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 6)
+        result["work"] = words[2:] + [vm.read(DRAM + 64)]
+        # The fifth PRO and APP stores issue on adjacent cycles. An IRQ
+        # on each edge distinguishes both stores from their source values.
+        expected = {37: [9, 8, 8], 38: [9, 10, 9], 39: [9, 10, 10]}
+        need(result["work"] == [compare, compare] + expected[compare],
+             f"IRQ at shared word {compare} {result['work']}")
+    return check
 
 
 def peripheral_read(app):
@@ -384,9 +407,20 @@ def cpu_seconds(vm, tids):
     return values
 
 
-def benchmark(repeat, name):
+SHARED_WRITERS = {"alias": (True, True), "reverse": (True, True),
+                  "stagger": (True, True),
+                  "readers": (False, False), "pro-writes": (True, False),
+                  "app-writes": (False, True)}
+
+
+def benchmark(repeat, name, pauses=False):
     def check(vm, stream, result):
+        seed = 23 if name in ("readers", "pro-writes", "app-writes") else 0
+        if seed:
+            vm.write(DRAM + 64, seed)
         release(vm)
+        if pauses:
+            pause_workers(stream)
         cpus = sorted(qmp(stream, "query-cpus-fast"), key=lambda c: c["cpu-index"])
         tids = list(dict.fromkeys(c["thread-id"] for c in cpus))
         before = cpu_seconds(vm, tids)
@@ -403,15 +437,25 @@ def benchmark(repeat, name):
             for _ in range(MIXED_BLOCKS * repeat):
                 accumulators = [(max(v, 3) & 0x7fff) + 1 for v in accumulators]
             expected = [8, end, accumulators[0], 8, end, accumulators[1]]
-        elif name in ("banks", "alias", "reverse"):
+        elif name == "banks" or name in SHARED_WRITERS:
             end = 4 + repeat * 8 - 1
-            if name == "alias":
-                expected = [4, end, 2 * repeat - 1, 4, end + 1, 2 * repeat]
-            elif name == "reverse":
-                expected = [4, end + 1, repeat, 4, end, repeat + 1]
-            else:
+            if name == "banks":
                 expected = [4, end, repeat, 4, end, repeat]
-            need(vm.read(DRAM + 64) == repeat * (2 if name == "alias" else 1) and
+                final = repeat
+            elif name == "stagger":
+                final = repeat * 3
+                expected = [4, end, final - 2, 4, end + 4, final]
+            else:
+                # Both loads precede both potential stores. The last writer
+                # contributes its increment to the next iteration's input.
+                pro, app = SHARED_WRITERS[name]
+                reverse = name == "reverse"
+                step = 2 if app and not reverse else int(pro)
+                prior = seed + step * (repeat - 1)
+                expected = [4, end + reverse, prior + 1,
+                            4, end + (not reverse), prior + 2]
+                final = seed + step * repeat
+            need(vm.read(DRAM + 64) == final and
                  vm.read(DRAM + 64 + 0x8000) == (repeat if name == "banks" else 0),
                  "compact memory or alias result")
         elif name == "dram":
@@ -429,8 +473,7 @@ def benchmark(repeat, name):
     return check
 
 
-def check_stops(vm, stream, result):
-    release(vm)
+def pause_workers(stream):
     for delay in (.002, .004, .003):
         qmp(stream, "cont")
         time.sleep(delay)
@@ -438,6 +481,11 @@ def check_stops(vm, stream, result):
         stopped = snapshot(stream)
         time.sleep(.003)
         need(snapshot(stream) == stopped, "worker moved after stop")
+
+
+def check_stops(vm, stream, result):
+    release(vm)
+    pause_workers(stream)
     words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 8)
     need(words[2:] == [4, 266243, 262144, 4, 266243, 262145],
          f"interrupted grant {words}")
@@ -483,7 +531,7 @@ def check_clocks(vm, stream, result):
 
 
 def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
-             previous=False):
+             counters=3):
     folder.mkdir()
     for name, code in zip(ROM_NAMES, roms):
         (folder / name).write_bytes(code)
@@ -495,12 +543,15 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
         need(len(cpus) == 2 and result["threads"] == (1 if mode == "single" else 2),
              "vCPU thread assignment")
         case(vm, stream, result)
-        if case != check_normal and not previous:
+        if case != check_normal and counters >= 2:
             for key, prop in (("paired", "paired-insns"), ("memory", "memory-pairs"),
                               ("ordered", "ordered-groups"),
                               ("handoffs", "handoffs")):
                 result[key] = qmp(stream, "qom-get", path="/machine",
                                   property="cycle-" + prop)
+            if counters >= 3:
+                result["interleaved"] = qmp(stream, "qom-get", path="/machine",
+                                            property="cycle-interleaved-groups")
 
     options = ",cycle-timing=on" + (",cycle-realtime=on" if realtime else "")
     if case == check_normal:
@@ -510,7 +561,8 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
         accel += ",one-insn-per-tb=on"
     run_machine(qemu, folder, folder, result, ["-accel", accel], check, options)
     if reference:
-        need(result["paired"] == result["memory"] == 0, "reference was batched")
+        need(result["paired"] == result["memory"] == result["ordered"] ==
+             result["interleaved"] == 0, "reference was batched")
     print(json.dumps(result), flush=True)
     return result
 
@@ -518,8 +570,10 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
 def programs(name, repeat):
     if name == "mixed":
         return [mixed_program(i, repeat) for i in (False, True)]
-    if name in ("banks", "alias", "reverse"):
-        return [density_memory(i, repeat, name != "banks", app_first=name == "reverse")
+    if name == "banks" or name in SHARED_WRITERS:
+        return [density_memory(i, repeat, name != "banks", app_first=name == "reverse",
+                               store=name == "banks" or SHARED_WRITERS[name][i],
+                               stagger=name == "stagger")
                 for i in (False, True)]
     return [arithmetic(i, repeat, name == "dram") for i in (False, True)]
 
@@ -529,8 +583,12 @@ def check_grants(qemu, out):
                 "io": (peripheral_read, check_io),
                 "irq": (memory_irq, check_memory_irq)}
     branches = ("bltz", "bgez", "beqz")
-    for name in ("mixed", "dram", "banks", "alias", "reverse", *fixtures, *branches):
-        if name in fixtures:
+    edges = {f"word-irq-{t}": t for t in (37, 38, 39)}
+    for name in ("mixed", "dram", "banks", *SHARED_WRITERS, *fixtures, *branches, *edges):
+        if name in edges:
+            roms = [memory_irq(i, True, edges[name]) for i in (False, True)]
+            check = word_irq(edges[name])
+        elif name in fixtures:
             generator, check = fixtures[name]
             roms = [generator(i) for i in (False, True)]
         elif name in branches:
@@ -546,32 +604,62 @@ def check_grants(qemu, out):
             need(run["work"] == ref["work"], name + " diverged from single step")
             need(bool(run["memory"]) == (name in ("dram", "banks", "irq", *branches)),
                  f"incorrect memory path for {name}")
-            if name in ("alias", "reverse"):
+            if name in SHARED_WRITERS or name in edges:
                 need(run["ordered"] > 0, name + " skipped ordered access")
+                need(bool(run["interleaved"]) == (mode == "multi"),
+                     name + " wrong shared-word path")
+            else:
+                need(not run["interleaved"], name + " unexpected word interleaving")
+    for mode in ("single", "multi"):
+        run_case(qemu, out / ("word-stops-" + mode), mode, programs("alias", 32768),
+                 benchmark(32768, "alias", pauses=True))
 
 
-def compare_memory(previous, candidate, out, loops, samples):
-    """Run the same ROMs on the earlier two-thread build and the candidate."""
+def compare_memory(previous, candidate, out, loops, samples, shared=False):
+    """Rotate matched builds and worker counts on identical guest images."""
     binaries = {"previous": previous, "candidate": candidate}
     report = {"sha256": {k: hashlib.sha256(v.read_bytes()).hexdigest()
                          for k, v in binaries.items()}, "loops": loops}
     need(len(set(report["sha256"].values())) == 2, "identical builds")
-    for name in ("dram", "alias"):
+    arms = {"previous": (previous, "multi", 2 if shared else 1),
+            "candidate": (candidate, "multi", 3)}
+    if shared:
+        arms["single"] = (candidate, "single", 3)
+    orders = list(itertools.permutations(arms))
+    report["order"] = [orders[i % len(orders)] for i in range(samples)]
+    for name in SHARED_WRITERS if shared else ("dram", "alias"):
         roms = programs(name, loops)
-        times = {k: [] for k in binaries}
+        times = {k: [] for k in arms}
+        cpu = {k: [] for k in arms}
+        handoffs = {k: [] for k in arms}
+        interleaved = []
         expected = None
-        for sample in range(samples):
-            for key in list(binaries)[::(-1 if sample % 2 else 1)]:
-                work = run_case(binaries[key], out / f"{name}-{key}-{sample}",
-                                "multi", roms, benchmark(loops, name),
-                                previous=key == "previous")
+        for sample, order in enumerate(report["order"]):
+            for key in order:
+                exe, mode, counters = arms[key]
+                work = run_case(exe, out / f"{name}-{key}-{sample}", mode,
+                                roms, benchmark(loops, name), counters=counters)
                 if expected is None:
                     expected = work["work"]
                 need(work["work"] == expected, name + " changed guest output")
                 times[key].append(work["host_s"])
+                if shared:
+                    need(not work["memory"], name + " marked disjoint")
+                    handoffs[key].append(work["handoffs"])
+                    cpu[key].append(work["cpu_s"])
+                    if key == "candidate":
+                        interleaved.append(work["interleaved"])
+                        if loops >= 256:
+                            need(work["interleaved"] and work["handoffs"] < loops,
+                                 name + " failed to amortize worker dispatch")
         medians = {k: statistics.median(v) for k, v in times.items()}
         report[name] = dict(words=expected, samples_s=times, median_s=medians,
                             ratio=medians["previous"] / medians["candidate"])
+        if shared:
+            report[name].update(cpu_s=cpu, handoffs=handoffs, interleaved=interleaved,
+                                single_ratio=medians["single"] / medians["candidate"])
+    need(all(hashlib.sha256(v.read_bytes()).hexdigest() == report["sha256"][k]
+             for k, v in binaries.items()), "comparison executable changed")
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     print(json.dumps(report))
 
@@ -579,8 +667,12 @@ def compare_memory(previous, candidate, out, loops, samples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qemu", required=True, type=Path)
-    parser.add_argument("--previous-qemu", type=Path,
-                        help="only compare multi-thread DRAM time with an older build")
+    compare = parser.add_mutually_exclusive_group()
+    compare.add_argument("--previous-qemu", type=Path,
+                         help="only compare multi-thread DRAM time with an older build")
+    compare.add_argument("--compare-word", type=Path, metavar="PREVIOUS_QEMU",
+                         help="compare shared-word cases against single and the prior "
+                              "two-thread emulator with cycle-handoffs counters")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--samples", type=int, choices=range(1, 12), default=1)
     parser.add_argument("--loops", type=int, default=64)
@@ -595,9 +687,10 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True)
     need(not any(Path(n).exists() for n in ROM_NAMES), "ROM shadow")
-    if args.previous_qemu:
-        compare_memory(args.previous_qemu.resolve(strict=True), qemu, out,
-                       args.memory_loops, args.samples)
+    previous = args.previous_qemu or args.compare_word
+    if previous:
+        compare_memory(previous.resolve(strict=True), qemu, out,
+                       args.memory_loops, args.samples, bool(args.compare_word))
         return
     incompatible = subprocess.run(
         [qemu, "-machine", "esp32,cycle-timing=on", "-accel", "tcg,thread=single",
@@ -658,8 +751,8 @@ def main():
                 elif name == "alias":
                     need(work["memory"] == 0, "conflicting writes were paired")
                     if loops >= 256 and mode == "multi":
-                        need(work["ordered"] and work["handoffs"] < 3 * loops,
-                             "serialized address grouping")
+                        need(work["interleaved"] and work["handoffs"] < loops,
+                             "shared-word dispatch count")
                 elif name == "alu":
                     need(work["paired"] > 0, "no register grants")
                 samples[mode].append(work["host_s"])
