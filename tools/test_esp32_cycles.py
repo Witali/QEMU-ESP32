@@ -531,7 +531,7 @@ def check_clocks(vm, stream, result):
 
 
 def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
-             counters=3):
+             counters=4):
     folder.mkdir()
     for name, code in zip(ROM_NAMES, roms):
         (folder / name).write_bytes(code)
@@ -552,6 +552,10 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
             if counters >= 3:
                 result["interleaved"] = qmp(stream, "qom-get", path="/machine",
                                             property="cycle-interleaved-groups")
+            if counters >= 4:
+                for key in ("solo-insns", "solo-grants"):
+                    result[key] = qmp(stream, "qom-get", path="/machine",
+                                      property="cycle-" + key)
 
     options = ",cycle-timing=on" + (",cycle-realtime=on" if realtime else "")
     if case == check_normal:
@@ -562,7 +566,8 @@ def run_case(qemu, folder, mode, roms, case, realtime=False, reference=False,
     run_machine(qemu, folder, folder, result, ["-accel", accel], check, options)
     if reference:
         need(result["paired"] == result["memory"] == result["ordered"] ==
-             result["interleaved"] == 0, "reference was batched")
+             result["interleaved"] == result["solo-insns"] ==
+             result["solo-grants"] == 0, "reference was batched")
     print(json.dumps(result), flush=True)
     return result
 
@@ -576,6 +581,140 @@ def programs(name, repeat):
                                stagger=name == "stagger")
                 for i in (False, True)]
     return [arithmetic(i, repeat, name == "dram") for i in (False, True)]
+
+
+def solo_widths():
+    # Eight literals keep all three loop bodies aligned. Leave EXCM so
+    # the hardware back edges really execute. Seed the high sign bits.
+    p = Program(a2=DRAM, a3=0x81828384, a4=PRO_DONE, a5=3, a6=4, a8=DRAM + 64,
+                a7=0, a12=0)
+    p.emit(0x13e670, 0x002010)  # WSR.PS, RSYNC
+    p.code.extend(b"\x3d\xf0")
+    p.emit(0x03eaf0, 0x014832, 0x015832, 0x010892, 0x0118a2, 0x0198b2,
+           0x404400, 0x81c330, 0x400600, 0xb1d030, 0x91e030, 0x401600,
+           0xa13300, 0x402600)  # byte/halfword and SAR operations
+    for word, reg in enumerate((9, 10, 11, 12, 13, 14, 3), 2):
+        p.store(reg, word)
+    p.emit(0x00a032, 0x028576, 0x01c332)  # MOVI 0, LOOP, ADDI 1
+    for loop, add in ((0x029576, 0x02c332), (0x02a576, 0x04c332)):
+        p.code.extend(b"\x3d\xf0")
+        p.emit(loop, add)  # LOOPNEZ and LOOPGTZ
+    p.emit(0x096232, 0x03eae0, 0x0a62f2, 0x0b62e2)
+    return p.finish()
+
+
+def check_widths(vm, stream, result):
+    words = mailbox(vm, stream, [PRO_DONE], 12)
+    result["work"] = words[2:] + [vm.read(DRAM + 64)]
+    need(words[2:10] == [0x84, 0x8384, 0xffff8384, 0x48182838, 0xf8182838,
+                          0x08182838, 0x18283840, 21] and
+         result["work"][-1] == 0x83848400, f"solo widths {words}")
+
+
+def indirect_jumps():
+    p = Program(a2=DRAM, a3=0, a4=PRO_DONE, a7=0, a0=0, a9=0)
+    p.emit(0x03ea60)
+    for slot, op in ((7, b"\xa0\x07\x00"), (0, b"\x80\x00\x00"),
+                     (9, b"\x0d\xf0")):
+        if slot == 9:
+            p.code.extend(b"\x0d\x09")  # MOV.N a0, a9
+        p.code.extend(op)
+        p.emit(0x7fc332)  # Poison fall-through.
+        struct.pack_into("<I", p.code, slot * 4, 0x40000000 + len(p.code))
+        p.emit(0x01c332)
+    p.emit(0x03ea70)
+    for word, reg in enumerate((6, 7, 3), 2):
+        p.store(reg, word)
+    return p.finish()
+
+
+def check_jumps(vm, stream, result):
+    words = mailbox(vm, stream, [PRO_DONE], 5)
+    result["work"] = words[2:]
+    need(words[3] - words[2] == 14 and words[4] == 3, f"indirect jumps {words}")
+
+
+def fault_after_prefix():
+    p = Program(a2=DRAM, a3=0, a4=PRO_DONE, a6=0)
+    p.emit(0x13e660, 0x002010, 0x03ea60)  # WSR.PS, RSYNC, RSR.CCOUNT
+    p.emit(*([0x01c332] * 32), 0xffffff)
+    handler = (0x03ea70, 0x03e880, 0x016262, 0x026272, 0x036232, 0x046282,
+               0x006242, 0xffff06)
+    for i, op in enumerate(handler):
+        off = 0x300 + i * 3
+        p.code[off:off + 3] = op.to_bytes(3, "little")
+    return p.code
+
+
+def check_fault_prefix(vm, stream, result):
+    words = mailbox(vm, stream, [PRO_DONE], 5)
+    result["work"] = words[1:]
+    need(words[2] - words[1] == 36 and words[3:] == [32, 0],
+         f"retired prefix, fault cost or cause {words}")
+
+
+def sleeping_pro(compare):
+    # Wake PRO while APP is updating one word. Sample that word before
+    # writing the mailbox, so a late timer is visible even with correct PC.
+    p = Program(a2=DRAM, a4=PRO_DONE, a6=0, a8=compare, a9=TIMER0, a10=DRAM + 64)
+    p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080, 0x007000, 0xffff06)
+    handler = (0x03ea70, 0x002a32, 0x026272, 0x036232, 0x006242, 0x007000, 0xffff06)
+    for i, op in enumerate(handler):
+        off = 0x300 + i * 3
+        p.code[off:off + 3] = op.to_bytes(3, "little")
+    return p.code
+
+
+def check_waking_peer(compare):
+    def check(vm, stream, result):
+        release(vm)
+        words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 8)
+        final = vm.read(DRAM + 64)
+        need(words[2] == compare and 0 < words[3] < final == 514,
+             f"peer wake or memory order {words} {final}")
+        result["work"] = words[2:] + [final]
+    return check
+
+
+def check_solo(qemu, out):
+    def single_core(app, name):
+        def check(vm, stream, result):
+            release(vm)
+            markers = [0, APP_DONE] if app else [PRO_DONE]
+            words = mailbox(vm, stream, markers, 8)
+            at = 5 if app else 2
+            result["work"] = words[at:at + 3]
+            if name == "mixed":
+                need(result["work"] == [8, 8 + 17 * (len(MIXED) * MIXED_BLOCKS + 4) - 1,
+                                        4 + app + MIXED_BLOCKS * 17], "solo arithmetic")
+            else:
+                result["work"].append(vm.read(DRAM + 64))
+                need(result["work"] == [4, 4 + 17 * 8 - 1, 17 * (1 + app),
+                                        17 * (1 + app)], "solo DRAM")
+        return check
+
+    idle = Program()
+    idle.emit(0x007000, 0xffff06)
+    cases = [("solo-widths", [solo_widths(), idle.code], check_widths),
+             ("solo-jumps", [indirect_jumps(), idle.code], check_jumps),
+             ("solo-fault", [fault_after_prefix(), idle.code], check_fault_prefix)]
+    for app in (False, True):
+        for name in ("mixed", "alias"):
+            roms = programs(name, 17)
+            roms[not app] = idle.code
+            cases.append((f"solo-{name}-{int(app)}", roms, single_core(app, name)))
+    for edge in (255, 256, 257, 383, 384, 385, 1023, 1024, 1025):
+        cases.append((f"wake-{edge}", [sleeping_pro(edge), density_memory(True, 257, True)],
+                      check_waking_peer(edge)))
+    for name, roms, check in cases:
+        ref = run_case(qemu, out / (name + "-ref"), "single", roms, check,
+                       reference=True)
+        for mode in ("single", "multi"):
+            run = run_case(qemu, out / (name + "-" + mode), mode, roms, check)
+            need(run["work"] == ref["work"], name + " solo timeline diverged")
+            need(run["solo-insns"] >= 10, name + " skipped solo path")
+            if mode == "multi" and name == "solo-mixed-1":
+                need(run["handoffs"] < 100, "one APP dispatch per instruction")
 
 
 def check_grants(qemu, out):
@@ -722,6 +861,7 @@ def main():
                  [arithmetic(i, 1024, False) for i in (False, True)], check_stops)
 
     check_grants(qemu, out)
+    check_solo(qemu, out)
     report = dict(sha256=hashlib.sha256(qemu.read_bytes()).hexdigest(),
                   loops=args.loops, hz=40000000)
     for name in ("alu", "mixed", "dram", "banks", "alias"):

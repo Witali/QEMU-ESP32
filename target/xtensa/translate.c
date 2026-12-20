@@ -849,6 +849,19 @@ static Esp32TimingClass cycle_class(xtensa_isa isa, xtensa_opcode opc,
 }
 #endif
 
+static void cycle_decode_fault(DisasContext *dc)
+{
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled && dc->base.num_insns > 1) {
+        /* No issue helper exists for an illegal decode. Retire the valid
+         * prefix and take the fault as the first instruction of its TB. */
+        gen_jumpi(dc, dc->pc, -1);
+        return;
+    }
+#endif
+    gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+}
+
 static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
 {
     xtensa_isa isa = dc->config->isa;
@@ -874,7 +887,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
         qemu_log_mask(LOG_GUEST_ERROR,
                       "unknown instruction length (pc = %08x)\n",
                       dc->pc);
-        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        cycle_decode_fault(dc);
         dc->base.pc_next = dc->pc + 1;
         return;
     }
@@ -889,7 +902,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
         qemu_log_mask(LOG_GUEST_ERROR,
                       "unrecognized instruction format (pc = %08x)\n",
                       dc->pc);
-        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        cycle_decode_fault(dc);
         return;
     }
     slots = xtensa_format_num_slots(isa, fmt);
@@ -905,7 +918,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             qemu_log_mask(LOG_GUEST_ERROR,
                           "unrecognized opcode in slot %d (pc = %08x)\n",
                           slot, dc->pc);
-            gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+            cycle_decode_fault(dc);
             return;
         }
         opnds = xtensa_opcode_num_operands(isa, opc);
@@ -975,7 +988,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             op_flags |= XTENSA_OP_ILL;
         }
         if (op_flags & XTENSA_OP_ILL) {
-            gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+            cycle_decode_fault(dc);
             return;
         }
         if (op_flags & XTENSA_OP_DEBUG_BREAK) {
@@ -989,9 +1002,20 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
         if (esp32_cycles_enabled) {
             /* LX6 has one slot. Emit at execution, including TB cache hits. */
             Esp32TimingClass op = cycle_class(isa, opc, op_flags, coprocessor);
+            bool local = slots == 1 &&
+                (xtensa_opcode_is_branch(isa, opc) ||
+                 esp32_cycles_local_op(xtensa_opcode_name(isa, opc)));
+            uint32_t encoded = len | (op << 8);
 
+            if (local) {
+                encoded |= ESP32_CYCLE_LOCAL;
+            } else {
+                /* Never execute past a synchronizing operation in this TB.
+                 * Its issue helper will exit first if time must catch up. */
+                dc->base.max_insns = dc->base.num_insns;
+            }
             gen_helper_esp32_issue(tcg_env, tcg_constant_i32(dc->pc),
-                                   tcg_constant_i32(len | (op << 8)),
+                                   tcg_constant_i32(encoded),
                                    tcg_constant_i32(reads),
                                    tcg_constant_i32(writes));
         }

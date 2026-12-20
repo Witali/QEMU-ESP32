@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-/* Experimental classic ESP32 clock. Only the coordinator advances time. */
+/* Experimental classic ESP32 clock. One scheduler owns time at a time. */
 #include "qemu/osdep.h"
 #include "cpu.h"
 #include "exec/exec-all.h"
@@ -35,6 +35,8 @@ typedef struct CycleCore {
     uint32_t base, size;
     uint32_t expected_pc;
     unsigned limit;
+    uint64_t solo_end;
+    bool retry_single;
     MemoryGrant grant;
 } QEMU_ALIGNED(64) CycleCore;
 
@@ -45,6 +47,8 @@ static uint64_t memory_pairs;
 static uint64_t ordered_groups;
 static uint64_t interleaved_groups;
 static uint64_t handoffs;
+static uint64_t solo_insns;
+static uint64_t solo_grants;
 
 /* One writer per element during a dispatch. Keep polling off the lines
  * containing the register scoreboards and actual instruction masks. */
@@ -127,6 +131,7 @@ static void reset_core(CycleCore *s)
     checked(esp32_timing_init(&s->model, ESP32_TIMING_ACCOUNT_ONLY,
                               &profile, s->lines, ARRAY_SIZE(s->lines)));
     s->fault = false;
+    s->retry_single = false;
 }
 
 void esp32_cycles_reset(CPUState *cpu)
@@ -146,6 +151,10 @@ void esp32_cycles_init(Object *machine)
                                    &interleaved_groups, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-handoffs",
                                    &handoffs, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-solo-insns",
+                                   &solo_insns, OBJ_PROP_FLAG_READ);
+    object_property_add_uint64_ptr(machine, "cycle-solo-grants",
+                                   &solo_grants, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-ticks",
                                    &ticks, OBJ_PROP_FLAG_READ);
     object_property_add_uint64_ptr(machine, "cycle-ns",
@@ -270,6 +279,63 @@ static bool word_ready(CycleCore *s, uint64_t slot)
     return true;
 }
 
+static bool direct_access(CPUXtensaState *env, uint32_t addr, int type);
+
+/* Only the first instruction in a solo dispatch can observe the shared
+ * clock or change the set of runnable cores. Retry at its own issue edge. */
+static void synchronize_issue(CPUXtensaState *env, uint32_t pc)
+{
+    CycleCore *s = state(env);
+    uint64_t at = s->model.core[0].next_issue;
+
+    if (at != ticks) {
+        defer_issue(env, pc, at);
+    }
+    s->solo_end = ticks + 1;
+}
+
+/* The solo issue helper has checked the operand scoreboard, and the
+ * address helper has already handled DRAM reservations. For unpenalized
+ * regions update just the touched registers instead of copying the whole
+ * transactional core and bank state. Retain the full path for faults,
+ * profile changes, resource stalls and overflow checking. */
+static inline void retire_solo(CycleCore *s)
+{
+    Esp32TimingModel *m = &s->model;
+    Esp32TimingInstruction *i = &m->instruction;
+    Esp32TimingCore *c = &m->core[0];
+    const Esp32TimingOpCost *op = &profile.op[i->op];
+    uint64_t at = c->next_issue;
+    uint64_t writes = i->write_regs;
+    uint64_t branch = i->taken ? op->taken_extra_cycles : 0;
+    uint64_t ready = at + op->result_cycles + branch;
+
+    if (unlikely(profile.bank_serial ||
+                 profile.region[ESP32_TIMING_ROM].cached ||
+                 profile.region[ESP32_TIMING_ROM].hit_extra_cycles ||
+                 profile.region[ESP32_TIMING_SRAM].cached ||
+                 profile.region[ESP32_TIMING_SRAM].hit_extra_cycles ||
+                 (i->data.present && i->data.region != ESP32_TIMING_SRAM) ||
+                 c->unit_ready[op->unit] > at ||
+                 at > UINT64_MAX - 2ULL * UINT32_MAX ||
+                 c->attempted == UINT64_MAX || c->retired == UINT64_MAX ||
+                 c->accesses > UINT64_MAX - 2)) {
+        checked(esp32_timing_finish(m, ESP32_TIMING_RETIRED));
+        return;
+    }
+    c->accesses += 1 + i->data.present;
+    c->attempted++;
+    c->retired++;
+    while (writes) {
+        c->ready[ctz64(writes)] = ready;
+        writes &= writes - 1;
+    }
+    c->next_issue = at + op->issue_cycles + branch;
+    c->unit_ready[op->unit] = at + op->unit_cycles;
+    c->completion = MAX(c->completion, MAX(c->next_issue, ready));
+    m->pending = false;
+}
+
 void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
                          uint32_t reads, uint32_t writes)
 {
@@ -278,7 +344,7 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     unsigned shift = (env->sregs[WINDOW_BASE] * 4) & 63;
     unsigned len = encoded & 255;
     Esp32TimingInstruction insn = {
-        .op = encoded >> 8,
+        .op = (encoded >> 8) & 255,
         .read_regs = rol64(reads, shift),
         .write_regs = rol64(writes, shift),
         .fetch = { true, ESP32_TIMING_ROM, pc, len, ESP32_TIMING_NO_BANK },
@@ -287,7 +353,14 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     uint64_t at;
     uint64_t slot = 0;
 
-    if (s->limit > 1 || s->grant.issue) {
+    if (s->solo_end) {
+        if (m->pending) {
+            retire_solo(s);
+        }
+        if (!(encoded & ESP32_CYCLE_LOCAL)) {
+            synchronize_issue(env, pc);
+        }
+    } else if (s->limit > 1 || s->grant.issue) {
         /* An earlier instruction in this grant completed normally. The last
          * instruction is committed only after the TB actually returned. */
         if (m->pending) {
@@ -328,11 +401,23 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
         at = MAX(at, m->core[0].ready[ctz64(regs)]);
         regs &= regs - 1;
     }
-    if (at != m->core[0].next_issue) {
+    if (s->solo_end && at < s->solo_end) {
+        /* The peer is asleep, and no timer is due within this bubble. */
+        m->core[0].next_issue = at;
+    } else if (s->solo_end || at != m->core[0].next_issue) {
         defer_issue(env, pc, at);
     }
     s->sequential_pc = pc + len;
-    checked(esp32_timing_begin(m, &insn));
+    if (s->solo_end && (encoded & ESP32_CYCLE_LOCAL)) {
+        /* The translator supplies a known class and length. The fixed
+         * profile covers every class and fetch. Address checks follow
+         * before the TCG memory operation. Keep the transaction open
+         * until actual retirement, just as in the one-instruction path. */
+        m->instruction = insn;
+        m->pending = true;
+    } else {
+        checked(esp32_timing_begin(m, &insn));
+    }
     if (slot) {
         s->grant.started |= slot;
     }
@@ -340,23 +425,42 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
 
 void HELPER(esp32_address)(CPUXtensaState *env, uint32_t addr, uint32_t size)
 {
-    Esp32TimingModel *m = &state(env)->model;
+    CycleCore *s = state(env);
+    Esp32TimingModel *m = &s->model;
     Esp32TimingInstruction *insn = &m->instruction;
     bool io = (addr >= 0x3ff00000 && addr < 0x3ff80000) ||
               (addr >= 0x60000000 && addr < 0x60100000);
 
-    if (state(env)->grant.issue) {
-        if (addr != state(env)->grant.addr || size != 4) {
+    if (s->solo_end) {
+        bool store = insn->op == ESP32_TIMING_STORE;
+        bool rom = !store && addr >= 0x3ff90000 && addr < 0x3ffa0000;
+
+        /* Only DRAM and read-only DROM can continue without publishing
+         * time. In particular an L32I may address an interrupt controller.
+         * Never probe a device to learn its value. */
+        if ((!in_dram(addr) && !rom) || (addr & (size - 1)) ||
+            !direct_access(env, addr, store)) {
+            /* I/O must be the last instruction of its TB. Exit before
+             * the access so cpu_io_recompile cannot charge a retry. */
+            s->retry_single = true;
+            defer_issue(env, insn->fetch.physical_address,
+                        m->core[0].next_issue);
+        }
+    }
+    if (s->grant.issue) {
+        if (addr != s->grant.addr || size != 4) {
             defer_issue(env, insn->fetch.physical_address, m->core[0].next_issue);
         }
-        state(env)->grant.accessed |= 1ULL << (m->core[0].next_issue - ticks);
+        s->grant.accessed |= 1ULL << (m->core[0].next_issue - ticks);
     } else if (in_dram(addr)) {
         Bank *bank = bank_now(addr);
+        uint64_t delta = m->core[0].next_issue - ticks;
+        uint64_t bit = delta < 64 ? 1ULL << delta : 0;
 
-        if (bank->busy & 1) {
-            defer_issue(env, insn->fetch.physical_address, ticks + 1);
+        if (bank->busy & bit) {
+            defer_issue(env, insn->fetch.physical_address, ticks + delta + 1);
         }
-        bank->busy |= 1;
+        bank->busy |= bit;
     }
     insn->data = (Esp32TimingAccess) {
         true, io ? ESP32_TIMING_MMIO : ESP32_TIMING_SRAM,
@@ -372,6 +476,26 @@ void esp32_cycles_exception(CPUState *cpu)
     if (cpu->exception_index >= 0 && cpu->exception_index < EXCP_INTERRUPT) {
         s->fault = true;
     }
+}
+
+/* Called after a normal TB exit. Stay in the TCG loop only for the
+ * sole runnable vCPU and only within the original event horizon. */
+bool esp32_cycles_continue(CPUState *cpu)
+{
+    CycleCore *s = &cores[cpu->cpu_index];
+    Esp32TimingModel *m = &s->model;
+    Esp32TimingInstruction *insn = &m->instruction;
+
+    if (!s->solo_end || s->fault || !m->pending) {
+        return false;
+    }
+    if (insn->op == ESP32_TIMING_BRANCH || insn->op == ESP32_TIMING_CALL) {
+        insn->taken = cpu_env(cpu)->pc != s->sequential_pc;
+    }
+    retire_solo(s);
+    return m->core[0].next_issue < s->solo_end &&
+           !qatomic_read(&cpu->exit_request) &&
+           !qatomic_read(&cpu->interrupt_request) && cpu->cflags_next_tb == -1;
 }
 
 static void execute(CPUState *cpu)
@@ -452,6 +576,26 @@ static bool local_alu(const char *name)
         }
     }
     return false;
+}
+
+/* Classified once during translation. Unlike a paired grant, a solo run
+ * may change private shift/loop state. Only ordinary memory operations
+ * with a generated address helper qualify. No atomic or special registers. */
+bool esp32_cycles_local_op(const char *name)
+{
+    static const char *const extra[] = {
+        "sll", "srl", "sra", "src", "ssr", "ssl", "ssai", "ssa8l",
+        "l8ui", "l16si", "l16ui", "l32i", "l32i.n", "l32r",
+        "s8i", "s16i", "s32i", "s32i.n",
+        "j", "jx", "ret", "ret.n", "loop", "loopnez", "loopgtz",
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(extra); ++i) {
+        if (!strcmp(name, extra[i])) {
+            return true;
+        }
+    }
+    return local_alu(name);
 }
 
 typedef enum CycleTest {
@@ -586,6 +730,18 @@ static bool direct_access(CPUXtensaState *env, uint32_t addr, int type)
                                      &access) && phys == addr;
 }
 
+static bool may_group(CPUState *cpu)
+{
+    CPUXtensaState *env = cpu_env(cpu);
+
+    return !(curr_cflags(cpu) & CF_COUNT_MASK) &&
+           QTAILQ_EMPTY(&cpu->breakpoints) &&
+           QTAILQ_EMPTY(&cpu->watchpoints) && cpu->cflags_next_tb == -1 &&
+           cpu_work_list_empty(cpu) && !qatomic_read(&cpu->interrupt_request) &&
+           !qatomic_read(&cpu->exit_request) &&
+           !env->sregs[ICOUNTLEVEL] && !env->sregs[IBREAKENABLE];
+}
+
 /* Never read an arbitrary guest address for preflight. Even a debug read
  * can invoke MMIO. Limit each scan to one executable private ROM page. */
 static unsigned rom_bytes(CPUState *cpu)
@@ -594,12 +750,7 @@ static unsigned rom_bytes(CPUState *cpu)
     CPUXtensaState *env = cpu_env(cpu);
     uint32_t off = env->pc - s->base;
 
-    if (!s->rom || off >= s->size ||
-        (curr_cflags(cpu) & CF_COUNT_MASK) || !QTAILQ_EMPTY(&cpu->breakpoints) ||
-        !QTAILQ_EMPTY(&cpu->watchpoints) ||
-        cpu->cflags_next_tb != -1 || !cpu_work_list_empty(cpu) ||
-        qatomic_read(&cpu->interrupt_request) || qatomic_read(&cpu->exit_request) ||
-        env->sregs[ICOUNTLEVEL] || env->sregs[IBREAKENABLE] ||
+    if (!s->rom || off >= s->size || !may_group(cpu) ||
         !direct_access(env, env->pc, 2) ||
         (env->sregs[PS] & (PS_WOE | PS_EXCM)) == PS_WOE) {
         return 0;
@@ -923,6 +1074,51 @@ static void join_memory(unsigned *turn, MemoryOrder order)
     }
 }
 
+/* With PRO asleep, APP may keep the scheduling token across short TBs.
+ * The coordinator is waiting for this very dispatch. Check the BQL,
+ * both CPUs and the current timer list between runs. Never process
+ * callbacks here or cross a timer boundary, stop, wakeup or rate change. */
+static void finish_solo_dispatch(CPUState *cpu)
+{
+    CycleCore *s = &cores[cpu->cpu_index];
+    uint32_t hz = clock_get_hz(XTENSA_CPU(cpu)->clock);
+
+    for (unsigned n = 0; n < 64 && !esp32_cycles_realtime; n++) {
+        uint64_t next = s->model.core[0].next_issue;
+        uint64_t until = UINT64_MAX;
+        int64_t ns;
+
+        if (!cpu_can_run(first_cpu) || !cpu_thread_is_idle(first_cpu) ||
+            !cpu_can_run(cpu) || cpu_thread_is_idle(cpu) || !may_group(cpu) ||
+            s->fault || clock_get_hz(XTENSA_CPU(cpu)->clock) != hz ||
+            next < ticks || (next == ticks && !s->retry_single)) {
+            return;
+        }
+        ns = qemu_clock_deadline_ns_all(QEMU_CLOCK_VIRTUAL,
+                                        QEMU_TIMER_ATTR_ALL);
+        if (ns == 0) {
+            return;
+        }
+        if (ns > 0) {
+            until = until_event(ns, hz);
+        }
+        if (next - ticks >= until) {
+            return;
+        }
+        until -= next - ticks;
+        advance(next - ticks, hz);
+        if (s->retry_single || until == 1) {
+            s->retry_single = false;
+            s->solo_end = 0;
+            s->limit = 1;
+        } else {
+            s->solo_end = ticks + MIN(until, MAX_LOCAL);
+            s->limit = 128;
+        }
+        execute(cpu);
+    }
+}
+
 static G_NORETURN void app_worker(CPUState *cpu)
 {
     for (;;) {
@@ -930,6 +1126,9 @@ static G_NORETURN void app_worker(CPUState *cpu)
         if (dispatched) {
             if (cpu_can_run(cpu) && !cpu_thread_is_idle(cpu)) {
                 execute(cpu);
+                if (cores[cpu->cpu_index].solo_end) {
+                    finish_solo_dispatch(cpu);
+                }
             }
             dispatched = false;
             /* A stop or work kick during execution must not be lost when
@@ -1107,7 +1306,22 @@ void esp32_cycles_run(CPUState *owner)
         Esp32TimingCore *core = &cores[selected->cpu_index].model.core[0];
         uint64_t attempted = core->attempted;
 
-        dispatch(owner, peer, selected == owner, selected == peer, 1);
+        CycleCore *s = &cores[selected->cpu_index];
+        if (runnable != 3 && limit > 1 && !s->retry_single &&
+            may_group(selected)) {
+            uint64_t before = core->retired;
+
+            /* Fixed TB size keeps the translation cache independent of
+             * the remaining timer budget. Every issue checks the budget. */
+            s->solo_end = ticks + limit;
+            dispatch(owner, peer, selected == owner, selected == peer, 128);
+            s->solo_end = 0;
+            solo_insns += core->retired - before;
+            solo_grants++;
+        } else {
+            s->retry_single = false;
+            dispatch(owner, peer, selected == owner, selected == peer, 1);
+        }
         idle_events = 0;
         /* A kick before entry must not change the arbiter's tie break. */
         if (core->attempted != attempted) {

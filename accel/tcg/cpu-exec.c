@@ -1038,7 +1038,11 @@ cpu_exec_loop(CPUState *cpu, SyncClocks *sc)
 #if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
             /* A TB limit alone cannot bound the outer execution loop. */
             if (unlikely(esp32_cycles_enabled) && tb_exit != TB_EXIT_REQUESTED) {
-                return EXCP_INTERRUPT;
+                if (!esp32_cycles_continue(cpu)) {
+                    return EXCP_INTERRUPT;
+                }
+                /* Keep interrupt and lookup checks between solo blocks. */
+                last_tb = NULL;
             }
 #endif
 
