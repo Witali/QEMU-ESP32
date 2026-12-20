@@ -265,17 +265,64 @@ def arithmetic(app, repeat, memory):
     return finish_loop(p, app, start)
 
 
-def density_memory(app, repeat, same_word=False):
+def density_memory(app, repeat, same_word=False, branch="bnez"):
     # The encoded displacement is nonzero. TCG and preflight must agree on
     # its scale. Use identical instructions for both bank and address tests.
     addr = DRAM + 64 + (0x8000 if app and not same_word else 0)
-    p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=repeat,
+    initial, step, opcode = {
+        "bnez": (repeat, -1, 0x556),
+        "bltz": (-repeat, 1, 0x596),
+        "bgez": (repeat - 1, -1, 0x5d6),
+        "beqz": (-1, 1, 0x516),  # first test zero, second nonzero
+    }[branch]
+    p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=initial & 0xffffffff,
                 a8=addr - 4)
     p.emit(0x03ea60)
     start = len(p.code)
     p.code.extend(bytes.fromhex("38 18 1b 33 39 18"))  # L32I.N, ADDI.N, S32I.N
-    p.emit(0xffc552)
-    return finish_loop(p, app, start)
+    p.emit(((step & 255) << 16) | 0xc552)
+    return finish_loop(p, app, start, opcode)
+
+
+def memory_irq(app):
+    p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE, a5=2048, a6=0,
+                a8=37, a9=TIMER0, a10=DRAM + 64 + int(app) * 0x8000)
+    p.emit(0x13e660, 0x13e490, 0x13ea60, 0x13f080)
+    start = len(p.code)
+    p.emit(0x002a32, 0x01c332, 0x006a32, 0xffc552)
+    p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12, 0xffff06)
+    # An IRQ due at the fifth store must see the fourth stored value, but
+    # the increment has already retired. Capture both cores independently.
+    handler = (0x03ea70, 0x026272, 0x046232, 0x006242, 0xffff06)
+    for i, op in enumerate(handler):
+        if 1 <= i <= 3:
+            op += int(app) << 16
+        off = 0x300 + i * 3
+        p.code[off:off + 3] = op.to_bytes(3, "little")
+    return p.code
+
+
+def check_memory_irq(vm, stream, result):
+    release(vm)
+    words = mailbox(vm, stream, [PRO_DONE, APP_DONE], 6)
+    result["work"] = words[2:] + [vm.read(DRAM + 64 + i * 0x8000)
+                                  for i in range(2)]
+    need(result["work"] == [37, 37, 5, 5, 4, 4], f"memory IRQ {result}")
+
+
+def peripheral_read(app):
+    p = Program(a2=DRAM, a4=APP_DONE if app else PRO_DONE,
+                a8=FRC1 + 4 - int(app) * 0x20)
+    p.emit(0x03ea60, 0x002832, 0x01c332, 0x03ea70)
+    p.store(7, 2 + int(app))
+    p.store(3, 4 + int(app))
+    return p.finish(app)
+
+
+def check_io(vm, stream, result):
+    release(vm)
+    result["work"] = mailbox(vm, stream, [PRO_DONE, APP_DONE], 6)[2:]
+    need(result["work"] == [9, 9, 1, 1], f"MMIO serialization {result}")
 
 
 def dynamic_address(app):
@@ -296,9 +343,9 @@ def check_dynamic(vm, stream, result):
     need(result["work"] == [8, 9, 12], f"changed address {result}")
 
 
-def finish_loop(p, app, start):
+def finish_loop(p, app, start, opcode=0x556):
     need(len(p.code) + 4 - start <= 2048, "BNEZ range")
-    p.emit(0x556 | ((start - len(p.code) - 4) & 0xfff) << 12)  # BNEZ a5
+    p.emit(opcode | ((start - len(p.code) - 4) & 0xfff) << 12)
     p.emit(0x03ea70)
     for word, reg in enumerate((6, 7, 3), 5 if app else 2):
         p.store(reg, word)
@@ -461,10 +508,18 @@ def programs(name, repeat):
 
 
 def check_grants(qemu, out):
-    for name in ("mixed", "dram", "banks", "alias", "dynamic"):
-        if name == "dynamic":
-            roms = [dynamic_address(i) for i in (False, True)]
-            check = check_dynamic
+    fixtures = {"dynamic": (dynamic_address, check_dynamic),
+                "io": (peripheral_read, check_io),
+                "irq": (memory_irq, check_memory_irq)}
+    branches = ("bltz", "bgez", "beqz")
+    for name in ("mixed", "dram", "banks", "alias", *fixtures, *branches):
+        if name in fixtures:
+            generator, check = fixtures[name]
+            roms = [generator(i) for i in (False, True)]
+        elif name in branches:
+            count = 2 if name == "beqz" else 13
+            roms = [density_memory(i, count, branch=name) for i in (False, True)]
+            check = benchmark(count, "banks")
         else:
             roms, check = programs(name, 11), benchmark(11, name)
         ref = run_case(qemu, out / (name + "-ref"), "single", roms, check,
@@ -472,7 +527,7 @@ def check_grants(qemu, out):
         for mode in ("single", "multi"):
             run = run_case(qemu, out / (name + "-" + mode), mode, roms, check)
             need(run["work"] == ref["work"], name + " diverged from single step")
-            need(bool(run["memory"]) == (name in ("dram", "banks")),
+            need(bool(run["memory"]) == (name in ("dram", "banks", "irq", *branches)),
                  f"incorrect memory path for {name}")
 
 
@@ -523,6 +578,8 @@ def main():
     for name in ("alu", "mixed", "dram", "banks"):
         samples = {"single": [], "multi": []}
         cpu = {"single": [], "multi": []}
+        handoffs = []
+        grants = []
         roms = programs(name, args.loops)
         for sample in range(args.samples):
             for mode in list(samples)[::(-1 if sample % 2 else 1)]:
@@ -533,14 +590,21 @@ def main():
                          "incomplete register coverage")
                 elif name in ("dram", "banks") and args.loops > 2:
                     need(work["memory"] > 0, "no shared-memory grants")
+                    if args.loops >= 256 and mode == "multi":
+                        need(work["handoffs"] < args.loops,
+                             "loop synchronization was not amortized")
                 elif name == "alu":
                     need(work["paired"] > 0, "no register grants")
                 samples[mode].append(work["host_s"])
                 cpu[mode].append(work["cpu_s"])
+                if mode == "multi":
+                    handoffs.append(work["handoffs"])
+                    grants.append(work["memory"])
         medians = {mode: statistics.median(t) for mode, t in samples.items()}
         report[name] = dict(samples_s=samples, median_s=medians, cpu_s=cpu,
                             ratio=medians["single"] / medians["multi"],
-                            words=work["work"], paired=work["paired"])
+                            words=work["work"], paired=work["paired"],
+                            handoffs=handoffs, memory_grants=grants)
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     print(json.dumps(report))
 

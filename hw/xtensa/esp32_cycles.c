@@ -19,6 +19,7 @@ typedef struct MemoryGrant {
     uint64_t started;
     uint64_t accessed;
     uint32_t addr;
+    unsigned block, period;
 } MemoryGrant;
 
 typedef struct CycleCore {
@@ -148,7 +149,15 @@ void esp32_cycles_set_rom(unsigned index, const uint8_t *rom,
 
 unsigned esp32_cycles_limit(CPUState *cpu)
 {
-    return cores[cpu->cpu_index].limit;
+    CycleCore *s = &cores[cpu->cpu_index];
+    MemoryGrant *g = &s->grant;
+
+    if (g->block) {
+        unsigned left = ctpop64(g->issue & ~g->started);
+
+        return MIN(left, g->block);
+    }
+    return s->limit;
 }
 
 int64_t esp32_cycles_ns(void)
@@ -223,6 +232,7 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     };
     uint64_t regs = insn.read_regs | insn.write_regs;
     uint64_t at;
+    uint64_t slot = 0;
 
     if (s->limit > 1) {
         /* An earlier instruction in this grant completed normally. The last
@@ -236,18 +246,19 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
         if (s->grant.issue) {
             MemoryGrant *g = &s->grant;
             uint64_t remaining = g->issue & ~g->started;
-            uint64_t slot = remaining & -remaining;
             bool data = insn.op == ESP32_TIMING_LOAD ||
                         insn.op == ESP32_TIMING_STORE;
 
+            slot = remaining & -remaining;
             if (!slot || data != !!(g->access & slot) ||
+                m->core[0].next_issue > ticks + ctz64(slot) ||
                 (!data && insn.op != ESP32_TIMING_ALU &&
                  insn.op != ESP32_TIMING_BRANCH)) {
                 defer_issue(env, pc, m->core[0].next_issue);
             }
             checked(esp32_timing_core_at(m, 0, ticks + ctz64(slot)));
-            g->started |= slot;
-        } else if (insn.op != ESP32_TIMING_ALU) {
+        } else if (insn.op != ESP32_TIMING_ALU &&
+                   insn.op != ESP32_TIMING_BRANCH) {
             defer_issue(env, pc, m->core[0].next_issue);
         }
         s->expected_pc += len;
@@ -264,6 +275,9 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     }
     s->sequential_pc = pc + len;
     checked(esp32_timing_begin(m, &insn));
+    if (slot) {
+        s->grant.started |= slot;
+    }
 }
 
 void HELPER(esp32_address)(CPUXtensaState *env, uint32_t addr, uint32_t size)
@@ -307,14 +321,28 @@ static void execute(CPUState *cpu)
     CycleCore *s = &cores[cpu->cpu_index];
     Esp32TimingModel *m = &s->model;
     Esp32TimingInstruction *insn = &m->instruction;
+    uint32_t start_pc = cpu_env(cpu)->pc;
     int ret;
 
     current_cpu = cpu;
     s->fault = false;
-    s->expected_pc = cpu_env(cpu)->pc;
     checked(esp32_timing_core_at(m, 0, ticks));
     bql_unlock();
-    ret = tcg_cpu_exec(cpu);
+    for (;;) {
+        s->expected_pc = start_pc;
+        ret = tcg_cpu_exec(cpu);
+        /* Another TB is safe only after the real branch returned to the
+         * verified header. Each iteration still executes all guest accesses. */
+        if (!s->grant.block || s->grant.started == s->grant.issue ||
+            ret != EXCP_INTERRUPT || s->fault || !m->pending ||
+            insn->op != ESP32_TIMING_BRANCH || cpu_env(cpu)->pc != start_pc ||
+            qatomic_read(&cpu->exit_request) ||
+            qatomic_read(&cpu->interrupt_request)) {
+            break;
+        }
+        insn->taken = true;
+        checked(esp32_timing_finish(m, ESP32_TIMING_RETIRED));
+    }
     if (ret == EXCP_ATOMIC) {
         /* The first attempt had no architectural effect. */
         m->pending = false;
@@ -365,13 +393,19 @@ static bool local_alu(const char *name)
     return false;
 }
 
+typedef enum CycleTest {
+    TEST_UNKNOWN, TEST_EQZ, TEST_NEZ, TEST_LTZ, TEST_GEZ
+} CycleTest;
+
 typedef struct CycleOp {
     uint32_t encoding;
+    uint32_t immediate;
     uint16_t reads, writes;
-    uint16_t offset;
     uint8_t base;
     uint8_t len;
     uint8_t kind;
+    uint8_t test;
+    bool addi;
 } CycleOp;
 
 static bool decode_operands(CPUXtensaState *env, CycleOp *op,
@@ -384,6 +418,8 @@ static bool decode_operands(CPUXtensaState *env, CycleOp *op,
 
     if (local_alu(name)) {
         op->kind = ESP32_TIMING_ALU;
+        op->addi = !strcmp(name, "addi") || !strcmp(name, "addi.n") ||
+                   !strcmp(name, "addmi");
     } else if (!strcmp(name, "l32i") || !strcmp(name, "l32i.n")) {
         op->kind = ESP32_TIMING_LOAD;
     } else if (!strcmp(name, "s32i") || !strcmp(name, "s32i.n")) {
@@ -391,6 +427,9 @@ static bool decode_operands(CPUXtensaState *env, CycleOp *op,
     } else if (!strcmp(name, "beqz") || !strcmp(name, "bnez") ||
                !strcmp(name, "bltz") || !strcmp(name, "bgez")) {
         op->kind = ESP32_TIMING_BRANCH;
+        op->test = !strcmp(name, "beqz") ? TEST_EQZ :
+                   !strcmp(name, "bnez") ? TEST_NEZ :
+                   !strcmp(name, "bltz") ? TEST_LTZ : TEST_GEZ;
     } else {
         return false;
     }
@@ -398,8 +437,7 @@ static bool decode_operands(CPUXtensaState *env, CycleOp *op,
         uint32_t value;
         bool reg = xtensa_operand_is_register(isa, opc, i);
 
-        if (!reg && op->kind != ESP32_TIMING_LOAD &&
-            op->kind != ESP32_TIMING_STORE) {
+        if (!reg && op->kind == ESP32_TIMING_ALU && !op->addi) {
             continue;
         }
         if (xtensa_operand_get_field(isa, opc, i, fmt, 0, slot, &value) ||
@@ -422,12 +460,20 @@ static bool decode_operands(CPUXtensaState *env, CycleOp *op,
             if (i == 1) {
                 op->base = value;
             }
+        } else if (op->kind == ESP32_TIMING_BRANCH) {
+            if (xtensa_operand_undo_reloc(isa, opc, i, &value, 0) ||
+                value == 3) {
+                op->test = TEST_UNKNOWN;
+            }
+            op->immediate = value;
+        } else if (op->addi) {
+            op->immediate = value;
         } else {
             /* Both density and full-width offsets decode to bytes. */
             if (i != 2 || value > 1020 || (value & 3)) {
                 return false;
             }
-            op->offset = value;
+            op->immediate = value;
         }
     }
     return true;
@@ -500,30 +546,111 @@ static unsigned rom_bytes(CPUState *cpu)
     return MIN(s->size - off, TARGET_PAGE_SIZE - (env->pc & ~TARGET_PAGE_MASK));
 }
 
+#define MAX_LOCAL 384
+
+typedef struct LocalRun {
+    uint32_t pc, lend;
+    unsigned bytes, count, bound;
+    uint8_t code[MAX_LOCAL * 3];
+} LocalRun;
+
 static unsigned private_prefix(CPUState *cpu, unsigned bytes, unsigned limit)
 {
+    static LocalRun runs[2][4];
+    static unsigned replace[2];
     CycleCore *s = &cores[cpu->cpu_index];
     CPUXtensaState *env = cpu_env(cpu);
     uint32_t off = env->pc - s->base;
+    const uint8_t *start = s->rom + off;
+    LocalRun *cache = runs[cpu->cpu_index];
     unsigned n;
 
+    for (unsigned i = 0; i < ARRAY_SIZE(runs[0]); i++) {
+        LocalRun *run = &cache[i];
+
+        if (run->pc == env->pc && run->lend == env->sregs[LEND] &&
+            run->bound >= limit && run->bytes <= bytes &&
+            !memcmp(start, run->code, run->bytes)) {
+            return MIN(run->count, limit);
+        }
+    }
     for (n = 0; n < limit && bytes >= 2; n++) {
         CycleOp op = decode(env, s->rom + off, bytes);
 
-        if (!op.len || op.kind != ESP32_TIMING_ALU ||
+        if (!op.len || (op.kind != ESP32_TIMING_ALU &&
+                        op.kind != ESP32_TIMING_BRANCH) ||
             s->base + off + op.len == env->sregs[LEND]) {
             break;
         }
         off += op.len;
         bytes -= op.len;
+        if (op.kind == ESP32_TIMING_BRANCH) {
+            /* The branch itself is private. The next PC ends this TB. */
+            n++;
+            break;
+        }
+    }
+    if (n > 1) {
+        LocalRun *run = &cache[replace[cpu->cpu_index]++ % ARRAY_SIZE(runs[0])];
+
+        run->pc = env->pc;
+        run->lend = env->sregs[LEND];
+        run->count = n;
+        run->bound = limit;
+        run->bytes = s->rom + off - start;
+        memcpy(run->code, start, run->bytes);
     }
     return n;
+}
+
+/* Delay the earliest possible successor only for a proven taken branch.
+ * This permits a slightly trailing peer to finish in the same dispatch.
+ * TCG still executes the branch and determines the actual next PC. */
+static unsigned branch_delay(CycleOp op, uint32_t value)
+{
+    bool taken;
+
+    switch (op.test) {
+    case TEST_EQZ: taken = value == 0; break;
+    case TEST_NEZ: taken = value != 0; break;
+    case TEST_LTZ: taken = (int32_t)value < 0; break;
+    case TEST_GEZ: taken = (int32_t)value >= 0; break;
+    default: return 0;
+    }
+    return taken ? profile.op[ESP32_TIMING_BRANCH].taken_extra_cycles : 0;
+}
+
+/* Repeat a proven short loop within the 64-cycle window. All memory bases
+ * are invariant. The tested register is unchanged or updated exclusively
+ * by constant adds to itself. Never speculate on a loaded value. */
+static unsigned repeat_loop(MemoryGrant *g, CycleOp op, unsigned first,
+                            unsigned end, unsigned limit, uint32_t value,
+                            uint32_t delta)
+{
+    unsigned period = end - first;
+    uint64_t issue = g->issue, access = g->access;
+    unsigned count = ctpop64(issue);
+
+    while (end + period <= limit) {
+        value += delta;
+        if (!branch_delay(op, value)) {
+            break;
+        }
+        issue <<= period;
+        access <<= period;
+        g->issue |= issue;
+        g->access |= access;
+        g->block = count;
+        g->period = period;
+        end += period;
+    }
+    return end;
 }
 
 /*
  * A memory grant touches at most one aligned DRAM word per core. Its base
  * must be known before entry. Do not read memory to predict an address or
- * a branch. Limit the scan to one TB and stop at the first unknown effect.
+ * a branch. Scan one basic block and stop at the first unknown effect.
  * A load's destination is unavailable during the following issue slot.
  */
 static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
@@ -532,7 +659,9 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
     CycleCore *s = &cores[cpu->cpu_index];
     CPUXtensaState *env = cpu_env(cpu);
     uint32_t off = env->pc - s->base;
-    uint16_t modified = 0, load = 0;
+    uint16_t modified = 0, load = 0, unknown = 0;
+    uint16_t bases = 0, unstable = 0;
+    uint32_t values[16];
     uint64_t first = MAX(s->model.core[0].next_issue, ticks);
     unsigned at;
 
@@ -540,6 +669,7 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
         return 0;
     }
     at = first - ticks;
+    memcpy(values, env->regs, sizeof(values));
     while (at < limit && bytes >= 2) {
         CycleOp op = decode(env, s->rom + off, bytes);
 
@@ -552,7 +682,7 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
             }
         }
         if (op.kind == ESP32_TIMING_LOAD || op.kind == ESP32_TIMING_STORE) {
-            uint32_t addr = env->regs[op.base] + op.offset;
+            uint32_t addr = env->regs[op.base] + op.immediate;
 
             if ((modified & (1u << op.base)) || !in_dram(addr) || (addr & 3) ||
                 (g->access && addr != g->addr) ||
@@ -561,11 +691,32 @@ static unsigned memory_prefix(CPUState *cpu, unsigned bytes, unsigned limit,
             }
             g->addr = addr;
             g->access |= 1ULL << at;
+            bases |= 1u << op.base;
         }
         g->issue |= 1ULL << at++;
         if (op.kind == ESP32_TIMING_BRANCH) {
-            /* Fall-through is the earliest possible next visible action. */
+            if (op.reads && !(op.reads & unknown)) {
+                int reg = ctz32(op.reads);
+                unsigned delay = branch_delay(op, values[reg]);
+
+                at = MIN(limit, at + delay);
+                if (delay && g->access && !(modified & bases) &&
+                    !(op.reads & unstable) &&
+                    s->base + off + op.immediate == env->pc) {
+                    return repeat_loop(g, op, first - ticks, at, limit,
+                                       values[reg], values[reg] - env->regs[reg]);
+                }
+            }
             break;
+        }
+        if (!op.addi || op.writes != op.reads) {
+            unstable |= op.writes;
+        }
+        if (op.addi && op.writes && op.reads && !(op.reads & unknown)) {
+            values[ctz32(op.writes)] = values[ctz32(op.reads)] + op.immediate;
+            unknown &= ~op.writes;
+        } else {
+            unknown |= op.writes;
         }
         load = op.kind == ESP32_TIMING_LOAD ? op.writes : 0;
         modified |= op.writes;
@@ -588,6 +739,18 @@ static bool plan_memory(CPUState *owner, CPUState *peer, unsigned a, unsigned b,
         return false;
     }
     mask = UINT64_MAX >> (64 - limit);
+    /* If the peer ended one cycle earlier, avoid starting a new iteration
+     * just for its first load. Both cores can then rejoin at loop headers. */
+    for (unsigned i = 0; i < 2; ++i) {
+        MemoryGrant *g = &plan[i];
+        unsigned count = ctpop64(g->issue & mask);
+
+        if (g->block && count > g->block && count % g->block) {
+            unsigned end = ctz64(g->issue) + (count / g->block) * g->period;
+
+            mask &= UINT64_MAX >> (64 - end);
+        }
+    }
     for (unsigned i = 0; i < 2; ++i) {
         plan[i].issue &= mask;
         plan[i].access &= mask;
@@ -695,7 +858,7 @@ void esp32_cycles_run(CPUState *owner)
         CPUState *peer;
         unsigned ready = 0;
         unsigned runnable = 0;
-        unsigned limit = 256;
+        unsigned limit = MAX_LOCAL;
         uint64_t next = UINT64_MAX;
         uint32_t hz;
         int64_t ns;
