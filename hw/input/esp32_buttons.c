@@ -2,6 +2,7 @@
 /* Momentary switches on a separate CYD console. The expander owns the latch. */
 #include "qemu/osdep.h"
 #include "hw/irq.h"
+#include "hw/qdev-properties.h"
 #include "hw/sysbus.h"
 #include "qapi/error.h"
 #include "qemu/module.h"
@@ -76,6 +77,7 @@ struct ESP32Buttons {
     uint8_t pressed;
     uint8_t drawn;
     bool hold;
+    bool pcf8575;
     bool full_redraw;
 };
 
@@ -275,7 +277,8 @@ static void buttons_draw(void *opaque)
     if (s->full_redraw) {
         fill(ds, 0, 0, WIDTH, HEIGHT, 0xe0e7ee);
         fill(ds, 240, 100, 288, 152, INK);
-        label(ds, WIDTH / 2, 111, "PCF8574", 2, 0xffffff);
+        label(ds, WIDTH / 2, 111, s->pcf8575 ? "PCF8575" : "PCF8574",
+              2, 0xffffff);
         label(ds, WIDTH / 2, 144, "I2C0  /  ACTIVE LOW", 1, 0xb9cee1);
     } else {
         fill(ds, 240, 221, 288, 16, INK);
@@ -287,7 +290,7 @@ static void buttons_draw(void *opaque)
     for (int i = 0; i < ARRAY_SIZE(buttons); i++) {
         const Button *b = &buttons[i];
         bool on = s->pressed & (1u << i);
-        char pin[] = { 'P', '0' + i, 0 };
+        char pin[4];
         int x = 272 + 32 * i;
 
         if (!s->full_redraw && !(changed & (1u << i))) {
@@ -295,6 +298,7 @@ static void buttons_draw(void *opaque)
         }
         draw_button(ds, i, on);
         fill(ds, x - 13, 175, 26, 30, on ? 0xffdf8a : 0x101f32);
+        snprintf(pin, sizeof(pin), s->pcf8575 ? "P0%d" : "P%d", i);
         label(ds, x, 182, pin, 1, on ? INK : 0xb9cee1);
         x1 = MIN(x1, b->x - b->radius);
         y1 = MIN(y1, b->y - b->radius);
@@ -371,6 +375,11 @@ static void buttons_unrealize(DeviceState *dev)
     graphic_console_close(s->con);
 }
 
+static Property buttons_properties[] = {
+    DEFINE_PROP_BOOL("pcf8575", ESP32Buttons, pcf8575, false),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
 static void buttons_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
@@ -378,6 +387,7 @@ static void buttons_class_init(ObjectClass *klass, void *data)
     dc->user_creatable = false;
     dc->realize = buttons_realize;
     dc->unrealize = buttons_unrealize;
+    device_class_set_props(dc, buttons_properties);
     device_class_set_legacy_reset(dc, buttons_reset);
 }
 
