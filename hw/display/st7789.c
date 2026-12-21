@@ -68,6 +68,8 @@ struct ST7789State {
     QemuInputHandlerState *input;
     qemu_irq reset_button;
     qemu_irq boot_button;
+    qemu_irq boot_hold;
+    bool external_buttons;
     ESP32UARTState *keyboard_uart;
 
     uint8_t command;
@@ -982,6 +984,7 @@ static void st7789_input_event(DeviceState *device, QemuConsole *src,
         } else if (button->down &&
                    st7789_hold_contains(layout, s->pointer_x, control_y)) {
             s->emulate_boot_hold = !s->emulate_boot_hold;
+            qemu_set_irq(s->boot_hold, s->emulate_boot_hold);
             s->redraw = true;
             qemu_set_irq(s->boot_button,
                          s->boot_pressed || s->emulate_boot_hold);
@@ -1008,6 +1011,13 @@ static const QemuInputHandler st7789_input_handler = {
     .name = "ESP32 ST7789 controls",
     .mask = INPUT_EVENT_MASK_KEY | INPUT_EVENT_MASK_BTN |
             INPUT_EVENT_MASK_ABS,
+    .event = st7789_input_event,
+};
+
+/* The separate button console handles keys from either window. */
+static const QemuInputHandler st7789_pointer_handler = {
+    .name = "ESP32 CYD controls",
+    .mask = INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_ABS,
     .event = st7789_input_event,
 };
 
@@ -1050,7 +1060,15 @@ static const VMStateDescription vmstate_st7789 = {
     },
 };
 
+static int st7789_flags(void *opaque)
+{
+    ST7789State *s = opaque;
+
+    return s->external_buttons ? GRAPHIC_FLAGS_HOST_CONTROLS : 0;
+}
+
 static const GraphicHwOps st7789_ops = {
+    .get_flags = st7789_flags,
     .invalidate = st7789_invalidate_display,
     .gfx_update = st7789_update_display,
 };
@@ -1076,6 +1094,7 @@ static Property st7789_properties[] = {
     DEFINE_PROP_UINT32("visible-width", ST7789State, visible_width, ST7789_WIDTH),
     DEFINE_PROP_BOOL("square", ST7789State, square, false),
     DEFINE_PROP_BOOL("controls", ST7789State, controls, true),
+    DEFINE_PROP_BOOL("external-buttons", ST7789State, external_buttons, false),
     DEFINE_PROP_BOOL("panel-inverted", ST7789State, panel_inverted, false),
     DEFINE_PROP_LINK("keyboard-uart", ST7789State, keyboard_uart,
                      TYPE_ESP32_UART, ESP32UARTState *),
@@ -1124,7 +1143,12 @@ static void st7789_realize(SSIPeripheral *dev, Error **errp)
     qdev_init_gpio_in_named(device, st7789_backlight, "backlight", 1);
     qdev_init_gpio_out_named(device, &s->reset_button, "reset-button", 1);
     qdev_init_gpio_out_named(device, &s->boot_button, "boot-button", 1);
-    s->input = qemu_input_handler_register(device, &st7789_input_handler);
+    if (s->external_buttons) {
+        qdev_init_gpio_out_named(device, &s->boot_hold, "boot-hold", 1);
+        s->input = qemu_input_handler_register(device, &st7789_pointer_handler);
+    } else {
+        s->input = qemu_input_handler_register(device, &st7789_input_handler);
+    }
     st7789_reset_state(s, true);
 }
 

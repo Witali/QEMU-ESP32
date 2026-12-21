@@ -188,7 +188,13 @@ static void sdl_update_caption(struct sdl2_console *scon)
         }
     }
 
-    if (qemu_name) {
+    if (scon->host_controls) {
+        g_autofree char *label = qemu_console_get_label(scon->dcl.con);
+
+        snprintf(win_title, sizeof(win_title), "QEMU (%s%s%s)%s",
+                 qemu_name ? qemu_name : "", qemu_name ? " / " : "",
+                 label, status);
+    } else if (qemu_name) {
         snprintf(win_title, sizeof(win_title), "QEMU (%s-%d)%s", qemu_name,
                  scon->idx, status);
         snprintf(icon_title, sizeof(icon_title), "QEMU (%s)", qemu_name);
@@ -240,7 +246,7 @@ static void sdl_grab_start(struct sdl2_console *scon)
 {
     QemuConsole *con = scon ? scon->dcl.con : NULL;
 
-    if (!con || !qemu_console_is_graphic(con)) {
+    if (!con || !qemu_console_is_graphic(con) || scon->host_controls) {
         return;
     }
     /*
@@ -300,8 +306,7 @@ static void sdl_mouse_mode_change(Notifier *notify, void *data)
     }
 }
 
-static void sdl_send_mouse_event(struct sdl2_console *scon, int dx, int dy,
-                                 int x, int y, int state)
+static void sdl_update_buttons(struct sdl2_console *scon, uint32_t state)
 {
     static uint32_t bmap[INPUT_BUTTON__MAX] = {
         [INPUT_BUTTON_LEFT]       = SDL_BUTTON(SDL_BUTTON_LEFT),
@@ -310,13 +315,21 @@ static void sdl_send_mouse_event(struct sdl2_console *scon, int dx, int dy,
         [INPUT_BUTTON_SIDE]       = SDL_BUTTON(SDL_BUTTON_X1),
         [INPUT_BUTTON_EXTRA]      = SDL_BUTTON(SDL_BUTTON_X2)
     };
-    static uint32_t prev_state;
+    static uint32_t shared_buttons;
+    uint32_t *old = scon->host_controls ? &scon->buttons : &shared_buttons;
 
-    if (prev_state != state) {
-        qemu_input_update_buttons(scon->dcl.con, bmap, prev_state, state);
-        prev_state = state;
+    if (*old != state) {
+        qemu_input_update_buttons(scon->dcl.con, bmap, *old, state);
+        *old = state;
     }
+}
 
+static void sdl_send_mouse_event(struct sdl2_console *scon, int dx, int dy,
+                                 int x, int y, int state)
+{
+    if (!scon->host_controls) {
+        sdl_update_buttons(scon, state);
+    }
     if (qemu_input_is_absolute(scon->dcl.con)) {
         qemu_input_queue_abs(scon->dcl.con, INPUT_AXIS_X,
                              x, 0, surface_width(scon->surface));
@@ -334,7 +347,20 @@ static void sdl_send_mouse_event(struct sdl2_console *scon, int dx, int dy,
         qemu_input_queue_rel(scon->dcl.con, INPUT_AXIS_X, dx);
         qemu_input_queue_rel(scon->dcl.con, INPUT_AXIS_Y, dy);
     }
+    if (scon->host_controls) {
+        /* Hit-test at this click's coordinates, even without prior motion. */
+        sdl_update_buttons(scon, state);
+    }
     qemu_input_event_sync();
+}
+
+static void sdl_release_controls(struct sdl2_console *scon)
+{
+    if (scon->host_controls) {
+        sdl2_release_modifiers(scon);
+        sdl_update_buttons(scon, 0);
+        qemu_input_event_sync();
+    }
 }
 
 static void toggle_full_screen(struct sdl2_console *scon)
@@ -374,7 +400,7 @@ static void handle_keydown(SDL_Event *ev)
     struct sdl2_console *scon = get_scon_from_window(ev->key.windowID);
     int gui_key_modifier_pressed = get_mod_state();
 
-    if (!scon) {
+    if (!scon || (scon->host_controls && ev->key.repeat)) {
         return;
     }
 
@@ -509,8 +535,14 @@ static void handle_mousemotion(SDL_Event *ev)
         }
     }
     if (gui_grab || qemu_input_is_absolute(scon->dcl.con) || absolute_enabled) {
+        /* Dragging in from a different window cannot press a control. */
+        uint32_t state = ev->motion.state;
+
+        if (scon->host_controls) {
+            state &= scon->buttons;
+        }
         sdl_send_mouse_event(scon, ev->motion.xrel, ev->motion.yrel,
-                             ev->motion.x, ev->motion.y, ev->motion.state);
+                             ev->motion.x, ev->motion.y, state);
     }
 }
 
@@ -525,6 +557,9 @@ static void handle_mousebutton(SDL_Event *ev)
     }
 
     bev = &ev->button;
+    if (scon->host_controls) {
+        buttonstate = scon->buttons;
+    }
     if (!gui_grab && !qemu_input_is_absolute(scon->dcl.con)) {
         if (ev->type == SDL_MOUSEBUTTONUP && bev->button == SDL_BUTTON_LEFT) {
             /* start grabbing all events */
@@ -607,6 +642,7 @@ static void handle_windowevent(SDL_Event *ev)
         scon->ignore_hotkeys = get_mod_state();
         break;
     case SDL_WINDOWEVENT_FOCUS_LOST:
+        sdl_release_controls(scon);
         if (gui_grab && !gui_fullscreen) {
             sdl_grab_end(scon);
         }
@@ -615,6 +651,7 @@ static void handle_windowevent(SDL_Event *ev)
         update_displaychangelistener(&scon->dcl, GUI_REFRESH_INTERVAL_DEFAULT);
         break;
     case SDL_WINDOWEVENT_MINIMIZED:
+        sdl_release_controls(scon);
         update_displaychangelistener(&scon->dcl, 500);
         break;
     case SDL_WINDOWEVENT_CLOSE:
@@ -635,6 +672,7 @@ static void handle_windowevent(SDL_Event *ev)
         scon->hidden = false;
         break;
     case SDL_WINDOWEVENT_HIDDEN:
+        sdl_release_controls(scon);
         scon->hidden = true;
         break;
     }
@@ -894,6 +932,8 @@ static void sdl2_display_init(DisplayState *ds, DisplayOptions *o)
         sdl2_console[i].dcl.ops = &dcl_2d_ops;
 #endif
         sdl2_console[i].dcl.con = con;
+        sdl2_console[i].host_controls = qemu_console_is_graphic(con) &&
+            (graphic_hw_get_flags(con) & GRAPHIC_FLAGS_HOST_CONTROLS);
         sdl2_console[i].kbd = qkbd_state_init(con);
         if (display_opengl) {
             qemu_console_set_display_gl_ctx(con, &sdl2_console[i].dgc);
