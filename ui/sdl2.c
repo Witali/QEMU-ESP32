@@ -35,6 +35,7 @@
 #include "qemu/log.h"
 
 static int sdl2_num_outputs;
+static int window_scale = 1;
 static struct sdl2_console *sdl2_console;
 
 static SDL_Surface *guest_sprite_surface;
@@ -100,8 +101,8 @@ void sdl2_window_create(struct sdl2_console *scon)
 
     scon->real_window = SDL_CreateWindow("", SDL_WINDOWPOS_UNDEFINED,
                                          SDL_WINDOWPOS_UNDEFINED,
-                                         surface_width(scon->surface),
-                                         surface_height(scon->surface),
+                                         surface_width(scon->surface) * window_scale,
+                                         surface_height(scon->surface) * window_scale,
                                          flags);
     if (scon->opengl) {
         const char *driver = "opengl";
@@ -869,8 +870,18 @@ static void sdl2_display_init(DisplayState *ds, DisplayOptions *o)
     SDL_SysWMinfo info;
     SDL_Surface *icon = NULL;
     char *dir;
+    const char *scale = SDL_GetHint("QEMU_SDL_WINDOW_SCALE");
 
     assert(o->type == DISPLAY_TYPE_SDL);
+
+    /* Grow the initial host window only. Keep the guest surface unchanged. */
+    if (scale) {
+        if (*scale < '1' || *scale > '4' || scale[1]) {
+            fprintf(stderr, "QEMU_SDL_WINDOW_SCALE must be 1, 2, 3 or 4\n");
+            exit(EXIT_FAILURE);
+        }
+        window_scale = *scale - '0';
+    }
 
     if (SDL_GetHintBoolean("QEMU_ENABLE_SDL_LOGGING", SDL_FALSE)) {
         SDL_LogSetAllPriority(SDL_LOG_PRIORITY_VERBOSE);

@@ -141,6 +141,14 @@ properties `square=true`, `lcd-rotation=90`, `panel-inverted=true`,
 and routes keys through the switch handler, with SDL focus-loss release.
 A QMP screendump contains exactly 240 by 240 pixels.
 
+## SDL window size
+
+Set `QEMU_SDL_WINDOW_SCALE` to an integer from 1 through 4 to multiply
+the initial window dimensions. The default is 1. A value of 3 opens a
+720×720 window for a 240×240 display. The guest surface and screenshots
+keep their original resolution. Use Ctrl+Alt+U to return to native size or
+Ctrl+Alt+F to toggle full screen. Other display backends ignore this hint.
+
 ## Available buses and modules
 
 | SoC | External hardware SPI | I2C |
