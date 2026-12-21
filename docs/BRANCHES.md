@@ -27,6 +27,19 @@ host audio experiments, paused SPI diagnostics and two historical fixes.
 The only origin branch tip outside this history is the older I2S DMA
 patch. No topic branches were deleted.
 
+### Integrated checks
+
+The clean Windows x64 Xtensa build at `ddb789ced22e` passed the 16
+timing unit tests, 157 scheduler runs, 120 extension cases and four
+ordinary TCG dependency checks. The 513-row LX6 matrix matched the
+published cycle-branch CSV byte for byte across step, single and multi.
+Hardware replay matched all 304,884 core observations including controls.
+The UART default and explicit off modes matched the retained baseline.
+Panel, keyboard, clock/stall and 31 expander configurations passed.
+Twelve combined checks ran F64ITER and the peer exchange on a square
+panel with either expander, default or accelerated RX and each scheduler.
+This integration check used synthetic guests and recorded hardware data.
+
 ## Earlier checkpoints
 
 The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retained as a pre-integration snapshot. The subsequent user-authorized cleanup merges input/SPI diagnostics and removes 11 unnecessary already-included local refs. [Exact merge/deletion receipt](validation/branch-integration-cleanup-20261212.json). Linked worktrees, baselines and unfinished model/RAW/C3 research remain retained.
@@ -45,19 +58,19 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/cyd-square` | Merged through `0ca9cbb00c` in `7fb90120e3`. Square ST7789 reset, GRAM and format behavior, chained DMA and whole-frame tests. |
 | `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
-| `codex/flash-write-audit` | Already contained in main by ancestry; no new merge needed. Existing worktree. Correct shared NOR writes and refresh C2 C3 flash caches |
+| `codex/flash-write-audit` | Integrated. Shared NOR writes and C2/C3 flash cache refresh. Historical topic ref retained. |
 | `codex/fixed-work-clock` | Already contained in main by ancestry; no new merge needed. Completed and merged into main at `5423b2e7438b490d10253cdb7a2079985d6a3f0e`. Fixed-work IRAM guest, before/game/after timing, verified checksums and preserved binaries. Retained task worktree; no emulator model changes or physical hardware. See `docs/FIXED_WORK_CLOCK.md`. |
-| `codex/hostfwd-backlog` | Already contained in main by ancestry; no new merge needed. Existing worktree. Preserve DPORT controls and identified CYD PHY fault |
+| `codex/hostfwd-backlog` | Integrated. DPORT controls, port forwarding and CYD PHY diagnosis. Historical topic ref retained. |
 | `codex/hybrid-menu-audio` | DAC and mixer through `8a577b6ae5` merged at `58ccdb5947` after [native regression checks](ESP32_INTEGRATION_PLAN_20261215.md). Retain the later host audio and SDL RAW experiments through `3f743447cc` separately. Menu audio, Windows output and watchdog qualification remain open. |
 | `codex/icount-tb-cflags` | C3 prerequisites merged. Generic TCG change `de4544f0bb` held for the dedicated host probe and two-target regression. Retained worktree. |
-| `codex/input-diagnosis` | Merged into main at `ce4a8a71fd843b6959ce84340ab41ffd2a487e8c`. Retained worktree and topic ref preserve the frozen published diagnosis `5619b7192efad62141a150de6841061bdee19e82` and local GPL/UART controls. Ten historical firmware-free keyboard checks; no model implementation change. Historical application qualification limits remain explicit. |
+| `codex/input-diagnosis` | Merged at `ce4a8a71fd843b6959ce84340ab41ffd2a487e8c`. The retained topic ref preserves the diagnosis at `5619b7192efad62141a150de6841061bdee19e82` and keyboard/UART tests. The original application qualification limits remain explicit. |
 | `codex/intro-audio-diagnosis` | Already contained in main by ancestry; no new merge needed. Implemented and merged into main at `ab6c81f4144eb6e0cafa385a77e8a94376f8600f`. Retained task worktree; 71 synthetic DAC checks, stock IDF lifecycle/PCM and 1,845-transfer SDSPI regression pass. Caller pacing is separate. |
 | `codex/pcf8574-buttons` | Included through `f217d8a4bc` via the PCF8575 branch in `ddb789ced2`. Optional eight-button CYD window and PCF8574 on I2C0. |
 | `codex/pcf8575-buttons` | Merged through `22f736565f` in `ddb789ced2`. Optional 16-bit PCF8575 and shared CYD controls. |
 | `codex/esp32-cache-resume` | Separate experiment at `a31d274339`. Shared PCF prerequisites are integrated. The reference cache fixture failed before the comparison and its correction lacks a recorded passing repeat. |
 | `codex/recover-wifi-link-pre-amend` | Merge-review status: superseded by main commit 962cda7a6f; same model/test files with corrected README path, so no merge is needed. Retained historical snapshot. Model graceful external Wi-Fi AP shutdown and recovery |
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
-| `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Retained worktree. |
+| `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Historical topic ref retained. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
 | `main` | Integration branch. Includes the 21 December merges listed above alongside LCD rotation, clock and IRQ fixes and DAC support. |
 
