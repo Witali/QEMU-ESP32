@@ -1,0 +1,41 @@
+{
+  "qemu_sha256": "fddc6b278034ff8d84028ba8ebd75c80ab2a22c84d9ea85aeb3f15edcb7588cf",
+  "table_sha256": "1a2a11859771d2bd76e9dd30d07e6c5b32ec67e062663a8ddfc7b41792c24e31",
+  "controller_sha256": "749e3d58fd919bb02bc2e1dc275f1f02ebd2b0748906d4546c48eac608ce7cb5",
+  "verified": true,
+  "matrix_sha256": "44c1d276d5d42a35c6450ed71ebe3584dfe94644c2da1be8175baae96bb96291",
+  "samples_sha256": "e3fe8beb84bc20adfe2ad979ab37b5410be6a1dc6971c3c51373b8a6749a4a25",
+  "opcodes": 513,
+  "completed": 1539,
+  "failures": [],
+  "elapsed_s": 191.328,
+  "source": "124d238d55c6862fedebd26c9ae05bbde5937baa",
+  "counts": {
+    "value": 455,
+    "model": 6,
+    "ordering": 10,
+    "exception": 8,
+    "disabled": 4,
+    "ocd-only": 4,
+    "counter": 3,
+    "region": 10,
+    "unmapped": 2,
+    "unsupported": 11
+  },
+  "additional": {
+    "cases": 116,
+    "vms": 348,
+    "controller_sha256": "2a03cd73c4419d8f38a21f6d1d23a3f7b63589ef4dafdd94ab15893fbfc7db38",
+    "cases_sha256": "675cb92123113ed8ba6600f3ff7c6be7c9955128769ddf9a21e1fe43083be70f",
+    "samples_sha256": "0f695d1c952463c764aeb50751b30d2ac91522b74ac411c2422365fab4f34dc0",
+    "failures": []
+  },
+  "scheduler": {
+    "vms": 157,
+    "controller_sha256": "7eea3f6b90dc67f33fbfb7e2c110a7ea3ff5443f0311386adf5d484550b9b112",
+    "local_report_sha256": "9864f067a6cef78f77f519562a3fb948e05b7ecfebdb01b0750f2e466beb53f9",
+    "loops": 2048,
+    "memory_loops": 8192,
+    "samples": 2
+  }
+}

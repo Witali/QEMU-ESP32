@@ -38,6 +38,7 @@ tests = {
   'test-qht': [],
   'test-qtree': [],
   'test-bitops': [],
+  'test-esp32-timing': [meson.project_source_root() / 'hw/xtensa/esp32_timing.c'],
   'test-bitcnt': [],
   'test-qgraph': ['../qtest/libqos/qgraph.c'],
   'check-qom-interface': [qom],

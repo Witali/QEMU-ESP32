@@ -35,6 +35,9 @@
 #include "tcg/startup.h"
 #include "tcg-accel-ops.h"
 #include "tcg-accel-ops-mttcg.h"
+#ifdef TARGET_XTENSA
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 typedef struct MttcgForceRcuNotifier {
     Notifier notifier;
@@ -84,6 +87,11 @@ static void *mttcg_cpu_thread_fn(void *arg)
     current_cpu = cpu;
     cpu_thread_signal_created(cpu);
     qemu_guest_random_seed_thread_part2(cpu->random_seed);
+#ifdef TARGET_XTENSA
+    if (esp32_cycles_enabled) {
+        esp32_cycles_run(cpu);
+    }
+#endif
 
     /* process any pending work */
     cpu->exit_request = 1;

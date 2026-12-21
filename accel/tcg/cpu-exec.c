@@ -41,6 +41,9 @@
 #include "tb-context.h"
 #include "internal-common.h"
 #include "internal-target.h"
+#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 /* -icount align implementation. */
 
@@ -979,6 +982,18 @@ cpu_exec_loop(CPUState *cpu, SyncClocks *sc)
             } else {
                 cpu->cflags_next_tb = -1;
             }
+#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
+            if (unlikely(esp32_cycles_enabled)) {
+                uint32_t limit = esp32_cycles_limit(cpu);
+                uint32_t count = cflags & CF_COUNT_MASK;
+
+                /* Preserve a stricter watchpoint or precise-SMC limit. */
+                cflags |= CF_NO_GOTO_TB | CF_NO_GOTO_PTR;
+                if (!count || count > limit) {
+                    cflags = (cflags & ~CF_COUNT_MASK) | limit;
+                }
+            }
+#endif
 
             if (check_for_breakpoints(cpu, pc, &cflags)) {
                 break;
@@ -1020,6 +1035,16 @@ cpu_exec_loop(CPUState *cpu, SyncClocks *sc)
             }
 
             cpu_loop_exec_tb(cpu, tb, pc, &last_tb, &tb_exit);
+#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
+            /* A TB limit alone cannot bound the outer execution loop. */
+            if (unlikely(esp32_cycles_enabled) && tb_exit != TB_EXIT_REQUESTED) {
+                if (!esp32_cycles_continue(cpu)) {
+                    return EXCP_INTERRUPT;
+                }
+                /* Keep interrupt and lookup checks between solo blocks. */
+                last_tb = NULL;
+            }
+#endif
 
             /* Try to align the host and virtual clocks
                if the guest is in advance */
@@ -1034,6 +1059,14 @@ static int cpu_exec_setjmp(CPUState *cpu, SyncClocks *sc)
     /* Prepare setjmp context for exception handling. */
     if (unlikely(sigsetjmp(cpu->jmp_env, 0) != 0)) {
         cpu_exec_longjmp_cleanup(cpu);
+#if defined(TARGET_XTENSA) && !defined(CONFIG_USER_ONLY)
+        if (unlikely(esp32_cycles_enabled)) {
+            int ret;
+
+            esp32_cycles_exception(cpu);
+            return cpu_handle_exception(cpu, &ret) ? ret : EXCP_INTERRUPT;
+        }
+#endif
     }
 
     return cpu_exec_loop(cpu, sc);

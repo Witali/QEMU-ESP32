@@ -166,6 +166,24 @@ static void esp32_frc_timer_write(void *opaque, hwaddr addr,
     }
 }
 
+void esp32_frc_timer_rebase_apb(Esp32FrcTimerState *s, uint32_t hz)
+{
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+
+    if (s->apb_freq == hz) {
+        return;
+    }
+    s->count_base = esp32_frc_timer_get_count(s, now);
+    s->ns_base = now;
+    s->apb_freq = hz;
+    if (s->enable && timer_pending(&s->alarm_timer) &&
+        timer_expire_time_ns(&s->alarm_timer) > now) {
+        /* A slower clock can push the deadline later as well as earlier. */
+        timer_del(&s->alarm_timer);
+        esp32_frc_timer_update_alarm(s, s->alarm_reg, s->count_base, now);
+    }
+}
+
 static void esp32_frc_timer_set_apb_freq(Object *obj, Visitor *v,
                                   const char *name, void *opaque,
                                   Error **errp)

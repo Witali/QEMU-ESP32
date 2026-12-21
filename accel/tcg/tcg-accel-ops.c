@@ -43,6 +43,9 @@
 #include "tcg-accel-ops-mttcg.h"
 #include "tcg-accel-ops-rr.h"
 #include "tcg-accel-ops-icount.h"
+#ifdef TARGET_XTENSA
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 /* common functionality among all TCG variants */
 
@@ -82,6 +85,11 @@ int tcg_cpu_exec(CPUState *cpu)
 
 static void tcg_cpu_reset_hold(CPUState *cpu)
 {
+#ifdef TARGET_XTENSA
+    if (esp32_cycles_enabled) {
+        esp32_cycles_reset(cpu);
+    }
+#endif
     tcg_flush_jmp_cache(cpu);
 
     tlb_flush(cpu);
@@ -215,6 +223,12 @@ static void tcg_accel_ops_init(AccelOpsClass *ops)
         }
     }
 
+#ifdef TARGET_XTENSA
+    if (esp32_cycles_enabled) {
+        ops->get_virtual_clock = esp32_cycles_ns;
+        ops->get_elapsed_ticks = esp32_cycles_ns;
+    }
+#endif
     ops->cpu_reset_hold = tcg_cpu_reset_hold;
     ops->supports_guest_debug = tcg_supports_guest_debug;
     ops->insert_breakpoint = tcg_insert_breakpoint;

@@ -48,6 +48,9 @@
 #undef  HELPER_H
 
 #include "translate.h"
+#ifndef CONFIG_USER_ONLY
+#include "hw/xtensa/esp32_cycles.h"
+#endif
 
 static TCGv_i32 cpu_pc;
 static TCGv_i32 cpu_R[16];
@@ -806,6 +809,59 @@ static int arg_copy_compare(const void *a, const void *b)
         -1 : (pa->resource > pb->resource ? 1 : 0);
 }
 
+#ifndef CONFIG_USER_ONLY
+static Esp32TimingClass cycle_class(xtensa_isa isa, xtensa_opcode opc,
+                                    uint32_t flags, bool fpu)
+{
+    const char *name = xtensa_opcode_name(isa, opc);
+
+    if (xtensa_opcode_is_call(isa, opc)) {
+        return ESP32_TIMING_CALL;
+    }
+    if (xtensa_opcode_is_branch(isa, opc) || xtensa_opcode_is_jump(isa, opc) ||
+        xtensa_opcode_is_loop(isa, opc)) {
+        return ESP32_TIMING_BRANCH;
+    }
+    if (flags & XTENSA_OP_STORE) {
+        return ESP32_TIMING_STORE;
+    }
+    if (flags & XTENSA_OP_LOAD) {
+        return ESP32_TIMING_LOAD;
+    }
+    if (fpu) {
+        return ESP32_TIMING_FPU;
+    }
+    if (g_str_has_prefix(name, "mul")) {
+        return ESP32_TIMING_MUL;
+    }
+    if (g_str_has_prefix(name, "quo") || g_str_has_prefix(name, "rem")) {
+        return ESP32_TIMING_DIV;
+    }
+    if (!strcmp(name, "memw") || !strcmp(name, "isync") ||
+        !strcmp(name, "dsync") || !strcmp(name, "rsync")) {
+        return ESP32_TIMING_BARRIER;
+    }
+    if ((flags & XTENSA_OP_PRIVILEGED) || g_str_has_prefix(name, "rsr") ||
+        g_str_has_prefix(name, "wsr") || g_str_has_prefix(name, "xsr")) {
+        return ESP32_TIMING_SYSTEM;
+    }
+    return ESP32_TIMING_ALU;
+}
+#endif
+
+static void cycle_decode_fault(DisasContext *dc)
+{
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled && dc->base.num_insns > 1) {
+        /* No issue helper exists for an illegal decode. Retire the valid
+         * prefix and take the fault as the first instruction of its TB. */
+        gen_jumpi(dc, dc->pc, -1);
+        return;
+    }
+#endif
+    gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+}
+
 static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
 {
     xtensa_isa isa = dc->config->isa;
@@ -823,12 +879,15 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
     uint32_t debug_cause = 0;
     uint32_t windowed_register = 0;
     uint32_t coprocessor = 0;
+#ifndef CONFIG_USER_ONLY
+    uint32_t reads = 0, writes = 0;
+#endif
 
     if (len == XTENSA_UNDEFINED) {
         qemu_log_mask(LOG_GUEST_ERROR,
                       "unknown instruction length (pc = %08x)\n",
                       dc->pc);
-        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        cycle_decode_fault(dc);
         dc->base.pc_next = dc->pc + 1;
         return;
     }
@@ -843,7 +902,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
         qemu_log_mask(LOG_GUEST_ERROR,
                       "unrecognized instruction format (pc = %08x)\n",
                       dc->pc);
-        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        cycle_decode_fault(dc);
         return;
     }
     slots = xtensa_format_num_slots(isa, fmt);
@@ -859,7 +918,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             qemu_log_mask(LOG_GUEST_ERROR,
                           "unrecognized opcode in slot %d (pc = %08x)\n",
                           slot, dc->pc);
-            gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+            cycle_decode_fault(dc);
             return;
         }
         opnds = xtensa_opcode_num_operands(isa, opc);
@@ -879,6 +938,18 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
                                              dc->slotbuf, &v);
                     xtensa_operand_decode(isa, opc, opnd, &v);
                     windowed_register |= 1u << v;
+#ifndef CONFIG_USER_ONLY
+                    if (esp32_cycles_enabled) {
+                        char dir = xtensa_operand_inout(isa, opc, opnd);
+
+                        if (dir != 'o') {
+                            reads |= 1u << v;
+                        }
+                        if (dir != 'i') {
+                            writes |= 1u << v;
+                        }
+                    }
+#endif
                 }
             }
             if (xtensa_operand_is_visible(isa, opc, opnd)) {
@@ -917,7 +988,7 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             op_flags |= XTENSA_OP_ILL;
         }
         if (op_flags & XTENSA_OP_ILL) {
-            gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+            cycle_decode_fault(dc);
             return;
         }
         if (op_flags & XTENSA_OP_DEBUG_BREAK) {
@@ -927,6 +998,28 @@ static void disas_xtensa_insn(CPUXtensaState *env, DisasContext *dc)
             windowed_register |= ops->test_overflow(dc, arg, ops->par);
         }
         coprocessor |= ops->coprocessor;
+#ifndef CONFIG_USER_ONLY
+        if (esp32_cycles_enabled) {
+            /* LX6 has one slot. Emit at execution, including TB cache hits. */
+            Esp32TimingClass op = cycle_class(isa, opc, op_flags, coprocessor);
+            bool local = slots == 1 &&
+                (xtensa_opcode_is_branch(isa, opc) ||
+                 esp32_cycles_local_op(xtensa_opcode_name(isa, opc)));
+            uint32_t encoded = len | (op << 8);
+
+            if (local) {
+                encoded |= ESP32_CYCLE_LOCAL;
+            } else {
+                /* Never execute past a synchronizing operation in this TB.
+                 * Its issue helper will exit first if time must catch up. */
+                dc->base.max_insns = dc->base.num_insns;
+            }
+            gen_helper_esp32_issue(tcg_env, tcg_constant_i32(dc->pc),
+                                   tcg_constant_i32(encoded),
+                                   tcg_constant_i32(reads),
+                                   tcg_constant_i32(writes));
+        }
+#endif
 
         if (slots > 1) {
             slot_prop[slot].n_in = 0;
@@ -1639,6 +1732,11 @@ static void translate_ldst(DisasContext *dc, const OpcodeArg arg[],
 
     tcg_gen_addi_i32(addr, arg[1].in, arg[2].imm);
     mop = gen_load_store_alignment(dc, par[0], addr);
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled) {
+        gen_helper_esp32_address(tcg_env, addr, tcg_constant_i32(memop_size(mop)));
+    }
+#endif
 
     if (par[2]) {
         if (par[1]) {
@@ -1670,6 +1768,11 @@ static void translate_l32r(DisasContext *dc, const OpcodeArg arg[],
     } else {
         tmp = tcg_constant_i32(arg[1].imm);
     }
+#ifndef CONFIG_USER_ONLY
+    if (esp32_cycles_enabled) {
+        gen_helper_esp32_address(tcg_env, tmp, tcg_constant_i32(4));
+    }
+#endif
     tcg_gen_qemu_ld_i32(arg[0].out, tmp, dc->cring, MO_TEUL);
 }
 
@@ -1950,8 +2053,11 @@ static void translate_quou(DisasContext *dc, const OpcodeArg arg[],
 static void translate_read_impwire(DisasContext *dc, const OpcodeArg arg[],
                                    const uint32_t par[])
 {
-    /* TODO: GPIO32 may be a part of coprocessor */
+#ifndef CONFIG_USER_ONLY
+    gen_helper_read_impwire(arg[0].out, tcg_env);
+#else
     tcg_gen_movi_i32(arg[0].out, 0);
+#endif
 }
 
 static void translate_remu(DisasContext *dc, const OpcodeArg arg[],
@@ -1999,6 +2105,56 @@ static void translate_retw(DisasContext *dc, const OpcodeArg arg[],
     tcg_gen_deposit_i32(tmp, tmp, cpu_R[0], 0, 30);
     gen_helper_retw(tcg_env, cpu_R[0]);
     gen_jump(dc, tmp);
+}
+
+static void translate_ocd(DisasContext *dc, const OpcodeArg arg[],
+                          const uint32_t par[])
+{
+#ifdef CONFIG_USER_ONLY
+    gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+#else
+    bool leave = par[0];
+    bool store_or_dispatch = par[1];
+
+    if (strcmp(dc->config->name, "esp32") != 0) {
+        gen_exception_cause(dc, ILLEGAL_INSTRUCTION_CAUSE);
+        return;
+    }
+    /* InOCDMode is independent of the software debug exception level.
+     * Check it at execution, even on a cached TB, before touching DDR. */
+    gen_helper_ocd_check(tcg_env, tcg_constant_i32(dc->pc),
+                         tcg_constant_i32(leave));
+    if (leave) {
+        unsigned level = dc->config->debug_level;
+
+        if (store_or_dispatch) {
+            TCGv_i32 dest = tcg_temp_new_i32();
+            uint32_t offset = dc->config->exception_vector[EXC_DEBUG] -
+                              dc->config->vecbase;
+
+            tcg_gen_addi_i32(dest, cpu_SR[VECBASE], offset);
+            gen_jump(dc, dest);
+        } else {
+            tcg_gen_mov_i32(cpu_SR[PS], cpu_SR[EPS2 + level - 2]);
+            gen_jump(dc, cpu_SR[EPC1 + level - 1]);
+        }
+    } else {
+        TCGv_i32 addr = tcg_temp_new_i32();
+        MemOp mop;
+
+        tcg_gen_mov_i32(addr, arg[0].in);
+        mop = gen_load_store_alignment(dc, MO_TEUL, addr);
+        if (esp32_cycles_enabled) {
+            gen_helper_esp32_address(tcg_env, addr, tcg_constant_i32(4));
+        }
+        if (store_or_dispatch) {
+            tcg_gen_qemu_st_tl(cpu_SR[DDR], addr, dc->cring, mop);
+        } else {
+            tcg_gen_qemu_ld_tl(cpu_SR[DDR], addr, dc->cring, mop);
+        }
+        tcg_gen_addi_i32(arg[0].out, arg[0].in, 4);
+    }
+#endif
 }
 
 static void translate_rfde(DisasContext *dc, const OpcodeArg arg[],
@@ -2563,15 +2719,20 @@ static void translate_wsr_rasid(DisasContext *dc, const OpcodeArg arg[],
 #endif
 }
 
-static void translate_wsr_sar(DisasContext *dc, const OpcodeArg arg[],
-                              const uint32_t par[])
+static void invalidate_sar_tracker(DisasContext *dc)
 {
-    tcg_gen_andi_i32(cpu_SR[par[0]], arg[0].in, 0x3f);
     if (dc->sar_m32_5bit) {
         tcg_gen_discard_i32(dc->sar_m32);
     }
     dc->sar_5bit = false;
     dc->sar_m32_5bit = false;
+}
+
+static void translate_wsr_sar(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    tcg_gen_andi_i32(cpu_SR[par[0]], arg[0].in, 0x3f);
+    invalidate_sar_tracker(dc);
 }
 
 static void translate_wsr_windowbase(DisasContext *dc, const OpcodeArg arg[],
@@ -2597,10 +2758,81 @@ static void translate_wur(DisasContext *dc, const OpcodeArg arg[],
     tcg_gen_mov_i32(cpu_UR[par[0]], arg[0].in);
 }
 
-static void translate_xur_f64(DisasContext *dc, const OpcodeArg arg[],
+static void translate_rf64r(DisasContext *dc, const OpcodeArg arg[],
+                            const uint32_t par[])
+{
+    tcg_gen_mov_i32(arg[0].out, cpu_UR[arg[1].imm ? F64R_HI : F64R_LO]);
+}
+
+static void translate_wf64r(DisasContext *dc, const OpcodeArg arg[],
+                            const uint32_t par[])
+{
+    tcg_gen_mov_i32(cpu_UR[F64R_HI], arg[0].in);
+    tcg_gen_mov_i32(cpu_UR[F64R_LO],
+                    arg[2].imm ? tcg_constant_i32(0) : arg[1].in);
+}
+
+static void translate_f64sig(DisasContext *dc, const OpcodeArg arg[],
+                             const uint32_t par[])
+{
+    TCGv_i32 implicit = tcg_temp_new_i32();
+
+    tcg_gen_andi_i32(implicit, arg[1].in, 0x7ff00000);
+    tcg_gen_setcondi_i32(TCG_COND_NE, implicit, implicit, 0);
+    tcg_gen_deposit_i32(arg[0].out, arg[1].in, implicit, 20, 12);
+}
+
+static void translate_f64sexp(DisasContext *dc, const OpcodeArg arg[],
                               const uint32_t par[])
 {
-    /* no-op */
+    tcg_gen_deposit_i32(arg[0].out, arg[1].in, arg[2].in, 20, 12);
+}
+
+static void translate_f64cmpl(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64cmpl(arg[0].out, tcg_env, arg[1].in, arg[2].in);
+}
+
+static void translate_f64cmph(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64cmph(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                       tcg_constant_i32(arg[3].imm));
+    invalidate_sar_tracker(dc);
+}
+
+static void translate_f64norm(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    gen_helper_f64norm(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                       tcg_constant_i32(arg[3].imm));
+    invalidate_sar_tracker(dc);
+}
+
+static void translate_f64addsub(DisasContext *dc, const OpcodeArg arg[],
+                                const uint32_t par[])
+{
+    unsigned op = arg[2].imm | (arg[3].imm << 2) | (par[0] << 3);
+
+    gen_helper_f64addsub(arg[0].out, tcg_env, arg[0].in, arg[1].in,
+                         tcg_constant_i32(op));
+}
+
+static void translate_f64iter(DisasContext *dc, const OpcodeArg arg[],
+                              const uint32_t par[])
+{
+    unsigned op = arg[3].imm | (arg[4].imm << 2);
+
+    gen_helper_f64iter(arg[0].out, tcg_env, arg[0].in, arg[1].in,
+                       arg[2].in, tcg_constant_i32(op));
+}
+
+static void translate_f64rnd(DisasContext *dc, const OpcodeArg arg[],
+                             const uint32_t par[])
+{
+    gen_helper_f64rnd(arg[0].out, tcg_env, arg[1].in, arg[2].in,
+                      tcg_constant_i32(arg[3].imm));
 }
 
 static void translate_xor(DisasContext *dc, const OpcodeArg arg[],
@@ -3650,15 +3882,28 @@ static const XtensaOpcodeOps core_ops[] = {
         .test_exceptions = test_exceptions_retw,
         .op_flags = XTENSA_OP_UNDERFLOW | XTENSA_OP_NAME_ARRAY,
     }, {
+        .name = "lddr32.p",
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){false, false},
+        .op_flags = XTENSA_OP_LOAD,
+    }, {
+        .name = "sddr32.p",
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){false, true},
+        .op_flags = XTENSA_OP_STORE,
+    }, {
         .name = "rfdd",
-        .op_flags = XTENSA_OP_ILL,
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){true, true},
     }, {
         .name = "rfde",
         .translate = translate_rfde,
         .op_flags = XTENSA_OP_PRIVILEGED,
     }, {
         .name = "rfdo",
-        .op_flags = XTENSA_OP_ILL,
+        .translate = translate_ocd,
+        .par = (const uint32_t[]){true, false},
+        .op_flags = XTENSA_OP_CHECK_INTERRUPTS,
     }, {
         .name = "rfe",
         .translate = translate_rfe,
@@ -5375,23 +5620,64 @@ static const XtensaOpcodeOps core_ops[] = {
         .translate = translate_wur,
         .par = (const uint32_t[]){EXPSTATE},
     }, {
+        .name = "rf64r",
+        .translate = translate_rf64r,
+    }, {
+        .name = "wf64r",
+        .translate = translate_wf64r,
+    }, {
+        .name = "f64sig",
+        .translate = translate_f64sig,
+    }, {
+        .name = "f64sexp",
+        .translate = translate_f64sexp,
+    }, {
+        .name = "f64cmpl",
+        .translate = translate_f64cmpl,
+    }, {
+        .name = "f64cmph",
+        .translate = translate_f64cmph,
+    }, {
+        .name = "f64norm",
+        .translate = translate_f64norm,
+    }, {
+        .name = "f64addc",
+        .translate = translate_f64addsub,
+        .par = (const uint32_t[]){0},
+    }, {
+        .name = "f64subc",
+        .translate = translate_f64addsub,
+        .par = (const uint32_t[]){1},
+    }, {
+        .name = "f64iter",
+        .translate = translate_f64iter,
+    }, {
+        .name = "f64rnd",
+        .translate = translate_f64rnd,
+    }, {
         .name = "wur.f64r_lo",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64R_LO},
     }, {
         .name = "wur.f64r_hi",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64R_HI},
     }, {
         .name = "wur.f64s",
-        .translate = translate_xur_f64,
+        .translate = translate_wur,
+        .par = (const uint32_t[]){F64S},
     }, {
         .name = "rur.f64r_lo",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64R_LO},
     }, {
         .name = "rur.f64r_hi",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64R_HI},
     }, {
         .name = "rur.f64s",
-        .translate = translate_xur_f64,
+        .translate = translate_rur,
+        .par = (const uint32_t[]){F64S},
     }, {
         .name = "wur.threadptr",
         .translate = translate_wur,
@@ -7082,6 +7368,56 @@ static void translate_sub_s(DisasContext *dc, const OpcodeArg arg[],
     }
 }
 
+static void translate_nexp01_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[2];
+
+    get_f32_o1_i1(arg, a, 0, 1);
+    gen_helper_nexp01_s(a[0].out, a[1].in);
+    put_f32_o1_i1(arg, a, 0, 1);
+}
+
+static void translate_fp_seed_s(DisasContext *dc, const OpcodeArg arg[],
+                                const uint32_t par[])
+{
+    OpcodeArg a[2];
+
+    get_f32_o1_i1(arg, a, 0, 1);
+    gen_helper_fp_seed_s(a[0].out, tcg_env, a[1].in, tcg_constant_i32(par[0]));
+    put_f32_o1_i1(arg, a, 0, 1);
+}
+
+static void translate_addexp_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[2];
+    TCGv_i32 adjust;
+
+    get_f32_o1_i2(arg, a, 0, 0, 1);
+    adjust = a[1].in;
+    if (par[0]) {
+        adjust = tcg_temp_new_i32();
+        tcg_gen_shli_i32(adjust, a[1].in, 9);
+    }
+    gen_helper_addexp_s(a[0].out, a[0].in, adjust);
+    put_f32_o1_i2(arg, a, 0, 0, 1);
+}
+
+static void translate_refine_s(DisasContext *dc, const OpcodeArg arg[],
+                               const uint32_t par[])
+{
+    OpcodeArg a[3];
+
+    get_f32_o1_i3(arg, a, 0, 0, 1, 2);
+    if (par[0]) {
+        gen_helper_divn_s(a[0].out, tcg_env, a[0].in, a[1].in, a[2].in);
+    } else {
+        gen_helper_maddn_s(a[0].out, tcg_env, a[0].in, a[1].in, a[2].in);
+    }
+    put_f32_o1_i3(arg, a, 0, 0, 1, 2);
+}
+
 static void translate_mkdadj_d(DisasContext *dc, const OpcodeArg arg[],
                                const uint32_t par[])
 {
@@ -7155,7 +7491,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "addexp.s",
-        .translate = translate_nop,
+        .translate = translate_addexp_s,
+        .par = (const uint32_t[]){false},
         .coprocessor = 0x1,
     }, {
         .name = "addexpm.d",
@@ -7163,7 +7500,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "addexpm.s",
-        .translate = translate_mov_s,
+        .translate = translate_addexp_s,
+        .par = (const uint32_t[]){true},
         .coprocessor = 0x1,
     }, {
         .name = "ceil.d",
@@ -7197,7 +7535,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "div0.s",
-        .translate = translate_nop,
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_NARROW},
         .coprocessor = 0x1,
     }, {
         .name = "divn.d",
@@ -7205,7 +7544,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "divn.s",
-        .translate = translate_nop,
+        .translate = translate_refine_s,
+        .par = (const uint32_t[]){true},
         .coprocessor = 0x1,
     }, {
         .name = "float.d",
@@ -7313,7 +7653,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "maddn.s",
-        .translate = translate_nop,
+        .translate = translate_refine_s,
+        .par = (const uint32_t[]){false},
         .coprocessor = 0x1,
     }, {
         .name = "mkdadj.d",
@@ -7429,7 +7770,17 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "nexp01.s",
-        .translate = translate_nop,
+        .translate = translate_nexp01_s,
+        .coprocessor = 0x1,
+    }, {
+        .name = "recip0.s",
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){0},
+        .coprocessor = 0x1,
+    }, {
+        .name = "rsqrt0.s",
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_RSQRT},
         .coprocessor = 0x1,
     }, {
         .name = "oeq.d",
@@ -7530,7 +7881,8 @@ static const XtensaOpcodeOps fpu_ops[] = {
         .coprocessor = 0x1,
     }, {
         .name = "sqrt0.s",
-        .translate = translate_nop,
+        .translate = translate_fp_seed_s,
+        .par = (const uint32_t[]){XTENSA_SEED_RSQRT | XTENSA_SEED_NARROW},
         .coprocessor = 0x1,
     }, {
         .name = "ssi",

@@ -26,6 +26,11 @@
 #include "hw/i2c/i2c.h"
 #include "hw/qdev-properties.h"
 #include "hw/xtensa/esp32.h"
+#include "hw/xtensa/esp32_cycles.h"
+#include "sysemu/tcg.h"
+#include "sysemu/cpu-timers.h"
+#include "exec/replay-core.h"
+#include "migration/blocker.h"
 #include "hw/misc/ssi_psram.h"
 #include "hw/sd/sd.h"
 #include "hw/sd/dwc_sdmmc.h"
@@ -198,11 +203,13 @@ static void esp32_soc_reset(DeviceState *dev)
         device_cold_reset(DEVICE(&s->i2s0));
     }
     if (s->requested_reset & ESP32_SOC_RESET_PROCPU) {
+        s->inputs[0].in_ocd = 0;
         xtensa_select_static_vectors(&s->cpu[0].env, s->rtc_cntl.stat_vector_sel[0]);
         remove_cpu_watchpoints(&s->cpu[0]);
         cpu_reset(CPU(&s->cpu[0]));
     }
     if (s->requested_reset & ESP32_SOC_RESET_APPCPU) {
+        s->inputs[1].in_ocd = 0;
         xtensa_select_static_vectors(&s->cpu[1].env, s->rtc_cntl.stat_vector_sel[1]);
         remove_cpu_watchpoints(&s->cpu[1]);
         cpu_reset(CPU(&s->cpu[1]));
@@ -247,9 +254,18 @@ static void esp32_clk_update(void* opaque, int n, int level)
         apb_clk_freq = s->rtc_cntl.xtal_apb_freq;
         cpu_clk_freq = apb_clk_freq;
     }
-    qdev_prop_set_int32(DEVICE(&s->frc_timer), "apb_freq", apb_clk_freq);
-    qdev_prop_set_int32(DEVICE(&s->timg[0]), "apb_freq", apb_clk_freq);
-    qdev_prop_set_int32(DEVICE(&s->timg[1]), "apb_freq", apb_clk_freq);
+    if (esp32_cycles_enabled) {
+        for (unsigned i = 0; i < ESP32_FRC_COUNT; ++i) {
+            esp32_frc_timer_rebase_apb(&s->frc_timer[i], apb_clk_freq);
+        }
+        for (unsigned i = 0; i < ESP32_TIMG_COUNT; ++i) {
+            esp32_timg_rebase_apb(&s->timg[i], apb_clk_freq);
+        }
+    } else {
+        qdev_prop_set_int32(DEVICE(&s->frc_timer), "apb_freq", apb_clk_freq);
+        qdev_prop_set_int32(DEVICE(&s->timg[0]), "apb_freq", apb_clk_freq);
+        qdev_prop_set_int32(DEVICE(&s->timg[1]), "apb_freq", apb_clk_freq);
+    }
     clock_update_hz(s->cpu_clk, cpu_clk_freq);
 }
 
@@ -298,6 +314,11 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
         memory_region_init_rom(irom, NULL, name,
                             memmap[ESP32_MEMREGION_IROM].size, &error_fatal);
         memory_region_add_subregion(&s->cpu_specific_mem[i], memmap[ESP32_MEMREGION_IROM].base, irom);
+        if (esp32_cycles_enabled) {
+            esp32_cycles_set_rom(i, memory_region_get_ram_ptr(irom),
+                                 memmap[ESP32_MEMREGION_IROM].base,
+                                 memmap[ESP32_MEMREGION_IROM].size);
+        }
 
 
         snprintf(name, sizeof(name), "esp32.drom.cpu%d", i);
@@ -584,6 +605,24 @@ static void esp32_soc_realize(DeviceState *dev, Error **errp)
     qemu_register_reset((QEMUResetHandler*) esp32_soc_reset, dev);
 }
 
+static void esp32_impwire(void *opaque, int n, int level)
+{
+    XtensaLX6Inputs *inputs = XTENSA_CPU(opaque)->env.ext;
+
+    if (level) {
+        qatomic_or(&inputs->impwire, 1u << n);
+    } else {
+        qatomic_and(&inputs->impwire, ~(1u << n));
+    }
+}
+
+static void esp32_ocd_mode(void *opaque, int n, int level)
+{
+    XtensaLX6Inputs *inputs = XTENSA_CPU(opaque)->env.ext;
+
+    qatomic_set(&inputs->in_ocd, !!level);
+}
+
 static void esp32_soc_init(Object *obj)
 {
     Esp32SocState *s = ESP32_SOC(obj);
@@ -600,6 +639,11 @@ static void esp32_soc_init(Object *obj)
     for (int i = 0; i < ms->smp.cpus; ++i) {
         snprintf(name, sizeof(name), "cpu%d", i);
         object_initialize_child(obj, name, &s->cpu[i], TYPE_ESP32_CPU);
+        s->cpu[i].env.ext = &s->inputs[i];
+        qdev_init_gpio_in_named(DEVICE(&s->cpu[i]), esp32_impwire,
+                                "impwire", 32);
+        qdev_init_gpio_in_named(DEVICE(&s->cpu[i]), esp32_ocd_mode,
+                                "ocd-mode", 1);
 
         const uint32_t cpuid[ESP32_CPU_COUNT] = { 0xcdcd, 0xabab };
         s->cpu[i].env.sregs[PRID] = cpuid[i];
@@ -931,6 +975,23 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 
 static void esp32_machine_init(MachineState *machine)
 {
+    if (esp32_cycles_realtime && !esp32_cycles_enabled) {
+        error_report("cycle-realtime requires cycle-timing=on");
+        exit(1);
+    }
+    if (esp32_cycles_enabled) {
+        static Error *blocker;
+
+        if (!tcg_enabled() || icount_enabled() ||
+            replay_mode != REPLAY_MODE_NONE || machine->smp.cpus != 2) {
+            error_report("cycle-timing requires -smp 2 and TCG "
+                         "without icount or replay");
+            exit(1);
+        }
+        error_setg(&blocker, "ESP32 cycle timing cannot be migrated");
+        migrate_add_blocker(&blocker, &error_fatal);
+        esp32_cycles_init(OBJECT(machine));
+    }
     BlockBackend* blk = NULL;
     DriveInfo *dinfo = drive_get(IF_MTD, 0, 0);
     if (dinfo) {
@@ -1227,6 +1288,34 @@ static void esp32_machine_instance_init(Object *obj)
     ms->dac_rate = 8000;
 }
 
+static bool esp32_machine_get_cycles(Object *obj, Error **errp)
+{
+    return esp32_cycles_enabled;
+}
+
+static void esp32_machine_set_cycles(Object *obj, bool value, Error **errp)
+{
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "cycle-timing must be set at machine creation");
+        return;
+    }
+    esp32_cycles_enabled = value;
+}
+
+static bool esp32_machine_get_realtime(Object *obj, Error **errp)
+{
+    return esp32_cycles_realtime;
+}
+
+static void esp32_machine_set_realtime(Object *obj, bool value, Error **errp)
+{
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "cycle-realtime must be set at machine creation");
+        return;
+    }
+    esp32_cycles_realtime = value;
+}
+
 /* Initialize machine type */
 static void esp32_machine_class_init(ObjectClass *oc, void *data)
 {
@@ -1237,6 +1326,16 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     mc->default_cpus = 2;
     mc->default_ram_size = 0;
     mc->fixup_ram_size = esp32_fixup_ram_size;
+    object_class_property_add_bool(oc, "cycle-timing",
+                                   esp32_machine_get_cycles,
+                                   esp32_machine_set_cycles);
+    object_class_property_set_description(
+        oc, "cycle-timing", "Use estimated LX6 cycles for virtual time");
+    object_class_property_add_bool(oc, "cycle-realtime",
+                                   esp32_machine_get_realtime,
+                                   esp32_machine_set_realtime);
+    object_class_property_set_description(
+        oc, "cycle-realtime", "Limit estimated cycle execution to 1x");
     object_class_property_add_bool(oc, "sdspi",
                                    esp32_machine_get_sdspi,
                                    esp32_machine_set_sdspi);

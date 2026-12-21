@@ -1,0 +1,207 @@
+{
+  "qemu_sha256": "e6c20444936cdc298f14d73503d1e09c0109bcf546816e6dcb45bb11975b7716",
+  "table_sha256": "1a2a11859771d2bd76e9dd30d07e6c5b32ec67e062663a8ddfc7b41792c24e31",
+  "controller_sha256": "99dad1a139d9757d97c680ea02d6c914007007f04b1006ae93aa94fece8d330e",
+  "verified": true,
+  "matrix_sha256": "442757afbd56d0227d520f8cca4f3d8ca90f2b280c44aeb0b6e8f5b89c630662",
+  "samples_sha256": "3d8b13d33e5af9f9f6ce0e6c1c6eefe536b6d708d733a04537a103bf6161702a",
+  "opcodes": 513,
+  "completed": 1539,
+  "failures": [],
+  "elapsed_s": 189.547,
+  "counts": {
+    "value": 455,
+    "model": 6,
+    "ordering": 10,
+    "exception": 8,
+    "disabled": 4,
+    "ocd-only": 4,
+    "counter": 3,
+    "region": 10,
+    "unmapped": 2,
+    "hardware": 11
+  },
+  "model_commit": "5824d343c3f93a89a7a4d754acb05a12acf01d03",
+  "extensions_commit": "e9c3a37096399ee3293837bd259b7988f20cceb2",
+  "probe_commit": "85d8b8a580d4e85c3574e79418211d1a7fe53c22",
+  "corpus_commit": "f8e38095581d4de586f122bd20015df177cb3eaa",
+  "host": "Windows x64, incremental compile and link",
+  "verification": "GNU Xtensa objdump 2.43.1 checked against the generated instruction stream",
+  "matrix_unchanged_rows": 502,
+  "matrix_changes": {
+    "unsupported to hardware": 11
+  },
+  "replay": {
+    "script_sha256": "dec5d3eca6cc109dd982e22f31f814000d105483e8f3770eb420ee8ab516d0eb",
+    "hardware_forms": 53,
+    "controls_per_input": 1,
+    "batch_size": 40,
+    "groups": {
+      "smoke": {
+        "inputs": 3,
+        "paired_rows": 162,
+        "image_sha256": "5cd29c89a03f38aeed242088b2dec3d8bdb157fbec7814ebe9956b5ad02f63f4",
+        "frame_crc32": "0844a9a0",
+        "json_sha256": "10eeb7509cbb57950ac15ca3875bd8580520d63788c61f391cff9e7386603bbb",
+        "xz_sha256": "3799e59177609f19c5680403ba67caa5783067ad662989adfa7a7bc05cc118ff",
+        "observations": 972,
+        "vms": 3,
+        "mismatches": 0,
+        "ccount_by_batch": [
+          [
+            5211,
+            5212
+          ]
+        ]
+      },
+      "basis": {
+        "inputs": 810,
+        "paired_rows": 43740,
+        "image_sha256": "066ea583559bf95aebc3c831f53c2b4d34b60e0b356be77e42ff6c6ef2fa896a",
+        "frame_crc32": "442156c5",
+        "json_sha256": "38c152f1f3734483614af7a063c0165b038a30a21bfa581f2aa2e0c7d026de93",
+        "xz_sha256": "0da6f27222ee7ba18db0c3602569ef995278e958ebcc943242f98d27641847db",
+        "observations": 262440,
+        "vms": 63,
+        "mismatches": 0,
+        "ccount_by_batch": [
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            17349,
+            17350
+          ]
+        ]
+      },
+      "check": {
+        "inputs": 128,
+        "paired_rows": 6912,
+        "image_sha256": "8d54ad5a2e4f27b3f687a33f72baf66e690d4a442286cddaf9712cec7faae992",
+        "frame_crc32": "7c4ad69b",
+        "json_sha256": "8737214863917a8c49fa75154a65788c8a962cc9380875a278210b0660b9e9f8",
+        "xz_sha256": "11e736f1ccca9cc5b5c06fc3a9f9564c7350f003aaa354e1b1bddb266b16ac99",
+        "observations": 41472,
+        "vms": 12,
+        "mismatches": 0,
+        "ccount_by_batch": [
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            69369,
+            69370
+          ],
+          [
+            13881,
+            13882
+          ]
+        ]
+      }
+    }
+  },
+  "extensions": {
+    "cases": 120,
+    "cycle_vms": 360,
+    "normal_tcg": [
+      "f64cmph-sar",
+      "f64norm-sar",
+      "dfp-carry-chain",
+      "dfp-cmp-chain"
+    ],
+    "controller_sha256": "5d85b0db649d2c4c6fc47a27c1471667b99528073f618c7fbfa5467da2c59473",
+    "local_report_sha256": "122be9daed1b14f8d02026710d6903e259e4cc340665200406581535795e2a6d",
+    "failures": []
+  },
+  "scheduler": {
+    "vms": 157,
+    "loops": 2048,
+    "memory_loops": 8192,
+    "samples": 2,
+    "controller_sha256": "7eea3f6b90dc67f33fbfb7e2c110a7ea3ff5443f0311386adf5d484550b9b112",
+    "local_log_sha256": "8933cd77b4ff5007ed22bec12403ea8cda40219affd577ae550fd621ffa2019b",
+    "failures": []
+  }
+}

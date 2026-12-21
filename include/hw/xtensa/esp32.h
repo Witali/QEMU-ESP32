@@ -67,4 +67,5 @@ typedef struct Esp32SocState {
 
     uint32_t requested_reset;
     bool rgb_enabled;
+    XtensaLX6Inputs inputs[ESP32_CPU_COUNT];
 } Esp32SocState;
