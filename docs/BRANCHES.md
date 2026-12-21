@@ -1,6 +1,7 @@
 # Branch catalog
 
 Snapshot taken on 21 December 2026 after four local merges into `main`.
+Updated on the same date for the local SuperMini input experiment.
 The inventory covers all local branches and remote-tracking refs.
 `origin` was fetched without pruning on 21 December. The remote tips below
 refer to that pre-push snapshot. The `upstream` refs were not refreshed
@@ -56,6 +57,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged through `0ca9cbb00c` in `7fb90120e3`. Square ST7789 reset, GRAM and format behavior, chained DMA and whole-frame tests. |
+| `codex/c3-supermini` | Active local experiment from `ac11c1b59d`. Optional ESP32-C3 keyboard switches on six GPIOs and initial SDL window scaling for a square ST7789. |
 | `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Integrated. Shared NOR writes and C2/C3 flash cache refresh. Historical topic ref retained. |
