@@ -26,6 +26,7 @@
 #include "sysemu/kvm.h"
 #include "sysemu/runstate.h"
 #include "sysemu/reset.h"
+#include "ui/input.h"
 #include "net/net.h"
 #include "elf.h"
 #include "hw/misc/esp32c3_reg.h"
@@ -62,6 +63,19 @@
 #define ESP32C3_RESET_GPIO_NAME     "esp32c3.machine.reset_gpio"
 #define MB (1024*1024)
 
+
+/* Optional active-low switches with independent keyboard sources per pin. */
+static const struct {
+    uint8_t gpio;
+    QKeyCode keys[3];
+} supermini_switches[] = {
+    {  0, { Q_KEY_CODE_UP,    Q_KEY_CODE_W } },
+    {  1, { Q_KEY_CODE_DOWN,  Q_KEY_CODE_S } },
+    {  3, { Q_KEY_CODE_LEFT,  Q_KEY_CODE_A } },
+    {  4, { Q_KEY_CODE_RIGHT, Q_KEY_CODE_D } },
+    {  5, { Q_KEY_CODE_SPC,   Q_KEY_CODE_RET, Q_KEY_CODE_KP_ENTER } },
+    { 20, { Q_KEY_CODE_X,     Q_KEY_CODE_U,   Q_KEY_CODE_ESC } },
+};
 
 /* Define a new "class" which derivates from "MachineState" */
 struct Esp32C3MachineState {
@@ -101,6 +115,8 @@ struct Esp32C3MachineState {
 
     ESP32C2GpspiState spi2;
     bool default_peripherals;
+    bool supermini_buttons;
+    uint8_t key_sources[ARRAY_SIZE(supermini_switches)];
     /* Static strings selected by the validated machine properties. */
     const char *flash_model;
     unsigned flash_size_mb; /* Zero means infer capacity from the MTD image. */
@@ -362,6 +378,66 @@ static void esp32c3_load_firmware(MachineState *machine)
 }
 
 
+static void supermini_release(void *opaque)
+{
+    Esp32C3MachineState *ms = opaque;
+
+    memset(ms->key_sources, 0, sizeof(ms->key_sources));
+    for (size_t i = 0; i < ARRAY_SIZE(supermini_switches); i++) {
+        esp32_gpio_set_input(&ms->gpio.parent, supermini_switches[i].gpio, 1);
+    }
+}
+
+static void supermini_runstate(void *opaque, bool running, RunState state)
+{
+    /* The input core can discard key-up events while the VM is stopped. */
+    if (!running) {
+        supermini_release(opaque);
+    }
+}
+
+static void supermini_key(DeviceState *dev, QemuConsole *src, InputEvent *event)
+{
+    Esp32C3MachineState *ms = container_of(ESP32C3_GPIO(dev),
+                                          Esp32C3MachineState, gpio);
+    InputKeyEvent *key = event->u.key.data;
+    int code = qemu_input_key_value_to_qcode(key->key);
+
+    if (code <= Q_KEY_CODE_UNMAPPED) {
+        return;
+    }
+    for (size_t i = 0; i < ARRAY_SIZE(supermini_switches); i++) {
+        for (size_t j = 0; j < ARRAY_SIZE(supermini_switches[i].keys); j++) {
+            if (supermini_switches[i].keys[j] == code) {
+                if (key->down) {
+                    ms->key_sources[i] |= 1u << j;
+                } else {
+                    ms->key_sources[i] &= ~(1u << j);
+                }
+                esp32_gpio_set_input(&ms->gpio.parent, supermini_switches[i].gpio,
+                                     !ms->key_sources[i]);
+                return;
+            }
+        }
+    }
+}
+
+static const QemuInputHandler supermini_keyboard = {
+    .name = "ESP32-C3 SuperMini switches",
+    .mask = INPUT_EVENT_MASK_KEY,
+    .event = supermini_key,
+};
+
+static bool supermini_buttons_get(Object *obj, Error **errp)
+{
+    return ESP32C3_MACHINE(obj)->supermini_buttons;
+}
+
+static void supermini_buttons_set(Object *obj, bool value, Error **errp)
+{
+    ESP32C3_MACHINE(obj)->supermini_buttons = value;
+}
+
 static void esp32c3_machine_init(MachineState *machine)
 {
     /* First thing to do is to check if a drive format and a file ahve been passed through the command line.
@@ -594,6 +670,17 @@ static void esp32c3_machine_init(MachineState *machine)
         qdev_prop_set_bit(DEVICE(&ms->gpio),"matrix-c3",true);
         qdev_prop_set_uint32(DEVICE(&ms->gpio),"pin-count",22);
         sysbus_realize(SYS_BUS_DEVICE(&ms->gpio), &error_fatal);
+        if (ms->supermini_buttons) {
+            if (ms->default_peripherals) {
+                error_report("supermini-buttons requires default-peripherals=off "
+                             "(GPIO5 conflicts with the onboard OLED)");
+                exit(EXIT_FAILURE);
+            }
+            supermini_release(ms);
+            qemu_register_reset(supermini_release, ms);
+            qemu_add_vm_change_state_handler(supermini_runstate, ms);
+            qemu_input_handler_register(DEVICE(&ms->gpio), &supermini_keyboard);
+        }
         MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ms->gpio), 0);
         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
     }
@@ -864,6 +951,10 @@ static void esp32c3_machine_class_init(ObjectClass *oc, void *data)
     mc->desc = "Espressif ESP32-C3 machine";
     mc->default_cpu_type = TYPE_ESP_RISCV_CPU;
     object_class_property_add_bool(oc,"default-peripherals",esp32c3_defaults_get,esp32c3_defaults_set);
+    object_class_property_add_bool(oc, "supermini-buttons",
+                                   supermini_buttons_get, supermini_buttons_set);
+    object_class_property_set_description(oc, "supermini-buttons",
+        "Six active-low switches on GPIO 0/1/3/4/5/20 (modular boards only)");
     object_class_property_add_str(oc, "flash-model", esp32c3_flash_model_get,
                                   esp32c3_flash_model_set);
     object_class_property_set_description(oc, "flash-model",

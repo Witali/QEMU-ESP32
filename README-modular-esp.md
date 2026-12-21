@@ -113,6 +113,34 @@ Run the firmware-free regression with a fresh output directory.
 python -B tools/test_esp32_cyd_panel.py --qemu build/qemu-system-xtensa.exe --rom-dir pc-bios --out build/panel-test
 ```
 
+## ESP32-C3 SuperMini switches
+
+Use `-M esp32c3,default-peripherals=off,supermini-buttons=on` for a
+board with six normally open switches to ground. The legacy OLED uses
+GPIO5, so the machine rejects the combination with default peripherals.
+Without this option the GPIO inputs keep their previous behavior.
+
+| Function | GPIO | Keys |
+| --- | ---: | --- |
+| Up | 0 | Up, W |
+| Down | 1 | Down, S |
+| Left | 3 | Left, A |
+| Right | 4 | Right, D |
+| Fire | 5 | Space, Return, keypad Enter |
+| Upgrade | 20 | X, U, Escape |
+
+Each key asserts a low level until the last alias is released. The idle mask
+is `0x0010003b` at GPIO_IN, address `0x6000403c`. Stopping or resetting the
+machine releases all switches. This models sampled levels only. The guest
+handles debounce, repeat and the meaning of each switch.
+
+For the associated SPI2 ST7789, use SCK6, MOSI7, D/C21 and reset10.
+Keep CS asserted and the backlight externally powered. Set the child
+properties `square=true`, `lcd-rotation=90`, `panel-inverted=true`,
+`controls=false` and `external-buttons=true`. This puts MADCTL 0 upright
+and routes keys through the switch handler, with SDL focus-loss release.
+A QMP screendump contains exactly 240 by 240 pixels.
+
 ## Available buses and modules
 
 | SoC | External hardware SPI | I2C |
