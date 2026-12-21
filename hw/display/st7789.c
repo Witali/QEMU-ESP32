@@ -122,11 +122,17 @@ static bool panel_uses_native_gram(const ST7789State *s)
 
 static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
 {
+    /* ST7789V SWRESET retains MADCTL, COLMOD and the frame memory. */
+    bool keep_format = s->square && !clear_framebuffer;
+    bool landscape = keep_format && (s->madctl & ST7789_MADCTL_MV);
+
     s->command = 0;
     s->argument_index = 0;
     s->pixel_byte = 0;
-    s->madctl = 0;
-    s->colmod = s->ili9341 ? 0x66 : 0x55;
+    if (!keep_format) {
+        s->madctl = 0;
+        s->colmod = panel_uses_native_gram(s) ? 0x66 : 0x55;
+    }
     s->ramctrl = 0xf0;
     s->display_on = false;
     s->sleeping = true;
@@ -138,8 +144,11 @@ static void st7789_reset_state(ST7789State *s, bool clear_framebuffer)
     s->column_end = panel_uses_native_gram(s) ? ST7789_HEIGHT - 1 :
                     s->visible_width - 1;
     s->row_start = 0;
-    /* At reset MV is clear, so the long GRAM axis is the row. */
     s->row_end = (panel_uses_native_gram(s) ? ST7789_WIDTH : ST7789_HEIGHT) - 1;
+    if (landscape) {
+        s->column_end = ST7789_WIDTH - 1;
+        s->row_end = ST7789_HEIGHT - 1;
+    }
     s->shift_left = s->shift_right = false;
     s->ctrl_left = s->ctrl_right = false;
     s->caps_lock = false;
@@ -286,7 +295,7 @@ static void st7789_command(ST7789State *s, uint8_t command)
         }
         break;
     case ST7789_CMD_SWRESET:
-        st7789_reset_state(s, true);
+        st7789_reset_state(s, !s->square);
         break;
     case ST7789_CMD_SLPIN:
         s->sleeping = true;
@@ -342,7 +351,7 @@ static uint32_t st7789_transfer(SSIPeripheral *dev, uint32_t data)
     if (s->command == ST7789_CMD_RAMWR) {
         if (panel_rgb565(s)) {
             st7789_write_pixel_byte(s, byte);
-        } else if (s->ili9341 && (s->colmod & 7) == 6) {
+        } else if (panel_uses_native_gram(s) && (s->colmod & 7) == 6) {
             /* Quantize three MSB-aligned RGB666 bytes to the shared store. */
             if (s->pixel_byte < 2) {
                 s->argument[s->pixel_byte++] = byte;

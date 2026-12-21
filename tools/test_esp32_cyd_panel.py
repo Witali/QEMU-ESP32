@@ -7,6 +7,7 @@ from pathlib import Path
 import struct
 import subprocess
 import sys
+import time
 
 sys.dont_write_bytecode = True
 from test_esp32_idf6_compat import StoppedQTest, need
@@ -37,6 +38,40 @@ class Panel(StoppedQTest):
         self.lcd(0x2b, struct.pack('>HH', y, y if end_y is None else end_y))
         self.lcd(0x2c, *chunks)
 
+    def dma(self, data):
+        """SPI2 MOSI on CS0, using real ESP32 linked descriptors in DRAM."""
+        spi, desc, buf = 0x3ff64000, 0x3ffb0000, 0x3ffb1000
+        need(0 < len(data) <= 4800, 'DMA transfer size')
+        for offset in range(0, len(data), 4092):
+            block = data[offset:offset + 4092]
+            last = offset + len(block) == len(data)
+            addr = desc + 16 * (offset // 4092)
+            flags = (1 << 31) | (last << 30) | (len(block) << 12) | len(block)
+            raw = struct.pack('<III', flags, buf + offset, 0 if last else addr + 16)
+            self.command(f'write {buf + offset:#x} {len(block)} 0x{block.hex()}')
+            self.command(f'write {addr:#x} 12 0x{raw.hex()}')
+        self.w(spi + 0x1c, 1 << 27)
+        self.w(spi + 0x28, len(data) * 8 - 1)
+        self.w(spi + 0x34, 0x3e)
+        self.w(spi + 0x104, (1 << 29) | (desc & 0xfffff))
+        self.w(spi, 1 << 18)
+        need(not self.rd(spi + 0x104) & (1 << 29), 'SPI2 TX DMA start still set')
+
+
+def square_frame(vm, expected):
+    """Native RGB565 stripes with different horizontal and vertical patterns."""
+    vm.lcd(0x36, b'\x60')
+    vm.lcd(0x3a, b'\x55')
+    for first in range(0, 240, 10):
+        data = bytearray()
+        for y in range(first, first + 10):
+            for x in range(240):
+                r, g, b = x % 32, y % 64, (x // 32 + 8 * (y // 64)) % 32
+                data.extend(struct.pack('>H', r << 11 | g << 5 | b))
+                expected[x, y] = bytes((r * 255 // 31, g * 255 // 63, b * 255 // 31))
+        vm.draw(0, first, end_x=239, end_y=first + 9)
+        vm.dma(data)
+
 
 def check(vm, qmp, mode, rotation):
     square, ili = mode == 'square', mode == 'ili9341'
@@ -46,19 +81,21 @@ def check(vm, qmp, mode, rotation):
     identity = 0x28 if ili else 0x60
     expected = {}
 
-    def screen(name, held=False):
+    def screen(name, held=False, blank=False, inverted=False):
         path = vm.folder / (name + '.ppm')
         qmp.execute('screendump', filename=str(path))
         magic, size, depth, pixels = path.read_bytes().split(b'\n', 3)
         need((magic, size, depth) == (b'P6', f'{cols} {rows + 44}'.encode(), b'255')
              and len(pixels) == cols * (rows + 44) * 3, f'{mode}/{name} surface')
         lcd = bytearray(width * 240 * 3)
-        for (x, y), rgb in expected.items():
+        for (x, y), rgb in (() if blank else expected.items()):
             # Rotate the expected guest pixels clockwise into console space.
             for turn in range(rotation // 90):
                 x, y = (width if turn % 2 else 240) - 1 - y, x
             offset = (y * cols + x) * 3
             lcd[offset:offset + 3] = rgb
+        if inverted:
+            lcd = lcd.translate(bytes(reversed(range(256))))
         if pixels[:len(lcd)] != lcd:
             i = next(i for i, value in enumerate(lcd) if pixels[i] != value) // 3
             raise RuntimeError(f'{mode}/{name} mismatch at ({i % cols},{i // cols})')
@@ -66,17 +103,21 @@ def check(vm, qmp, mode, rotation):
         need(pixels[i:i + 3] == (b'\x9b\x35\x35' if held else b'\x20\x24\x2a'),
              f'{mode}/{name} HOLD')
 
-    def click(x, y):
+    def click(x, y, states=(True, False)):
         events = [{'type': 'abs', 'data': {'axis': axis, 'value': (v * 32767 + n - 1) // n}}
                   for axis, v, n in [('x', x, cols - 1), ('y', y, rows + 43)]]
         events += [{'type': 'btn', 'data': {'button': 'left', 'down': down}}
-                   for down in (True, False)]
+                   for down in states]
         qmp.execute('input-send-event', events=events)
 
     vm.level(21, True)
     vm.level(15, False)
     vm.lcd(0x11)
     vm.lcd(0x29)
+    if square:
+        vm.draw(1, 2, b'\0\xfc', b'\0')
+        expected[2, 238] = GREEN
+        screen('power-on-rgb666')
     if ili:
         need(vm.lcd(0xd3, bytes(4)) == b'\0\0\x93\x41', 'ILI9341 RDID4')
         vm.lcd(0xb0, b'\0\x08')  # ST7789 little-endian bit has no effect.
@@ -125,17 +166,41 @@ def check(vm, qmp, mode, rotation):
             expected.update({(1, 10): RED, (0, 10): GREEN})
         screen('little-endian')
 
+    if square:
+        vm.lcd(0x21)
+        screen('inverted', inverted=True)
+        vm.lcd(0x20)
+        vm.lcd(0x28)
+        screen('display-off', blank=True)
+        vm.lcd(0x29)
+        screen('display-on')
+        vm.lcd(0x10)
+        screen('sleep-in', blank=True)
+        vm.lcd(0x11)
+        screen('sleep-out')
+        vm.level(21, False)
+        screen('backlight-off', blank=True)
+        vm.level(21, True)
+        screen('backlight-on')
     vm.lcd(0x01)
-    expected.clear()
-    screen('sleep')
+    if not square:
+        expected.clear()
+    screen('sleep', blank=square)
     vm.lcd(0x11)
     vm.lcd(0x29)
-    if ili:
+    if square:
+        screen('software-reset-gram')
+        # MV|MX|MY and RGB565 survive. RAMCTRL returns to MSB first.
+        vm.lcd(0x2c, *([bytes(64)] * 2 + [bytes(30) + R + G]))
+        expected[239, 0] = GREEN
+        vm.draw(318, 2, R)
+        expected[1, 2] = RED
+    elif ili:
         vm.draw(1, 2, b'\0\xfc', b'\0')
         expected[2, 1] = GREEN
     else:
         vm.draw(1, 2, R)
-        expected[(2, 238) if square else (1, 2)] = RED
+        expected[1, 2] = RED
     screen('reset')
     click(hold, rows - 1)
     if cols == 240:
@@ -145,6 +210,52 @@ def check(vm, qmp, mode, rotation):
     screen('held', held=True)
     click(hold, rows + 20)
     screen('released')
+    if square:
+        # Four guest rotations used by the Adafruit 240x240 driver. These
+        # offsets belong to the guest, independent of the console rotation.
+        for madctl, x, y, corner in [(0xc0, 0, 80, (239, 0)),
+                                     (0xa0, 80, 0, (239, 239)),
+                                     (0x00, 0, 0, (0, 239)),
+                                     (0x60, 0, 0, (0, 0))]:
+            vm.lcd(0x36, bytes([madctl]))
+            vm.draw(x, y, G)
+            expected[corner] = GREEN
+            screen(f'guest-{madctl:02x}')
+        square_frame(vm, expected)
+        screen('dma-24-stripes')
+        # A split RGB565 pixel crosses two DMA transactions. Hidden columns
+        # still consume their 80 pixels before the first pixel of the next row.
+        vm.draw(239, 20, end_x=319, end_y=21)
+        vm.dma(R[:1])
+        vm.dma(R[1:] + G * 80 + B)
+        expected[239, 20] = RED
+        expected[239, 21] = BLUE
+        screen('dma-hidden-columns')
+        vm.lcd(0x36, b'\x40')
+        vm.draw(5, 239, end_x=6, end_y=240)
+        vm.dma(R + G + B + B)
+        expected[239, 5] = RED
+        expected[239, 6] = GREEN
+        screen('dma-hidden-rows')
+        for down, strap in [(True, 0x0f), (False, 0x12)]:
+            click(90, rows + 20, (down,))
+            need(vm.rd(vm.gpio + 0x38) == strap, 'BOOT strap')
+            need(vm.rd(vm.gpio + 0x3c) & 1 == int(not down), 'BOOT GPIO0')
+        need(vm.rd(0x3ff64034) == 0x3e, 'SPI2 pin state before RESET')
+        click(10, rows + 20)
+        deadline = time.monotonic() + 2
+        while vm.rd(0x3ff64034) != 6:
+            need(time.monotonic() < deadline, 'RESET did not reset SPI2')
+            time.sleep(.01)
+        expected.clear()
+        screen('board-reset')
+        vm.level(21, True)
+        vm.level(15, False)
+        vm.lcd(0x11)
+        vm.lcd(0x29)
+        vm.draw(7, 19, b'\xfc\0\0')
+        expected[19, 232] = RED
+        screen('board-reset-orientation')
 
 
 def main():
