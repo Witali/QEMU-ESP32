@@ -1,10 +1,11 @@
 # Branch catalog
 
 Snapshot taken on 21 December 2026 after four local merges into `main`.
-Updated on the same date for the local SuperMini input experiment.
+Updated on the same date for the verified SuperMini branch publication.
 The inventory covers all local branches and remote-tracking refs.
 `origin` was fetched without pruning on 21 December. The remote tips below
-refer to that pre-push snapshot. The `upstream` refs were not refreshed
+refer to that pre-push snapshot except for the new SuperMini tip.
+The `upstream` refs were not refreshed
 and may be stale. Historical notes retain their original dates.
 
 ## 21 December integration
@@ -57,7 +58,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged through `0ca9cbb00c` in `7fb90120e3`. Square ST7789 reset, GRAM and format behavior, chained DMA and whole-frame tests. |
-| `codex/c3-supermini` | Active local experiment from `ac11c1b59d`. Optional ESP32-C3 keyboard switches on six GPIOs and initial SDL window scaling for a square ST7789. |
+| `codex/c3-supermini` | Published experiment from `ac11c1b59d`, tracking `origin/codex/c3-supermini`. Optional ESP32-C3 keyboard switches on six GPIOs and initial SDL window scaling for a square ST7789. |
 | `codex/c3-isa-profile` | Merged through `968b34cb57` in `df7cf85c6e`. C3 ISA properties are set before realization. C2 and C3 passed boot and reset with and without icount. Retained worktree. |
 | `codex/cyd-pdm-dma-start` | Merge-review status: obsolete I2S patch has two conflict regions; adapt its regression to the current DAC integration instead. Retained local branch; integration status not asserted. hw/audio: wait for ESP32 I2S TX before running DMA |
 | `codex/flash-write-audit` | Integrated. Shared NOR writes and C2/C3 flash cache refresh. Historical topic ref retained. |
@@ -81,6 +82,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | Ref | Purpose recorded by tip / status |
 | --- | --- |
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
 | `origin/codex/cleanup-small-tv-http-utf8` | Allow UTF-8 JSON in Small TV HTTP test client. Fetched without pruning on 2026-12-12; remote ref retained. |
