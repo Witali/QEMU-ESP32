@@ -31,7 +31,7 @@ def wait_for(read, expected):
         time.sleep(.001)
 
 
-def exercise(vm, serial, fast, divider, fraction):
+def exercise(vm, serial, fast, divider, fraction, legacy):
     baud = (40_000_000 << 4) // ((divider << 4) + fraction)
     hold = CAPACITY * 10 * NS // baud
     idle = 2 * 8 * NS // baud
@@ -69,9 +69,12 @@ def exercise(vm, serial, fast, divider, fraction):
     need(vm.read(MEM_RX) == 0, "Full FIFO must report equal pointers")
     irq(FULL)
     need(drain(32) == block[:32], "FIFO prefix")
+    vm.write(CLR, FULL)
     irq(FULL)
     need(drain(1) == block[32:33] and count() == 95, "Threshold crossing")
     need(vm.read(MEM_RX) == 95 << 13, "Partial FIFO pointer")
+    irq(0 if legacy else FULL)
+    vm.write(CLR, FULL)
     irq(0)
     step(deadline - 1)
     irq(0)
@@ -82,8 +85,11 @@ def exercise(vm, serial, fast, divider, fraction):
     vm.write(ENA, FULL | TIMEOUT)
     irq(TIMEOUT)
     vm.write(CLR, TIMEOUT)
-    irq(0)
+    irq(0 if legacy else TIMEOUT)
     need(drain(95) == block[33:], "FIFO suffix")
+    irq(0 if legacy else TIMEOUT)
+    vm.write(CLR, TIMEOUT)
+    irq(0)
 
     # A new byte rearms an ordinary partial-FIFO timeout in either mode.
     serial.sendall(b"x")
@@ -96,8 +102,10 @@ def exercise(vm, serial, fast, divider, fraction):
     step(1)
     irq(TIMEOUT)
     vm.write(CONF1, 96)
-    irq(0)
+    irq(0 if legacy else TIMEOUT)
     need(drain(2) == b"xy", "Short receive")
+    vm.write(CLR, TIMEOUT)
+    irq(0)
 
     # Queue more than the FIFO can hold. Free one slot, then drain whole
     # windows. In fast mode every refill must work at the same virtual time.
@@ -115,6 +123,7 @@ def exercise(vm, serial, fast, divider, fraction):
             need(count() == CAPACITY - n, "Early refill during baud hold")
             step(1)
         wait_for(count, min(CAPACITY, left))
+        vm.write(CLR, FULL)
         irq(FULL if left >= CAPACITY else 0)
         if left < CAPACITY:
             received.extend(drain(left))
@@ -137,6 +146,67 @@ def listener():
         sock.listen(1)
         sock.settimeout(4)
         yield sock, f"tcp:127.0.0.1:{sock.getsockname()[1]}"
+
+
+def check_latches(vm, serial, stream):
+    """Exercise both sides of the FULL boundary and reset a live timeout."""
+    def count():
+        return vm.read(STATUS) & 255
+
+    def expect(bits):
+        need(vm.read(RAW) & (FULL | TIMEOUT | OVERFLOW) == bits, "Latched RAW")
+        need(vm.read(ST) == bits, "Latched ST")
+
+    mem_conf = UART + 0x58
+    conf = (1 << 31) | (2 << 24) | 3
+    idle = 16 * NS // 100_000
+    vm.write(CLKDIV, 400)
+    vm.write(ENA, FULL | TIMEOUT)
+    vm.write(CONF1, conf)
+    vm.command(f"clock_step {idle}")
+    expect(0)
+    serial.sendall(b"abc")
+    wait_for(count, 3)
+    expect(0)
+    vm.write(mem_conf, 1 << 25)
+    need(vm.read(mem_conf) & (7 << 25) == 1 << 25, "High FULL threshold")
+    serial.sendall(b"d")
+    wait_for(count, 4)
+    expect(0)
+    vm.write(mem_conf, 0)
+    expect(FULL)
+    vm.write(CLR, FULL)
+    expect(FULL)
+    need(vm.read(FIFO) == ord("a"), "Read down to threshold")
+    vm.write(CLR, FULL)
+    expect(FULL)
+    need(vm.read(FIFO) == ord("b"), "Read below threshold")
+    expect(FULL)
+    vm.command(f"clock_step {idle}")
+    expect(FULL | TIMEOUT)
+    vm.write(CLR, FULL | TIMEOUT)
+    expect(TIMEOUT)
+    serial.sendall(b"e")
+    wait_for(count, 3)
+    expect(TIMEOUT)
+    need(bytes(vm.read(FIFO) for _ in range(3)) == b"cde", "Pending RX order")
+    expect(TIMEOUT)
+    vm.write(CLR, TIMEOUT)
+    vm.command(f"clock_step {idle}")
+    expect(0)
+    serial.sendall(b"f")
+    wait_for(count, 1)
+    vm.command(f"clock_step {idle}")
+    expect(TIMEOUT)
+    serial.sendall(b"g")
+    wait_for(count, 2)
+    qmp(stream, "system_reset")
+    wait_for(lambda: vm.read(CLKDIV), 0x2b6)
+    need(vm.read(ENA) == 0 and vm.read(CONF1) == 96 and count() == 0, "RX reset")
+    vm.write(ENA, FULL | TIMEOUT)
+    expect(0)
+    vm.command(f"clock_step {idle}")
+    expect(0)
 
 
 def refill_tail(vm, serial, length, late):
@@ -228,11 +298,15 @@ def run(exe, rom, folder, mode, *, tail_only=False):
                         cases = [refill_tail(vm, serial, length, late) for length, late
                                  in ((130, False), (130, True), (514, True))]
                     else:
-                        cases = [exercise(vm, serial, fast, 400, 0)]
-                        qmp(stream, "system_reset")
-                        wait_for(lambda: vm.read(CLKDIV), 0x2b6)
-                        need(vm.read(ENA) == 0 and vm.read(CONF1) == 0, "UART reset")
-                        cases.append(exercise(vm, serial, fast, 173, 10))
+                        legacy = mode == "baseline"
+                        cases = [exercise(vm, serial, fast, 400, 0, legacy)]
+                        if legacy:
+                            qmp(stream, "system_reset")
+                            wait_for(lambda: vm.read(CLKDIV), 0x2b6)
+                            need(vm.read(ENA) == 0 and vm.read(CONF1) == 0, "UART reset")
+                        else:
+                            check_latches(vm, serial, stream)
+                        cases.append(exercise(vm, serial, fast, 173, 10, legacy))
                     qmp(stream, "quit")
                     quit_ok = vm.proc.wait(timeout=3) == 0
         finally:
@@ -245,7 +319,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("qemu", "rom-dir", "out"):
         parser.add_argument("--" + option, type=Path, required=True)
-    parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--baseline", type=Path,
+                        help="Pre-fix paced control with legacy IRQ and reset semantics")
     parser.add_argument("--tail-only", action="store_true",
                         help="Only run the fast RX timeout acknowledgement test")
     args = parser.parse_args()
@@ -267,7 +342,9 @@ def main():
         if mode in results:
             need(results[mode] == results["default"], f"Default differs from {mode}")
     need(all(digest(path) == hashes[name] for name, path in inputs.items()), "Inputs changed")
-    report = dict(sha256=hashes, timing="QTest virtual nanoseconds", cases=results)
+    report = dict(sha256=hashes, timing="QTest virtual nanoseconds", cases=results,
+                  irq_contract={m: "legacy" if m == "baseline" else "ESP32 TRM 19.5"
+                                for m in results})
     text = json.dumps(report, indent=2)
     (out / "report.json").write_text(text + "\n", encoding="utf-8")
     print(text)

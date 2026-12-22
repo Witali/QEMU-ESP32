@@ -29,17 +29,41 @@
 static gboolean uart_transmit(void *do_not_use, GIOCondition cond, void *opaque);
 static void uart_receive(void *opaque, const uint8_t *buf, int size);
 
+/* ESP32 TRM v5.9, register 19.23. The FIFO itself is fixed at 128 bytes. */
+FIELD(UART_MEM_CONF, RX_MEM_FULL_THRHD, 25, 3)
+
+static bool uart_is_classic(ESP32UARTState *s)
+{
+    /* The C3 and S3 devices inherit this code with different registers. */
+    return !strcmp(object_get_typename(OBJECT(s)), TYPE_ESP32_UART);
+}
+
+static void uart_update_full_threshold(ESP32UARTState *s)
+{
+    s->rx_full_threshold =
+        (FIELD_EX32(s->reg[R_UART_MEM_CONF], UART_MEM_CONF,
+                    RX_MEM_FULL_THRHD) << R_UART_CONF1_RXFIFO_FULL_THRD_LENGTH) |
+        FIELD_EX32(s->reg[R_UART_CONF1], UART_CONF1, RXFIFO_FULL_THRD);
+}
 
 void esp32_uart_update_irq(ESP32UARTState *s)
 {
     bool irq = false;
 
     uint32_t tx_empty_raw = (fifo8_num_used(&s->tx_fifo) <= s->tx_empty_threshold);
-    uint32_t rx_full_raw = (fifo8_num_used(&s->rx_fifo) >= s->rx_full_threshold);
+    uint32_t count = fifo8_num_used(&s->rx_fifo);
+    bool rx_full_raw;
     uint32_t tx_done_raw = (fifo8_num_used(&s->tx_fifo) == 0);
     uint32_t rxfifo_tout_raw = (s->rxfifo_tout) ? 1 : 0;
 
     uint32_t int_raw = s->reg[R_UART_INT_RAW];
+    if (uart_is_classic(s)) {
+        /* Registers 19.10 and 19.5. Equality neither sets nor clears FULL. */
+        rx_full_raw = count > s->rx_full_threshold ||
+                      FIELD_EX32(int_raw, UART_INT_RAW, RXFIFO_FULL);
+    } else {
+        rx_full_raw = count >= s->rx_full_threshold;
+    }
     int_raw = FIELD_DP32(int_raw, UART_INT_RAW, RXFIFO_FULL, rx_full_raw);
     int_raw = FIELD_DP32(int_raw, UART_INT_RAW, TXFIFO_EMPTY, tx_empty_raw);
     int_raw = FIELD_DP32(int_raw, UART_INT_RAW, TX_DONE, tx_done_raw);
@@ -56,7 +80,9 @@ void esp32_uart_update_irq(ESP32UARTState *s)
 
 void esp32_uart_set_rx_timeout(ESP32UARTState *s)
 {
-    if (s->rx_tout_ena) {
+    bool classic = uart_is_classic(s);
+
+    if (s->rx_tout_ena && (!classic || !fifo8_is_empty(&s->rx_fifo))) {
         int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
         int64_t rx_timeout_ns = now + s->rx_tout_thres * NANOSECONDS_PER_SECOND / s->baud_rate;
         /*
@@ -69,7 +95,9 @@ void esp32_uart_set_rx_timeout(ESP32UARTState *s)
         timer_mod_ns(&s->rx_timeout_timer, rx_timeout_ns);
     } else {
         timer_del(&s->rx_timeout_timer);
-        s->rxfifo_tout = false;
+        if (!classic) {
+            s->rxfifo_tout = false;
+        }
     }
 }
 
@@ -86,6 +114,9 @@ static uint64_t uart_read(void *opaque, hwaddr addr, unsigned int size)
             error_report("esp_uart: read UART FIFO while it is empty");
         } else {
             r = fifo8_pop(&s->rx_fifo);
+            if (fifo8_is_empty(&s->rx_fifo) && uart_is_classic(s)) {
+                timer_del(&s->rx_timeout_timer);
+            }
             esp32_uart_update_irq(s);
             qemu_chr_fe_accept_input(&s->chr);
         }
@@ -101,6 +132,9 @@ static uint64_t uart_read(void *opaque, hwaddr addr, unsigned int size)
         r = 337;  /* FIXME: this should depend on the APB frequency */
         break;
     case A_UART_MEM_CONF:
+        if (uart_is_classic(s)) {
+            r = s->reg[R_UART_MEM_CONF] & R_UART_MEM_CONF_RX_MEM_FULL_THRHD_MASK;
+        }
         r = FIELD_DP32(r, UART_MEM_CONF, RX_SIZE, (unsigned char)(UART_FIFO_LENGTH/128));
         r = FIELD_DP32(r, UART_MEM_CONF, TX_SIZE,  (unsigned char)(UART_FIFO_LENGTH/128));
         break;
@@ -142,10 +176,26 @@ static void uart_write(void *opaque, hwaddr addr,
         break;
 
     case A_UART_INT_CLR:
-        s->reg[R_UART_INT_ST] &= ~((uint32_t) value);
-        s->reg[addr / 4] = value;
-        if (value & R_UART_INT_CLR_RXFIFO_TOUT_MASK) {
-            s->rxfifo_tout = false;
+        if (uart_is_classic(s)) {
+            /*
+             * ESP32 TRM v5.9, register 19.5. RX_MEM_CNT and RXFIFO_CNT
+             * are the high and low parts of the same occupancy. A refill
+             * between the driver's count sample and INT_CLR can leave a
+             * short tail whose only notification is the latched timeout.
+             */
+            if ((value & R_UART_INT_CLR_RXFIFO_TOUT_MASK) &&
+                fifo8_is_empty(&s->rx_fifo)) {
+                s->rxfifo_tout = false;
+            }
+            if ((value & R_UART_INT_CLR_RXFIFO_FULL_MASK) &&
+                fifo8_num_used(&s->rx_fifo) < s->rx_full_threshold) {
+                s->reg[R_UART_INT_RAW] &= ~R_UART_INT_RAW_RXFIFO_FULL_MASK;
+            }
+        } else {
+            s->reg[addr / 4] = value;
+            if (value & R_UART_INT_CLR_RXFIFO_TOUT_MASK) {
+                s->rxfifo_tout = false;
+            }
         }
         break;
 
@@ -185,17 +235,23 @@ static void uart_write(void *opaque, hwaddr addr,
         /* no-op */
         break;
 
+    case A_UART_MEM_CONF:
+        s->reg[addr / 4] = value;
+        if (uart_is_classic(s)) {
+            uart_update_full_threshold(s);
+        }
+        break;
+
     case A_UART_CONF1:
         s->reg[addr / 4] = value;
         s->tx_empty_threshold = FIELD_EX32(s->reg[R_UART_CONF1], UART_CONF1, TXFIFO_EMPTY_THRD);
-        s->rx_full_threshold = FIELD_EX32(s->reg[R_UART_CONF1], UART_CONF1, RXFIFO_FULL_THRD);
+        uart_update_full_threshold(s);
         /* On the ESP32, rx_tout_thres is in units of (bit_time * 8).
          * Note this is different on later chips.
          */
         s->rx_tout_thres = 8 * FIELD_EX32(s->reg[R_UART_CONF1], UART_CONF1, TOUT_THRD);
         s->rx_tout_ena = FIELD_EX32(s->reg[R_UART_CONF1], UART_CONF1, TOUT_EN) != 0;
         esp32_uart_set_rx_timeout(s);
-        esp32_uart_update_irq(s);
         break;
 
     default:
@@ -248,12 +304,12 @@ static void uart_receive(void *opaque, const uint8_t *buf, int size)
         return;
     }
 
-    /* If we can receive anything: cancel any pending RX timeout timer,
-     * and clear the receive timeout flag.
-     */
+    /* A new byte restarts the timer, but does not acknowledge a classic IRQ. */
     if (fifo8_num_free(&s->rx_fifo) > 0) {
         timer_del(&s->rx_timeout_timer);
-        s->rxfifo_tout = false;
+        if (!uart_is_classic(s)) {
+            s->rxfifo_tout = false;
+        }
     }
 
     /* Move the data into the FIFO */
@@ -348,6 +404,12 @@ static void esp32_uart_reset_hold(Object *obj, ResetType type)
     s->tx_empty_threshold = 0;
     s->rx_full_threshold = 0;
     s->rx_tout_thres = 0;
+    if (uart_is_classic(s)) {
+        timer_del(&s->rx_timeout_timer);
+        s->rxfifo_tout = false;
+        s->reg[R_UART_CONF1] = FIELD_DP32(0, UART_CONF1, RXFIFO_FULL_THRD, 0x60);
+        uart_update_full_threshold(s);
+    }
     qemu_irq_lower(s->irq);
 }
 
