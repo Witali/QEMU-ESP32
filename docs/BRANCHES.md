@@ -2,10 +2,11 @@
 
 Snapshot taken on 21 December 2026 after four local merges into `main`.
 Updated on the same date for the verified SuperMini branch publication.
-Local UART timing worktree added on 22 December 2026 without a remote refresh.
+Updated on 22 December 2026 after merging the UART receive interrupt fixes.
+Only the remote main tip was rechecked on 22 December.
 The inventory covers all local branches and remote-tracking refs.
 `origin` was fetched without pruning on 21 December. The remote tips below
-refer to that pre-push snapshot except for the new SuperMini tip.
+refer to that pre-push snapshot except for main and the new SuperMini tip.
 The `upstream` refs were not refreshed
 and may be stale. Historical notes retain their original dates.
 
@@ -57,7 +58,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
-| `codex/uart-rx-timing` | Active local work on classic ESP32 UART receive interrupt acknowledgement and deterministic FIFO refill tests. |
+| `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged through `0ca9cbb00c` in `7fb90120e3`. Square ST7789 reset, GRAM and format behavior, chained DMA and whole-frame tests. |
 | `codex/c3-supermini` | Published experiment from `ac11c1b59d`, tracking `origin/codex/c3-supermini`. Optional ESP32-C3 keyboard switches on six GPIOs and initial SDL window scaling for a square ST7789. |
@@ -77,7 +78,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
 | `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Historical topic ref retained. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
-| `main` | Integration branch. Includes the 21 December merges listed above alongside LCD rotation, clock and IRQ fixes and DAC support. |
+| `main` | Integration branch. Includes the 21 December merges, LCD rotation, clock and IRQ fixes, DAC support and the 22 December classic UART fix. |
 
 ## Remote-tracking refs
 
@@ -99,7 +100,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote integration point `fd2db605f5` at the 21 December pre-push check. |
+| `origin/main` | Remote integration point `ac11c1b59d` at the 22 December pre-push check. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
