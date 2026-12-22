@@ -2,6 +2,7 @@
 
 Snapshot taken on 21 December 2026 after four local merges into `main`.
 Updated on the same date for the verified SuperMini branch publication.
+Local UART timing worktree added on 22 December 2026 without a remote refresh.
 The inventory covers all local branches and remote-tracking refs.
 `origin` was fetched without pruning on 21 December. The remote tips below
 refer to that pre-push snapshot except for the new SuperMini tip.
@@ -56,6 +57,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
+| `codex/uart-rx-timing` | Active local work on classic ESP32 UART receive interrupt acknowledgement and deterministic FIFO refill tests. |
 | `codex/cyd-rotation` | Merged into main at `561c8acc10` on 2026-12-15. Retained worktree. Startup LCD rotation keeps the controls upright. All 12 panel and orientation combinations passed 88 firmware-free screen checks. |
 | `codex/cyd-square` | Merged through `0ca9cbb00c` in `7fb90120e3`. Square ST7789 reset, GRAM and format behavior, chained DMA and whole-frame tests. |
 | `codex/c3-supermini` | Published experiment from `ac11c1b59d`, tracking `origin/codex/c3-supermini`. Optional ESP32-C3 keyboard switches on six GPIOs and initial SDL window scaling for a square ST7789. |
