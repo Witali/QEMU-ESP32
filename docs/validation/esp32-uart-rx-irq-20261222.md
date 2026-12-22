@@ -90,3 +90,36 @@ and 27,780,065 ns. Fast RX had zero virtual refill wait at both dividers.
 These results isolate an interrupt loss in the model. They do not
 establish the cause of a particular application failure. No firmware,
 TCG workload or board was run by this test.
+
+## PowerManga Match4 integration
+
+A separate normal-boot Xtensa TCG run of the candidate with two guest
+cores and fast RX completed **596 of 596 groups**. The previous run
+had stopped after 92 complete groups, during zero-based group 92.
+The same 514-byte payload in that group now produced all 18 rows and
+144 calls. This establishes a successful repeat on the corrected model.
+The original failure did not capture the UART state at the fault.
+
+The comparison used the same 4 MiB Flash image, bootloader, application,
+ELF, ROMs, dataset, guest baud of 460800 and deadlines. The host recorded
+additional diagnostic metadata. The command matched after allowing for
+the candidate path, fresh image path and ephemeral loopback ports.
+
+| Independent checks | Result |
+| --- | ---: |
+| Target startup checks per decoder, six decoders | 13,514 |
+| Dataset bytes accounted for | 13,725,743 |
+| Rows in group, round and decoder order | 10,728 |
+| Selected calls plus preflight calls | 85,824 + 3,576 |
+| Checked calls | 89,400 |
+| Recomputed totals matching the guest | 36 of 36 |
+| Input hashes rechecked after the run | 2,856 of 2,856 |
+
+The independent pass verified the group headers and offsets against
+the dataset, checked the row sizes and raw fallbacks, and recomputed
+the totals, extrema, peak groups and means. Both completion records
+were present. QEMU and its controller exited zero. The process group
+drained naturally to zero. The host session took 352.391 seconds,
+including boot and transfers. This duration does not measure hardware
+decoder speed. The private report SHA-256 is
+`28da23ee81bb514cb0623cf26e7273b8c8dde9c142daa05a70d8ef8d2960929a`.
