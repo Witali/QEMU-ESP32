@@ -9,6 +9,7 @@
 #include "hw/misc/esp8266_iomux.h"
 #include "hw/or-irq.h"
 #include "hw/rtc/esp8266_rtc.h"
+#include "hw/ssi/esp8266_spi.h"
 #include "target/xtensa/cpu.h"
 
 #define TYPE_ESP8266_SOC "xtensa.esp8266"
@@ -33,6 +34,9 @@ struct Esp8266SocState {
     Esp8266IomuxState iomux;
     Esp8266GpioState gpio;
     Esp8266RtcState rtc;
+    Esp8266SpiState spi[2];
+    OrIRQState spi_irq;
+    DeviceState *flash;
     OrIRQState uart_irq;
     MemoryRegion dram;
     MemoryRegion iram;

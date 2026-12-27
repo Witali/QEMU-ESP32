@@ -27,6 +27,12 @@
 #define IO_GPIO4 0x6000083c
 #define P4 (1U << 4)
 #define P5 (1U << 5)
+#define SPI0 0x60000200
+#define SPI1 0x60000100
+#define SPI_W0 0x40
+#define SPI_SLAVE 0x30
+#define SPI_DONE (1U << 4)
+#define SPI_ENABLE (1U << 9)
 
 static QTestState *start(void)
 {
@@ -428,6 +434,162 @@ static void test_rtc_control_subset(void)
     qtest_quit(s);
 }
 
+static QTestState *start_spi_image(char **filename, uint8_t **image)
+{
+    GError *error = NULL;
+    int fd = g_file_open_tmp("esp8266-spi-XXXXXX", filename, &error);
+
+    g_assert_no_error(error);
+    g_assert_cmpint(fd, >=, 0);
+    close(fd);
+    *image = g_malloc(2 * MIB);
+    for (unsigned i = 0; i < 2 * MIB; i++) {
+        (*image)[i] = i ^ (i >> 8) ^ (i >> 16) ^ 0x5a;
+    }
+    g_assert_true(g_file_set_contents(*filename, (char *)*image,
+                                     2 * MIB, &error));
+    g_assert_no_error(error);
+    return qtest_initf("-machine esp8266 -serial null -serial null "
+                       "-drive \"if=mtd,format=raw,readonly=on,file=%s\"",
+                       *filename);
+}
+
+static void check_spi_image_file(const char *filename, const uint8_t *image)
+{
+    g_autofree char *contents = NULL;
+    gsize size;
+    GError *error = NULL;
+
+    g_assert_true(g_file_get_contents(filename, &contents, &size, &error));
+    g_assert_no_error(error);
+    g_assert_cmpuint(size, ==, 2 * MIB);
+    g_assert_cmpmem(contents, size, image, 2 * MIB);
+    g_unlink(filename);
+}
+
+static void test_spi_flash(void)
+{
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/spi0", "sysbus-irq");
+    g_assert_cmphex(qtest_readl(s, SPI0), ==, 0);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 8), ==, 1U << 13);
+    qtest_writel(s, SPI0, 1U << 28); /* Existing w25q16 JEDEC ID. */
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0) & 0xffffff, ==, 0x1540ef);
+    g_assert_true(qtest_get_irq(s, 0));
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==,
+                    (1U << 23) | SPI_ENABLE | SPI_DONE);
+    qtest_writel(s, SPI0 + SPI_SLAVE, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, SPI0, 1U << 30); /* WREN and actual flash WEL status. */
+    qtest_writel(s, SPI0, 1U << 27);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 0x10) & 3, ==, 2);
+    qtest_writel(s, SPI0, 1U << 29); /* WRDI */
+    qtest_writel(s, SPI0, 1U << 27);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 0x10) & 3, ==, 0);
+    qtest_writel(s, SPI0 + 4, (64U << 24) | 0x1234);
+    qtest_writel(s, SPI0, 1U << 31); /* Default fast-read, one dummy byte. */
+    for (int i = 0; i < 16; i++) {
+        g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + i * 4), ==,
+                        ldl_le_p(image + 0x1234 + i * 4));
+    }
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x1234), ==,
+                    ldl_le_p(image + 0x1234));
+    qtest_writel(s, SPI1 + 4, 0xabcdef);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 4), ==, (64U << 24) | 0x1234);
+    qtest_writel(s, SPI1, 1U << 28); /* No peripheral is wired to SPI1. */
+    g_assert_cmphex(qtest_readl(s, SPI1 + SPI_W0), ==, 0);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, SPI_ENABLE);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 4), ==, 0);
+    g_assert_cmphex(qtest_readl(s, SPI1 + 4), ==, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, SPI0 + 4, (4U << 24) | 0x1234);
+    qtest_writel(s, SPI0, 1U << 31);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0), ==,
+                    ldl_le_p(image + 0x1234));
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
+static void test_spi_readonly_user(void)
+{
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+    uint32_t before;
+
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (1U << 30) | (1U << 28));
+    qtest_writel(s, SPI0 + 0x20, (23U << 26) | (31U << 8));
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | 0x03);
+    qtest_writel(s, SPI0 + 4, 0x1234 << 8); /* USER address is MSB-aligned. */
+    qtest_writel(s, SPI0, 1U << 18);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0), ==,
+                    ldl_le_p(image + 0x1234));
+    qtest_writel(s, SPI0 + 0x1c,
+                  (1U << 31) | (1U << 30) | (1U << 28) | (1U << 24));
+    qtest_writel(s, SPI0 + SPI_W0, 0x12345678);
+    qtest_writel(s, SPI0, 1U << 18);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0), ==, 0x12345678);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + 32), ==,
+                    ldl_le_p(image + 0x1234));
+
+    /* A WREN frame may not smuggle a second command in its MOSI bytes. */
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (1U << 27));
+    qtest_writel(s, SPI0 + 0x20, 63U << 17);
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | 0x06);
+    qtest_writel(s, SPI0 + SPI_W0, 0x00123402);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    qtest_writel(s, SPI0, 1U << 18);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    qtest_writel(s, SPI0, 1U << 27);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 0x10) & 2, ==, 0);
+    qtest_writel(s, SPI0, 1U << 30);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    for (int bit = 22; bit <= 25; bit++) { /* CE/BE/SE/PP */
+        qtest_writel(s, SPI0, 1U << bit);
+        g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    }
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (1U << 30) | (1U << 27));
+    qtest_writel(s, SPI0 + 0x20, (23U << 26) | (31U << 17));
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | 0x02);
+    qtest_writel(s, SPI0, 1U << 18);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    qtest_writel(s, SPI0 + 4, 65U << 24);
+    qtest_writel(s, SPI0, 1U << 31);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    qtest_writel(s, SPI0 + 4, (4U << 24) | 0x1234);
+    qtest_writel(s, SPI0, 1U << 31);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0), ==,
+                    ldl_le_p(image + 0x1234));
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x1234), ==,
+                    ldl_le_p(image + 0x1234));
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
+static void test_spi_shared_irq(void)
+{
+    QTestState *s = start();
+
+    qtest_irq_intercept_out(s, "/machine/soc/spi-irq");
+    qtest_writel(s, SPI0 + SPI_SLAVE, SPI_ENABLE | SPI_DONE);
+    qtest_writel(s, SPI1 + SPI_SLAVE, SPI_ENABLE | SPI_DONE);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, SPI0 + SPI_SLAVE, 0);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, SPI1 + SPI_SLAVE, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, SPI1 + SPI_SLAVE, SPI_ENABLE | SPI_DONE);
+    gpio_reset(s);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -440,5 +602,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
     qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
     qtest_add_func("/esp8266/rtc/control-subset", test_rtc_control_subset);
+    qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
+    qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
+    qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     return g_test_run();
 }

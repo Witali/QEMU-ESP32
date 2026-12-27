@@ -25,6 +25,8 @@ config XTENSA_ESP8266
     default y
     depends on XTENSA
     select OR_IRQ
+    select SSI
+    select SSI_M25P80
 
 config XTENSA_ESP32
     bool

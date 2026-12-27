@@ -5,16 +5,19 @@
 
 #include "qemu/osdep.h"
 #include "elf.h"
+#include "block/block.h"
 #include "exec/address-spaces.h"
 #include "hw/loader.h"
 #include "hw/qdev-clock.h"
 #include "hw/qdev-properties.h"
 #include "hw/xtensa/esp8266.h"
 #include "qapi/error.h"
+#include "qemu/bitops.h"
 #include "qemu/error-report.h"
 #include "qemu/module.h"
 #include "sysemu/qtest.h"
 #include "sysemu/blockdev.h"
+#include "sysemu/block-backend.h"
 #include "sysemu/reset.h"
 #include "sysemu/sysemu.h"
 
@@ -36,6 +39,10 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->iomux));
     device_cold_reset(DEVICE(&s->gpio));
     /* RTC status/store remains powered across this digital reset. */
+    device_cold_reset(DEVICE(&s->spi_irq));
+    for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
+        device_cold_reset(DEVICE(&s->spi[i]));
+    }
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         device_cold_reset(DEVICE(&s->uart[i]));
     }
@@ -62,6 +69,12 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
+    object_initialize_child(obj, "spi-irq", &s->spi_irq, TYPE_OR_IRQ);
+    for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
+        g_autofree char *name = g_strdup_printf("spi%d", i);
+
+        object_initialize_child(obj, name, &s->spi[i], TYPE_ESP8266_SPI);
+    }
     /* Model a board wired for flash boot, independently of ROM contents. */
     qdev_prop_set_uint32(DEVICE(&s->gpio), "initial-inputs",
                          (1U << 0) | (1U << 2));
@@ -99,6 +112,35 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);
+
+    qdev_prop_set_uint16(DEVICE(&s->spi_irq), "num-lines", 2);
+    qdev_realize(DEVICE(&s->spi_irq), NULL, &error_fatal);
+    qdev_connect_gpio_out(DEVICE(&s->spi_irq), 0,
+                          xtensa_get_extints(&s->cpu.env)[2]);
+    if (s->cache.blk) {
+        qdev_prop_set_uint8(DEVICE(&s->spi[0]), "connected-cs", 1);
+    }
+    for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
+        qdev_realize(DEVICE(&s->spi[i]), &s->periph_bus, &error_fatal);
+        sysbus_mmio_map(SYS_BUS_DEVICE(&s->spi[i]), 0,
+                        i ? ESP8266_SPI1_BASE : ESP8266_SPI0_BASE);
+        sysbus_connect_irq(SYS_BUS_DEVICE(&s->spi[i]), 0,
+                           qdev_get_gpio_in(DEVICE(&s->spi_irq), i));
+    }
+    if (s->cache.blk) {
+        static const char *const parts[] = {
+            "w25q80", "w25q16", "w25q32", "w25q64",
+        };
+
+        s->flash = qdev_new(parts[ctz32(s->cache.image_size) - 20]);
+        object_property_add_child(OBJECT(s), "flash", OBJECT(s->flash));
+        /* The cache and flash have separate backends on one readonly node. */
+        object_property_set_str(OBJECT(s->flash), "drive",
+            bdrv_get_node_name(blk_bs(s->cache.blk)), &error_fatal);
+        ssi_realize_and_unref(s->flash, s->spi[0].bus, &error_fatal);
+        qdev_connect_gpio_out_named(DEVICE(&s->spi[0]), SSI_GPIO_CS, 0,
+            qdev_get_gpio_in_named(s->flash, SSI_GPIO_CS, 0));
+    }
     qdev_realize(DEVICE(&s->iomux), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->iomux), 0, ESP8266_IOMUX_BASE);
     /* Link paths are valid after the SoC is attached to the machine. */
