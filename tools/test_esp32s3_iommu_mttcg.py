@@ -29,7 +29,7 @@ def rom_stub():
     # The model's fixed PRID values cdcd/abab differ at bit 13. Give each
     # core an eight-byte observation mailbox without shared writers.
     p.emit(0x03eb30)          # rsr a3, PRID
-    p.emit(0x04d430)          # extui a4, a3, 13, 1
+    p.emit(0x044d30)          # extui a4, a3, 13, 1 (r=4, s=shift, t=3)
     p.emit(0xb02420)          # addx8 a2, a4, a2
     start = len(p.code)
     p.emit(0x002572,          # l32i a7, a5, 0
