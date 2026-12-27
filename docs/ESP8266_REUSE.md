@@ -35,3 +35,16 @@ Before integration, inspect the exact shared-code scope and run the established
 ESP32/C3/S3 regressions for affected contracts. Current ESP8266 test passes do
 not substitute for that gate. Installed/consumer-pinned products remain outside
 this implementation branch's promotion authority.
+
+The first SSI reuse test exposed the project's existing opt-in
+`m25p80.byte-dummy-cycles` contract: its default preserves clock-token
+controllers, whereas ESP8266 sends wire bytes. Select this property only on
+the newly created ESP8266 flash instance; changing its shared default would
+break the compatibility requirement.
+
+A separate main-owner read-only review at the pinned main revision found no
+independent project evidence for ESP8266 `0x60000d48`. ESP32 analog I2C uses
+command offsets `0x0c/0x10`, with a specific APLL completion rule; C3 has a
+PICSimLab-compatible ANA offset-`0x48` read value in another chip's region.
+Neither establishes ESP8266 semantics. Retain that ROM fault until its own
+contract can be justified; do not transplant either value or a readiness rule.

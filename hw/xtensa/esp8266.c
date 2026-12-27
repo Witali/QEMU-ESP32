@@ -134,6 +134,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
         s->flash = qdev_new(parts[ctz32(s->cache.image_size) - 20]);
         object_property_add_child(OBJECT(s), "flash", OBJECT(s->flash));
+        qdev_prop_set_bit(s->flash, "byte-dummy-cycles", true);
         /* The cache and flash have separate backends on one readonly node. */
         object_property_set_str(OBJECT(s->flash), "drive",
             bdrv_get_node_name(blk_bs(s->cache.blk)), &error_fatal);
