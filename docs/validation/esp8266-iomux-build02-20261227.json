@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-iomux-build02",
+  "result": "PASS",
+  "manifestSHA256": "7f09784e549676e120d2c32db5c428e4b89d687642f475333144577feb5b20a2",
+  "receipt": {
+    "source": "ab69bb6f3ee8815e2f9e61b7f1302ea99cc3268d",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-iomux-build02\\worker.py"
+    ],
+    "pid": 8932,
+    "timeoutSeconds": 180,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 3,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "esp8266-test.exe": "339e039db10fb109b414fa90a2c8265015ebfce42ac5b4a78a0a798bd949412c"
+    },
+    "logSHA256": "72204a4ffbefe78472e24be27f23fc765c811f579aca87006cc1a2bf5150afdf",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "externalInputPins": 20065,
+  "commandCount": 2,
+  "compilerJobs": 1,
+  "compilerWarningCount": 0,
+  "qemuReuse": {
+    "path": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-iomux-build01\\source\\build\\qemu-system-xtensa.exe",
+    "sha256": "ec38110a2611d1d3d7c3758a6216c574a97b9d1c222c9966edb3d155a56fc84d",
+    "source": "cb8cff1d115c917bf4173696d8e21c44f17830d1"
+  },
+  "scope": "Only corrected scalar-QMP C test TU/link; QEMU binary unchanged."
+}
