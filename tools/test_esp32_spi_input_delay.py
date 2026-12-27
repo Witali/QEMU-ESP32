@@ -7,7 +7,9 @@ from pathlib import Path
 import re
 import sys
 
-CONTROLLER_SHA256 = "09146e1c15c90fc2d0b8c81eb0c3c2cbd057ac86254c0069440427a7d0d3f01b"
+# acee70fb2b only adds expected-exit handling in close(); all 274 MMIO
+# cases and register oracles remain unchanged. Keep one exact reviewed pin.
+CONTROLLER_SHA256 = "e38a61d7a96f11680b80080cea13cd44d50b848806a9dc1ee1d27ef1caeac707"
 CONTROLLER = Path(__file__).resolve().with_name("test_esp32_idf6_compat.py")
 if hashlib.sha256(CONTROLLER.read_bytes()).hexdigest() != CONTROLLER_SHA256:
     raise RuntimeError("Exact canonical 274-case controller required")

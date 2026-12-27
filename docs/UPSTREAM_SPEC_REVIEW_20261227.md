@@ -196,6 +196,18 @@ pending.
 
 ## New-platform review boundaries
 
+Core07's two SPI input-delay controllers stopped before launching QEMU:
+their exact helper hash still preceded local `acee70fb2b`. The complete
+helper diff only adds `close(expected_exit=False)` and suppresses the old
+early-exit error for an explicitly expected exit zero; all 274 MMIO oracles
+are unchanged. Refresh the single reviewed helper pin to `e38a61d7a96f`.
+This does not relax the hash check or change emulator behavior. Replay is
+pending. IO07's legacy payload-only DAC mode is outside the current contract
+documented in `ESP32_DAC_FIFO_TIMING.md`; explicit timeline mode passes all
+six cases. Audio model/helper blobs are byte-identical to starting main,
+and PCM, FIFO/held-output and reset suites also pass. Retain the legacy
+negative for old-binary comparison rather than altering the DAC contract.
+
 The finite local generic-TLB regression is
 `tools/test_esp32s3_iommu_mttcg.py`: synthetic LX7-compatible ROM, two distinct
 TCG vCPU threads continuously reading the S3 flash mapping, 64 page switches
