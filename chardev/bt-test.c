@@ -794,7 +794,7 @@ static void acl_in(BtTest *s, const uint8_t *p, unsigned n)
     const uint8_t completed[] = { 1, BT_TEST_HANDLE, 0, 1, 0 };
 
     if (!s->linked || (flags & 0xcfff) != BT_TEST_HANDLE ||
-        n != length + 5 || length > BT_TEST_ACL_MTU || s->controller_pending) {
+        n != length + 5u || length > BT_TEST_ACL_MTU || s->controller_pending) {
         fault(s);
         return;
     }
