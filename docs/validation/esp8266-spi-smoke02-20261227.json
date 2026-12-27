@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-spi-smoke02",
+  "manifestSHA256": "6280ec4fb93cb7ad88cf2a541261d7c4841fc1b19b9fe6ac0b887fbdb5c5cda7",
+  "receipt": {
+    "source": "d41ba0bae08ff031d7b4d9eed4751b24fde4fb9a",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-spi-smoke02\\worker.py"
+    ],
+    "pid": 6400,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 13,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "32e7948dd886d39972d33595b6b0392dc4a55f441eb23fd7865a27033b62f42c",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "NEGATIVE",
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-spi-smoke02/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 5412,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "cQtestsPassed": 11,
+  "spiPartialChecks": "Actual SSI flash dedicated/USER reads, WEL/status, reset, readonly/bypass/cache and complete unchanged image-file checks passed",
+  "laterControllerCasesRun": false,
+  "diagnosis": "Last Ctest reused start(), which had already installed a UART IRQ interceptor. Qtest permits one intercepted device; installing the SPI IRQ interceptor returned FAIL. Start this test directly without the UART interceptor; QEMU product remains unchanged."
+}

@@ -574,7 +574,7 @@ static void test_spi_readonly_user(void)
 
 static void test_spi_shared_irq(void)
 {
-    QTestState *s = start();
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
 
     qtest_irq_intercept_out(s, "/machine/soc/spi-irq");
     qtest_writel(s, SPI0 + SPI_SLAVE, SPI_ENABLE | SPI_DONE);
