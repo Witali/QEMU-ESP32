@@ -81,3 +81,11 @@
   They are built form the SeaBIOS-hppa sources, which is a fork of SeaBIOS
   adapted for hppa.
   SeaBIOS-hppa is available at https://github.com/hdeller/seabios-hppa
+
+- esp8266-rom.bin is a locally retained 64-KiB ESP8266 boot ROM research input.
+  Its source revision and hashes are in esp8266-rom-provenance.json. No explicit
+  blob license was identified in the source repository; this entry does not
+  relicense it under QEMU's license. The separately retained official NONOS
+  address table is esp8266-rom-symbols.ld, with the original SDK license in
+  esp8266-nonos-license.txt. See ../docs/ESP8266_ROM.md for verification and
+  the scope of the human-authorized repository retention.

@@ -48,11 +48,20 @@ inputs. No ROM execution or compiler run occurred. See the
 
 ## Use boundary
 
-All binary and disassembly artifacts remain in ignored local research outputs.
+After the offline identification, the human explicitly requested keeping the
+ROM and official table in the local project repository. Exact source copies
+are now recorded as `pc-bios/esp8266-rom.bin` and
+`pc-bios/esp8266-rom-symbols.ld`, with hashes/revisions in
+`pc-bios/esp8266-rom-provenance.json`. The table's original SDK license is
+preserved as `pc-bios/esp8266-nonos-license.txt`, including its original encoding
+and ESP8266-only use condition. Git attributes preserve the exact input bytes.
+
 No explicit license for the ROM blob was identified in the upstream five-file
-tree. Local download/analysis authorization does not infer permission to bundle
-or redistribute that blob with QEMU; it is not staged or installed. The helper
-contains no ROM bytes and accepts a separately supplied local input.
+tree; repository retention does not relicense it under QEMU's GPL. The human
+requested local retention, not a push or publication. No install-list or
+consumer-runtime update is included. ELF/disassembly/first-failure artifacts
+remain in their ignored research outputs. The helper itself contains no ROM
+bytes and accepts a separately supplied local input.
 
 The application goal remains unchanged: ordinary RTOS SDK Hello World first,
 our ESP8266 yoRadio second. Next model work uses the actual chip-local memory,

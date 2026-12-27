@@ -12,3 +12,9 @@ subprojects/packagefiles/slirp-win32-*.diff -whitespace
 # Preserve the exact shared QTest helper pin across checkouts.
 tools/test_esp32_idf6_compat.py -text
 tools/test_esp32_spi_input_delay.py -text
+
+# Preserve explicitly retained ESP8266 firmware/reference source bytes.
+pc-bios/esp8266-rom.bin -text
+pc-bios/esp8266-rom-symbols.ld -text
+# Keep the source license's original trailing blank lines as well as its bytes.
+pc-bios/esp8266-nonos-license.txt -text whitespace=-blank-at-eof
