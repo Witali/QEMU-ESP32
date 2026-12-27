@@ -103,7 +103,15 @@ def main():
                         if all(value == VALUES[page] and count != old
                                for (value, count), old in zip(rows, previous)):
                             break
-                        need(time.monotonic() < end, 'Remap observation deadline')
+                        if time.monotonic() >= end:
+                            qmp(stream, 'stop')
+                            report['last_observations'] = rows
+                            report['registers_at_failure'] = qmp(
+                                stream, 'human-monitor-command',
+                                **{'command-line': 'info registers -a'})
+                            qmp(stream, 'quit')
+                            quit_ok = vm.proc.wait(timeout=3) == 0
+                            need(False, 'Remap observation deadline')
                         time.sleep(.001)
                     previous = [r[1] for r in rows]
                     report['remaps'].append(dict(page=page, observations=rows))
