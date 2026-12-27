@@ -1,0 +1,499 @@
+{
+  "upstream": "093b0c343e5457f16ead57d89cf2a75361cf3acf",
+  "emulatorSource": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+  "correctiveCandidate": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+  "qualified": false,
+  "batches": [
+    {
+      "source": "2f3caeaa22cbffccc90419bd5190ee9d4d58aace",
+      "pid": 16056,
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16005,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "esp-qtest.c.obj": "afbb51bf39ed6491b6c59bcebe011b38b68344072a78f00180feef325bbcdea8",
+        "c3-flash-test.c.obj": "199c4352ee8affb02cce76d09525d7e8ef5cba8d2b7a9327fdfcddfafe947243",
+        "machine-test.c.obj": "671a08eff3c1ae70eff4bb3f3e33e1e54b2e5733ae75f800479a45b45e6fe5e0",
+        "esp-qtest.exe": "9b7222c5e4f59149d645f8a4d978ee95902c476ce022a64db1b9b56828651859"
+      },
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ownerSHA256": "a4bc030f2f8759c3c950c633d1aa4c79745a305b3398599555669f4fbb54ca0a",
+      "batch": "qtest06",
+      "receiptSHA256": "4f2f43a57f6cd6271e9d6d0f4bdb1b4059b82858f733e237a0521acae89f868c",
+      "manifestSHA256": "4485cd4154c39dae687412740715a095a8988e86d2288ed064b46f358fe00b3f"
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 13140,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16001,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {},
+      "logSHA256": "715260a7e9dbed77c4c265a528e5989d43e21e4d91a799dab85a46ff8d23e4d6",
+      "ownerSHA256": "08f15cc45e9b17ca0aebff9c19603eeb4c664c993388a80025b18aa8914c7395",
+      "batch": "smoke01",
+      "receiptSHA256": "3d1142b119992a62393cbe57ccdf4a3dae5fb02348fd0ef7392bf6016f27c062",
+      "manifestSHA256": "fdb0e09e16415a686b5426ce59f3f392ac334f3854b36dce3441944460be4bc1"
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 27100,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16005,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "e0425205bab2d0503b3875a3792270e36af045d536800b8e572838928310a29a"
+      },
+      "logSHA256": "4d120f633a8c8cb61f2bdee14fcfff8ba8d7a1d8b24584e870f8bf9ab30b337e",
+      "ownerSHA256": "024ba7b0cb2bfc1b9d71a09282b5f8c53a6ad5d934bae94a6ac0aa64935997b5",
+      "batch": "smoke02",
+      "receiptSHA256": "b9e57cbf55c33b93ec151cffe1f5758d99fb8776c62f8312eca33f87ea4fdcfe",
+      "manifestSHA256": "8e101c4c1ff2d0c7a9142e4386936eb6a2b1da5fd9fe25f36856581ba758290a",
+      "workerPassed": false,
+      "cases": [
+        {
+          "case": "xtensa/version",
+          "exitCode": 0,
+          "stdoutSHA256": "14f907a558e1fceee03a44d507ea8b4c1921e45c6078bc7498b79aed7b6943b4",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "ba63b6a760389070c0dfd676d9976c8a03bf3c602a1cc614d06b65c25a3955ac",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false
+        }
+      ],
+      "failure": "RuntimeError",
+      "reason": "ESP inventory failed or outside bound"
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 12716,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16009,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "0ee6c9e6d135a39477ac708ce108404df05b7622d2ffd8b5062e5e36e56a66be"
+      },
+      "logSHA256": "e2130bfcec02f9fcfd7c7a7ea7eb3a87b4960f5d0d032fe3b617c8847ca01582",
+      "ownerSHA256": "56fbabb4358f485623af93693825e6d438c5ad9175325cd2e9b7208d6d04cde7",
+      "batch": "smoke03",
+      "receiptSHA256": "c23193ffb6c5b97766907fd6a9352790d26d81d97fd1e61e406b4bab6a21f2df",
+      "manifestSHA256": "312b3baf2742c320d67098ed013f0de026a7bc57d869bded7b577330ccaf2ae3",
+      "workerPassed": false,
+      "cases": [
+        {
+          "case": "xtensa/version",
+          "exitCode": 0,
+          "stdoutSHA256": "14f907a558e1fceee03a44d507ea8b4c1921e45c6078bc7498b79aed7b6943b4",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "aea4b8539c005c6d47eda93820881cf3d13d7becc51aeee3b05ba1d1131adfd1",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "169b6968400a197d2d072c74ae7746094395244a5ace582ccb205e9f33118063",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "exitCode": 0,
+          "stdoutSHA256": "e1c8dbf0f294f1428abc1fb841a4544b0e0a4f4ffad29226697a66dec7e8d5fe",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "exitCode": 0,
+          "stdoutSHA256": "753c59ed64d6fb374be262937711755e727a63c8ba7ed57042e419cff28fc295",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/status",
+          "exitCode": 0,
+          "stdoutSHA256": "47412cb6de62edcd865e48471fce1715362ccf6df94960017ca41f203ba0c485",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "bafbdd1d2b13bfd68fa6343a3f84408ddc375ba0721f856fa4cb0b852379dddc",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "exitCode": 0,
+          "stdoutSHA256": "bdd056b1c40fafaf7657a67a84fcccf0f66b6f20a7226e3fa80f34636607604f",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "e52bc94e6a7c854d2afa5442f8a254df1619cb52caf80785b83b370f21112be3",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "50cb08a043ce2bb84e3e0be20afbe78ba00a87a1d317a32e08020322ee05ac87",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "fdf74b4bc2e9a9a8f6de2b17d0ce15703359b4b33277924fefdb6c33bc77c975",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "exitCode": 0,
+          "stdoutSHA256": "6ef17e9be9bb02b7bc05b707432a997d7d8e7921d28ab569b7b2ce07750343ad",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "exitCode": 0,
+          "stdoutSHA256": "f0fb48aff7517a7d0b04b94c156aa63fc7186fadb048ea1a992ac37d20bf5c67",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/timg/esp32s3",
+          "exitCode": 3,
+          "stdoutSHA256": "660ad5d048d19b5f5a965819e62fb2b5db5a48eb022ec472a60b7c836a89dc96",
+          "stderrSHA256": "a0a7ee62ede8f80d95b1221b7bca56d91cfbd0caeff526a672f8f504816562d9",
+          "passed": false
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "5aca3ef2a6a1c1544e3ec9ca13c3f077c3f782c4fb8f174939af65a3f52923aa",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "626ef4ffc078af28b278f5f1162426fa79b6a2cb8ad41750e8e0951f8db01989",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "stdoutSHA256": "14f907a558e1fceee03a44d507ea8b4c1921e45c6078bc7498b79aed7b6943b4",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "aa6e4ca5504e971b404e57ace4c84877cc0af1972079607f0bec06aae988cbdd",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "exitCode": 0,
+          "stdoutSHA256": "3798d5f99f9003df1f7cd37fe1fdfd6969ef5be2510206b139785b56da763207",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "timedOutOrLogBound": true,
+          "forcedChildCleanup": true
+        }
+      ],
+      "failure": "TimeoutError",
+      "reason": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases"
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 18068,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16013,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "8b1f1cab85cd741e3610c743dadd4ecda4ca1daaf33d65a78c266146ba46d8f4"
+      },
+      "logSHA256": "e2e8d142bc33d367c2637a13e02cc7f16c6303c4c99367b999726943686523b7",
+      "ownerSHA256": "d82ecb6a0d706f4aab9df9f343bfb4ded4d2b6abe9a5db51a7cb371501a65ee5",
+      "batch": "smoke04",
+      "receiptSHA256": "1957d3419bfc363a97e511a5725c5618a3455aa02a18b2068747c44555133406",
+      "manifestSHA256": "fe741a072a00edef695b4784357dbd444ef70f3e3cb6c510480d70d3113c31fa",
+      "workerPassed": false,
+      "cases": [
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "stdoutSHA256": "14f907a558e1fceee03a44d507ea8b4c1921e45c6078bc7498b79aed7b6943b4",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "fa5e14338f9165a1f873c0051d83c66d8e411ff085cdea67e33d1c0d2f1de2d8",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "143e1e0371a9336ed183ace8483350f497ea98928b0d9873151cc63df02f8311",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "exitCode": 0,
+          "stdoutSHA256": "8b0e44ca7741235b4711c2372eea78910d3ec5ddedf3cffa1b5cbb1f4ebead00",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "exitCode": 0,
+          "stdoutSHA256": "dc4a53b9ef7bdd4b1cdb48620aaf9c6068a7a8945132a116ff25167c08472a06",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "exitCode": 0,
+          "stdoutSHA256": "545d689817a3cfca96b12db5ac65899fd7343b2ce9b61a17fdc2c03bd0800ccd",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "exitCode": 0,
+          "stdoutSHA256": "6392e34b14bad8f92970e482bfbd00473d2f6edea3203c8fd24ed50a3ec061f0",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "4e0f5e987a7af1a6bac8f1c594a87597c04282c63ef8e8644376f33a8c13f129",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "d7cb58520047856d4aa17b5c6835dcbf5c2dc1c04117e5e2b9944f3c5a58344e",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "7fa652f7ba465df0589a73fccf1f608b53cb1aa4f5003301eda5412b335b8c26",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "c3d54693668cd343db7b8ab70bcb4ae67236a4eb0bb151fa606060d9db8e50fa",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "7e6108f66cca3995e83a4ad1df0008b1e667722c5f6ae47902ff91cbc7daa777",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "10ae799a1970bd4a2bdf8cca5dfc44e07a4a86801a2b15a5489ed9cc5fdfc104",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "exitCode": 3,
+          "stdoutSHA256": "eb616d386f16a792cd3923e0e772db5638f1dd61a3eb720c3ce5e7aa340d2e81",
+          "stderrSHA256": "0316fe9d9ca045093431d20dca1964808fa72d62d06563976ec03668af8aad40",
+          "passed": false
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "536646267abae2ad4effbf49d513dd61947a3942f7daff0393fc157bf3db7587",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "exitCode": 0,
+          "stdoutSHA256": "f4ba5c12a73987183dbaa729803327a4cfcb45a97345e568c7bc3e036914ec61",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "exitCode": 0,
+          "stdoutSHA256": "f94d66a3a3d1c6ad9b988b11e1b9ceeb571dcb1add651355f32b8f6d64d2d8e0",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "exitCode": 0,
+          "stdoutSHA256": "804dc440d100283fe62b7167c6f1eb45fc8c71476e52c6166068e33f4bf7d461",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/timg/esp32c3",
+          "exitCode": 3,
+          "stdoutSHA256": "bd8500f9489e09d9bb7ea6438850cab16cfb17a637a857fd06b766985689b5cb",
+          "stderrSHA256": "a0a7ee62ede8f80d95b1221b7bca56d91cfbd0caeff526a672f8f504816562d9",
+          "passed": false
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "51932d98a46d068e2e107a9cd85cf97ea5c5607b07743892e0bf4e54b7d03909",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "exitCode": 0,
+          "stdoutSHA256": "b9ebfb0265917d5e01b1095edfbc0ae663485ef93d774cfb866a29d39fc2bffd",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "c3-mstatus",
+          "exitCode": 1,
+          "stdoutSHA256": "758f4deede21f08a5dd7eeb7b3344c0fce65ecca0dec92a2f012b8e74bc96562",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false
+        },
+        {
+          "case": "classic-cpenable",
+          "exitCode": 0,
+          "stdoutSHA256": "8cd1b8dc8dac3fbd96b3743917df114d3a6a2d64f07f8901f78268c2c64df880",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ],
+      "failure": null,
+      "reason": null
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 22328,
+      "timeoutSeconds": 180,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16012,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "8cd6ca824197ee870ca19c2ff6b97692a54c1b069fde7dcb54e4171921013f34"
+      },
+      "logSHA256": "aea7c2d94bba00da9575de076c1b75f5c91dc0b267298784a56a0dec3d2b1585",
+      "ownerSHA256": "98963c077f7c65938b550e6fb697cd444236c41d2caf2d7398d85d974fd4c341",
+      "batch": "smoke05",
+      "receiptSHA256": "12a861f556bb02f30852486232946894f4d9cc5b05baa48b2afb41661abbf82d",
+      "manifestSHA256": "368438a565aca6955f12fa34a94594f0b2be670cbd2f8d2eb28e22d81bb094c0",
+      "workerPassed": false,
+      "cases": [
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "stdoutSHA256": "14f907a558e1fceee03a44d507ea8b4c1921e45c6078bc7498b79aed7b6943b4",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "13b3441495f0887455789641ae0a09455ba44a3710457b44d9c5733553848a6e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "exitCode": 3,
+          "stdoutSHA256": "655bf1959633fda08b6ee83a481eba1668162b0639b913bd1bbc333a9d32dcaa",
+          "stderrSHA256": "2068cd807711e403296f637f888a21412b4c09d65e643f846e200043e5c683f7",
+          "passed": false
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "exitCode": 3,
+          "stdoutSHA256": "5c3033b6c1f488c0492e9d11966824a9ee4132ac0b2d9f7a498b35084dee5d7a",
+          "stderrSHA256": "2068cd807711e403296f637f888a21412b4c09d65e643f846e200043e5c683f7",
+          "passed": false
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "a223d14fe885d32565fcd779c082d71c411400f80f681960465752485b1c2a10",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        }
+      ],
+      "failure": null,
+      "reason": null
+    }
+  ],
+  "interpretation": {
+    "smoke01": "Harness Job membership bound before emulator launch; no runtime result.",
+    "smoke02": "Version and inventory pass; TAP parser rejected commented paths before case execution.",
+    "smoke03": "13/14 Xtensa qtests pass; rational TIMG rate fails. C3 BT register readback passes. Windows quoted flash path fails before device emulation.",
+    "smoke04": "Remaining RISC-V cases collected; C3 TIMG rate fails; C2 lacks test ROM. C3 MPP mirroring fails in both reset phases. CPENABLE controller passes within documented isolation limits.",
+    "smoke05": "C2 synthetic-ROM initialization passes. Flash values match, but GLib assertion sign-extends its expected value; test cast fixed in b7d942142b. All 16,012 input pins unchanged and natural final Job zero.",
+    "corrections": "TIMG f685980d34, C3 MPP 97fd0505fa; not yet runtime-qualified."
+  }
+}

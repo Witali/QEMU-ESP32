@@ -1,5 +1,21 @@
 # Espressif upstream integration plan, 27 December 2026
 
+Current checkpoint: task source `97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c`.
+Pinned upstream is merged in the isolated branch; local main contains only
+planning/evidence updates. Both Windows emulator links succeeded in Build04.
+Runtime checks exposed two specification-backed defects: truncated TIMG
+prescaler frequency and C3 MPP low-bit mirroring. Separate corrective commits
+are prepared and a new build is being frozen; neither correction is qualified
+yet. GDMA, SYSTIMER, UART reset, raw IRQ status, machine initialization and
+classic CPENABLE controls have collected results. See the
+[runtime receipt](validation/upstream-regressions-20261227.json).
+
+The human's later scheduling instruction supersedes the historical serialized
+VM holds below: independent finite functional QEMU guests may run by exact
+notification in separate outputs/sockets. Full rebuilds and host-sensitive
+measurements still receive a concrete resource assessment. No physical access
+or consumer runtime replacement is delegated.
+
 ## Objective and fixed inputs
 
 The human authorizes a complete integration of Espressif's current
@@ -63,7 +79,7 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
   API/design documentation for common internals, and official build/dependency
   documentation for portability. Record ambiguous/undocumented behavior and
   do not claim specification agreement from a commit title or release note.
-- [ ] **4. Integrate pinned upstream history.** Merge the exact upstream SHA
+- [x] **4. Integrate pinned upstream history.** Merge the exact upstream SHA
   only in the isolated worktree. Resolve local overlaps by preserving their
   contracts and the documented upstream fixes. Review all resulting changes;
   record every conflict/resolution and semantic adaptation. Keep the existing
