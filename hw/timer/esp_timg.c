@@ -47,10 +47,10 @@ static int64_t esp_virtual_counter_update(ESPVirtualCounter *counter)
 {
     const int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
     const int64_t elapsed_ns = now - counter->base;
-    const int64_t ticks = muldiv64(elapsed_ns, counter->frequency, NANOSECONDS_PER_SECOND);
-    counter->value += ticks;
-    /* Keep the time of the tick in progress: reading faster than the counter ticks must not stop it */
-    counter->base += muldiv64(ticks, NANOSECONDS_PER_SECOND, counter->frequency);
+    /* Divide after converting source cycles, retaining the rational rate and
+     * a stable epoch even when software reads between timer ticks. */
+    counter->value = muldiv64(elapsed_ns, counter->frequency,
+                             NANOSECONDS_PER_SECOND) / counter->divider;
     return counter->value;
 }
 
@@ -62,8 +62,23 @@ static inline QEMUTimer* esp_virtual_counter_get_timer(ESPVirtualCounter *counte
 static void esp_virtual_counter_alarm_in_ticks(ESPVirtualCounter *counter, int64_t ticks)
 {
     /* A deadline already passed gives negative ticks; muldiv64() takes them as unsigned */
-    int64_t delay_ns = muldiv64(MAX(ticks, 0), NANOSECONDS_PER_SECOND, counter->frequency);
     const int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    uint64_t low, high, delay_ns;
+    const uint64_t max_delay = INT64_MAX - now;
+
+    /* A wide product also covers wraparound alarms with a 65536 prescaler.
+     * Round deadlines up: a fractional nanosecond must never fire early. */
+    mulu64(&low, &high, MAX(ticks, 0),
+           (uint64_t)NANOSECONDS_PER_SECOND * counter->divider);
+    if (high >= counter->frequency) {
+        delay_ns = max_delay;
+    } else {
+        uint64_t remainder = divu128(&low, &high, counter->frequency);
+        delay_ns = MIN(low, max_delay);
+        if (remainder && delay_ns < max_delay) {
+            delay_ns++;
+        }
+    }
     /* This function will reschedule the clock if it was already scheduled */
     counter->base = now;
     counter->value = 0;
@@ -78,6 +93,7 @@ static void esp_virtual_counter_alarm_in_ticks(ESPVirtualCounter *counter, int64
 static void esp_virtual_counter_reenabled(ESPVirtualCounter *counter)
 {
     counter->base = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    counter->value = 0;
 }
 
 static void esp_virtual_counter_reset(ESPVirtualCounter* counter)
@@ -86,6 +102,7 @@ static void esp_virtual_counter_reset(ESPVirtualCounter* counter)
     counter->base = 0;
     counter->value = 0;
     counter->frequency = ESP_APB_CLK; // Hz
+    counter->divider = 1;
 }
 
 
@@ -230,7 +247,8 @@ static void esp_wdt_update_prescaler(ESPWdtState* wdt, uint32_t value)
     }
 
     /* Recalculate the frequency out of the new prescaler and current clock */
-    wdt->counter.frequency = esp_wdt_ext_clk_frequency(wdt) / wdt->prescaler;
+    wdt->counter.frequency = esp_wdt_ext_clk_frequency(wdt);
+    wdt->counter.divider = wdt->prescaler;
 
     /* In theory we should reschedule the timer if it is currently running.
      * In practice, let's say that this behavior is invalid  and do not reschedule it. */
@@ -429,7 +447,7 @@ static void esp_t0_counter_load(ESPT0State* t)
     esp_t0_alarm_update(t);
 }
 
-static uint64_t esp_t0_frequency(ESPTimgState* s, uint32_t config)
+static void esp_t0_set_clock(ESPTimgState *s, ESPT0State *t, uint32_t config)
 {
     /* A divider of 0 means 65536, and a divider of 1 means 2 */
     uint32_t divider = FIELD_EX32(config, TIMG_T0CONFIG, DIVIDER);
@@ -440,23 +458,25 @@ static uint64_t esp_t0_frequency(ESPTimgState* s, uint32_t config)
     }
     const uint32_t xtal = s->xtal_freq ? s->xtal_freq : s->xtal_frequency;
     const uint64_t clk = FIELD_EX32(config, TIMG_T0CONFIG, USE_XTAL) ? xtal : s->apb_frequency;
-    return clk / divider;
+    if (t->counter.frequency != clk || t->counter.divider != divider) {
+        t->counter.frequency = clk;
+        t->counter.divider = divider;
+        esp_virtual_counter_reenabled(&t->counter);
+    }
 }
 
 
 static void esp_t0_config_update(ESPTimgState* s, ESPT0State* t0, uint32_t value)
 {
     const uint32_t former_conf = t0->config;
-    /* Assign the new configuration while removing the write-only bits */
-    t0->config = value & ~(R_TIMG_T0CONFIG_DIVCNT_RST_MASK);
-
     /* If the counter was enabled until now, update its value */
     if (former_conf & R_TIMG_T0CONFIG_EN_MASK) {
         esp_t0_update_counter(t0);
     }
 
-    /* Calculate the new frequency */
-    t0->counter.frequency = esp_t0_frequency(s, value);
+    /* Account for the old direction/rate before applying new configuration. */
+    t0->config = value & ~(R_TIMG_T0CONFIG_DIVCNT_RST_MASK);
+    esp_t0_set_clock(s, t0, value);
 
     /* This resets the prescaler only: the tick in progress restarts, the counter keeps its value */
     if (value & R_TIMG_T0CONFIG_DIVCNT_RST_MASK) {
@@ -804,7 +824,7 @@ static void esp_timg_reset_hold(Object *obj, ResetType type)
     /* Counting up, with auto-reload and a divider of 1 */
     s->t0.config = R_TIMG_T0CONFIG_INCREASE_MASK | R_TIMG_T0CONFIG_AUTORELOAD_MASK |
                    (1 << R_TIMG_T0CONFIG_DIVIDER_SHIFT);
-    s->t0.counter.frequency = esp_t0_frequency(s, s->t0.config);
+    esp_t0_set_clock(s, &s->t0, s->t0.config);
 
     /* Reset Timer1 even if the target doesn't have T1 */
     esp_virtual_counter_reset(&s->t1.counter);
@@ -813,7 +833,7 @@ static void esp_timg_reset_hold(Object *obj, ResetType type)
     s->t1.int_enabled = 0;
     s->t1.value_rel = 0;
     s->t1.config = s->t0.config;
-    s->t1.counter.frequency = s->t0.counter.frequency;
+    esp_t0_set_clock(s, &s->t1, s->t1.config);
 }
 
 

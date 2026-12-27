@@ -170,6 +170,19 @@ as the ESP cases already do. This test-driver-only change is outside frozen
 Build03 and requires a separately identified driver rebuild before claiming
 natural shutdown of both inventory and test VMs.
 
+## Collected TIMG negative and corrective candidate
+
+Build04 failed both S3/C3 long-interval divider tests: 10 virtual seconds
+at APB / 65536 produced 12200 ticks instead of floor(800000000 / 65536)
+= 12207. C3 TRM v1.4 section 11.2.1 specifies an integer prescaler, not an
+integer-Hz output clock. The corrective source retains source Hz/divider and
+a stable epoch, with rounded-up alarm deadlines and saturation for distant
+wraparound alarms. It also accounts for the old direction before changing
+configuration. Added checks read APB / 3 every 10 ns and test the first alarm
+at 37/38 ns. This candidate has not yet been compiled or run; the original
+negative evidence remains unchanged in Smoke03/04. Classic ESP32 uses its
+separate timer implementation.
+
 ## New-platform review boundaries
 
 Official public manuals checked during review include

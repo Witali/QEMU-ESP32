@@ -84,10 +84,11 @@ typedef struct ESPVirtualCounter {
     QEMUTimer timer;
     /* Timer current value in ticks */
     uint64_t value;
-    /* Time when the value was last updated */
+    /* Epoch of the current run; reads do not discard fractional ticks */
     uint64_t base;
-    /* Frequency, in Hz, of the timer */
+    /* Source frequency in Hz and integer prescaler (not rounded output Hz) */
     uint64_t frequency;
+    uint32_t divider;
 } ESPVirtualCounter;
 
 

@@ -97,6 +97,27 @@ static void test_timg(const void *data)
     }
     g_assert_cmpuint(timg_read(qts, base), ==, 1220);
 
+    /* Frequent reads must retain the 37.5-ns tick phase of APB / 3. */
+    uint32_t cfg3 = FIELD_DP32(R_TIMG_T0CONFIG_INCREASE_MASK,
+                               TIMG_T0CONFIG, DIVIDER, 3);
+    timg_start(qts, base, cfg3);
+    for (int i = 0; i < 1000; i++) {
+        qtest_clock_step(qts, 10);
+        timg_read(qts, base);
+    }
+    g_assert_cmpuint(timg_read(qts, base), ==, 266);
+
+    /* One APB / 3 tick expires at ceil(37.5 ns), never at 37 ns. */
+    timg_start(qts, base, cfg3);
+    esp_reg_writel(qts, base, A_TIMG_T0ALARMLO, 1);
+    esp_reg_writel(qts, base, A_TIMG_T0ALARMHI, 0);
+    esp_reg_writel(qts, base, A_TIMG_T0CONFIG,
+                   cfg3 | R_TIMG_T0CONFIG_EN_MASK | R_TIMG_T0CONFIG_ALARM_EN_MASK);
+    qtest_clock_step(qts, 37);
+    g_assert_cmphex(esp_reg_readl(qts, base, A_TIMG_INT_RAW_TIMG) & 1, ==, 0);
+    qtest_clock_step(qts, 1);
+    g_assert_cmphex(esp_reg_readl(qts, base, A_TIMG_INT_RAW_TIMG) & 1, ==, 1);
+
     esp_qtest_quit(qts);
 }
 
