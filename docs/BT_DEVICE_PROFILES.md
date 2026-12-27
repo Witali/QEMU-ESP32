@@ -203,3 +203,8 @@ source-only. Actual chardev/UART2 runtime and affected ESP32/C3/S3 regressions
 still need collected candidate evidence before integration. Native execution
 establishes no firmware, radio or cryptographic result, and no follow-on
 publication is authorized.
+
+The separate [ESP-IDF example audit and test plan](BT_ESP_IDF_EXAMPLE_TESTS.md)
+pins the installed official HID-host example and identifies its genuine SDK
+transport/profile prerequisites. Those examples are compatibility targets;
+they are not silently counted as executed by these native or QEMU wire suites.
