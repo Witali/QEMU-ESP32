@@ -1,5 +1,9 @@
 # Official HID host compatibility work
 
+**Paused, incomplete:** [the collected native checkpoint](BT_HID_HOST_RESUME.md)
+preserves two independently demonstrated Boot-advertisement/command defects.
+They remain unresolved in this candidate; no SDK image or guest has run.
+
 Work is isolated on `codex/esp-hid-host-qemu`, dependency base
 `d6ba7293aaf068bcefbc821200d52b88f5c09290` from the retained qualified profile
 topic. It is not a main integration or installed runtime update. Native, SDK
