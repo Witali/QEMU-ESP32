@@ -659,7 +659,7 @@ static void test_efuse_identity(void)
         uint32_t id = profile ? 0xabcdef : 0x123456;
         QTestState *s = qtest_init(profile ?
             "-machine esp8266 -serial null -serial null "
-            "-global esp8266.efuse.chip-id=0xabcdef" :
+            "-global driver=esp8266.efuse,property=chip-id,value=0xabcdef" :
             "-machine esp8266 -serial null -serial null");
         uint32_t words[] = { (id & 0xff) << 24, id >> 8, 1U << 13, 0 };
         QDict *response;
