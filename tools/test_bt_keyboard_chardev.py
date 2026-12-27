@@ -162,6 +162,11 @@ class Host:
 
     def connect(self):
         self.complete(0x0c03)
+        # Reset masks SSP events; explicitly enable this transcript's events.
+        events = (1, 2, 3, 5, 6, 8, 0x10, 0x18, 0x22, 0x2f,
+                  0x31, 0x33, 0x36, 0x3b)
+        mask = sum(1 << (event - 1) for event in events)
+        self.complete(0x0c01, mask.to_bytes(8, 'little'))
         self.complete(0x0c56, b'\x01')
         self.status(0x0405, PEER + b'\x18\xcc\x01\x00\x00\x00\x01')
         self.event(3, b'\x00\x01\x00' + PEER + b'\x01\x00')
