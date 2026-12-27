@@ -18,7 +18,7 @@ static void test_machine_init(const void *data)
 
     int64_t now = qtest_clock_step(qts, 10 * SCALE_MS);
     g_assert_cmpint(now, ==, 10 * SCALE_MS);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void add_esp_machine_test(const char *mname)

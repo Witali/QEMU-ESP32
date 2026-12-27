@@ -58,7 +58,7 @@ static void test_status(const void *data)
     g_assert_cmphex(read_status(qts, c->core0_status, 0), ==, 0);
     g_assert_cmphex(read_status(qts, c->core1_status, 0), ==, 0);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_system_reset(const void *data)
@@ -75,7 +75,7 @@ static void test_system_reset(const void *data)
     g_assert_cmphex(read_status(qts, c->core0_status, word), ==, 0);
     g_assert_cmphex(read_status(qts, c->core1_status, word), ==, 0);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_intmatrix_tests(void)

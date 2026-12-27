@@ -75,7 +75,7 @@ static void test_psram_not_selected_by_default(void)
     esp_reg_writel(qts, DR_REG_SPI1_BASE, A_SPI_MEM_MISC,
                    R_SPI_MEM_MISC_CS0_DIS_MASK);
     g_assert_cmphex(psram_read(qts, 0x10), ==, 0);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 /*
@@ -100,7 +100,7 @@ static void test_psram_address_wraps(void)
     /* A burst across the end of the part continues at its start */
     psram_write(qts, PSRAM_SIZE - 2, 0xa1b2c3d4);
     g_assert_cmphex(psram_read(qts, 0) & 0xffff, ==, 0xa1b2);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_spi_tests(void)

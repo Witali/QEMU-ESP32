@@ -49,6 +49,13 @@ void esp_qtest_system_reset(QTestState *qts)
     qtest_qmp_eventwait(qts, "RESET");
 }
 
+void esp_qtest_quit(QTestState *qts)
+{
+    qtest_qmp_assert_success(qts, "{'execute': 'quit'}");
+    qtest_wait_qemu(qts);
+    qtest_quit(qts);
+}
+
 void esp_qtest_set_irq(QTestState *qts, int source, int level)
 {
     qtest_set_irq_in(qts, "/machine/soc/intmatrix", NULL, source, level);

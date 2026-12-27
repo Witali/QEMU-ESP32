@@ -74,7 +74,7 @@ static void test_s3_gdma_eof(void)
     g_assert_cmphex(esp_reg_readl(qts, S3_GDMA_OUT_BASE, A_DMA_INT_RAW) &
                     eof_mask, ==, eof_mask);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_s3_gdma_psram(void)
@@ -104,7 +104,7 @@ static void test_s3_gdma_psram(void)
                     R_DMA_INT_RAW_IN_SUC_EOF_MASK);
     g_assert_cmphex(qtest_readl(qts, dst), ==, 0x12345678);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_s3_gdma_reach(void)
@@ -126,7 +126,7 @@ static void test_s3_gdma_reach(void)
     g_assert_cmphex(qtest_readl(qts, dst), ==, 0xeeeeeeee);
     g_assert_cmphex(qtest_readl(qts, in) & DESC_OWNER, ==, DESC_OWNER);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_gdma_tests(void)

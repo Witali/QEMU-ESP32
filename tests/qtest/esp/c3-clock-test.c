@@ -39,7 +39,7 @@ static void test_c3_clock_registers(void)
     g_assert_cmphex(value, ==, 0);
     esp_qtest_system_reset(qts);
     check_c3_clock_reset(qts);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_c3_clock_tests(void)

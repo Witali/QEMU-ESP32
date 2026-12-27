@@ -57,7 +57,7 @@ static void test_c3_gdma_eof(void)
     g_assert_cmphex(value & (R_DMA_INT_RAW_OUT_EOF_MASK |
                              R_DMA_INT_RAW_OUT_TOTAL_EOF_MASK), ==,
                     R_DMA_INT_RAW_OUT_EOF_MASK | R_DMA_INT_RAW_OUT_TOTAL_EOF_MASK);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_c3_gdma_bus_error(void)
@@ -77,7 +77,7 @@ static void test_c3_gdma_bus_error(void)
     g_assert_cmphex(value, ==, 0x18c257af);
     value = qtest_readl(qts, in);
     g_assert_cmphex(value & OWNER, ==, OWNER);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_c3_gdma_reset_start(void)
@@ -102,7 +102,7 @@ static void test_c3_gdma_reset_start(void)
     g_assert_cmphex(value, ==, 0xe6b14039);
     value = qtest_readl(qts, C3_GDMA + A_DMA_INT_RAW);
     g_assert_cmphex(value & R_DMA_INT_RAW_OUT_TOTAL_EOF_MASK, ==, 0);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_c3_gdma_tests(void)

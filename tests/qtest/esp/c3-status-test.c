@@ -37,7 +37,7 @@ static void test_c3_raw_status(void)
         value = qtest_readl(qts, C3_INTMATRIX + 0xf8 + word * 4);
         g_assert_cmphex(value, ==, 0);
     }
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_c3_status_tests(void)

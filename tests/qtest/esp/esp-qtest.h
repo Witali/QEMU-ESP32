@@ -49,6 +49,9 @@ void esp_qtest_for_every_machine(void (*cb)(const char *mname));
 /* Trigger a QMP system_reset and wait for the RESET event. */
 void esp_qtest_system_reset(QTestState *qts);
 
+/* Request QMP quit and collect natural exit before freeing qtest state. */
+void esp_qtest_quit(QTestState *qts);
+
 /* Drive an input line on /machine/soc/intmatrix. */
 void esp_qtest_set_irq(QTestState *qts, int source, int level);
 

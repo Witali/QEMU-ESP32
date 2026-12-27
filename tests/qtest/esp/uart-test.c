@@ -54,7 +54,7 @@ static void test_uart_reset(const void *data)
     value = esp_reg_readl(qts, c->base, A_UART_STATUS);
     g_assert_cmpuint(FIELD_EX32(value, UART_STATUS, RXFIFO_CNT), ==, 0);
     close(fd);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_c3_uart_overflow(void)
@@ -97,7 +97,7 @@ static void test_c3_uart_overflow(void)
     value = qtest_readl(qts, 0x60000000 + A_UART_STATUS);
     g_assert_cmpuint(FIELD_EX32(value, UART_STATUS, RXFIFO_CNT), ==, 0);
     close(fd);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_uart_tests(void)

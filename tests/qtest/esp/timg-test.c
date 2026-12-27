@@ -97,7 +97,7 @@ static void test_timg(const void *data)
     }
     g_assert_cmpuint(timg_read(qts, base), ==, 1220);
 
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_timg_tests(void)

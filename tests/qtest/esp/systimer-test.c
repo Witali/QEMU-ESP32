@@ -49,7 +49,7 @@ static void test_c3_deadline(void)
     g_assert_cmpuint(systimer_raw(qts), ==, 0);
     qtest_clock_step(qts, 1);
     g_assert_cmpuint(systimer_raw(qts), ==, 1);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_c3_late_target(void)
@@ -65,7 +65,7 @@ static void test_c3_late_target(void)
     /* No arbitrary grace interval is specified for an already passed target. */
     qtest_clock_step(qts, 0);
     g_assert_cmpuint(systimer_raw(qts), ==, 1);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void test_c3_period_rearm(void)
@@ -92,7 +92,7 @@ static void test_c3_period_rearm(void)
     systimer_write(qts, A_SYSTIMER_INT_CLR, 1);
     qtest_clock_step(qts, 1000);
     g_assert_cmpuint(systimer_raw(qts), ==, 1);
-    qtest_quit(qts);
+    esp_qtest_quit(qts);
 }
 
 static void register_systimer_tests(void)
