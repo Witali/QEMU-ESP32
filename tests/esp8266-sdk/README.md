@@ -1,5 +1,11 @@
 # ESP8266 SDK example bring-up
 
+For the current checkpoint and next actions, use
+[the ESP8266 forward plan](../../docs/ESP8266_PLAN.md). The real ROM/SDK now
+accepts the QIO application image, loads all five segments and enters startup;
+Hello World/FreeRTOS/countdown/restart remains unqualified. The SDK02 and RAM
+component descriptions below preserve the earlier build/test preparation.
+
 The first application target is the official ESP8266 RTOS SDK v3.4
 `examples/get-started/hello_world` at
 `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`. It is taken from the existing local
@@ -22,7 +28,8 @@ An SDK example is not a self-contained UART program. `hello_world_main.c`
 uses chip/flash queries, FreeRTOS delays and restart. SDK `startup.c` loads
 segments from the flash-mapped image, initializes the heap and newlib, starts
 the scheduler, and performs clock/GPIO/MAC initialization before `app_main`.
-The current QEMU prototype has no flash/cache controller or ROM services.
+At the original SDK02 preparation stage the QEMU prototype lacked flash/cache
+mapping and an explicit ROM loader; those have since been added and tested.
 Neither fabricated ready-register values nor host replacements for SDK APIs
 are part of this example test. A failed startup must be retained as a specific
 compatibility result, not reported as a successful SDK boot.
