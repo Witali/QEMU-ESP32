@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "scope": "Synthetic native protocol tests only; no QEMU executable, guest, firmware adapter or radio qualification.",
+  "implementationSource": "dca1950a3c41273d4898053a7a6db858280b9db0",
+  "base": "632760d825abbe87c54f1a4b1d2d07c564d74341",
+  "implementationFileSHA256": {
+    "chardev/bt-test.c": "16d7087622da2a266ed8e5f572355f8655eab49aabcfa912fc934c8d9f2d0445",
+    "chardev/char-bt-test.c": "40ffdfdaba7a71ce99e2eadb7185c02c971b2949b964c0d2bad054a1ac1c2c80",
+    "include/chardev/bt-test.h": "1b50ad97a0e043c438f5e81d836defe93139a21e034dabd8caf743c4545979ec",
+    "chardev/meson.build": "f3fb58ef3bf3ed10f3ede5876323edb7502d952f201687ecf36d0ca265e43ce8",
+    "qapi/char.json": "cf7b820f7614ee97ae889a29d35259c73067285a6af73d427bb326894eb008e6",
+    "tests/unit/test-bt-test.c": "19511d3be72c887822ec44845bec7966db2e31d81127675d1b75e91f0da0148a",
+    "tests/unit/meson.build": "b65f2dc243aaacfc4c7b06a7675d7ffa8e2cdd712963e659dacc9944350d2d22",
+    "tools/test_bt_keyboard_chardev.py": "1080d96cbe3f63bac0a073f61cf23b8a1855fb65bca647f060fba2b7c72b8f74"
+  },
+  "batches": [
+    {
+      "capsule": ".build/native01",
+      "source": "a62f9d78758573003b223a1f251697f9f8a8bd5c",
+      "outcome": "launcher-negative",
+      "description": "MSYS2 named-object creation was denied before compiler execution.",
+      "manifestSHA256": "774e59495627f7c3f4396e8ed5de6dae6c760c7fa38e7e8f5c97e48cdf4fda9e",
+      "receiptSHA256": "35a518ecca8b02c4c0b810e250fbf6ec15cfee34b04403ab67cfd97559e6e7a0",
+      "ownerSHA256": "35a389015c4c98a4f609eb5d8e5cc7bf269ff15680474808cd1f0d00c3ccfbd3",
+      "workerOrScriptSHA256": "33901b4bb9dec941213304deca32a59e488ffc6fa934e8466261cf4343426f0d",
+      "logSHA256": "cdec0fd5ba3d2c73bb03bed04854c189db402460283188ae11aaaff13edce36a",
+      "exitCode": 3221225794,
+      "timedOut": false,
+      "inputPins": 3347,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "products": {},
+      "cases": [],
+      "observedCounts": []
+    },
+    {
+      "capsule": ".build/native02",
+      "source": "46f4770864719abf818262113f5d0115010449da",
+      "outcome": "strict-compile-negative",
+      "description": "Unsigned H4 length was compared with an integer-promoted expression; fixed with +5u.",
+      "manifestSHA256": "497c7f9a43eddf35c95afa7c307a707f4c6443da0994daf9bd4d5518fcf9a0e4",
+      "receiptSHA256": "dd6e16652f94432cc2c3fb3f2dec246d5b66f91c4e729879f324a15b07a3a36e",
+      "ownerSHA256": "567996926e5faadcc4e791126f814d9d893ab5abd84296890b9252fdaa2f076b",
+      "workerOrScriptSHA256": "22c80edaaea52f508b01e8b35427022bf48121fffa409371b332ce50308f8e97",
+      "logSHA256": "a160965ef5c5213d58062ad908932af0dc464b926e2a829c2b61ad65d7b1e242",
+      "exitCode": 1,
+      "timedOut": false,
+      "inputPins": 3348,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "products": {},
+      "cases": [
+        {
+          "label": "ordinary-compile",
+          "exitCode": 1,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": false
+        }
+      ],
+      "observedCounts": []
+    },
+    {
+      "capsule": ".build/native03",
+      "source": "b366d7cd127a83c42d525a2c6bfdf21892332f13",
+      "outcome": "fixture-oracle-negative",
+      "description": "Echo response oracle expected21 rather than independently counted17 bytes; model unchanged.",
+      "manifestSHA256": "b41961abf86fe5f537ea66fb30adf7bca378b4e555142a3592f2047b851a36e8",
+      "receiptSHA256": "e3bb8ac7310744a34e712c1e2ddd621776eea07edc4c58803d2052cf241a5ffa",
+      "ownerSHA256": "567996926e5faadcc4e791126f814d9d893ab5abd84296890b9252fdaa2f076b",
+      "workerOrScriptSHA256": "69a7b29a69f1219ac64f4340ead7debc1d91a6439f8cfad54fe0788e338b9c3c",
+      "logSHA256": "fd8abd6a58a7d2cd0d69ddf991494f98bc4fc1fd0a66a29dd3ef521c9ea0d79b",
+      "exitCode": 1,
+      "timedOut": false,
+      "inputPins": 3348,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "products": {
+        "test-bt-test.exe": "fe60c66912ecb4aff7760132a2fe9fdc8ecdc69a3676d3804ace36feba624391"
+      },
+      "cases": [
+        {
+          "label": "ordinary-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-baseline",
+          "exitCode": 1,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": false
+        }
+      ],
+      "observedCounts": []
+    },
+    {
+      "capsule": ".build/native04",
+      "source": "24309c72e8457de06c46721ae4b87b49bfcb4d8f",
+      "outcome": "expected-old-source-mismatches",
+      "description": "Both baselines and partial-ACK controls passed; five independent mismatches failed exactly in both modes.",
+      "manifestSHA256": "2465e7a9b406db4bffe693317463c98834ffb1ef4cd94cc9efbb422c7bf68c37",
+      "receiptSHA256": "6854b6fe0436207b2c81aec7fb52c8041bdab8f77128b84305392291fd1a2c40",
+      "ownerSHA256": "567996926e5faadcc4e791126f814d9d893ab5abd84296890b9252fdaa2f076b",
+      "workerOrScriptSHA256": "69a7b29a69f1219ac64f4340ead7debc1d91a6439f8cfad54fe0788e338b9c3c",
+      "logSHA256": "8ec0118a662da8ac4005990014331f1c8738e5576a054075a249d61e01395211",
+      "exitCode": 0,
+      "timedOut": false,
+      "inputPins": 3348,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "products": {
+        "test-bt-test.exe": "76646cb8c83b3b9517f4bdb82c8f9c0c0bb6f3fca887ef6046fe89fd93e44b20",
+        "test-bt-test-ndebug.exe": "8c8aa37b15a456538952847b2899a8df88174a903084e4832eeb16356749c976"
+      },
+      "cases": [
+        {
+          "label": "ordinary-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-baseline",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-host-done-disconnected",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "no_connection_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ordinary-host-buffer-ignored-sco",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "host_buffer_status == 0",
+          "matched": true
+        },
+        {
+          "label": "ordinary-get-report-held",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "memcmp(wire + 9, expected, sizeof(expected)) == 0",
+          "matched": true
+        },
+        {
+          "label": "ordinary-hid-control-unsupported",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "unsupported_control_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ordinary-hid-control-virtual-cable",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "virtual_cable_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ordinary-partial-ack-positive",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-baseline",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-host-done-disconnected",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "no_connection_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ndebug-host-buffer-ignored-sco",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "host_buffer_status == 0",
+          "matched": true
+        },
+        {
+          "label": "ndebug-get-report-held",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "memcmp(wire + 9, expected, sizeof(expected)) == 0",
+          "matched": true
+        },
+        {
+          "label": "ndebug-hid-control-unsupported",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "unsupported_control_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ndebug-hid-control-virtual-cable",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "virtual_cable_reply == 0",
+          "matched": true
+        },
+        {
+          "label": "ndebug-partial-ack-positive",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        }
+      ],
+      "observedCounts": [
+        {
+          "checks": 11398,
+          "contextBytes": 9864
+        },
+        {
+          "checks": 986,
+          "contextBytes": 9864
+        },
+        {
+          "checks": 11398,
+          "contextBytes": 9864
+        },
+        {
+          "checks": 986,
+          "contextBytes": 9864
+        }
+      ]
+    },
+    {
+      "capsule": ".build/native05",
+      "source": "dca1950a3c41273d4898053a7a6db858280b9db0",
+      "outcome": "all-positive-native",
+      "description": "Both strict compiles and all18 groups passed in ordinary/NDEBUG modes.",
+      "manifestSHA256": "d171e99e84370e3ef6a40db7faaa536d1186d5f93e34daef5976bd375b1f4bc6",
+      "receiptSHA256": "130d5d441d6f8f36ef010787641ef62f77fd9e62f57fb58e4bd7342c6928809e",
+      "ownerSHA256": "567996926e5faadcc4e791126f814d9d893ab5abd84296890b9252fdaa2f076b",
+      "workerOrScriptSHA256": "af7813800978ff3fe7d612781a83db7f88498da04a3380abb1033d8c70518429",
+      "logSHA256": "35dd4cb85b4910a3fa049baa0a5d1356536a9d4a4e34e68fffb4124508ec6342",
+      "exitCode": 0,
+      "timedOut": false,
+      "inputPins": 3348,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "products": {
+        "test-bt-test.exe": "f97b368537853e7a47c51c48ca9f4d38dc2ff9b4fe07b57d3583cbf7676454b2",
+        "test-bt-test-ndebug.exe": "457ee90dbeca58d856d27f61ef86732a7376987bdf34ca4fbec4fc8cc1aaf972"
+      },
+      "cases": [
+        {
+          "label": "ordinary-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-all-positive",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-all-positive",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        }
+      ],
+      "observedCounts": [
+        {
+          "checks": 14401,
+          "contextBytes": 9872
+        },
+        {
+          "checks": 14401,
+          "contextBytes": 9872
+        }
+      ]
+    }
+  ],
+  "finalResult": {
+    "groupsPerMode": 18,
+    "guardsPerMode": 14401,
+    "modes": [
+      "ordinary",
+      "NDEBUG"
+    ],
+    "contextBytes": 9872,
+    "contextScope": "QEMU host-side fixture, not firmware RAM",
+    "compilerOptions": [
+      "C11",
+      "O2",
+      "Wall",
+      "Wextra",
+      "Werror",
+      "pedantic",
+      "static"
+    ],
+    "expectedFailuresRemaining": 0,
+    "passed": true
+  },
+  "runtimeBoundary": "Full candidate/chardev/ESP32-C3-S3 regressions remain separately owned by QEMU main. Installed and consumer runtimes were not changed."
+}

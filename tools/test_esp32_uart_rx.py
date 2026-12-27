@@ -23,6 +23,12 @@ CAPACITY = 128
 NS = 1_000_000_000
 
 
+def rx_offsets(vm):
+    # ESP32 TRM v5.9 register19.25: separate read/write offsets, not a count.
+    value = vm.read(MEM_RX)
+    return (value >> 2) & 0x7ff, (value >> 13) & 0x7ff
+
+
 def wait_for(read, expected):
     # Socket dispatch is asynchronous. Never advance virtual time to poll it.
     until = time.monotonic() + 2
@@ -66,13 +72,16 @@ def exercise(vm, serial, fast, divider, fraction, legacy):
     block = bytes(range(CAPACITY))
     serial.sendall(block)
     wait_for(count, CAPACITY)
-    need(vm.read(MEM_RX) == 0, "Full FIFO must report equal pointers")
+    read_base, write_base = rx_offsets(vm)
+    need(read_base == write_base, "Full FIFO must report equal pointers")
     irq(FULL)
     need(drain(32) == block[:32], "FIFO prefix")
     vm.write(CLR, FULL)
     irq(FULL)
     need(drain(1) == block[32:33] and count() == 95, "Threshold crossing")
-    need(vm.read(MEM_RX) == 95 << 13, "Partial FIFO pointer")
+    partial_offsets = rx_offsets(vm)
+    need(partial_offsets == ((read_base + 33) % CAPACITY, write_base),
+         "Partial FIFO read advance/write stability")
     irq(0 if legacy else FULL)
     vm.write(CLR, FULL)
     irq(0)
@@ -136,6 +145,7 @@ def exercise(vm, serial, fast, divider, fraction, legacy):
     crc = zlib.crc32(received)
     need(crc == zlib.crc32(payload) and received == payload, "RX order or CRC32")
     return dict(model_baud=baud, full_timeout_ns=deadline, partial_timeout_ns=idle,
+                full_rx_offsets=[read_base, write_base], partial_rx_offsets=list(partial_offsets),
                 stream_bytes=len(received), crc32=f"{crc:08x}", stream_virtual_ns=elapsed)
 
 
@@ -242,7 +252,9 @@ def refill_tail(vm, serial, length, late):
     received.extend(vm.read(FIFO) for _ in range(2))
     wait_for(count, CAPACITY)  # Prove both final bytes arrived before INT_CLR.
     received.extend(vm.read(FIFO) for _ in range(snapshot - 2))
-    need(count() == 2 and vm.read(MEM_RX) == 2 << 13, "Residual RX count")
+    read_offset, write_offset = rx_offsets(vm)
+    need(count() == 2 and (write_offset - read_offset) % CAPACITY == 2,
+         "Residual RX count/pointer distance")
     vm.command(f"clock_step {idle - 1}")
     need(not irq() & TIMEOUT, "Early timeout")
     if late:
