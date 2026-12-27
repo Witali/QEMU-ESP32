@@ -863,7 +863,6 @@ static void complete_collecting_data(Flash *s)
                 s->four_bytes_address_mode = extract32(s->data[1], 5, 1);
             }
             break;
-        case MAN_GIGADEVICE:
         case MAN_WINBOND:
         case MAN_GIGADEVICE:
             if (s->len > 1) {
@@ -880,7 +879,6 @@ static void complete_collecting_data(Flash *s)
         break;
     case WRSR2:
         switch (get_man(s)) {
-        case MAN_GIGADEVICE:
         case MAN_WINBOND:
         case MAN_GIGADEVICE:
             s->quad_enable = !!(s->data[0] & 0x02);
@@ -1406,7 +1404,6 @@ static void decode_new_cmd(Flash *s, uint32_t value)
             s->needed_bytes = 2;
             s->state = STATE_COLLECTING_VAR_LEN_DATA;
             break;
-        case MAN_GIGADEVICE:
         case MAN_WINBOND:
         case MAN_GIGADEVICE:
             s->needed_bytes = 2;
@@ -1434,7 +1431,6 @@ static void decode_new_cmd(Flash *s, uint32_t value)
         }
 
         switch (get_man(s)) {
-        case MAN_GIGADEVICE:
         case MAN_WINBOND:
         case MAN_GIGADEVICE:
             s->needed_bytes = 1;
@@ -1615,7 +1611,6 @@ static void decode_new_cmd(Flash *s, uint32_t value)
         case MAN_MACRONIX:
             s->quad_enable = true;
             break;
-        case MAN_GIGADEVICE:
         case MAN_WINBOND:
         case MAN_GIGADEVICE:
             s->data[0] = (!!s->quad_enable) << 1;
