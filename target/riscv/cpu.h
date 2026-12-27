@@ -272,6 +272,8 @@ struct CPUArchState {
      * silicon where MPRV and S-mode bits are hardwired 0.
      */
     uint64_t mstatus_warl_mask;
+    /* ESP32-C3: only MPP bit 0 is writable; bit 1 mirrors it. */
+    bool mstatus_mpp_mirror_bit0;
     /* Called at the end of mret, for interrupt controllers with state it restores */
     void (*mret_hook)(CPURISCVState *env);
 

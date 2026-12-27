@@ -1600,6 +1600,12 @@ static RISCVException write_mstatus(CPURISCVState *env, int csrno,
     uint64_t mask = 0;
     RISCVMXL xl = riscv_cpu_mxl(env);
 
+    /* C3 TRM v1.4 register 1.5: ignore writes to the upper MPP bit. */
+    if (env->mstatus_mpp_mirror_bit0) {
+        val = set_field(val, MSTATUS_MPP,
+                        (get_field(val, MSTATUS_MPP) & 1) ? PRV_M : PRV_U);
+    }
+
     /*
      * MPP field have been made WARL since priv version 1.11. However,
      * legalization for it will not break any software running on 1.10.

@@ -183,6 +183,17 @@ at 37/38 ns. This candidate has not yet been compiled or run; the original
 negative evidence remains unchanged in Smoke03/04. Classic ESP32 uses its
 separate timer implementation.
 
+## Collected C3 MPP negative and corrective candidate
+
+Smoke04's synthetic RV32 guest read MPP=0 after writing bit 11 alone,
+in both power-on and system-reset phases; TRM v1.4 register 1.5 requires
+MPP=3. The reserved-bit mask was already correct, but generic legalization
+rejected MPP=1 before the C3 rule could apply. A C3-only per-CPU flag now
+mirrors bit 11 into bit 12 before generic WARL legalization. Other RISC-V
+models retain their existing rules. The existing guest tests all-ones, zero
+and each individual MPP bit across reset; candidate runtime validation is
+pending.
+
 ## New-platform review boundaries
 
 Official public manuals checked during review include

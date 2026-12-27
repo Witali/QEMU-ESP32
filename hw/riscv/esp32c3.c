@@ -406,6 +406,7 @@ static void esp32c3_machine_init(MachineState *machine)
     /* ESP32-C3 silicon hardwires MPRV and S-mode mstatus bits to 0 (TRM
      * Register 1.5).  Restrict the mstatus WARL mask to match. */
     RISCV_CPU(&ms->soc)->env.mstatus_warl_mask = ESP32C3_MSTATUS_WARL_MASK;
+    RISCV_CPU(&ms->soc)->env.mstatus_mpp_mirror_bit0 = true;
 
     /* Initialize the memory mapping */
     const struct MemmapEntry *memmap = esp32c3_memmap;
