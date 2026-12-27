@@ -72,6 +72,7 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
     object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
+    object_initialize_child(obj, "efuse", &s->efuse, TYPE_ESP8266_EFUSE);
     object_initialize_child(obj, "spi-irq", &s->spi_irq, TYPE_OR_IRQ);
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
         g_autofree char *name = g_strdup_printf("spi%d", i);
@@ -114,6 +115,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
     qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);
+
+    qdev_realize(DEVICE(&s->efuse), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->efuse), 0, ESP8266_EFUSE_BASE);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);

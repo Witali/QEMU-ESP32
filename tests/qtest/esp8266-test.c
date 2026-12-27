@@ -653,6 +653,40 @@ static void test_spi_read_modes(void)
     check_spi_image_file(filename, image);
 }
 
+static void test_efuse_identity(void)
+{
+    for (int profile = 0; profile < 2; profile++) {
+        uint32_t id = profile ? 0xabcdef : 0x123456;
+        QTestState *s = qtest_init(profile ?
+            "-machine esp8266 -serial null -serial null "
+            "-global esp8266.efuse.chip-id=0xabcdef" :
+            "-machine esp8266 -serial null -serial null");
+        uint32_t words[] = { (id & 0xff) << 24, id >> 8, 1U << 13, 0 };
+        QDict *response;
+
+        for (int reset = 0; reset < 2; reset++) {
+            for (int word = 0; word < 4; word++) {
+                g_assert_cmphex(qtest_readl(s, 0x3ff00050 + word * 4), ==,
+                                words[word]);
+                qtest_writel(s, 0x3ff00050 + word * 4, 0xffffffff);
+                g_assert_cmphex(qtest_readl(s, 0x3ff00050 + word * 4), ==,
+                                words[word]);
+            }
+            /* Official esptool chip_id() uses this byte ordering. */
+            g_assert_cmphex((qtest_readl(s, 0x3ff00050) >> 24) |
+                            (qtest_readl(s, 0x3ff00054) << 8), ==, id);
+            gpio_reset(s);
+        }
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/efuse', 'property': 'chip-id',"
+            "'value': 1 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        g_assert_cmphex(qtest_readl(s, 0x3ff00050), ==, words[0]);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -670,5 +704,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
+    qtest_add_func("/esp8266/efuse/identity-reset-readonly",
+                    test_efuse_identity);
     return g_test_run();
 }
