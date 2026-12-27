@@ -701,7 +701,41 @@ static void test_reset_and_isolation(void)
     quiet(&b);
 }
 
-int main(void)
+static void test_le_scan_defaults(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t enable[] = { 1, 1 };
+    init(&s, BT_TEST_BLE_SENSOR);
+    /* Core7.8.10 defaults: passive, interval/window0x10, public, no filter. */
+    command(&s, 0x200c, enable, sizeof(enable));
+    CHECK(packet(&s, wire) == 7 && wire[1] == 0x0e && rd16(wire + 4) == 0x200c);
+    printf("# le-scan-defaults status=%u\n", wire[6]);
+    CHECK(wire[6] == 0);
+    CHECK(packet(&s, wire) == 37 && wire[1] == 0x3e && wire[3] == 2);
+    quiet(&s);
+}
+
+static void test_le_scan_disable_filter(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t parameters[] = { 0, 0x10, 0, 0x10, 0, 0, 0 };
+    const uint8_t enable[] = { 1, 1 }, disable[] = { 0, 0xff };
+    init(&s, BT_TEST_BLE_SENSOR);
+    simple(&s, 0x200b, parameters, sizeof(parameters));
+    simple(&s, 0x200c, enable, sizeof(enable));
+    CHECK(packet(&s, wire) == 37 && wire[1] == 0x3e && wire[3] == 2);
+    /* Core7.8.11: Filter_Duplicates is ignored when disabling scanning. */
+    command(&s, 0x200c, disable, sizeof(disable));
+    CHECK(packet(&s, wire) == 7 && wire[1] == 0x0e && rd16(wire + 4) == 0x200c);
+    printf("# le-scan-disable-filter status=%u\n", wire[6]);
+    CHECK(wire[6] == 0);
+    CHECK(!s.le.scanning);
+    quiet(&s);
+}
+
+int main(int argc, char **argv)
 {
     static const struct { const char *name; void (*run)(void); } tests[] = {
         { "profile-registry", test_registry },
@@ -717,11 +751,34 @@ int main(void)
         { "data-queue-atomicity", test_data_queue_atomicity },
         { "le-fragments-credits", test_le_fragmentation_and_credits },
         { "profile-reset-isolation", test_reset_and_isolation },
+        { "le-scan-defaults", test_le_scan_defaults },
+        { "le-scan-disable-filter", test_le_scan_disable_filter },
     };
-    printf("1..%zu\n", sizeof(tests) / sizeof(tests[0]));
-    for (unsigned i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
+    unsigned first = 0, last = sizeof(tests) / sizeof(tests[0]);
+    for (int arg = 1; arg < argc; arg++) {
+        if (!strcmp(argv[arg], "--baseline")) {
+            last = 13;
+        } else if (!strncmp(argv[arg], "--case=", 7)) {
+            bool found = false;
+            for (unsigned i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
+                if (!strcmp(argv[arg] + 7, tests[i].name)) {
+                    first = i;
+                    last = i + 1;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return 2;
+            }
+        } else {
+            return 2;
+        }
+    }
+    printf("1..%u\n", last - first);
+    for (unsigned i = first; i < last; i++) {
         tests[i].run();
-        printf("ok %u - %s\n", i + 1, tests[i].name);
+        printf("ok %u - %s\n", i - first + 1, tests[i].name);
     }
     printf("# checks=%lu context=%zu synthetic-only\n", checks, sizeof(BtTest));
     return 0;
