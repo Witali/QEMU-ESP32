@@ -7,6 +7,7 @@
 #include "freertos/task.h"
 #include "freertos/semphr.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 
 #if !CONFIG_BT_CONTROLLER_DISABLED || !CONFIG_IDF_TARGET_ESP32
@@ -70,6 +71,7 @@ static void uart_worker(void *unused)
 {
     uint8_t rx[64];
     bool finish = false;
+    bool reported_rejection = false;
     (void)unused;
     while (!finish) {
         uart_event_t event;
@@ -126,6 +128,19 @@ static void uart_worker(void *unused)
                 break;
             }
             if (result == 1) {
+                /* First-negative receipt only: opcode/status, never payload,
+                 * identity, numeric challenge, key material or HCI snoop. */
+                const uint8_t *p = stream.rx.bytes;
+                if (!reported_rejection && stream.rx.length >= 7 && p[0] == 4) {
+                    unsigned status = p[1] == 0x0e ? p[6] : p[1] == 0x0f ? p[3] : 0;
+                    unsigned opcode = p[1] == 0x0e ? p[4] | ((unsigned)p[5] << 8) :
+                                      p[5] | ((unsigned)p[6] << 8);
+                    if (status) {
+                        reported_rejection = true;
+                        printf("HIDTEST hci-rejected-opcode=%u status=%u\n", opcode, status);
+                        fflush(stdout);
+                    }
+                }
                 /* The real HAL copies synchronously. No pointer outlives this
                  * call; the RX packet is retained until it returns. */
                 if (cb.notify_host_recv(stream.rx.bytes, stream.rx.length)) {
