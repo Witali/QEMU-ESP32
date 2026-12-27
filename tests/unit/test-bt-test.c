@@ -531,6 +531,12 @@ static void test_credits_and_host_fragmentation(void)
     authenticate(&s);
     encrypt_link(&s);
     {
+        const uint8_t zero_handles = 0;
+        send_command(&s, 0x0c35, &zero_handles, 1);
+        CHECK(s.command_ready && s.host_pending == 0);
+        quiet(&s); /* Core7.3.40 explicitly permits Num_Handles=0. */
+    }
+    {
         const uint8_t echo[] = { 8, 0x62, 0, 0 };
         send_l2cap(&s, 1, echo, sizeof(echo));
     }
@@ -720,6 +726,41 @@ static void test_partial_ack_disconnect_reconnect(void)
     quiet(&s);
 }
 
+static void test_unsupported_hid_control(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t unsupported = 0x10; /* Deprecated NOP is outside the subset. */
+    unsigned unsupported_control_reply;
+
+    setup_keyboard(&s);
+    send_l2cap(&s, 0x40, &unsupported, 1);
+    unsupported_control_reply = read_packet(&s, wire);
+    CHECK(unsupported_control_reply == 0);
+    CHECK(s.linked && s.encrypted && s.boot && s.channel[0].peer && s.channel[1].peer);
+    CHECK(bt_test_disconnect(&s));
+    CHECK(expect_event(&s, 5, wire) == 7);
+    quiet(&s);
+}
+
+static void test_unsupported_virtual_cable_control(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t unsupported = 0x15;
+    unsigned virtual_cable_reply;
+
+    setup_keyboard(&s);
+    send_l2cap(&s, 0x40, &unsupported, 1);
+    virtual_cable_reply = read_packet(&s, wire);
+    /* No virtual-cable/bond support; do not masquerade as its teardown. */
+    CHECK(virtual_cable_reply == 0);
+    CHECK(s.linked && s.encrypted && s.boot && s.channel[0].peer && s.channel[1].peer);
+    CHECK(bt_test_disconnect(&s));
+    CHECK(expect_event(&s, 5, wire) == 7);
+    quiet(&s);
+}
+
 int main(int argc, char **argv)
 {
     static const struct {
@@ -742,6 +783,8 @@ int main(int argc, char **argv)
         { "host-buffer-ignored-sco", test_host_buffer_ignored_synchronous_length },
         { "get-report-held", test_get_report_current_state },
         { "boot-disconnect-pending", test_partial_ack_disconnect_reconnect },
+        { "hid-control-unsupported", test_unsupported_hid_control },
+        { "hid-control-virtual-cable", test_unsupported_virtual_cable_control },
     };
     unsigned first = 0, last = sizeof(tests) / sizeof(tests[0]);
 
