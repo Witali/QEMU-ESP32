@@ -74,6 +74,14 @@ passed exact formatting/UART output twice across system reset. See
 [the compiler receipt](../../docs/validation/sdk-printf05-20261227.json) and
 [the functional receipt](../../docs/validation/sdk-printf-run01-20261227.json).
 The unmodified full SDK example remains a separate target. SDK02 stopped at
-CMake's missing output `sdkconfig` check; SDK03 seeds that generated output
-before CMake and is separately frozen for resource assessment. No full SDK
-boot pass follows from the component result.
+CMake's missing output `sdkconfig` check; SDK03 seeded that generated output
+but failed on Windows path escaping. SDK04 used forward-slash CMake paths and
+[produced the ordinary SDK ELF/image and bootloader](../../docs/validation/sdk-hello04-20261227.json).
+Its nested bootloader build exceeded the declared aggregate compiler-job limit;
+that resource failure is recorded separately from the successful products and
+must be corrected before another full build.
+
+The [first stock-ELF diagnostic](../../docs/validation/sdk-hello-run01-20261227.json)
+was rejected before execution: entry `0x402109b0` lies in flash-mapped IROM,
+which the initial IRAM/ROM-only direct loader does not support. UART stayed
+empty. No full SDK boot pass follows from the compiler or component result.

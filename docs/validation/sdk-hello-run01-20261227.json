@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-hello-run01",
+  "sdkBootResult": "REJECTED_BEFORE_EXECUTION",
+  "receipt": {
+    "source": "8b78beb79bd52f090d5e88a999c20c9506e04a33",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello-run01\\worker.py"
+    ],
+    "pid": 27464,
+    "timeoutSeconds": 30,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 2,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "6d3878ad7382ce57df58f007edbd3dd9ce86bfba853c5d0a7ef425040ee410ce",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "receiptSHA256": "5582fae8736ae872a8c0399cabd7ba6d1f693aeffa984e51a0ed7a14ff0c2d6e",
+  "manifestSHA256": "232cfedd16412dae8d170ca76a6d0cb0cca3fd201cf93815eac47fc5c89a9f81",
+  "worker": {
+    "purpose": "First ordinary stock SDK direct-ELF boot attempt",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello-run01/inputs/bundle/qemu-system-xtensa.exe",
+      "-machine",
+      "esp8266",
+      "-accel",
+      "tcg",
+      "-kernel",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello-run01/inputs/bundle/hello-world.elf",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-serial",
+      "file:C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello-run01/uart.bin"
+    ],
+    "sdkBootPassed": false,
+    "timedOut": false,
+    "pid": 27192,
+    "exitCode": 1,
+    "uartBytes": 0
+  },
+  "stderr": "qemu-system-xtensa.exe: esp8266: ELF entry must be in modeled IRAM or ROM",
+  "stderrSHA256": "8725deb79b7fb7385a38a506c90ede41ad08e8512a93020bdd2cbe2638829adb",
+  "diagnosis": "Stock SDK entry 0x402109b0 is in flash-mapped IROM; the initial machine accepts direct ELF entry only in modeled IRAM or synthetic ROM. UART remained empty. Do not infer a firmware crash or SDK boot pass from the diagnostic controller exit zero.",
+  "guestInstructionsExecuted": false,
+  "existingChipModelsTested": false
+}
