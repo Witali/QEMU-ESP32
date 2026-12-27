@@ -1,0 +1,135 @@
+# Espressif upstream integration plan, 27 December 2026
+
+## Objective and fixed inputs
+
+The human authorizes a complete integration of Espressif's current
+`esp-develop`, with official-documentation review and regression tests.
+Finish the source integration, corrective adaptations, Windows builds,
+regressions and local main integration. Record actual results for every step.
+No installed/consumer runtime replacement, push, publication or physical
+device access is included.
+
+| Input | Exact identity |
+| --- | --- |
+| Starting main | `675c876f85ba73e5bec93154ce0d013aa206b4bc` |
+| Original fork base and merge base | `40edccac415693c5130f91c01d84176ae6008566`, `esp-develop-9.2.2-20260417` |
+| Upstream repository | <https://github.com/espressif/qemu> |
+| Pinned upstream | `093b0c343e5457f16ead57d89cf2a75361cf3acf`, `esp-develop`, committed 20 November 2026 |
+| Latest release checked 27 December | `esp-develop-9.2.2-20261109`, peeled `7411393a2f61e6f0b05af00276d30780769e0839` |
+| Divergence | 321 local / 111 upstream commits from the common base, before patch deduplication |
+| Task branch and worktree | `codex/upstream-20261120`, primary-root `.worktree/upstream-20261120` |
+
+Initial static audit verified 25 local branches, 27 tracking refs and 13
+clean worktrees. Original upstream identity is corroborated by
+`README.d2e.md`, configured remotes and ancestry. The server default differs
+from stale local `upstream/esp-develop` (`febae182e1`). Exact upstream objects
+were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
+
+## Preservation requirements
+
+* Retain classic ESP32/CYD and C2/C3 board models, both LCD families and
+  rotations, expanders, GPIO/UART keyboard routing, modular SPI/I2C sockets,
+  local Wi-Fi model and Windows slirp listener/backlog corrections.
+* Preserve local classic UART FULL/TOUT acknowledgement semantics, fast RX,
+  bounded DAC FIFO/held-output contract, reset isolation, SPI input-delay and
+  opt-in SD/cycle timing. Resolve actual overlaps explicitly.
+* Preserve the qualified FIFO source `204c719d65cdc8892dcbd2143a9d217d89a6c104`
+  and binary `b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf`.
+  Read-only hashing confirmed that retained binary during the initial audit.
+  Preserve SuperMini source `6d8606eb86593b066d418c6c4cede317ca0722d0` and
+  its consumer runtime. Current main is not an automatic replacement for either.
+* Keep build/VM products in new ignored task-owned directories; use installed
+  tools and local dependencies, without installation or tool updates. Do not
+  invoke setup scripts that copy candidates into `bin` or `share`.
+* Coordinate exact finite host batches with the PowerManga main owner. The
+  available window permits at most four compiler jobs and one VM at a time;
+  each batch still requires source/argv/owner/bounds before launch. No physical
+  board, serial, radio, pairing, flash or NVS access; no performance inference.
+
+## Execution checklist
+
+- [x] **1. Establish exact baseline.** Inspect instructions, contracts,
+  catalog, refs/worktrees, ancestry, upstream server heads/releases and source
+  overlaps. Record current immutable inputs above.
+- [ ] **2. Preserve plan and isolate integration.** Commit this plan on main;
+  verify committed/effective `/.worktree/` ignore, create the task worktree on
+  its own branch and commit the branch-catalog update on main.
+- [ ] **3. Map changes to official contracts.** Inventory all 111 upstream
+  commits, group platform additions separately from fixes and map substantive
+  behavior changes to official documentation. Maintain a review matrix with
+  exact commit/path, reference section/page, specified behavior, source
+  assessment, test oracle and disposition. Use Espressif TRMs/errata and
+  versioned ESP-IDF APIs/headers for hardware/driver contracts, QEMU's official
+  API/design documentation for common internals, and official build/dependency
+  documentation for portability. Record ambiguous/undocumented behavior and
+  do not claim specification agreement from a commit title or release note.
+- [ ] **4. Integrate pinned upstream history.** Merge the exact upstream SHA
+  only in the isolated worktree. Resolve local overlaps by preserving their
+  contracts and the documented upstream fixes. Review all resulting changes;
+  record every conflict/resolution and semantic adaptation. Keep the existing
+  main unchanged until validation passes.
+- [ ] **5. Add focused regressions and corrections.** Extend meaningful tests
+  for changed behavior, with documentation-derived expectations. Use the old
+  implementation as a failing control where practical. Cover CPU/reset,
+  classic UART FIFO reset plus refill-tail acknowledgement, C3 TIMG divider,
+  repeated reads/prescaler/IRQ-clear rate, GDMA EOF/error/reset, raw IRQ status,
+  SPI mode/dummy conventions and systimer boundaries. Test each evidenced
+  adaptation and retain all initial failures. Document unsupported/ambiguous
+  behavior rather than inventing an acceptance oracle.
+- [ ] **6. Build separate Windows candidates.** Freeze source and commands;
+  coordinate bounded offline Xtensa and RISC-V builds with SDL/slirp and
+  required FDT. Capture tool/dependency identities, exit status and binary
+  hashes. Build relevant unit/qtests. Do not replace an existing executable.
+- [ ] **7. Run bounded regressions.** Run one owned VM at a time with finite
+  deadlines, fresh disposable synthetic inputs/output directories and natural
+  shutdown. Cover upstream ESP qtests/new-machine initialization and the
+  existing local clock/stall/IRQ/ISA/cycle/LX6, UART/keyboard, DAC/PCM/FIFO/reset,
+  SPI/SD, LCD/rotation/expander and network contracts affected by the merge.
+  Check the tests in release/NDEBUG form when required operations/assertions
+  are relevant. Use identical baselines; add narrower tests when a failure
+  isolates a missing contract. No private game/media upload or new physical
+  qualification is needed for this source migration.
+- [ ] **8. Resolve and repeat affected checks.** Diagnose each failure across
+  firmware, launch/settings, timing and host layers before assigning an
+  emulator cause. Fix supported defects in focused commits, add independent
+  regressions and rerun affected suites. A clean text merge is insufficient.
+- [ ] **9. Integrate validated result locally.** Recheck main ownership/state,
+  inspect staged content for sensitive data, commit completed logical changes
+  and merge the validated branch into local main. Commit catalog/results
+  updates separately. Retain old topic refs/worktrees/binaries and record exact
+  source/test/binary identities, remaining limits and rollback reference.
+- [ ] **10. Complete handoff and goal.** Relay concise evidence to the
+  PowerManga coordinator and originating chat. Mark the goal complete only
+  after all required migration, tests and local integration are finished.
+  Consumer contracts and installed binaries remain explicitly owned by their
+  existing projects; updating them is a separate action.
+
+## Initial source findings to resolve
+
+* CCOUNT continuity `08297e1c8e` and stall release `79ab617755` match local
+  patches; DPORT status and shared-source OR have semantic local equivalents.
+* Classic CPENABLE reset `b3b25021b1` and shared UART RXFIFO_RST `4dcc05c03e`
+  require adaptation to local reset/Fifo8 paths. Upstream overflow mode is
+  opt-in; local fast RX/default pacing and correct FULL/TOUT latches must stay.
+* C3 TIMG fixes `94b0258d35`/`a7b46d7446`/`fa040a3daa` touch another timer model
+  than classic ESP32. Review local APB/XTAL properties and the local IRQ-clear
+  assignment of the undivided APB rate; reproduce before correcting it.
+* C3 GDMA EOF, bus-error and reset changes affect unchanged shared GDMA; test
+  them through the actual C3 model. C3 raw source status differs from local EIP.
+* Reconcile explicit SPI WB_MODE and dummy rounding with both local flash
+  manufacturers and the selected `byte-dummy-cycles` convention.
+* Systimer ceiling conversion/period rearm and its 10-us late-alarm deferral
+  require distinct specification review. Preserve configurable source rates.
+* Generic TLB fix `1bfac25add` has a dual-core S3 IOMMU reproducer; classic
+  DPORT/C3 caches use different paths. Preserve generic cross-target coverage.
+* BT clock readback on C3/S3 is not HCI/radio/HID implementation. Upstream has
+  no changes in the audited range to audio, I2S, I2C, LCD, SD or UI models.
+* Preserve pinned Windows slirp fixes while adapting build guards/detection.
+  New C5/C6/C61/H2/H4/P4 support requires initialization/build coverage and
+  must not silently alter existing chip profiles.
+
+## Results log
+
+2026-12-27: Human authorizes complete migration, official-documentation
+comparison and added tests. Active goal created. Source preparation starts;
+no build, regression VM, model change or main merge has occurred yet.
