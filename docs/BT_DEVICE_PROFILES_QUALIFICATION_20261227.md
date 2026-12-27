@@ -34,20 +34,20 @@ QEMU. This task does not request merging or publishing the new implementation.
 - [x] Independently review the exact offline Build01 source/archive/script/
   owner and rehash all 15,107 guards. Sustained resource return is delivered
   directly to the sole model launcher, at most four jobs and 3,600 seconds.
-- [ ] Collect the actual two-target build, five product hashes, complete
+- [x] Collect the actual two-target build, five product hashes, complete
   before/after pins and natural child/Job closure. Preserve the first negative;
   any repair or retry uses a distinct frozen proposal and fresh evidence.
-- [ ] Run both linked unit suites, the unchanged keyboard UART2/QMP controller
+- [x] Run both linked unit suites, the unchanged keyboard UART2/QMP controller
   and the new mouse/sensor/data controller on the exact candidate. Include
   typed CLI/QMP/default compatibility, actual scan corrections through UART2,
   Boot order/report IDs, GATT/CCCD/error handling, bounded queues and isolation.
-- [ ] Run meaningful existing ESP32/C3/S3 model, CPU/reset/IRQ/timer/UART,
+- [x] Run meaningful existing ESP32/C3/S3 model, CPU/reset/IRQ/timer/UART,
   memory/DMA and affected peripheral/audio regressions using candidate binaries.
   Preserve existing oracles, source-bound commands and first failures.
-- [ ] Independently verify receipts, exact source equality, all required
+- [x] Independently verify receipts, exact source equality, all required
   positives and any limits. Record the final source/product identities and
   test results without treating synthetic outcomes as radio interoperability.
-- [ ] Recheck all 28 installed runtime hashes, consumer-pinned FIFO/C3 inputs
+- [x] Recheck all 28 installed runtime hashes, consumer-pinned FIFO/C3 inputs
   and both previous-runtime backup inventories. Keep candidate products in
   ignored task outputs; commit only focused reviewed documentation.
 
@@ -78,3 +78,13 @@ Previous qualification evidence, branches/worktrees and consumer contracts
 remain unchanged. No hardware, host Bluetooth, private input capture or host
 audio is used. This qualifies deterministic synthetic fixtures and existing
 model behavior, not firmware integration, pairing, cryptography or real radio.
+
+## Completion
+
+The [collected result](BT_DEVICE_PROFILES_QUALIFICATION_RESULT_20261227.md)
+records a passing build, all required Bluetooth/profile and existing-model
+functional outcomes, source-bound first negatives and unchanged protected
+inputs. Main independently checked all five products and 69 final functional
+invocations. Source remains `642099902c74e8847261b297934a675ce8bb3615`;
+no installed-runtime update or profile implementation integration/publication
+is part of this completed build/test task.
