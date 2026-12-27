@@ -25,8 +25,9 @@ or consumer-pinned runtimes as part of bring-up.
 | --- | --- |
 | Retained RTC storage | Source `f2c56840d171d2fabde6a8597365f25a0026ba5d`; all system/user words, reset retention and fresh-instance isolation passed. |
 | Cache/IRAM allocation | Source `15aa29fa3c55330268b22bbc1485a70d7763ab40`; flush handshake, cache bit26, allocation register and two real 16-KiB IRAM banks. Reset remains the documented 32-KiB IRAM bootstrap policy. |
-| Build and regressions | [Build01](validation/esp8266-cache-allocation-build01-20261227.json) and [Smoke01](validation/esp8266-cache-allocation-smoke01-20261227.json): no warnings, nineteen C qtests/all thirteen controller cases passed, complete unchanged pins and natural final Job zero. |
-| Stock SDK execution | [Trace12](validation/esp8266-rom-trace12-20261227.json): real second-stage loader prints QIO/40 MHz/2 MiB and the correct partition table, with no CPU exception. It then rejects the application header read through SPI. |
+| SPI status/read correction | Source `8f5668e2693d8f0d12ba032b6936f4c4e2900ba2`; the real ROM's two-byte status write now sets SR2.QE through the unchanged NOR device. |
+| Build and regressions | [SPI Build01](validation/esp8266-spi-status-build01-20261227.json) and [Smoke01](validation/esp8266-spi-status-smoke01-20261227.json): no warnings, twenty C qtests/all thirteen controller cases passed, including the 252-transfer SPI read matrix, complete unchanged pins and natural final Job zero. |
+| Stock SDK execution | [Trace13](validation/esp8266-rom-trace13-20261227.json): the real loader accepts the QIO app header, loads all five segments and enters application startup. The next first missing access is DPORT `0x3ff00000`; no Hello World greeting yet. |
 | Immutable inputs | Official SDK v3.4 `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`; retained ROM SHA-256 `32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68`; SDK04 flash SHA-256 `3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad`. |
 | Outstanding limitations | Full Hello World/FreeRTOS/countdown/restart and yoRadio have not passed. ROM diagnostics still require the explicit default-off `rom-zero-clear` experiment. Existing-model integration regressions are due. |
 
@@ -34,31 +35,14 @@ The earlier SDK04 product exists, but its nested bootloader build exceeded
 the declared aggregate four-job bound. Preserve that resource nonconformance
 and all first negatives; a product pass does not qualify the whole batch.
 
-## Next: correct the ROM SPIRead path
+## Collected SPI correction and mode requirement
 
 The human additionally requires correct flash reads in ordinary SPI, DIO and
 QIO modes. Acceptance must cover mode-dependent command/address/dummy phases,
 QE behavior, different addresses and lengths, and boundary crossings; reaching
 one SDK marker does not qualify these modes.
 
-1. Use a fresh finite diagnostic capsule with the same ROM, SDK flash and
-   candidate. Record the actual SPI frame and W0 buffer for the factory header
-   at `0x10000`, plus status/QIO-enable state, address and dummy phases. The
-   image's first eight bytes there are `e9 05 02 10 b0 09 21 40`.
-2. Compare that frame with the supplied ROM and the existing unchanged SSI NOR
-   contract. Trace12 leaves SPI ADDR `0x08010000`; determine the actual cause
-   of the mismatch rather than assuming the image is invalid.
-3. Add an independent device regression for that exact transfer shape and
-   offset. Require byte identity between controller output, cache mapping
-   and the original readonly image, with no SDK/image patch or host ROM hook.
-4. Correct the ESP8266 frontend or its instance configuration where the
-   contract proves necessary. Shared NOR changes require a separate contract
-   review and existing-controller regressions. Keep unsupported transfers
-   visible and preserve readonly program/erase enforcement.
-5. Build the changed TUs once in a fresh frozen case, run the device/controller
-   suite, then repeat stock SDK startup. Record the next actual boundary.
-
-Prepared correction after Trace12: the supplied ROM `Enable_QMode` sets
+Correction collected after Trace12: the supplied ROM `Enable_QMode` sets
 CTRL.bit22 (literal `0x00400000` at ROM `0x40000414`), then calls
 `SPI_write_status` with `0x0200`. The frontend previously transmitted one
 status byte and lost Winbond SR2.QE. Dedicated WRSR now selects one or two
@@ -68,14 +52,35 @@ status sequence, one-byte SR2 preservation and two-byte QE clearing, plus
 252 exact-data transfers: seven control profiles, six offsets and six lengths
 across SPI/fast/DOUT/DIO/QOUT/QIO and disabled-FASTRD selection. All 64 buffer
 bytes are checked after every transfer, including untouched tail bytes.
-Compilation/collection remains due before calling the correction validated.
+All twenty C tests, the 252-transfer matrix and all thirteen controller cases
+passed. Trace13 with the same ROM/SDK/flash accepts the app header and loads
+five segments. No firmware/image, ROM or shared NOR source was changed. This
+qualifies the tested functional read modes for the selected Winbond profile;
+physical DQ waveforms, timing, other manufacturers and unsupported transfers
+remain outside that evidence. Preserve the requirement for future changes.
 
-## Then: reach the application and qualify FreeRTOS
+## Next: application startup DPORT and interrupts
 
-1. Verify the real loader accepts the app image, loads each segment to the
-   intended RAM/flash mapping, and transfers control to its entry point.
-   Correct missing peripheral behavior from official SDK/TRM/ROM evidence;
-   do not replace SDK services or introduce an alternative interpreter.
+1. Recover the original exception context around the first unmapped read at
+   `0x3ff00000` (`NMI_INT_ENABLE_REG`). Follow the SDK/ROM's actual use and
+   derive the gate/mask/reset contract before implementing it. The stopped
+   Trace13 PC/EPC reflects a later exception and must not be used as the
+   original failing instruction.
+2. Keep the subsequent panic-handler write to `0x3ff20c18`
+   (`INT_ENA_WDEV`) distinct. Exact ELF/source review maps that secondary EPC
+   to `panicHandler`, `panic.c:160`. Do not create broad Wi-Fi/IRQ MMIO storage
+   merely to silence a cascading panic.
+3. Implement the justified ESP8266 DPORT/interrupt behavior in the existing
+   QEMU structure, with real effects on the affected source/gate and negative
+   tests for unknown fields. Preserve per-instance CPU/clock/IRQ state and
+   rerun the qualified SPI/RTC/cache/boot suites plus stock SDK startup.
+
+## Then: qualify FreeRTOS and restart
+
+1. Preserve Trace13's verified image acceptance, five-segment load and entry
+   into application startup as the baseline. Correct subsequent missing
+   peripheral behavior from official SDK/TRM/ROM evidence; do not replace SDK
+   services or introduce an alternative interpreter.
 2. Implement required per-instance clock, FRC timer, interrupt, watchdog and
    reset contracts as actual traces reach them. Reuse QEMU clock/timer/IRQ
    infrastructure, retaining ESP8266 register semantics. Test actual exception
