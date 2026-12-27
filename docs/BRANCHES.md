@@ -1,5 +1,17 @@
 # Branch catalog
 
+27 December 2026 pause/publication checkpoint: the human prioritized physical
+Bluetooth keyboard testing and stopped new QEMU implementation, experiments,
+builds and guests. Created `codex/qemu-qualification-checkpoint` at clean main
+`e7b25388b485987b6e26a99e026fe6ee8210fbb7`, ordinary same-volume worktree
+`.worktree/qemu-qualification-checkpoint`, after checking the committed root
+ignore. This lane preserves completed main-owned qualification/catalog
+documentation and a concise resume record for task-branch-only publication.
+It selects no other owner's implementation branch and does not publish main,
+replace installed/consumer runtimes, or start workloads. Snapshot at creation:
+31 local branches, 28 tracking refs and 19 worktrees. Remote observations remain
+the dated scoped snapshots below; no fetch is implied.
+
 27 December 2026 ESP8266 topic publication checkpoint: the human authorized
 the isolated SPI-correction/validation and publication of
 `codex/esp8266-bringup`. Main independently checked the server and local
@@ -212,6 +224,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Active isolated official ESP-IDF HID-host compatibility source work, based on retained qualified profile tip `d6ba7293aa`. UART2/controller-disabled startup diagnosis and scoped SDP/HIDS additions with separate future tests. Source preparation at creation; preserve old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
