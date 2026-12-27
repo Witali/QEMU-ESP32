@@ -266,8 +266,55 @@ static void test_report(void)
     CHECK(!s.leds && !s.keyboard[0] && !s.keyboard[2]);
 }
 
-int main(void)
+static void test_boot_declaration(void)
 {
+    BtTest s;
+    uint8_t out[1024];
+    const uint8_t request[] = { 4, 1, 2, 0, 18, 0, 1, 0, 1,
+        0xff, 0xff, 0x35, 9, 9, 2, 4, 9, 2, 5, 9, 2, 0x0e, 0 };
+    bool cable = false, reconnect = false, boot = false;
+    unsigned seen = 0, header;
+    init(&s, BT_TEST_CLASSIC_HID); channel(&s, 2, 128, 0);
+    send_sdu(&s, 0x42, request, sizeof(request));
+    unsigned n = read_sdu(&s, 0x82, out);
+    CHECK(n >= 8 && out[0] == 5 && be16(out + 5) == n - 8 && out[n - 1] == 0);
+    const uint8_t *p = out + 7;
+    n -= 8;
+    CHECK(de(p, n, &header) == n);
+    for (unsigned at = header; at < n; at += 5) {
+        CHECK(n - at >= 5 && p[at] == 9 && p[at + 3] == 0x28 && p[at + 4] <= 1);
+        unsigned id = be16(p + at + 1);
+        if (id == 0x204) { cable = p[at + 4]; seen |= 1; }
+        else if (id == 0x205) { reconnect = p[at + 4]; seen |= 2; }
+        else if (id == 0x20e) { boot = p[at + 4]; seen |= 4; }
+        else { CHECK(false); }
+    }
+    CHECK(seen == 7);
+    fprintf(stderr, "# boot-declaration boot=%u cable=%u reconnect=%u\n", boot, cable, reconnect);
+    CHECK(!boot || (cable && reconnect)); /* HID1.1.2 section5.3.4.12. */
+}
+
+static void test_no_boot(void)
+{
+    BtTest s;
+    uint8_t out[1024];
+    const uint8_t boot = 0x70;
+    init(&s, BT_TEST_CLASSIC_HID); secure(&s); channel(&s, 0, 128, 0);
+    send_sdu(&s, 0x40, &boot, 1);
+    CHECK(read_sdu(&s, 0x80, out) == 1);
+    fprintf(stderr, "# report-only-boot status=%u\n", out[0]);
+    CHECK(out[0] == 3 && !s.boot);
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 2 && !strcmp(argv[1], "--case=boot-declaration")) {
+        test_boot_declaration(); return 0;
+    }
+    if (argc == 2 && !strcmp(argv[1], "--case=report-only-boot")) {
+        test_no_boot(); return 0;
+    }
+    CHECK(argc == 1);
     test_sdp(); puts("PASS sdp-continuation");
     test_sdp_errors(); puts("PASS sdp-errors");
     test_report(); puts("PASS classic-report");
