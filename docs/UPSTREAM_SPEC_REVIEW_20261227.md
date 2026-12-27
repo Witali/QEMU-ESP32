@@ -112,3 +112,17 @@ post-overflow corrupted-byte sequence, and rearming periodic SYSTIMER after
 an expired target. The common qtest header rejects disabled GLib checks;
 required machine clock advancement executes before its assertion. These
 later test changes are also unrun and outside Build01.
+
+For the upstream functional SHA-224 state fix `07063f6b61`, official
+[IDF v6.1.1 SHA HAL](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_security/sha_hal.c)
+uses eight state words; the
+[C3 register helper](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_security/esp32c3/include/hal/sha_ll.h)
+defines text/digest transfer ordering. Their retrieved SHA-256 values are
+`afdeb77844e9f314e5206a4504d87d9abcc2c418a26cc8d15497e2a4909b2812`
+and `51c54a3e152859a07bc0595edbf5e6a7598ecd4a7cd162e3d52a84fbc28fa68e`.
+New `c3-sha-test.c` interleaves two message contexts, saves/restores all eight
+register words and checks the final seven-word digest against a known-answer
+message independently checked with Python hashlib. A plain multi-block run
+alone would not exercise context replacement. This checks functional
+compatibility of the register save/restore interface.
+The test remains unrun and is outside Build01.
