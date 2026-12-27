@@ -63,6 +63,7 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--mmu-writer', choices=('guest', 'qtest'), default='guest',
                         help='Guest MMIO reproduces the firmware path; qtest is a separate debug-injection diagnostic')
+    parser.add_argument('--remaps', type=int, choices=(64, 1024), default=64)
     args = parser.parse_args()
     qemu = args.qemu.resolve(strict=True)
     out = args.out.resolve()
@@ -80,7 +81,8 @@ def main():
         'test_esp32_cycles.py', 'test_esp32_clock_stall.py', 'test_esp32_idf6_compat.py')]
     pins = [digest(p) for p in inputs]
     report = dict(passed=False, source_contract='QEMU MTTCG: Memory maps and TLBs',
-                  mmu_writer=args.mmu_writer, remaps=[], inputs_sha256=pins)
+                  mmu_writer=args.mmu_writer, requested_remaps=args.remaps,
+                  remaps=[], inputs_sha256=pins)
     vm = None
     quit_ok = False
     with socket.socket() as listener:
@@ -108,7 +110,7 @@ def main():
                 qmp(stream, 'cont')
                 end = time.monotonic() + 15
                 previous = [0, 0]
-                for turn in range(64):
+                for turn in range(args.remaps):
                     page = turn & 1
                     vm.write(REQUEST if args.mmu_writer == 'guest' else MMU, page)
                     while True:
@@ -132,7 +134,7 @@ def main():
                 qmp(stream, 'quit')
                 quit_ok = vm.proc.wait(timeout=3) == 0
                 report['distinct_vcpu_threads'] = len({c['thread-id'] for c in cpus})
-                report['passed'] = quit_ok and len(report['remaps']) == 64
+                report['passed'] = quit_ok and len(report['remaps']) == args.remaps
         except Exception as exc:
             report['failure'] = type(exc).__name__
             report['reason'] = str(exc) if len(str(exc)) < 80 else 'See local logs'

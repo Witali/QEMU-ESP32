@@ -243,7 +243,10 @@ through ordinary shared DRAM, matching the upstream firmware reproducer.
 The unchanged observation/progress assertions still require both cores to
 see all 64 pages. Explicit `--mmu-writer=qtest` retains the earlier diagnostic
 mode. Guest-writer replay is pending; no generic TLB model change follows
-from the debug-only observation.
+from the debug-only observation. IOMMU12's guest-writer case passes all 64
+switches, natural QMP exit zero and unchanged pins. One predefined 1024-switch
+guest case remains to check the scheduling concern raised by the diagnostic;
+the optional test bound is explicit and cannot expand beyond 1024.
 
 Official public manuals checked during review include
 [C6 v1.2](https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf#page=1),
