@@ -11,13 +11,17 @@
         "base": "803f84ebae362b596b62a62e793bd0f8c50bd67b",
         "local": "ade629de323742923f9274fa6d6499ad4aeffcb7",
         "upstream": "eeaff843cdf2091ba2272618e6b64337a8f047f6",
-        "merged": "51b761077591ae5943246dcde288d20475717b82"
+        "merged": "51b761077591ae5943246dcde288d20475717b82",
+        "final": "51b761077591ae5943246dcde288d20475717b82"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Integrate source-built slirp and newer macOS runner labels. No CI service is invoked here.",
       "requiredValidation": "Windows build; CI source review only",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/block/m25p80.c",
@@ -25,13 +29,17 @@
         "base": "46dbe7c521290056628c27a2c5d08b139820bbf9",
         "local": "7fdbe53d8a3d82ce6282c040a259947e36d2535f",
         "upstream": "4f8ef70da8ac427f23aa59cf1c657ee69b54d00a",
-        "merged": "16a939b2b52eb30e356cf060648ab631d8a1b049"
+        "merged": "16a939b2b52eb30e356cf060648ab631d8a1b049",
+        "final": "8dfe4dc982e8a0b1dc78651d24bf1bbbd9fa26e8"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local byte-dummy, QE, timing and flash families; upstream corrections also apply to legacy controllers.",
       "requiredValidation": "C3 flash phase qtests; classic IDF6/input-delay and SD suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both flash manufacturers, mode/dummy phases, classic391-check delay0/25 and SD regressions pass; classic SPI local blobs remain unchanged where recorded.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/char/esp32_uart.c",
@@ -39,13 +47,17 @@
         "base": "41de9cf80f84bfd619d333d3b9a3f5d6db01e124",
         "local": "d9c7d3f47b10b383d680c40ccdadc9eca621b9f1",
         "upstream": "103cd025af67b967a2e57032c84782dc42f93861",
-        "merged": "ec83cfe154ca3e788e0cbb765e2f0b2046c69d85"
+        "merged": "ec83cfe154ca3e788e0cbb765e2f0b2046c69d85",
+        "final": "ec83cfe154ca3e788e0cbb765e2f0b2046c69d85"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Adapt upstream RX ring/reset/opt-in overflow while retaining classic FULL/TOUT latches, default pacing and local fast RX.",
       "requiredValidation": "UART qtests; classic refill-tail/default/fast/keyboard suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Classic/C3/S3 RX reset plus local pacing/fast/refill-tail/ASCII keyboard checks pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/dma/meson.build",
@@ -53,13 +65,17 @@
         "base": "47ed43d9982de563f6f30a9cc75807d191f829ac",
         "local": "c7be2d9ca4485af1eb6bc04de871067519cd2474",
         "upstream": "2c21c0384c2e6ca674d1f4e026a37409da26b2a9",
-        "merged": "11ee4e758b04d30d6f34b2eb38201a5220921110"
+        "merged": "11ee4e758b04d30d6f34b2eb38201a5220921110",
+        "final": "11ee4e758b04d30d6f34b2eb38201a5220921110"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local device sources and integrate chip-specific upstream source sets without duplicate compilation.",
       "requiredValidation": "Both target builds and new-machine initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/gpio/esp32_gpio.c",
@@ -67,13 +83,17 @@
         "base": "4fea1f5cc736778f4bb6fca8a27116baf9d73569",
         "local": "7c9fa8af603b30b808193a58391bc62e0e3da980",
         "upstream": "5e25782bea2f12c102ef5fb58cad6a49bec99f9f",
-        "merged": "512ea240e1d0be1fea6413ddff28083501a166d7"
+        "merged": "512ea240e1d0be1fea6413ddff28083501a166d7",
+        "final": "512ea240e1d0be1fea6413ddff28083501a166d7"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep classic/C3 matrix and external inputs; select configurable offsets for new chips; bound new loopback shifts to low32.",
       "requiredValidation": "New-machine initialization; keyboard/LCD/expander suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Local input, modular bus and both PCF expander/panel suites pass; new-chip high banks remain partial.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/gpio/meson.build",
@@ -81,13 +101,17 @@
         "base": "6d53d8ae19da8fab82b8912fdadd60026033e798",
         "local": "1b83c9f15efac1d2310dc2727bff693797f9f044",
         "upstream": "bb965df7fed172150351e875fb238da79560f8ac",
-        "merged": "61b153eb1fd3441ed81ce8138bbf69879d70f994"
+        "merged": "61b153eb1fd3441ed81ce8138bbf69879d70f994",
+        "final": "61b153eb1fd3441ed81ce8138bbf69879d70f994"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local device sources and integrate chip-specific upstream source sets without duplicate compilation.",
       "requiredValidation": "Both target builds and new-machine initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/misc/meson.build",
@@ -95,13 +119,17 @@
         "base": "4c2b5b3caea547490780a4afaf19930da1be1931",
         "local": "baa1f645b05d7ff28a174b5b4bccc85a131362bf",
         "upstream": "dc9ff3562cd0c4a75b49173b7c91a96eaff1ad09",
-        "merged": "1a5b270a0098af36e4f5abfe507d0104e493e057"
+        "merged": "1a5b270a0098af36e4f5abfe507d0104e493e057",
+        "final": "1a5b270a0098af36e4f5abfe507d0104e493e057"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local device sources and integrate chip-specific upstream source sets without duplicate compilation.",
       "requiredValidation": "Both target builds and new-machine initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/riscv/Kconfig",
@@ -109,13 +137,17 @@
         "base": "192ab477b3e136187c760029c4a980f7f6e19074",
         "local": "acd4aad69585f66505564d844b578b93c78f5bc2",
         "upstream": "f0ddccb7a3764bb239f52433b8af7eceb8f90e0b",
-        "merged": "afed88156b4588ff1533b08b2b6ddef420478a7a"
+        "merged": "afed88156b4588ff1533b08b2b6ddef420478a7a",
+        "final": "afed88156b4588ff1533b08b2b6ddef420478a7a"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local C2 and enable all new upstream machines with chip-specific dependencies.",
       "requiredValidation": "Both target builds and all-machine qtest initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/riscv/esp32c3.c",
@@ -123,13 +155,17 @@
         "base": "ed698fbb678020547d96240090e37c4dae5afbf6",
         "local": "063583ab12011f05f36d9f81aa40cc995d0c0a70",
         "upstream": "f3a824cb23a6eea92b512d24e80286436d1e59d9",
-        "merged": "f52091ce07e6bb640160ad36eac2f8c03487d433"
+        "merged": "f52091ce07e6bb640160ad36eac2f8c03487d433",
+        "final": "a54b6e18cb62ce4217be024a103d425447339fd7"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local peripherals, ISA and frequency; guard local ISA properties under TCG and apply upstream mstatus WARL mask.",
       "requiredValidation": "C2/C3 IRQ/ISA; C3 MPP and all new C3 qtests",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C3 MPP all bit/reset and IRQ/ISA checks pass; only documented C3 mirror rule added.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/riscv/esp32c3_clk.c",
@@ -137,13 +173,17 @@
         "base": "10aa7f412c2bd0ab22c89ef3151bcd191cde2a54",
         "local": "80732fa4a0ea949ef6c72562d4ff946baf09cc62",
         "upstream": "a3346cf14f5dea96178601bb1febe377efbcb015",
-        "merged": "9675fd42ae4e15f7d397711c632bc033cf8aaae0"
+        "merged": "9675fd42ae4e15f7d397711c632bc033cf8aaae0",
+        "final": "9675fd42ae4e15f7d397711c632bc033cf8aaae0"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Add BT clock register storage/masks/reset only; local clocks and timer properties retained.",
       "requiredValidation": "C3 BT readback/reset qtest; no radio transport claim",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C3 BT clock mask/reset readback passes; no HCI/radio qualification.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/riscv/esp32c3_intmatrix.c",
@@ -151,13 +191,17 @@
         "base": "c1376b7299c41a6a4350de18ed31af4b53826fa4",
         "local": "216a7f3dfc42b0058c78a648b68ec6aea057c22c",
         "upstream": "b22171d66ae8c0520d59e6ab206f9b2d49fe20d2",
-        "merged": "3f38f4333d4d2b58b30138865fa1ec613a74b7e4"
+        "merged": "3f38f4333d4d2b58b30138865fa1ec613a74b7e4",
+        "final": "3f38f4333d4d2b58b30138865fa1ec613a74b7e4"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Add raw peripheral source status without replacing local priority/EIP arbitration.",
       "requiredValidation": "C3 source status qtest and IRQ/ISA guest",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Raw two-word status and C2/C3 IRQ/ISA/reset modes pass; local EIP/priority retained.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/riscv/meson.build",
@@ -165,13 +209,17 @@
         "base": "3803bcc84ec1bd76eb17106f8f603a9b8956e9c6",
         "local": "8562fbcc846d8416aa9d99547156a6334784580e",
         "upstream": "91389338a545bba92b6f2894da034ad2130df389",
-        "merged": "d1df2de79dfb601b251c65c446d78d884cb508c9"
+        "merged": "d1df2de79dfb601b251c65c446d78d884cb508c9",
+        "final": "d1df2de79dfb601b251c65c446d78d884cb508c9"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local device sources and integrate chip-specific upstream source sets without duplicate compilation.",
       "requiredValidation": "Both target builds and new-machine initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/ssi/esp32_spi.c",
@@ -179,13 +227,17 @@
         "base": "f47bfca4a822e46ad818f46d5f5edeb0f98e5ce7",
         "local": "63f5fe8780633fe398a6d979b59c278efedba1c1",
         "upstream": "65ca6663a0c588a76d58306ba5c02bb218063127",
-        "merged": "63f5fe8780633fe398a6d979b59c278efedba1c1"
+        "merged": "63f5fe8780633fe398a6d979b59c278efedba1c1",
+        "final": "63f5fe8780633fe398a6d979b59c278efedba1c1"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Byte-identical to local main: local opcode/DMA/input-delay work already supplies the relevant behavior.",
       "requiredValidation": "Classic IDF6/input-delay/SD regressions",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Both flash manufacturers, mode/dummy phases, classic391-check delay0/25 and SD regressions pass; classic SPI local blobs remain unchanged where recorded.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/ssi/esp32c3_spi.c",
@@ -193,13 +245,17 @@
         "base": "e8bd33aad07c6b7eeda1ef47685fc3bd79bd3c30",
         "local": "d501834869741798d7d26c43d67014270c4bf549",
         "upstream": "3f20911a9585e7c21c39aa9f529525231fd8f72f",
-        "merged": "70c3c858389e0a10d1a07af10bd260571f4a3365"
+        "merged": "70c3c858389e0a10d1a07af10bd260571f4a3365",
+        "final": "70c3c858389e0a10d1a07af10bd260571f4a3365"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Combine explicit mode phase and floor DIO/QIO conversion with local opcode/write/length handling.",
       "requiredValidation": "C3 two-manufacturer phase qtests",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both flash manufacturers, mode/dummy phases, classic391-check delay0/25 and SD regressions pass; classic SPI local blobs remain unchanged where recorded.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/ssi/meson.build",
@@ -207,13 +263,17 @@
         "base": "30f1a871af558056b8e320b3c0c426fd0d329726",
         "local": "e9955079159497f2bb331c026be85a124df6778d",
         "upstream": "4c1211415585670baf3ca1ca6a4e24244cbe7fcd",
-        "merged": "85a66da7b466ca363b57084971b32616bd747126"
+        "merged": "85a66da7b466ca363b57084971b32616bd747126",
+        "final": "85a66da7b466ca363b57084971b32616bd747126"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local device sources and integrate chip-specific upstream source sets without duplicate compilation.",
       "requiredValidation": "Both target builds and new-machine initialization",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/timer/esp_systimer.c",
@@ -221,13 +281,17 @@
         "base": "75f9861bd70dff4019acbd841c558374d59c83d1",
         "local": "5795436e3461b2733a6e216a3931dcf9de81a42a",
         "upstream": "11b2db5ca2a7aeb7623eb9fa44de8537ff867a01",
-        "merged": "40e72fca7be36468a971da27e9e626a79eaf4e7c"
+        "merged": "40e72fca7be36468a971da27e9e626a79eaf4e7c",
+        "final": "40e72fca7be36468a971da27e9e626a79eaf4e7c"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep configurable rate; ceil deadlines and periodic rearm; reject undocumented upstream 10us late-target grace.",
       "requiredValidation": "C3 deadline/past-target/period qtests",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "62/63-ns boundary, immediate recent-past and periodic rearm pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/timer/esp_timg.c",
@@ -235,13 +299,17 @@
         "base": "55067f4da1cb9ee1088fa321bcb90817fa533ae7",
         "local": "754b3a4bd6656068904d93d9fb07f5feabbbbcd5",
         "upstream": "f36eaaba00b61b6d1958ec0db8bbefdd76b7e536",
-        "merged": "fa1eb50fd979e7f7d55def01bd4b71c1c5684cc6"
+        "merged": "fa1eb50fd979e7f7d55def01bd4b71c1c5684cc6",
+        "final": "39d49897401e47108172ab4b331a509e6a871dc2"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Preserve local APB/XTAL inputs; integrate divider/reset/repeated-read fixes; IRQ clear must not replace divided rate.",
       "requiredValidation": "C3/S3 TIMG qtests including long-rate negative control",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C3/S3 rational long-rate/read-phase/prescaler/IRQ-clear/alarm tests pass; classic separate timer is preserved.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/xtensa/esp32.c",
@@ -249,13 +317,17 @@
         "base": "e0004700f1bfc8b8eba4f1d9b829b03edbf7ce6b",
         "local": "e3303d10f0bac9a7f8ddb07c00633534bc0b9709",
         "upstream": "c3cf32e030f8d5626140a4fc3bab5877e61043ce",
-        "merged": "9aedaa869383c0f3b0311cbb31f8a00690fc9ae0"
+        "merged": "9aedaa869383c0f3b0311cbb31f8a00690fc9ae0",
+        "final": "9aedaa869383c0f3b0311cbb31f8a00690fc9ae0"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Add CPENABLE ff to both core reset paths; local cycle rebase and stall fix retained.",
       "requiredValidation": "Classic CPENABLE and clock/stall/cycle suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Classic CPENABLE peer-isolated reset, clock/stall, scheduler,513-opcode/1539-mode-run LX6,120 extension cases and current audio/reset/IO suites pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "hw/xtensa/esp32_intc.c",
@@ -263,13 +335,17 @@
         "base": "fed7cf7c5b6191839c43dd1e604d625af446c490",
         "local": "9dace23ad7caa7ba5325e51061faadf035bf2a88",
         "upstream": "902181b30108f2c92476adf995f6117af3f01cc2",
-        "merged": "902181b30108f2c92476adf995f6117af3f01cc2"
+        "merged": "902181b30108f2c92476adf995f6117af3f01cc2",
+        "final": "902181b30108f2c92476adf995f6117af3f01cc2"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Use bounded upstream raw bitmap/OR/output-change tracking with local DPORT integration.",
       "requiredValidation": "Classic source-status/OR/reset/edge and clock/stall suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Classic/S3 source status and reset tests plus local clock/IRQ regressions pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/char/esp32_uart.h",
@@ -277,13 +353,17 @@
         "base": "3a84fe97249bb2ff96cd325b40ace267c4794411",
         "local": "071615dbedc71d9fb30fd343ed4d50433f095683",
         "upstream": "958c100b80c9373e8e2501f5aa4b6be22d20d1c4",
-        "merged": "9c3df63a4dee6d5bbcf11cf11cb5625bd4bf6760"
+        "merged": "9c3df63a4dee6d5bbcf11cf11cb5625bd4bf6760",
+        "final": "9c3df63a4dee6d5bbcf11cf11cb5625bd4bf6760"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/char/esp32_uart.c.",
       "requiredValidation": "UART qtests; classic refill-tail/default/fast/keyboard suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Classic/C3/S3 RX reset plus local pacing/fast/refill-tail/ASCII keyboard checks pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/gpio/esp32_gpio.h",
@@ -291,13 +371,17 @@
         "base": "163b41aa6b5aeb9f00e017a3fc78507e191799a6",
         "local": "246e5c05d8e4604a1553e179e6fb29e5c5eea04d",
         "upstream": "39d8733e3ee9a52274b15715a7163e5aec5286ab",
-        "merged": "c548ec363277d7c4314ddca8ee2e5402e97bb458"
+        "merged": "c548ec363277d7c4314ddca8ee2e5402e97bb458",
+        "final": "c548ec363277d7c4314ddca8ee2e5402e97bb458"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/gpio/esp32_gpio.c.",
       "requiredValidation": "New-machine initialization; keyboard/LCD/expander suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Local input, modular bus and both PCF expander/panel suites pass; new-chip high banks remain partial.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/riscv/esp32c3_clk.h",
@@ -305,13 +389,17 @@
         "base": "57016065c4340791340bcd6a4727e8b24200ed90",
         "local": "2dae93c28f5cec4483948429365134e4e5909309",
         "upstream": "d7e41fedb3cddda33292433695816e23e1dc8492",
-        "merged": "84d8f335adc6e6dde79f1df58458243740abc6cf"
+        "merged": "84d8f335adc6e6dde79f1df58458243740abc6cf",
+        "final": "84d8f335adc6e6dde79f1df58458243740abc6cf"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/riscv/esp32c3_clk.c.",
       "requiredValidation": "C3 BT readback/reset qtest; no radio transport claim",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C3 BT clock mask/reset readback passes; no HCI/radio qualification.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/riscv/esp32c3_intmatrix.h",
@@ -319,13 +407,17 @@
         "base": "e829d71626dc135a4c675ddc99c5ad5780f7aaf1",
         "local": "231665674a7af89b2098ce271d17f800d0f00d3c",
         "upstream": "cc8d3daba8cb421105622745fd98862c914ff3be",
-        "merged": "2b85b88eae95e36754e56cb1f109961ebd5b5151"
+        "merged": "2b85b88eae95e36754e56cb1f109961ebd5b5151",
+        "final": "2b85b88eae95e36754e56cb1f109961ebd5b5151"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/riscv/esp32c3_intmatrix.c.",
       "requiredValidation": "C3 source status qtest and IRQ/ISA guest",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Raw two-word status and C2/C3 IRQ/ISA/reset modes pass; local EIP/priority retained.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/ssi/esp32_spi.h",
@@ -333,13 +425,17 @@
         "base": "dcf9bc88d2d4cd6736dc576a45178f9969733b51",
         "local": "c26bc7cc8cb0803fd74a5d4f937636f2e7ea4f96",
         "upstream": "ead97f8b8abb9c336e870d2ac1e6f6641945a1c8",
-        "merged": "c26bc7cc8cb0803fd74a5d4f937636f2e7ea4f96"
+        "merged": "c26bc7cc8cb0803fd74a5d4f937636f2e7ea4f96",
+        "final": "c26bc7cc8cb0803fd74a5d4f937636f2e7ea4f96"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Keep declarations consistent with reviewed hw/ssi/esp32_spi.c.",
       "requiredValidation": "Classic IDF6/input-delay/SD regressions",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Both flash manufacturers, mode/dummy phases, classic391-check delay0/25 and SD regressions pass; classic SPI local blobs remain unchanged where recorded.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/timer/esp_timg.h",
@@ -347,13 +443,17 @@
         "base": "2c31c898c807de9c8ae3a957117d42ee7ab55a6b",
         "local": "326130023ce9a168bc995d20fae9f7fa0486ce7f",
         "upstream": "2e8de0b2f23382bd1407ccc5dace59659875e410",
-        "merged": "86fa03d62967d25db5951f3a973822abd26665a1"
+        "merged": "86fa03d62967d25db5951f3a973822abd26665a1",
+        "final": "1fa3b5827753801ba6504ba194325393e22d86d8"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/timer/esp_timg.c.",
       "requiredValidation": "C3/S3 TIMG qtests including long-rate negative control",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C3/S3 rational long-rate/read-phase/prescaler/IRQ-clear/alarm tests pass; classic separate timer is preserved.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/xtensa/esp32.h",
@@ -361,13 +461,17 @@
         "base": "fc1f927652ea1ae1ac456e39b0d8c14f74e99809",
         "local": "50567ce4b16f51551cf7500035cd9d75c67296fe",
         "upstream": "2493bd66816ceef9d830f826a9df881830de0a8c",
-        "merged": "50567ce4b16f51551cf7500035cd9d75c67296fe"
+        "merged": "50567ce4b16f51551cf7500035cd9d75c67296fe",
+        "final": "50567ce4b16f51551cf7500035cd9d75c67296fe"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Byte-identical local machine header after upstream merge.",
       "requiredValidation": "Xtensa build and classic regression suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Classic CPENABLE peer-isolated reset, clock/stall, scheduler,513-opcode/1539-mode-run LX6,120 extension cases and current audio/reset/IO suites pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "include/hw/xtensa/esp32_intc.h",
@@ -375,13 +479,17 @@
         "base": "262dbd13844fbad71b17fab6d07a8a3c33b99db9",
         "local": "723bd6867fcdb34a5a3fb77b115e32b0d78aa223",
         "upstream": "e1033361f028e16c283a2792da6bb4e81bbec5fe",
-        "merged": "c37b7447c24205087db1d953376115f0f9b2ea1e"
+        "merged": "c37b7447c24205087db1d953376115f0f9b2ea1e",
+        "final": "c37b7447c24205087db1d953376115f0f9b2ea1e"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep declarations consistent with reviewed hw/xtensa/esp32_intc.c.",
       "requiredValidation": "Classic source-status/OR/reset/edge and clock/stall suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Classic/S3 source status and reset tests plus local clock/IRQ regressions pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "meson.build",
@@ -389,13 +497,17 @@
         "base": "7f28871776651682621ebf0a5f25220d1f0e4293",
         "local": "5460efb5f331b34f62021e0b713f53042a67af0f",
         "upstream": "9ad15d5962d0c34584ca36cfc29969db32ed4a86",
-        "merged": "c79d3f17ea88920dcac224afdca1cc878331bbfe"
+        "merged": "c79d3f17ea88920dcac224afdca1cc878331bbfe",
+        "final": "c79d3f17ea88920dcac224afdca1cc878331bbfe"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain patched pinned slirp-win32 fallback; add found guard and proper strchrnul detection prefix.",
       "requiredValidation": "Offline Windows Xtensa/RISC-V builds and network regressions",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/riscv/cpu.c",
@@ -403,13 +515,17 @@
         "base": "f219f0c3b527190cdc2bf38e47ad956b418d74ac",
         "local": "0be687a78ada742e5cafbdc6cea970c96919ee85",
         "upstream": "de99be71cc47764d0eab0411c9b1fe4527083d52",
-        "merged": "633326c506856232c740804d12e32ed0a76416cb"
+        "merged": "633326c506856232c740804d12e32ed0a76416cb",
+        "final": "633326c506856232c740804d12e32ed0a76416cb"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep local allocated ISA base formatting while applying upstream bounded XLEN and WARL initialization.",
       "requiredValidation": "RISC-V build, C3 MPP and C2/C3 ISA; generic FDT smoke",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C2/C3 IRQ/ISA and MPP/reset plus all machine initialization pass. New CLIC high/low byte controls pass after separate LLP64 fix. Readback-only extension state and new dual-core yield path are not full new-chip qualification.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/riscv/esp_cpu.c",
@@ -417,13 +533,17 @@
         "base": "34cc13fbc4ec53b7089a59622b5a7d52eed6e73c",
         "local": "00f392db276f3405bc62b4e3834413fa86204a68",
         "upstream": "3d51ac84d16da6ddd0de06b304ee2c149e5cd13d",
-        "merged": "a16290ae6cdae43348e3fdeb7b1fedaa1a2f48da"
+        "merged": "a16290ae6cdae43348e3fdeb7b1fedaa1a2f48da",
+        "final": "a16290ae6cdae43348e3fdeb7b1fedaa1a2f48da"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain local clock/C2 PMP and C3 cause provider; add new-chip CSR/CLIC/cycle behavior and TCG guards. Shared timer-yield state remains a source-review risk.",
       "requiredValidation": "C2/C3 IRQ/ISA/MPP and new-machine initialization; new-chip model remains partial",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C2/C3 IRQ/ISA and MPP/reset plus all machine initialization pass. New CLIC high/low byte controls pass after separate LLP64 fix. Readback-only extension state and new dual-core yield path are not full new-chip qualification.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/riscv/esp_cpu.h",
@@ -431,13 +551,17 @@
         "base": "2637d8a97889bc41813f7392dab40d336707131d",
         "local": "15a1a6ed5d90d7d0fbd4f947070b002d3e4fb0b3",
         "upstream": "4624ce09d55c71975fbbf3c4130b31e0daaeddbc",
-        "merged": "f5a4dd3dd5e3a8569e778110026753ba357e9786"
+        "merged": "f5a4dd3dd5e3a8569e778110026753ba357e9786",
+        "final": "f5a4dd3dd5e3a8569e778110026753ba357e9786"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Keep local callback/clock/PMP fields alongside new CPU/CLIC/64-bit line state; readback-only CSRs are not full PMA/PMP enforcement.",
       "requiredValidation": "Same coverage as esp_cpu.c",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "C2/C3 IRQ/ISA and MPP/reset plus all machine initialization pass. New CLIC high/low byte controls pass after separate LLP64 fix. Readback-only extension state and new dual-core yield path are not full new-chip qualification.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/xtensa/cpu.c",
@@ -445,13 +569,17 @@
         "base": "6f9039abaeedb73a42e31fe1ca0eb2a9cd5b66fc",
         "local": "b8b29159efadf75cd3b28fc8afc23f8efde43892",
         "upstream": "b8b29159efadf75cd3b28fc8afc23f8efde43892",
-        "merged": "b8b29159efadf75cd3b28fc8afc23f8efde43892"
+        "merged": "b8b29159efadf75cd3b28fc8afc23f8efde43892",
+        "final": "b8b29159efadf75cd3b28fc8afc23f8efde43892"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Byte-identical local CCOUNT clock-continuity implementation; upstream patch already equivalent.",
       "requiredValidation": "Clock/stall and cycle/LX6 suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Classic CPENABLE peer-isolated reset, clock/stall, scheduler,513-opcode/1539-mode-run LX6,120 extension cases and current audio/reset/IO suites pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/xtensa/cpu.h",
@@ -459,13 +587,17 @@
         "base": "748e110701e154c8fa80b57e710c087397d226c5",
         "local": "48f53532faaea7cb59bf600536ef04bc98874d04",
         "upstream": "37c444f405919d3d3372474b9d3e127c966abe0b",
-        "merged": "48f53532faaea7cb59bf600536ef04bc98874d04"
+        "merged": "48f53532faaea7cb59bf600536ef04bc98874d04",
+        "final": "48f53532faaea7cb59bf600536ef04bc98874d04"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Byte-identical local CCOUNT/cycle declarations; no replacement of local timing mode.",
       "requiredValidation": "Clock/stall and cycle/LX6 suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Classic CPENABLE peer-isolated reset, clock/stall, scheduler,513-opcode/1539-mode-run LX6,120 extension cases and current audio/reset/IO suites pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "target/xtensa/op_helper.c",
@@ -473,13 +605,17 @@
         "base": "028d4e0a1c713cdc12e2c55fbfaf917b59d2a6de",
         "local": "04040e4ca68ae38e59924ae6bdb09cab3083c5ca",
         "upstream": "dd9359fb31afff00c7041c787a50e276c28dcd21",
-        "merged": "04040e4ca68ae38e59924ae6bdb09cab3083c5ca"
+        "merged": "04040e4ca68ae38e59924ae6bdb09cab3083c5ca",
+        "final": "04040e4ca68ae38e59924ae6bdb09cab3083c5ca"
       },
       "byteIdenticalToLocal": true,
       "assessment": "Byte-identical local counter/compare/cycle-mode paths; upstream normal-mode equivalent retained.",
       "requiredValidation": "Clock/stall and cycle/LX6 suites",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": true,
+      "validationResult": "Classic CPENABLE peer-isolated reset, clock/stall, scheduler,513-opcode/1539-mode-run LX6,120 extension cases and current audio/reset/IO suites pass.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     },
     {
       "path": "tests/qtest/meson.build",
@@ -487,13 +623,21 @@
         "base": "bd41c9da5fd96db206a8f9c6f4772796b983111c",
         "local": "9a30a088d5d1ee65294c03c76e56afd6bc6a818e",
         "upstream": "89f390d3f68f623bd96ef1fae583bbadfa0cc20d",
-        "merged": "298af7a0c6474bd2e13ee95864e907d5363a6590"
+        "merged": "298af7a0c6474bd2e13ee95864e907d5363a6590",
+        "final": "298af7a0c6474bd2e13ee95864e907d5363a6590"
       },
       "byteIdenticalToLocal": false,
       "assessment": "Retain existing tests and register the upstream ESP C runner subdirectory.",
       "requiredValidation": "Compile and run ESP driver on both architectures",
-      "validationStatus": "pending",
-      "scope": "Source integration review; no binary or complete silicon qualification follows."
+      "validationStatus": "closed-with-recorded-scope",
+      "scope": "Source integration review; no binary or complete silicon qualification follows.",
+      "finalByteIdenticalToLocal": false,
+      "validationResult": "Both-target offline Windows build and relevant ESP machine/driver initialization pass; CI/platform jobs outside Windows are source-only.",
+      "evidence": "upstream-final-20261227.json; UPSTREAM_MIGRATION_RESULT_20261227.md"
     }
-  ]
+  ],
+  "finalSource": "a117395d4400205cf84dac84d93df79e247f71a7",
+  "finalModelSource": "3ad918615282ad20f1999690a5227b636e990fe4",
+  "pendingValidationRows": 0,
+  "finalByteIdenticalToLocal": 6
 }

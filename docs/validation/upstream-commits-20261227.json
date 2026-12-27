@@ -11,8 +11,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "b1c0c9f0a27b3fed04d064060a328cc86e8a7431",
@@ -21,8 +28,16 @@
         "hw/timer/esp_systimer.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "conditional-trace",
+      "sourceAssessment": "Conditional systimer debug trace does not establish a changed timer contract.",
+      "specifiedContract": "QEMU tracing/logging control and existing systimer contract.",
+      "validation": "Source control-flow review; systimer functional tests pass.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "4721253a42c5a29b7a1dc555b66e295907f6398b",
@@ -51,8 +66,15 @@
         "test_qemu.sh"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "7d75bda503e18058cee6aa8c05e395b481e8f6cb",
@@ -62,8 +84,15 @@
         "include/hw/riscv/esp32c6_intmatrix.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "febae182e132e4055529be423a818225ebddaa3a",
@@ -100,8 +129,15 @@
         "target/riscv/meson.build"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "150cb491bf5a3080a5e7fafd49234f9a9e47572f",
@@ -110,8 +146,15 @@
         "hw/misc/esp32c6_spi_mem.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "515141c9f20ac4132b52758f3d3630bcbf37001a",
@@ -158,8 +201,15 @@
         "pc-bios/esp32h2-rom.bin"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "2ef89ef5c3f0e40cbac1f3e3e7fa1e1dd28fc971",
@@ -181,8 +231,15 @@
         "target/riscv/meson.build"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "a3156717dbd47fc4dd1b49e874e5a4f14c1fe9ba",
@@ -192,8 +249,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "c2b0075550f084110a0bf96e997a46b1cf1cae14",
@@ -202,8 +266,15 @@
         "hw/timer/esp_systimer.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "systimer",
+      "sourceAssessment": "Retain ceiling conversion and periodic rearm. Reject undocumented upstream 10-us grace for recently passed target.",
+      "specifiedContract": "C3 TRM 10.4.2/table10.4-2 immediate recently passed target; configuration/load ordering.",
+      "validation": "C3 62/63-ns boundary, recently passed target and periodic rearm pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "3ee0891d4f0bc7929f0066a6aed225b35b7fdb0f",
@@ -215,8 +286,17 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "mstatus",
+      "sourceAssessment": "Keep per-CPU write masks; C3 additionally mirrors low MPP bit before generic WARL legalization (97fd0505fa).",
+      "specifiedContract": "C3 TRM register 1.5: writable low MPP bit and tied high bit, reserved bits zero. New-chip masks are separate.",
+      "validation": "C3 bit 11-alone negative retained; all-ones/zero/individual MPP bits pass twice across reset. New C6/H2 privilege matrices not fully qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "46ef05dc47a08b0dc9b3ec1c1fb65506f73ed5e3",
@@ -225,8 +305,17 @@
         "hw/riscv/esp32c3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "mstatus",
+      "sourceAssessment": "Keep per-CPU write masks; C3 additionally mirrors low MPP bit before generic WARL legalization (97fd0505fa).",
+      "specifiedContract": "C3 TRM register 1.5: writable low MPP bit and tied high bit, reserved bits zero. New-chip masks are separate.",
+      "validation": "C3 bit 11-alone negative retained; all-ones/zero/individual MPP bits pass twice across reset. New C6/H2 privilege matrices not fully qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "cffbb094e429ab8a1923e76e395a4b4a34751b65",
@@ -235,8 +324,17 @@
         "hw/riscv/esp32c6.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "mstatus",
+      "sourceAssessment": "Keep per-CPU write masks; C3 additionally mirrors low MPP bit before generic WARL legalization (97fd0505fa).",
+      "specifiedContract": "C3 TRM register 1.5: writable low MPP bit and tied high bit, reserved bits zero. New-chip masks are separate.",
+      "validation": "C3 bit 11-alone negative retained; all-ones/zero/individual MPP bits pass twice across reset. New C6/H2 privilege matrices not fully qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "becf0b7c2c4eb1e7c55f27011c1fb6b3e818196b",
@@ -245,8 +343,17 @@
         "hw/riscv/esp32h2.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "mstatus",
+      "sourceAssessment": "Keep per-CPU write masks; C3 additionally mirrors low MPP bit before generic WARL legalization (97fd0505fa).",
+      "specifiedContract": "C3 TRM register 1.5: writable low MPP bit and tied high bit, reserved bits zero. New-chip masks are separate.",
+      "validation": "C3 bit 11-alone negative retained; all-ones/zero/individual MPP bits pass twice across reset. New C6/H2 privilege matrices not fully qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "6910e06a54fca680745b7b76811e3980bce403f7",
@@ -257,8 +364,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "33c374fdedb1cf4d68df31831614e9ee7bf9456a",
@@ -268,8 +382,17 @@
         "include/hw/gpio/esp32_gpio.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "gpio-offset",
+      "sourceAssessment": "Retain configurable new-chip strap offset alongside local matrix/external input; bound low32-bit loopback shifts.",
+      "specifiedContract": "Chip-specific GPIO/IO_MUX layouts; local external-device routing remains preserved.",
+      "validation": "Classic panel/modular/PCF8574/75 and input tests pass. Additional new-chip GPIO banks remain partial.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "05809e2a97100797fe49289ca791bb9570755ffe",
@@ -299,8 +422,15 @@
         "include/hw/nvram/esp32c5_efuse.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "f34019fb5cb50c25f9404c4f38866bc962404c13",
@@ -310,8 +440,15 @@
         "include/hw/riscv/esp32c5_intmatrix.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "d03e97ec56360d2627a99fff5a304ce45f469657",
@@ -348,8 +485,15 @@
         "pc-bios/meson.build"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "6d4f1e255323e0c4d31d98ec3d35250e30e126e8",
@@ -378,8 +522,16 @@
         "include/hw/nvram/esp32c61_efuse.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "59dabd99000f256f1542fc63228abb159da05f4e",
@@ -389,8 +541,16 @@
         "include/hw/riscv/esp32c61_intmatrix.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "df0de01becbd317ab69d863deb73f28b932424f7",
@@ -425,8 +585,16 @@
         "pc-bios/meson.build"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "967d2bcaf9021a3f2185b51426bcf6e7fb93a5fe",
@@ -482,8 +650,15 @@
         "target/riscv/meson.build"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "6123d26ee80a6084ba4634544c59140019138f43",
@@ -495,8 +670,15 @@
         "include/hw/misc/esp32p4_hp_system.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "bd58aea10a78454cfdf473cb5e58bb65ee984b76",
@@ -512,8 +694,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "d46514d99a4e2e4ec1babca583a02d94fc3dc4ef",
@@ -542,8 +731,15 @@
         "include/hw/nvram/esp32h4_efuse.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "83637c2c6564f7e5dca7cb03599e21cc45de19c8",
@@ -553,8 +749,15 @@
         "include/hw/riscv/esp32h4_intmatrix.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "08d04cc633c1d26b2387f6fc2a90afa83fb99b5e",
@@ -593,8 +796,15 @@
         "target/riscv/meson.build"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "8559d6ac5f60717ab8bb3bdc7e885b85be3aaee5",
@@ -610,8 +820,15 @@
         "include/hw/riscv/esp32h4_clk.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "292f02c8a23d8eac35378b9b722c12825d31878e",
@@ -620,8 +837,15 @@
         "hw/riscv/esp32c6.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "14d62bb998d31dfa1e68a011396ce932402fc9d1",
@@ -637,8 +861,16 @@
         "include/hw/char/esp32c3_uart.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-uart",
+      "sourceAssessment": "Retain configurable new-chip baud/layout adapters; no transplantation into classic UART offsets.",
+      "specifiedContract": "Chip-specific UART register layout and ROM baud detection, distinct from classic/C3.",
+      "validation": "Both Windows targets link and new models initialize; full new-chip UART/ROM protocol not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "14d2c9e31b91379a73745577fed04af1b88a1845",
@@ -647,8 +879,15 @@
         "include/exec/helper-gen.h.inc"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "tcg-helper-abi",
+      "sourceAssessment": "Pass the intended helper function into tcg_gen_call8; retain local scheduler/helper glue.",
+      "specifiedContract": "Pinned TCG call ABI and matching tcg source interface.",
+      "validation": "Both target links plus classic full LX6, scheduler and extension regressions pass.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "98feb8b8d70e704a6f4aa31891ea247494492f93",
@@ -657,8 +896,15 @@
         "hw/xtensa/esp32s3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "c057f3712c6fc9d2ef42a019b32fa044770d1f48",
@@ -669,8 +915,16 @@
         "include/hw/ssi/esp32c3_spi.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-spi",
+      "sourceAssessment": "Keep separate H2/C6 address/mode-phase adapters instead of replacing classic SPI.",
+      "specifiedContract": "Chip-specific SPI controller register/phase contract.",
+      "validation": "Initialization/build pass; full H2/C6 flash-mode/ROM firmware behavior remains initial support.",
+      "references": [
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "e0c9e92ebfeefa96905a4d42e11f256e846f0c54",
@@ -680,8 +934,16 @@
         "include/hw/char/esp32h2_uart.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-uart",
+      "sourceAssessment": "Retain configurable new-chip baud/layout adapters; no transplantation into classic UART offsets.",
+      "specifiedContract": "Chip-specific UART register layout and ROM baud detection, distinct from classic/C3.",
+      "validation": "Both Windows targets link and new models initialize; full new-chip UART/ROM protocol not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "321f46dfb2684052cd47f642ae8aede643957882",
@@ -699,8 +961,17 @@
         "target/riscv/op_helper.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "09c5550a8c4b6a5baa653b37475d2aae08492c37",
@@ -711,8 +982,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "5280d31b1a1dbd65cf3d6bb89afdcfec6c57c200",
@@ -722,8 +1000,18 @@
         "include/hw/ssi/esp32c3_spi.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "73015dceb5db5ed7db99d1cd127f7ada4b6f7cbc",
@@ -739,8 +1027,16 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "clic-attributes-and-high-lines",
+      "sourceAssessment": "Retain SHV/byte reads/48-line support; adapt C5/C61/H4 masks to BIT_ULL in 3ad9186152 for Windows LLP64, matching P4.",
+      "specifiedContract": "C5 register 2.66 SHV and IDF v6.1.1 indexed CLIC IE/ATTR controls with independent four-byte entries.",
+      "validation": "Windows 33->1 alias negative retained for 3 models; P4 control and all four-model high/low enable/byte-write tests pass after fix. Full new-chip vector execution remains partial.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32c5/include/soc/clic_reg.h"
+      ]
     },
     {
       "commit": "77f322a2a1b2b675b4f8ee64289cfc2619eef9e8",
@@ -750,8 +1046,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "ff93b75ce388b330106d26547bc719ec6d48b5ff",
@@ -762,8 +1065,15 @@
         "include/hw/misc/esp32h4_pcr.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "22496800f8849bf1e998ec19d6b74918a9a35034",
@@ -772,8 +1082,16 @@
         "hw/ssi/esp32c6_spi.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-spi",
+      "sourceAssessment": "Keep separate H2/C6 address/mode-phase adapters instead of replacing classic SPI.",
+      "specifiedContract": "Chip-specific SPI controller register/phase contract.",
+      "validation": "Initialization/build pass; full H2/C6 flash-mode/ROM firmware behavior remains initial support.",
+      "references": [
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "06e0c1a2b0ae8ed1ebf9223a9a539be7180d3d80",
@@ -783,8 +1101,15 @@
         "include/hw/nvram/esp32c6_efuse.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "7dda596b2e57fba8996171bbbd63c14aa0c8298b",
@@ -794,8 +1119,15 @@
         "target/riscv/esp_cpu.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "13e1292fbadaa66c5df10cec321a2af7130f598e",
@@ -808,8 +1140,15 @@
         "include/hw/misc/esp32p4_lp.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "1f531f0f21951a4a2c9064492f6766cdb4a6ba88",
@@ -819,8 +1158,15 @@
         "include/hw/misc/esp32p4_reg.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "8fb9c794dab0883afbe274512112bbaf5432fd0b",
@@ -829,8 +1175,16 @@
         "hw/riscv/esp32c61.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "07063f6b61230182bf0cbd6131ddf393cf4b4a84",
@@ -839,8 +1193,16 @@
         "hw/misc/esp_sha.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "sha224-context",
+      "sourceAssessment": "Preserve all eight internal SHA224 state words during register context replacement.",
+      "specifiedContract": "Official IDF v6.1.1 SHA HAL and C3 SHA LL save/restore eight words, final digest has seven words.",
+      "validation": "Interleaved two-context standard functional known-answer test passes on C3; no cryptanalytic/security claim.",
+      "references": [
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_security/sha_hal.c",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "aff63dd575c4c8d9051d00e62e9fa8326bc9eb59",
@@ -852,8 +1214,16 @@
         "include/hw/dma/esp_gdma.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "aa3615d0309b1231193e930c66ba5f49c6097f30",
@@ -868,8 +1238,17 @@
         "include/hw/dma/esp_ahb_gdma.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "0986b583faf3f9931bee6b9f466114555b2404bf",
@@ -878,8 +1257,16 @@
         "hw/dma/esp32h2_gdma.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-dma-base",
+      "sourceAssessment": "Use the chip internal-RAM descriptor base instead of inheriting the S3 base; keep separate C6/H2 adapters.",
+      "specifiedContract": "C6 TRM table 5.3-1 places HP SRAM at 0x40800000; H2 has its own memory map.",
+      "validation": "C6/H2 initialization and both target links pass. Complete C6/H2 DMA descriptor/error runtime matrices are not claimed; shared C3/S3 GDMA tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "3575a4c3e7a60d8c67dc4b0468b77ef624a31f01",
@@ -892,8 +1279,15 @@
         "include/hw/dma/esp_ahb_gdma.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "524198124cc14bf9231e73bfcc1bf34a2dabea53",
@@ -902,8 +1296,15 @@
         "hw/misc/esp32c61_pcr.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "c61-ecc-power-register",
+      "sourceAssessment": "Remove the unrelated random-value stub at offset 0xb0, which is ECC power control.",
+      "specifiedContract": "C61 TRM register 8.38 identifies the register; deleting random output does not qualify all power/reset bits.",
+      "validation": "Source register comparison and C61 initialization pass; full ECC power/reset behavior not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "337e3620729b654d85d50aa40f61a892cb8e9d4b",
@@ -912,8 +1313,16 @@
         "hw/dma/esp32c6_gdma.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-dma-base",
+      "sourceAssessment": "Use the chip internal-RAM descriptor base instead of inheriting the S3 base; keep separate C6/H2 adapters.",
+      "specifiedContract": "C6 TRM table 5.3-1 places HP SRAM at 0x40800000; H2 has its own memory map.",
+      "validation": "C6/H2 initialization and both target links pass. Complete C6/H2 DMA descriptor/error runtime matrices are not claimed; shared C3/S3 GDMA tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "962e1486b9d8502ab088a89e726082c0aca536ba",
@@ -924,8 +1333,15 @@
         "include/hw/dma/esp_gdma.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "bc0f07b3da8525ff930fdb022fd3ffdd88553149",
@@ -955,8 +1371,18 @@
         "include/hw/misc/esp_ecdsa.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "243b6ebec355986051199b7e8360a71599ef3cec",
@@ -966,8 +1392,15 @@
         "include/hw/misc/esp32c6_lp.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "941c1e28d5ed0259ace742fb95d249ebe7368a6b",
@@ -977,8 +1410,15 @@
         "include/hw/misc/esp_ecc.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "0aa89d678ba5128f290f8515e32611920d8cc0ad",
@@ -993,8 +1433,15 @@
         "include/hw/misc/esp_aes.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "f1fd60d97f81ae81dd41db87863ffed00eec4224",
@@ -1005,8 +1452,15 @@
         "include/hw/misc/esp_ecc.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "8db8ca88f7a90067b80aa317ea07e7f2941ab805",
@@ -1024,8 +1478,15 @@
         "include/hw/misc/esp_aes.h"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "initial-new-platform-or-shared-cpu-support",
+      "sourceAssessment": "Accept upstream machine/register/CPU-CSR support as initial compatibility models. Storage-only PMA/PMP/DSP/loop state, analog-ready/reset approximations and unqualified new crypto/IRQ/peripheral behavior are explicitly bounded in the report; no silicon-completeness claim.",
+      "specifiedContract": "Chip CPU/memory/peripheral chapters are the authority; undocumented corner cases and complete new-model enforcement are not independently qualified.",
+      "validation": "Both Windows target links and relevant machine initialization pass. Existing C2/C3 IRQ/ISA and classic regressions preserve local behavior. Full new-chip firmware/peripheral coverage remains outside this migration qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "fbaf00ca2b01e72f314fdfbdcfaf5a792971fedd",
@@ -1035,8 +1496,15 @@
         ".github/workflows/scripts/prerequisites-native.sh"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "26c6f67b8cf83c022533f1abdba47de60f83e64e",
@@ -1045,8 +1513,15 @@
         "tests/qtest/libqtest.c"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "qtest-infrastructure",
+      "sourceAssessment": "Integrate ESP runner/layout/tests, Windows includes/path quoting and natural successful QMP collection; test assertions remain active.",
+      "specifiedContract": "QEMU QTest design and portable test lifecycle.",
+      "validation": "Windows driver compile and all inventoried ESP tests pass; initial include/quoting/signed-assertion negatives retained and corrected.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "f31925f6dbf5aceabef341650d86557227393c91",
@@ -1055,8 +1530,15 @@
         "tests/unit/rcutorture.c"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "e63264bdd7b3e24b211538c41db351b144c9729c",
@@ -1065,8 +1547,15 @@
         "target/riscv/cpu.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "3af8f01ca0b27034ff4d28a11bb6bb5d1c771091",
@@ -1077,8 +1566,15 @@
         "subprojects/slirp.wrap"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "4bd8b207b08f0616a6ce37a8ffd530f55ec28c08",
@@ -1087,8 +1583,15 @@
         ".github/workflows/build.yml"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "8fd40d7f1a5151c1747375b920c3e2d5cff0b0dc",
@@ -1097,8 +1600,15 @@
         "meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "1bfac25addaca414fa7e2caa42d3bdf7e8c88e90",
@@ -1107,8 +1617,16 @@
         "system/physmem.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-diagnostic-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "iommu-owner-thread",
+      "sourceAssessment": "Keep owner-thread asynchronous TLB invalidation, avoiding foreign-thread direct flush. No classic-cache causal claim.",
+      "specifiedContract": "QEMU MTTCG Memory maps and TLBs / Emulated hardware state; IOMMU handler and owner-thread work.",
+      "validation": "S3 two active TCG cores, guest core 0 MMIO writer:64 and 1024 remaps pass with natural exit. Host-QTest concurrent MMIO variant has retained stale-page negative; debug injection remains unqualified, not attributed as a firmware regression.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "d221471ad14c91603be021e0e23d565232322e11",
@@ -1117,8 +1635,16 @@
         "hw/xtensa/esp32s3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "s3-uart2-wiring",
+      "sourceAssessment": "UART2 chardev assignment now follows the actual third UART instance. No Bluetooth controller follows from UART wiring.",
+      "specifiedContract": "QEMU chardev attachment and S3 UART instance map.",
+      "validation": "Source-bound wiring review and S3 init/RX-reset pass; dedicated UART2 stream protocol not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf",
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "31c98902ddf5a7259100f76ec9291a093ff7774e",
@@ -1128,8 +1654,16 @@
         "include/hw/char/esp32_uart.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "uart",
+      "sourceAssessment": "Adapt upstream ring/reset and opt-in overflow to local FULL/TOUT latch and default/fast RX contracts; reject conflicting fast+overflow modes.",
+      "specifiedContract": "ESP32 TRM 19 and C3 TRM 26.4.2 FIFO reset/overflow. Exact corrupted-byte ordering remains empirical.",
+      "validation": "Classic/C3/S3 reset, overflow opt-in/negative option, default/off/on pacing, refill-tail acknowledgement and ASCII keyboard tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "4dcc05c03ea18b3aff9fe56738f026f4cd75d516",
@@ -1146,8 +1680,16 @@
         "include/hw/char/esp32c3_uart.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "uart",
+      "sourceAssessment": "Adapt upstream ring/reset and opt-in overflow to local FULL/TOUT latch and default/fast RX contracts; reject conflicting fast+overflow modes.",
+      "specifiedContract": "ESP32 TRM 19 and C3 TRM 26.4.2 FIFO reset/overflow. Exact corrupted-byte ordering remains empirical.",
+      "validation": "Classic/C3/S3 reset, overflow opt-in/negative option, default/off/on pacing, refill-tail acknowledgement and ASCII keyboard tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "39a3d07039b5ef65606f98094895d3a3b9a6932c",
@@ -1156,8 +1698,16 @@
         "hw/dma/esp_gdma.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "shared-gdma",
+      "sourceAssessment": "Keep descriptor EOF, first-error stop, pending-start cancellation and S3 PSRAM view; actual C3 adapter is tested.",
+      "specifiedContract": "C3 TRM 2.4.5-2.4.7 and descriptor/error/reset registers; S3 PSRAM memory view.",
+      "validation": "C3 data/EOF/invalid-source no-overwrite/reset and S3 EOF/PSRAM/reach tests pass. No speculative C3 address-space repair.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "ace0323b0f9bfe85095559b28b0922dd37d0901f",
@@ -1166,8 +1716,16 @@
         "hw/xtensa/esp32s3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "shared-gdma",
+      "sourceAssessment": "Keep descriptor EOF, first-error stop, pending-start cancellation and S3 PSRAM view; actual C3 adapter is tested.",
+      "specifiedContract": "C3 TRM 2.4.5-2.4.7 and descriptor/error/reset registers; S3 PSRAM memory view.",
+      "validation": "C3 data/EOF/invalid-source no-overwrite/reset and S3 EOF/PSRAM/reach tests pass. No speculative C3 address-space repair.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "653451e0ae13b44508cd72d8a44e645684772ee8",
@@ -1177,8 +1735,16 @@
         "include/hw/xtensa/esp32s3_clk.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "bluetooth-clock-readback",
+      "sourceAssessment": "Clock-divider storage/masks/reset only. Vendor C3 header supplies fields marked reserved in the public TRM.",
+      "specifiedContract": "C3 TRM 16 versus official IDF v6.1.1 system_reg.h discrepancy is recorded.",
+      "validation": "C3 register mask/reset test passes. No controller/HCI/HID/radio feature or interoperability qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "b716352cb2118db12fa870b3a4727d3017aa577a",
@@ -1187,8 +1753,16 @@
         "hw/dma/esp_gdma.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "shared-gdma",
+      "sourceAssessment": "Keep descriptor EOF, first-error stop, pending-start cancellation and S3 PSRAM view; actual C3 adapter is tested.",
+      "specifiedContract": "C3 TRM 2.4.5-2.4.7 and descriptor/error/reset registers; S3 PSRAM memory view.",
+      "validation": "C3 data/EOF/invalid-source no-overwrite/reset and S3 EOF/PSRAM/reach tests pass. No speculative C3 address-space repair.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "cb093030b68988fa374efd10d78c49dad4d06b4a",
@@ -1197,8 +1771,16 @@
         "hw/dma/esp_gdma.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "shared-gdma",
+      "sourceAssessment": "Keep descriptor EOF, first-error stop, pending-start cancellation and S3 PSRAM view; actual C3 adapter is tested.",
+      "specifiedContract": "C3 TRM 2.4.5-2.4.7 and descriptor/error/reset registers; S3 PSRAM memory view.",
+      "validation": "C3 data/EOF/invalid-source no-overwrite/reset and S3 EOF/PSRAM/reach tests pass. No speculative C3 address-space repair.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "94b0258d355997c4eeea9baf2d01f5a99b997887",
@@ -1207,8 +1789,15 @@
         "hw/timer/esp_timg.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "timer-prescaler",
+      "sourceAssessment": "Retain encoded 0/1 divisors and reset semantics; adapt fractional rate/phase and upward-rounded deadline in f685980d34.",
+      "specifiedContract": "C3 TRM 11.2.1: prescaler 0/1 -> 65536/2, disabled prescaler reset; 11.2.6 acknowledgement does not change rate.",
+      "validation": "Initial 12200-vs-12207 negative retained. Both S3/C3 long rate, repeated reads, 37/38-ns alarm, reset and IRQ-clear tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "a7b46d744614d22804e795d93b751abbfa3c3f5d",
@@ -1217,8 +1806,15 @@
         "hw/timer/esp_timg.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "timer-prescaler",
+      "sourceAssessment": "Retain encoded 0/1 divisors and reset semantics; adapt fractional rate/phase and upward-rounded deadline in f685980d34.",
+      "specifiedContract": "C3 TRM 11.2.1: prescaler 0/1 -> 65536/2, disabled prescaler reset; 11.2.6 acknowledgement does not change rate.",
+      "validation": "Initial 12200-vs-12207 negative retained. Both S3/C3 long rate, repeated reads, 37/38-ns alarm, reset and IRQ-clear tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "fa040a3daa54b0dc289f5ef5985276fde9eadde6",
@@ -1227,8 +1823,15 @@
         "hw/timer/esp_timg.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "timer-prescaler",
+      "sourceAssessment": "Retain encoded 0/1 divisors and reset semantics; adapt fractional rate/phase and upward-rounded deadline in f685980d34.",
+      "specifiedContract": "C3 TRM 11.2.1: prescaler 0/1 -> 65536/2, disabled prescaler reset; 11.2.6 acknowledgement does not change rate.",
+      "validation": "Initial 12200-vs-12207 negative retained. Both S3/C3 long rate, repeated reads, 37/38-ns alarm, reset and IRQ-clear tests pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "5541540ae6f9eb34269759d36acefb29e07651e5",
@@ -1237,8 +1840,16 @@
         "hw/dma/esp_gdma.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "shared-gdma",
+      "sourceAssessment": "Keep descriptor EOF, first-error stop, pending-start cancellation and S3 PSRAM view; actual C3 adapter is tested.",
+      "specifiedContract": "C3 TRM 2.4.5-2.4.7 and descriptor/error/reset registers; S3 PSRAM memory view.",
+      "validation": "C3 data/EOF/invalid-source no-overwrite/reset and S3 EOF/PSRAM/reach tests pass. No speculative C3 address-space repair.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "689866015c2a58cf21512172a54ad5307871d956",
@@ -1248,8 +1859,15 @@
         "tests/qtest/meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "qtest-infrastructure",
+      "sourceAssessment": "Integrate ESP runner/layout/tests, Windows includes/path quoting and natural successful QMP collection; test assertions remain active.",
+      "specifiedContract": "QEMU QTest design and portable test lifecycle.",
+      "validation": "Windows driver compile and all inventoried ESP tests pass; initial include/quoting/signed-assertion negatives retained and corrected.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "bd2b8728f5821bc1e2b5c2d8e98a944c36522030",
@@ -1259,8 +1877,16 @@
         "include/hw/riscv/esp32c3_clk.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "bluetooth-clock-readback",
+      "sourceAssessment": "Clock-divider storage/masks/reset only. Vendor C3 header supplies fields marked reserved in the public TRM.",
+      "specifiedContract": "C3 TRM 16 versus official IDF v6.1.1 system_reg.h discrepancy is recorded.",
+      "validation": "C3 register mask/reset test passes. No controller/HCI/HID/radio feature or interoperability qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "36f94b5df7355fa868bea9e1e450df675d1d21ac",
@@ -1270,8 +1896,17 @@
         "include/hw/xtensa/esp32_intc.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "175bab5fd2df84359c30b1890c1d6fe71da88f7e",
@@ -1281,8 +1916,17 @@
         "include/hw/xtensa/esp32s3_intc.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "2bbd6efa8b2a5d016dd5ec6fc474f325c6dd1f1c",
@@ -1294,8 +1938,17 @@
         "tests/qtest/meson.build"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "d43f3ff9d2e6cb99d693a478d25346a57ed60d4a",
@@ -1308,8 +1961,17 @@
         "tests/qtest/meson.build"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "628d9bb39041ca2dcc58165228708d014382cc9c",
@@ -1319,8 +1981,17 @@
         "tests/qtest/esp32s3-intmatrix-test.c"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "cbf704f7e9ece18f645e9dac9d34afa86577b481",
@@ -1330,8 +2001,17 @@
         "include/hw/riscv/esp32c3_intmatrix.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "source-status-and-routing",
+      "sourceAssessment": "Preserve local C3 EIP/priority and classic raw status while using bounded source-OR/routing output bookkeeping.",
+      "specifiedContract": "ESP32/C3 TRM 8 source status is distinct from CPU pending/enable/priority; system reset clears source levels.",
+      "validation": "Classic/S3 status and reset qtests, C3 two-word raw status and C2/C3 IRQ order/reset in both icount modes pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "845edcced430fbef1785cb6bb26f0214979a79da",
@@ -1340,8 +2020,18 @@
         "hw/riscv/esp32c6_intmatrix.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-status",
+      "sourceAssessment": "Retain per-chip status adapters; initialization is not complete PLIC/CLIC behavioral qualification.",
+      "specifiedContract": "Chip-specific interrupt source status register map.",
+      "validation": "New-model initialization passes; complete source injection/priority matrices on these chips are outside qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "09c436977e16159ca6f297a9cf8a72d849cf0ae2",
@@ -1350,8 +2040,18 @@
         "hw/riscv/esp32h2_intmatrix.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-status",
+      "sourceAssessment": "Retain per-chip status adapters; initialization is not complete PLIC/CLIC behavioral qualification.",
+      "specifiedContract": "Chip-specific interrupt source status register map.",
+      "validation": "New-model initialization passes; complete source injection/priority matrices on these chips are outside qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "0f0f872fa24b4cb7701f93b935fadde07f147ea5",
@@ -1360,8 +2060,18 @@
         "hw/riscv/esp32c5_intmatrix.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-status",
+      "sourceAssessment": "Retain per-chip status adapters; initialization is not complete PLIC/CLIC behavioral qualification.",
+      "specifiedContract": "Chip-specific interrupt source status register map.",
+      "validation": "New-model initialization passes; complete source injection/priority matrices on these chips are outside qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "e398bed5b14bca151c1a6f026a5aacc5b0be2d41",
@@ -1370,8 +2080,18 @@
         "hw/riscv/esp32c61_intmatrix.c"
       ],
       "category": "new-platform-and-shared-cpu-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-initial-support",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "new-platform-status",
+      "sourceAssessment": "Retain per-chip status adapters; initialization is not complete PLIC/CLIC behavioral qualification.",
+      "specifiedContract": "Chip-specific interrupt source status register map.",
+      "validation": "New-model initialization passes; complete source injection/priority matrices on these chips are outside qualification.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "82ff71181a2023bba032e73ee56b2cbc4ee365f2",
@@ -1380,8 +2100,16 @@
         "hw/xtensa/esp32s3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "empirical-compatibility-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "coprocessor-reset",
+      "sourceAssessment": "Retain upstream empirical CPENABLE=0xff reset compatibility; public TRM does not independently establish this value.",
+      "specifiedContract": "Empirical upstream reset observation, explicitly not a public-TRM proof.",
+      "validation": "Classic both-core power-on/CPU-only/system-reset and peer sentinel pass. S3 power-on observed; full S3 reset matrix not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "39341cc54d06afe2fef277b51e855007cff34de3",
@@ -1390,8 +2118,16 @@
         "hw/xtensa/esp32s3.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "retained-with-recorded-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "s3-cpu-reset-stall",
+      "sourceAssessment": "CPU-local reset/stall paths retained. The 20-ms cross-core hold is an explicit scheduling approximation.",
+      "specifiedContract": "CPU-only reset/stall intent; no TRM-derived 20-ms latency claim.",
+      "validation": "S3 machine init and two active TCG cores pass; full CPU-reset/restart firmware sequence not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf",
+        "https://www.qemu.org/docs/master/devel/multi-thread-tcg.html"
+      ]
     },
     {
       "commit": "08297e1c8e45f6e2583b6d5ba744cfbf43795716",
@@ -1404,8 +2140,15 @@
         "target/xtensa/op_helper.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "already-equivalent",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "already-equivalent-classic",
+      "sourceAssessment": "Existing local continuity/stall behavior is retained; no second replacement of cycle-mode paths.",
+      "specifiedContract": "ESP32 clock/stall and CCOUNT continuity; preserve local opt-in timing contract.",
+      "validation": "Clock/stall, scheduler and 513-opcode/1539-mode-run LX6 regressions pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "b3b25021b19f1d3f663f2afcf377900939fe8655",
@@ -1414,8 +2157,16 @@
         "hw/xtensa/esp32.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "empirical-compatibility-retained",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "coprocessor-reset",
+      "sourceAssessment": "Retain upstream empirical CPENABLE=0xff reset compatibility; public TRM does not independently establish this value.",
+      "specifiedContract": "Empirical upstream reset observation, explicitly not a public-TRM proof.",
+      "validation": "Classic both-core power-on/CPU-only/system-reset and peer sentinel pass. S3 power-on observed; full S3 reset matrix not qualified.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf",
+        "https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "79ab61775549431f1b3483c5e8b1ae2a90170425",
@@ -1424,8 +2175,15 @@
         "hw/xtensa/esp32.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "already-equivalent",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "already-equivalent-classic",
+      "sourceAssessment": "Existing local continuity/stall behavior is retained; no second replacement of cycle-mode paths.",
+      "specifiedContract": "ESP32 clock/stall and CCOUNT continuity; preserve local opt-in timing contract.",
+      "validation": "Clock/stall, scheduler and 513-opcode/1539-mode-run LX6 regressions pass.",
+      "references": [
+        "https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf"
+      ]
     },
     {
       "commit": "d5cda033f44e724382162b42124884780e4659f3",
@@ -1434,8 +2192,18 @@
         "hw/ssi/esp32s3_spi.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "013462106a4da8f80683d85481ece4e2c7383126",
@@ -1445,8 +2213,18 @@
         "include/hw/misc/ssi_psram.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "a1972ef05b5004fa19063db2aa839a53c8420f15",
@@ -1455,8 +2233,18 @@
         "hw/ssi/esp32s3_spi.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "ad6d16d6f623146eea99347300f43fd70d86bdd1",
@@ -1465,8 +2253,18 @@
         "hw/ssi/esp32c3_spi.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "3f8612d575aeaf32da66500dae8db0fd37e0ba1d",
@@ -1477,8 +2275,18 @@
         "include/hw/ssi/esp32_spi.h"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "64b3f36c012e226e30452339a24a3b817374af7a",
@@ -1487,8 +2295,18 @@
         "hw/block/m25p80.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "flash-mode-dummy-select",
+      "sourceAssessment": "Combine C3 explicit mode phase and dummy rounding with retained local byte-dummy/input-delay/QE contracts; remove five duplicate merged GigaDevice labels.",
+      "specifiedContract": "C3 SPI phase controls; GD25Q32C Rev 4.1 7.7-7.11; W25Q32JV Rev I pp 27-32; IDF SPI HAL input-delay compensation.",
+      "validation": "Both C3 flash families (nine phase cases each), S3 chip-select/PSRAM-wrap, classic391-check delay0 and25 matrices and SD latency pass. Analog sampling/continuous-read completeness not claimed.",
+      "references": [
+        "https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf",
+        "https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c",
+        "https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf",
+        "https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf"
+      ]
     },
     {
       "commit": "7411393a2f61e6f0b05af00276d30780769e0839",
@@ -1498,8 +2316,15 @@
         "tests/qtest/meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "qtest-infrastructure",
+      "sourceAssessment": "Integrate ESP runner/layout/tests, Windows includes/path quoting and natural successful QMP collection; test assertions remain active.",
+      "specifiedContract": "QEMU QTest design and portable test lifecycle.",
+      "validation": "Windows driver compile and all inventoried ESP tests pass; initial include/quoting/signed-assertion negatives retained and corrected.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "2ece90120417452e1c181e351fcd43266c9c5101",
@@ -1508,8 +2333,15 @@
         "target/riscv/esp_cpu.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "inactive-tcg-guards",
+      "sourceAssessment": "Guard TCG-only property/table overrides under inactive TCG; retain C2/C3 local extension selections.",
+      "specifiedContract": "QEMU accelerator lifecycle: qtest initialization must not access inactive TCG hooks.",
+      "validation": "All ESP machines initialize under qtest on both Windows targets.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "0c9a30db44cadd21d2d3403bf3031aed1600c077",
@@ -1521,8 +2353,15 @@
         "hw/riscv/esp32p4.c"
       ],
       "category": "behavioral-fix-or-shared-support",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "inactive-tcg-guards",
+      "sourceAssessment": "Guard TCG-only property/table overrides under inactive TCG; retain C2/C3 local extension selections.",
+      "specifiedContract": "QEMU accelerator lifecycle: qtest initialization must not access inactive TCG hooks.",
+      "validation": "All ESP machines initialize under qtest on both Windows targets.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "7ca512d1f16bc655bd57c57662a9317063b804d4",
@@ -1532,8 +2371,15 @@
         "tests/qtest/meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "qtest-infrastructure",
+      "sourceAssessment": "Integrate ESP runner/layout/tests, Windows includes/path quoting and natural successful QMP collection; test assertions remain active.",
+      "specifiedContract": "QEMU QTest design and portable test lifecycle.",
+      "validation": "Windows driver compile and all inventoried ESP tests pass; initial include/quoting/signed-assertion negatives retained and corrected.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "639bad78ff6819df21842f9d44e351d4d0ee54fb",
@@ -1542,8 +2388,15 @@
         "meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "9dbef7813aa0295eeba0bb17f1dd3dc03f71e445",
@@ -1565,8 +2418,15 @@
         "tests/qtest/meson.build"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-adapted",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "qtest-infrastructure",
+      "sourceAssessment": "Integrate ESP runner/layout/tests, Windows includes/path quoting and natural successful QMP collection; test assertions remain active.",
+      "specifiedContract": "QEMU QTest design and portable test lifecycle.",
+      "validation": "Windows driver compile and all inventoried ESP tests pass; initial include/quoting/signed-assertion negatives retained and corrected.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     },
     {
       "commit": "093b0c343e5457f16ead57d89cf2a75361cf3acf",
@@ -1575,8 +2435,20 @@
         ".gitlab-ci.yml"
       ],
       "category": "build-and-tests",
-      "reviewStatus": "pending-final-review",
-      "scope": "See UPSTREAM_SPEC_REVIEW_20261227.md; new-platform support is initial upstream support, not full silicon qualification."
+      "reviewStatus": "reviewed-with-platform-limit",
+      "scope": "Final source disposition and bounded migration validation; no complete silicon/radio/security/performance qualification.",
+      "reviewGroup": "build-ci-portability",
+      "sourceAssessment": "Keep source-built/pinned local slirp, absent-dependency guards and platform CI changes. No CI service or tool installation is invoked.",
+      "specifiedContract": "Pinned QEMU build-system/dependency interfaces, Windows static dependency definitions.",
+      "validation": "Offline both-target Windows build, native timing/slirp/DHCP checks pass. Linux/macOS/remote CI executions are not claimed.",
+      "references": [
+        "https://www.qemu.org/docs/master/devel/testing/main.html"
+      ]
     }
-  ]
+  ],
+  "finalReviewSource": "a117395d4400205cf84dac84d93df79e247f71a7",
+  "modelSource": "3ad918615282ad20f1999690a5227b636e990fe4",
+  "reviewDate": "2026-12-27",
+  "finalReport": "../UPSTREAM_MIGRATION_RESULT_20261227.md",
+  "pendingFinalReviewRows": 0
 }

@@ -1,16 +1,21 @@
 # Upstream contract review, 27 December 2026
 
-Candidate scope: Espressif `093b0c343e5457f16ead57d89cf2a75361cf3acf`
-combined with local `04d7147ec0` on `codex/upstream-20261120`.
-This is an ongoing source review. All newly added tests are unrun until a
-specific source, build and result is recorded. The main migration checklist
-remains authoritative; this document does not qualify a candidate binary.
-The [111-commit inventory](validation/upstream-commits-20261227.json) records
-exact paths and preliminary review categories. Pending rows remain open.
-The [35-file overlap ledger](validation/upstream-overlaps-20261227.json)
-records exact base/local/upstream/merge blobs, preservation decisions and
-required validation for every path changed on both sides. Six merged blobs
-are byte-identical to local main. Runtime validation remains pending.
+Final scope: Espressif `093b0c343e5457f16ead57d89cf2a75361cf3acf`
+combined with local implementation `675c876f85ba` and the source-bound
+adaptations in `codex/upstream-20261120`.
+The [final migration result](UPSTREAM_MIGRATION_RESULT_20261227.md) and
+[canonical receipt](validation/upstream-final-20261227.json) state current
+source/binary identities, collected tests and explicit limits. The
+[111-commit review matrix](validation/upstream-commits-20261227.json) has a
+recorded disposition for every commit. The
+[35-file overlap ledger](validation/upstream-overlaps-20261227.json) retains
+initial and final blob IDs and validation results; six final overlap blobs
+are byte-identical to starting main.
+
+The preparation/review notes below are retained as historical checkpoints.
+Their then-current "unrun" and "pending" wording does not override the final
+result. Initial negatives and diagnostic limitations remain preserved;
+initial new-platform support is not full peripheral/silicon qualification.
 
 ## Official references
 
