@@ -18,11 +18,12 @@
 #include "driver/uart.h"
 #include "nvs_flash.h"
 #include "uart2_hci.h"
+#include "association.h"
 
 /* Public fixture, in Bluedroid API order. Not a physical peer address. */
 static const uint8_t peer[6] = { 2, 0, 0, 0, 0, 5 };
-static uint8_t pending_peer[6];
-static bool pending, opened;
+static TestAssociation association;
+static bool opened;
 static unsigned inputs, releases, presses, failures;
 static portMUX_TYPE state_lock = portMUX_INITIALIZER_UNLOCKED;
 
@@ -38,19 +39,25 @@ static void receipt(const char *phase, unsigned value)
 void hidtest_confirm_request(const uint8_t *address, uint32_t number)
 {
     bool accepted_fixture = !memcmp(address, peer, sizeof(peer)) && number == 123456;
+    uint32_t attempt = 0;
+    uint32_t now = xTaskGetTickCount();
     portENTER_CRITICAL(&state_lock);
-    if (accepted_fixture && !pending) {
-        memcpy(pending_peer, address, sizeof(pending_peer));
-        pending = true;
-    } else {
-        accepted_fixture = false;
-        failures++;
+    if (accepted_fixture) {
+        attempt = test_association_begin(&association, address, now, pdMS_TO_TICKS(10000));
     }
+    if (!attempt) { failures++; }
     portEXIT_CRITICAL(&state_lock);
-    if (!accepted_fixture) {
+    if (!attempt) {
         esp_bt_gap_ssp_confirm_reply((uint8_t *)address, false);
     }
-    receipt("association-pending", accepted_fixture);
+    receipt("association-pending", attempt);
+}
+
+void hidtest_association_failed(void)
+{
+    portENTER_CRITICAL(&state_lock);
+    test_association_clear(&association);
+    portEXIT_CRITICAL(&state_lock);
 }
 
 static void hidh_callback(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -66,6 +73,7 @@ static void hidh_callback(void *arg, esp_event_base_t base, int32_t id, void *da
         portENTER_CRITICAL(&state_lock);
         opened = p->open.status == ESP_OK;
         failures += !opened;
+        if (!opened) { test_association_clear(&association); }
         portEXIT_CRITICAL(&state_lock);
         receipt("open", opened);
         break;
@@ -89,8 +97,7 @@ static void hidh_callback(void *arg, esp_event_base_t base, int32_t id, void *da
     case ESP_HIDH_CLOSE_EVENT:
         portENTER_CRITICAL(&state_lock);
         opened = false;
-        pending = false;
-        memset(pending_peer, 0, sizeof(pending_peer));
+        test_association_clear(&association);
         portEXIT_CRITICAL(&state_lock);
         receipt("close", 1);
         ESP_ERROR_CHECK(esp_hidh_dev_free(p->close.dev));
@@ -102,28 +109,41 @@ static void hidh_callback(void *arg, esp_event_base_t base, int32_t id, void *da
 
 static void control_task(void *unused)
 {
+    char line[32];
+    unsigned length = 0;
+    bool overflow = false;
     (void)unused;
     for (;;) {
         uint8_t command;
         if (uart_read_bytes(UART_NUM_0, &command, 1, pdMS_TO_TICKS(100)) != 1) {
             continue;
         }
-        if (command == 'c' || command == 'r') {
+        if (command == '\r') { continue; }
+        if (command != '\n') {
+            if (length < sizeof(line) - 1) { line[length++] = command; }
+            else { overflow = true; }
+            continue;
+        }
+        line[length] = 0;
+        length = 0;
+        if (overflow) { overflow = false; receipt("command-error", 1); continue; }
+        char operation;
+        uint32_t attempt;
+        if (test_association_command(line, &operation, &attempt)) {
             uint8_t address[6];
             bool active;
+            uint32_t now = xTaskGetTickCount();
             portENTER_CRITICAL(&state_lock);
-            active = pending;
-            memcpy(address, pending_peer, sizeof(address));
-            pending = false;
-            memset(pending_peer, 0, sizeof(pending_peer));
+            active = test_association_reply(&association, attempt, now,
+                                            pdMS_TO_TICKS(10000), address);
             portEXIT_CRITICAL(&state_lock);
             if (active) {
-                esp_err_t result = esp_bt_gap_ssp_confirm_reply(address, command == 'c');
+                esp_err_t result = esp_bt_gap_ssp_confirm_reply(address, operation == 'c');
                 receipt("association-reply", result == ESP_OK);
             } else {
                 receipt("association-reply", 0);
             }
-        } else if (command == 's') {
+        } else if (!strcmp(line, "s")) {
             unsigned tx, rx, errors, seen, down, up, bad;
             portENTER_CRITICAL(&state_lock);
             seen = inputs; down = presses; up = releases; bad = failures;

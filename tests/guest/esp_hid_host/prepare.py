@@ -44,7 +44,8 @@ def main():
                        '#define GAP_DBG_PRINTF(...) do { } while (0)')
     gap = replace_once(gap, '#include "esp_hid_gap.h"',
                        '#include "esp_hid_gap.h"\n#include "uart2_hci.h"\n'
-                       'void hidtest_confirm_request(const uint8_t *, uint32_t);')
+                       'void hidtest_confirm_request(const uint8_t *, uint32_t);\n'
+                       'void hidtest_association_failed(void);')
     begin = gap.index('    esp_bt_controller_config_t bt_cfg = BT_CONTROLLER_INIT_CONFIG_DEFAULT();')
     end = gap.index('    esp_bluedroid_config_t bluedroid_cfg', begin)
     # Real external-driver registration; real init/enable remains below.
@@ -66,6 +67,12 @@ def main():
         hidtest_confirm_request(param->cfm_req.bda, param->cfm_req.num_val);
         break;
 ''' + gap[end:]
+    gap = replace_once(gap, '    case ESP_BT_GAP_MODE_CHG_EVT:',
+                       '    case ESP_BT_GAP_AUTH_CMPL_EVT:\n'
+                       '        if (param->auth_cmpl.stat != ESP_BT_STATUS_SUCCESS) {\n'
+                       '            hidtest_association_failed();\n'
+                       '        }\n        break;\n'
+                       '    case ESP_BT_GAP_MODE_CHG_EVT:')
     begin = gap.index('    case ESP_BT_GAP_PIN_REQ_EVT: {')
     end = gap.index('    default:', begin)
     gap = gap[:begin] + '''    case ESP_BT_GAP_PIN_REQ_EVT: {

@@ -5,6 +5,16 @@ documented external-controller interface. Source preparation is in progress;
 no SDK image or guest result is claimed by this checkpoint. The installed SDK,
 physical firmware and installed QEMU are never edited by this test.
 
+The Classic startup overlay now exists in `prepare.py`, with pinned original
+example files retained in its fresh output. Its main uses aggregate HID
+callbacks, exact synthetic peer selection and an explicit UART0 interaction:
+`c <attempt>\n` approves or `r <attempt>\n` rejects the current pending receipt;
+`s\n` requests aggregate counts. Approval tokens expire after ten guest seconds,
+are invalidated on failed OPEN/AUTH or disconnect, and cannot approve the next
+attempt. No demo passkey or automatic acceptance is used. Pure policy controls
+cover failure without CLOSE, stale commands, expiration/tick wrap and bounded
+decimal parsing. These are interaction tokens, not authentication material.
+
 The first variant is Classic ESP32 with `BT_CONTROLLER_DISABLED`, real
 `esp_bluedroid_attach_hci_driver()` before real Bluedroid initialization, and
 `BT_BLUEDROID_ESP_COEX_VSC` disabled. The HID host, SDP client and Report Map
