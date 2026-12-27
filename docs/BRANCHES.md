@@ -1,5 +1,26 @@
 # Branch catalog
 
+27 December 2026 ESP8266 topic publication checkpoint: the human authorized
+the isolated SPI-correction/validation and publication of
+`codex/esp8266-bringup`. Main independently checked the server and local
+tracking ref at `ce2a8aa17df1d108ee5aad9ff1c3d4b5577a5537`; server main
+remained `ffa22d8a24c6980471614dc76431cd8cf0d0e7a9`. Only that topic was
+pushed, without force or tags. The topic owner's retained publication receipt
+records the full outgoing 56-commit/254-blob review with zero sensitive findings.
+Qualified isolated SPI source is `8f5668e2693d8f0d12ba032b6936f4c4e2900ba2`,
+with forward plan/evidence at `a76439c1b0cdbfce26099f7938afb0dbdb637ebe`:
+20 C tests, including 252 SPI-mode/address/length transfers, and all 13
+controller cases passed. With the explicitly experimental default-off SAR
+accommodation, the retained ROM/stock SDK loads five application segments and
+enters startup; the next missing DPORT read is `0x3ff00000`. Ordinary complete
+Hello World/countdown/restart, yoRadio and existing-model integration gates
+remain open. Further explicitly requested DPORT/interrupt source work remains
+isolated on the same branch. Published ROM/table provenance and license limits
+remain the topic's recorded boundary. No main implementation integration or
+installed/consumer runtime promotion occurred. Snapshot: 30 local branches,
+28 tracking refs, 18 worktrees; only this topic and server main were rechecked,
+with no fetch or other remote refresh by the catalog update.
+
 27 December 2026 official HID-host compatibility branch-creation journal: the
 human requested bringing the official `esp_hid_host` example up in QEMU,
 coordinating its UART2 host transport and required SDP/HIDS support, then
@@ -194,7 +215,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/esp-hid-host-qemu` | Active isolated official ESP-IDF HID-host compatibility source work, based on retained qualified profile tip `d6ba7293aa`. UART2/controller-disabled startup diagnosis and scoped SDP/HIDS additions with separate future tests. Source preparation at creation; preserve old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
-| `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
+| `codex/esp8266-bringup` | Published isolated ESP8266 experiment at `ce2a8aa17d`, tracking `origin/codex/esp8266-bringup`, original base `e6f1dbf7f4`. Qualified SPI source `8f5668e269`: 20 C tests/252 SPI transfers and 13 controller cases; experimental ROM/SDK reaches early application startup, next DPORT boundary `0x3ff00000`. Complete Hello World/yoRadio and existing-model integration remain open; no main/runtime promotion or physical authority. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
@@ -227,6 +248,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | Ref | Purpose recorded by tip / status |
 | --- | --- |
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/codex/esp8266-bringup` | Newly published and independently server-verified on 2026-12-27 at `ce2a8aa17df1d108ee5aad9ff1c3d4b5577a5537`. Experimental ESP8266 source/tests/forward plan; partial stock-SDK application startup, explicit SAR accommodation and ROM provenance limits. No complete application or main integration claim. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
@@ -242,7 +264,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote integration branch; server verified at `675c876f85ba` immediately before the authorized 27 December main publication. Other rows retain their dated snapshots. |
+| `origin/main` | Remote integration branch; independently server-verified on 2026-12-27 at `ffa22d8a24c6980471614dc76431cd8cf0d0e7a9`, unchanged by ESP8266 topic publication. Other rows retain their dated snapshots. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
