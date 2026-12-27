@@ -37,7 +37,7 @@ not a conformant general-purpose Bluetooth controller/device.
 | Official reference | Implemented contract and independent checks |
 | --- | --- |
 | [Core Vol 4 Part A §§2–3](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/uart-transport-layer.html) | Length-delimited H4 types1/2 in, types4/2 out; arbitrary byte boundaries; no search for packet indicators inside payload. Virtual UART uses8N1; FIFO backpressure supplies transport pacing. Physical RTS/CTS behavior is outside the fixture. |
-| [Core Vol 4 Part E §§4,5.4,6.27,7.3.1–2,7.3.38–40,7.4.5,7.7](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html) | One command credit,128-byte controller ACL payload and one controller ACL credit. Credit events remain available when host ACL credit is exhausted. Host Buffer Size bounds outgoing fragments. Successful Host Completed Packets consumes no command credit and emits no event; invalid parameters return error0x12. Disabled flow control ignores that command. Maskable events honor Event Mask. HCI Reset preserves the current H4 packet. Command-map bits, discovery layouts and synthetic association outcomes have fixed wire expectations. |
+| [Core Vol 4 Part E §§4,5.4,6.27,7.3.1–2,7.3.38–40,7.4.5,7.7](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html) | One command credit, 128-byte controller ACL payload and one controller ACL credit. Credit events remain available when host ACL credit is exhausted. Host Buffer Size bounds outgoing fragments. Successful Host Completed Packets consumes no command credit and emits no event; invalid parameters return error 0x12. Disabled flow control or no connection ignores that command. Ordinary maskable events honor Event Mask; the terminal framing-fault Hardware Error is an explicit unmaskable diagnostic exception. HCI Reset preserves the current H4 packet. Command-map bits, discovery layouts and synthetic association outcomes have fixed wire expectations. |
 | [Core Vol 3 Part A §§2,3.1,4–5](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host/logical-link-control-and-adaptation-protocol-specification.html) | Basic mode, signaling CID1, control PSM0x11 and interrupt PSM0x13, separate asymmetric channel MTUs, two-way configuration and HCI ACL reassembly. Signaling MTU64 is distinct from data MTU128. Validate the complete signaling frame before dispatch. Oversized frames produce one reason1 rejection using the first request identifier and supported MTU64; recognized responses alone are discarded. Unknown requests and invalid CIDs have separate rejection layouts. |
 | [HID Profile1.1.2 §§3.1–3.3,4.1.2,5.2](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/hid_v1-1-2_1761240898/HID_v1.1.2/out/en/index-en.html) | Configure control, complete SET_PROTOCOL(Boot), then open/configure interrupt. A partial positive handshake cannot enable interrupt admission. Input is HIDP0xa1, Report ID1, modifier, reserved0 and six usages. Press/release/modifier fixtures use numeric usages. Keyboard ID2 is never emitted. GET_PROTOCOL and current-state Boot keyboard GET_REPORT are supported. Unsupported HIDP requests receive a handshake error; unsupported HID_CONTROL operations are silently ignored. |
 | [QEMU invocation: chardev and serial](https://www.qemu.org/docs/master/system/invocation.html), [QMP/QOM](https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html) | Explicit backend selection; existing `qom-set`/`qom-get` control properties. Local authoritative API implementations are `include/chardev/char.h`, `char-fe.c`, `qapi/char.json`, `qom/object.c` and `include/sysemu/reset.h`. Only write as many bytes as `qemu_chr_be_can_write()` admits; refill on `chr_accept_input`. |
@@ -108,7 +108,8 @@ handles default Basic-mode MTU before configuration; configured data MTU is128,
 signaling MTU64. Malformed signaling is counted and discarded. Configuration
 continuation and non-Basic modes are rejected. Excess ACL credit, invalid H4
 indicator/oversized frame or internally exhausted response queue is terminal:
-one diagnostic Hardware Error is queued after any output already in progress;
+one diagnostic Hardware Error is forced after any output already in progress,
+even if Event Mask disables ordinary Hardware Error events;
 only independent reset recovers lost framing. Report queue admission is
 nonterminal and atomic. No partial packets or key states are silently dropped.
 
@@ -121,10 +122,21 @@ and the all-zero public session placeholder are not real secrets.
 
 ## Validation record
 
-Source preparation only: independent `tests/unit/test-bt-test.c` checks H4
-segmentation, exact command-map/discovery wire layouts, association positives
-and negatives, Boot ordering/framing, usages, signaling MTU/rejections, Basic
-configuration, HCI fragmentation and both credit directions, queue bounds,
-reset/isolation, disconnect and event masking. Checks use explicit runtime
-guards, including with NDEBUG. No native compiler, QEMU candidate, guest,
-firmware adapter or physical keyboard result is claimed at this checkpoint.
+The [native record](validation/bt-keyboard-native-20261227.json) binds source
+`dca1950a3c41273d4898053a7a6db858280b9db0` to both strict C11/O2/Wall/Wextra/
+Werror/pedantic/static builds and 18 passing groups in ordinary and NDEBUG modes:
+14,401 explicit runtime guards per mode, with a 9,872-byte host fixture context.
+That size is not firmware RAM usage. The original launch, compiler and test
+oracle failures are retained. The old source separately reproduced all five
+official-contract mismatches in both modes before focused corrections.
+
+Independent `tests/unit/test-bt-test.c` covers H4 segmentation, command-map and
+discovery wire layouts, association positives/negatives, Boot ordering/framing,
+usages, signaling MTU/rejections, Basic configuration, HCI fragmentation and
+both credit directions, queue bounds, reset/isolation, disconnect/event masking,
+current-state GET_REPORT without consuming queued input, and ignored unsupported
+HID_CONTROL. The partial-ACK/disconnect/reconnect control passed without a model
+change. Full QEMU candidate/chardev and ESP32/C3/S3 regressions are separately
+owned by QEMU main; this native record establishes no guest, firmware-adapter,
+physical keyboard, radio or cryptographic result. Installed/consumer runtimes
+were not changed by this work.
