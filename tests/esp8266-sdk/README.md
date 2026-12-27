@@ -1,0 +1,54 @@
+# ESP8266 SDK example bring-up
+
+The first application target is the official ESP8266 RTOS SDK v3.4
+`examples/get-started/hello_world` at
+`89a3f254b63819035f65d9c5dcdae8864f1a6a8a`. It is taken from the existing local
+SDK used by the yoRadio ESP8266 checkout, not downloaded or installed for this
+task. The SDK's unrelated modified I2S example is excluded by exporting the
+recorded Git commit. The Hello World application retains its CC0/public-domain
+notice and has no code changes; Git's Windows export line endings are recorded
+in the exact input hashes. All five local submodules are exported at their
+recorded gitlink commits without updating any original checkout.
+
+The immediate sequence is:
+
+1. Compile the separate QEMU ESP8266 machine and its QTest cases.
+2. Run the ROM-free synthetic LX106/UART/reset fixture to qualify that base.
+3. Compile the real SDK Hello World application in its own output directory.
+4. Inspect its ELF/image entry, segments and startup dependencies before a
+   separately bounded, network-free emulator attempt.
+
+An SDK example is not a self-contained UART program. `hello_world_main.c`
+uses chip/flash queries, FreeRTOS delays and restart. SDK `startup.c` loads
+segments from the flash-mapped image, initializes the heap and newlib, starts
+the scheduler, and performs clock/GPIO/MAC initialization before `app_main`.
+The current QEMU prototype has no flash/cache controller or ROM services.
+Neither fabricated ready-register values nor host replacements for SDK APIs
+are part of this example test. A failed startup must be retained as a specific
+compatibility result, not reported as a successful SDK boot.
+
+The selected build profile is 80 MHz and full 32-KiB instruction cache, which
+the SDK derives as 32 KiB of IRAM. `SOC_IRAM_SIZE` is a hidden derived Kconfig
+symbol; `SOC_FULL_ICACHE=y` selects the matching profile. The application code
+is unchanged. CPU clock, image layout and console are checked against the
+actual built configuration before any run.
+
+SDK02 is a compiler-only capsule under `.build/sdk-hello02`. It uses existing
+Python, CMake 3.13.4, Ninja 1.9.0 and Xtensa LX106 GCC 8.4.0, at most four jobs
+and 900 seconds in a hidden private Windows Job assigned before resume. Optional
+Git discovery is disabled in the source export, and `version.txt` identifies
+v3.4; submodule identity is verified during preparation instead of permitting
+CMake to initialize or download anything. Outputs and temporary files stay
+inside the new capsule. Source, worker, owner and tool hashes are checked; no
+flash, OTA, COM, radio, host-audio or firmware deployment command is included.
+
+SDK01 is retained as an unexecuted preparation snapshot. Source review found
+that its attempt to set the hidden IRAM-size symbol did not select the intended
+cache profile. SDK02 corrects that configuration selection before compilation.
+No earlier output is overwritten. This is not a compiler or emulator failure.
+
+The [SDK02 frozen plan](../../docs/validation/esp8266-sdk-hello02-plan-20261227.json)
+and [machine implementation review](../../docs/ESP8266.md) record exact identities
+and the current execution state. Separate compiler resource assessment and
+functional-run notification apply to these finite cases. The next radio task
+remains deferred until the SDK boundary is understood.

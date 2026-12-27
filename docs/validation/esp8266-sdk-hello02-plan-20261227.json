@@ -1,0 +1,53 @@
+{
+  "source": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sdkTag": "v3.4",
+  "sourceArchiveSHA256": "d1d9fe9383ea950bd077dbac0231218c730d21eeffcc8ab1bae528bf853365ac",
+  "submodules": {
+    "components/coap/libcoap": "cfec0d072c5b99ed3e54828ca50ea2f6b91e1f50",
+    "components/json/cJSON": "3c8935676a97c7c97bf006db8312875b4f292f6c",
+    "components/lwip/lwip": "4fd84abace0cd8a5a709c194fa54afb3cd39b3f7",
+    "components/mbedtls/mbedtls": "9ef92c551eb8d92677034c3ec8078a8076febf41",
+    "components/mqtt/esp-mqtt": "01594bf118ae502b5a0ead040446f2be75d26223"
+  },
+  "example": "examples/get-started/hello_world",
+  "appSourceModified": false,
+  "compilerJobs": 4,
+  "timeoutSeconds": 900,
+  "newVmCount": 0,
+  "scriptSHA256": "72acdc51c7d7b5d550d502b23dbb0a7fdbf6ab0dcd334b59434e47608a6a8cbe",
+  "ownerSHA256": "46e5d08bcfcb3b4175ad44a68a7d6701a7aca48e9fe55bf50c5baf5787a38121",
+  "profile": {
+    "cpuMHz": 80,
+    "fullInstructionCache": true,
+    "iramBytes": 32768
+  },
+  "sourceArchiveLocation": "../sdk-hello01/sdk-source.tar",
+  "preparationOrigin": "verified unexecuted SDK01 source export",
+  "date": "2026-12-27",
+  "state": "prepared-not-launched",
+  "capsule": ".build/sdk-hello02",
+  "preparationSession": 5950,
+  "preparationExitCode": 0,
+  "inputFiles": 4646,
+  "manifestSHA256": "9e66b5cd0d7bc08b2e9fd14f62469057d2fa9ef764b12eb69d571601f21fa81d",
+  "appGitBlob": "61bd0a6e086b6fa15de4e178e4a88e6f33fc5a06",
+  "appMatchesOriginalAfterLineEndingNormalization": true,
+  "sdkOriginalWorkingTreeModified": false,
+  "ownerArgv": [
+    "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+    "-B",
+    "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello02/owner.py"
+  ],
+  "workerArgv": [
+    "C:/Work/yoRadio/.build/esp8266-python/Scripts/python.exe",
+    "-B",
+    "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello02/build_worker.py"
+  ],
+  "commands": [
+    "CMake source/project to source/build with Ninja, Git discovery disabled and pinned Python/config paths",
+    "Ninja -C source/build -j4"
+  ],
+  "compilerStarted": false,
+  "guestStarted": false,
+  "requiresSeparateResourceAssessment": true
+}
