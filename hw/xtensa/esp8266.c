@@ -33,6 +33,7 @@ static void esp8266_machine_reset(void *opaque)
     /* These children are not on an independently resetting peripheral bus. */
     device_cold_reset(DEVICE(&s->uart_irq));
     device_cold_reset(DEVICE(&s->cache));
+    device_cold_reset(DEVICE(&s->iomux));
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         device_cold_reset(DEVICE(&s->uart[i]));
     }
@@ -56,6 +57,7 @@ static void esp8266_soc_init(Object *obj)
     qdev_connect_clock_in(DEVICE(&s->cpu), "clk-in", s->cpu_clk);
     object_initialize_child(obj, "uart-irq", &s->uart_irq, TYPE_OR_IRQ);
     object_initialize_child(obj, "cache", &s->cache, TYPE_ESP8266_CACHE);
+    object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         g_autofree char *name = g_strdup_printf("uart%d", i);
 
@@ -83,6 +85,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);
+    qdev_realize(DEVICE(&s->iomux), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->iomux), 0, ESP8266_IOMUX_BASE);
 
     qdev_prop_set_uint16(DEVICE(&s->uart_irq), "num-lines", 2);
     qdev_realize(DEVICE(&s->uart_irq), NULL, &error_fatal);

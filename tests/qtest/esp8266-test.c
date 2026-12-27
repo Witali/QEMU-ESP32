@@ -2,6 +2,7 @@
 #include "qemu/osdep.h"
 #include "qemu/bswap.h"
 #include "libqtest.h"
+#include "qapi/qmp/qdict.h"
 
 #define UART0 0x60000000
 #define UART1 0x60000f00
@@ -184,6 +185,58 @@ static void test_cache(void)
     unlink(filename);
 }
 
+static unsigned iomux_function(QTestState *s, unsigned gpio)
+{
+    g_autofree char *property = g_strdup_printf("gpio%u-function", gpio);
+    QDict *response = qtest_qmp_assert_success_ref(s,
+        "{ 'execute': 'qom-get', 'arguments': { 'path': %s, 'property': %s } }",
+        "/machine/soc/iomux", property);
+    unsigned value = qdict_get_int(response, "return");
+
+    qobject_unref(response);
+    return value;
+}
+
+static void test_iomux(void)
+{
+    /* Official GPIO-indexed addresses, independent of device register order. */
+    static const uint32_t registers[] = {
+        0x60000834, 0x60000818, 0x60000838, 0x60000814,
+        0x6000083c, 0x60000840, 0x6000081c, 0x60000820,
+        0x60000824, 0x60000828, 0x6000082c, 0x60000830,
+        0x60000804, 0x60000808, 0x6000080c, 0x60000810,
+    };
+    static const uint32_t encodings[] = {
+        0x00, 0x10, 0x20, 0x30, 0x100, 0x110, 0x120, 0x130,
+    };
+    QTestState *s = start();
+
+    for (int gpio = 0; gpio < ARRAY_SIZE(registers); gpio++) {
+        g_assert_cmphex(qtest_readl(s, registers[gpio]), ==, 0);
+        g_assert_cmpuint(iomux_function(s, gpio), ==, 0);
+        for (int function = 0; function < ARRAY_SIZE(encodings); function++) {
+            uint32_t value = 0xcf | encodings[function];
+
+            qtest_writel(s, registers[gpio], value);
+            g_assert_cmphex(qtest_readl(s, registers[gpio]), ==, value);
+            g_assert_cmpuint(iomux_function(s, gpio), ==, function);
+        }
+        /* Reserved bits cannot change the documented latch fields. */
+        qtest_writel(s, registers[gpio], 0xffffffff);
+        g_assert_cmphex(qtest_readl(s, registers[gpio]), ==, 0x1ff);
+    }
+    qtest_writel(s, 0x60000800, 0xffffffff);
+    g_assert_cmphex(qtest_readl(s, 0x60000800), ==, 0x300);
+    qtest_qmp_assert_success(s, "{ 'execute': 'system_reset' }");
+    qtest_qmp_eventwait(s, "RESET");
+    g_assert_cmphex(qtest_readl(s, 0x60000800), ==, 0);
+    for (int gpio = 0; gpio < ARRAY_SIZE(registers); gpio++) {
+        g_assert_cmphex(qtest_readl(s, registers[gpio]), ==, 0);
+        g_assert_cmpuint(iomux_function(s, gpio), ==, 0);
+    }
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -191,5 +244,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/uart/shared-irq", test_shared_irq);
     qtest_add_func("/esp8266/memory", test_memory);
     qtest_add_func("/esp8266/cache/banks-readonly-reset", test_cache);
+    qtest_add_func("/esp8266/iomux/config-select-reset", test_iomux);
     return g_test_run();
 }
