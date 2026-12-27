@@ -50,6 +50,7 @@ typedef struct BtTest {
     BtTestChannel channel[2];
     uint8_t input[BT_TEST_H4_MAX];
     uint8_t l2cap[BT_TEST_L2CAP_MAX + 4];
+    uint8_t keyboard[8]; /* Current synthetic USB Boot fields, not queued data. */
     size_t input_used, input_wanted, l2cap_used, l2cap_wanted;
     uint64_t event_mask;
     uint64_t commands, acl_packets, reports, errors, resets;

@@ -696,6 +696,16 @@ static void test_get_report_current_state(void)
     send_l2cap(&s, 0x40, get_report, sizeof(get_report));
     CHECK(expect_acl(&s, 0x80, wire) == 19);
     CHECK(!memcmp(wire + 9, released, sizeof(released)));
+    /* Pending interrupt reports remain queued even if their state is stale. */
+    CHECK(bt_test_keys(&s, 0x22, keys));
+    CHECK(bt_test_keys(&s, 0, release));
+    send_l2cap(&s, 0x40, get_report, sizeof(get_report));
+    CHECK(expect_acl(&s, 0x81, wire) == 19);
+    CHECK(!memcmp(wire + 9, expected, sizeof(expected)));
+    CHECK(expect_acl(&s, 0x81, wire) == 19);
+    CHECK(!memcmp(wire + 9, released, sizeof(released)));
+    CHECK(expect_acl(&s, 0x80, wire) == 19);
+    CHECK(!memcmp(wire + 9, released, sizeof(released)));
     quiet(&s);
 }
 

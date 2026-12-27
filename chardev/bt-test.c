@@ -231,6 +231,7 @@ static void link_clear(BtTest *s)
     s->l2cap_used = s->l2cap_wanted = 0;
     s->host_pending = 0;
     memset(s->l2cap, 0, sizeof(s->l2cap));
+    memset(s->keyboard, 0, sizeof(s->keyboard));
     memset(s->channel, 0, sizeof(s->channel));
     memset(&s->acl, 0, sizeof(s->acl));
 }
@@ -780,8 +781,10 @@ static void l2cap_in(BtTest *s)
         const uint8_t protocol[] = { 0xa0, s->boot ? 0 : 1 };
         l2cap_out(s, s->channel[0].peer, protocol, sizeof(protocol), 0);
     } else if (n == 2 && p[0] == 0x41 && p[1] == 1 && s->boot) {
-        const uint8_t released[10] = { 0xa1, 1 };
-        l2cap_out(s, s->channel[0].peer, released, sizeof(released), 0);
+        uint8_t report[10] = { 0xa1, 1 };
+        /* HID3.1.2.3: instantaneous state, without consuming queued input. */
+        memcpy(report + 2, s->keyboard, sizeof(s->keyboard));
+        l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
     } else if (n == 1 && p[0] == 0x15) {
         bt_test_disconnect(s);
     } else {
@@ -968,6 +971,10 @@ bool bt_test_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6])
     }
     memcpy(report + 4, usages, 6);
     l2cap_out(s, s->channel[1].peer, report, sizeof(report), 0);
+    if (s->fault) {
+        return false;
+    }
+    memcpy(s->keyboard, report + 2, sizeof(s->keyboard));
     s->reports++;
-    return !s->fault;
+    return true;
 }
