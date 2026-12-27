@@ -459,6 +459,20 @@
   'base': 'ChardevCommon' }
 
 ##
+# @ChardevBtTest:
+#
+# Explicit synthetic Bluetooth device fixture; no host radio or cryptography.
+#
+# @profile: keyboard (default), mouse, ble-sensor, or ble-data.  Local
+#     experimental profiles; see docs/BT_DEVICE_PROFILES.md for the subset.
+#
+# Since: 9.2
+##
+{ 'struct': 'ChardevBtTest',
+  'data': { '*profile': 'str' },
+  'base': 'ChardevCommon' }
+
+##
 # @ChardevBackendKind:
 #
 # @file: regular files
@@ -487,7 +501,7 @@
 #
 # @testdev: device for test-suite control (since 2.2)
 #
-# @bt-test: Synthetic Classic Boot keyboard test fixture, without radio
+# @bt-test: Synthetic Bluetooth device test fixture, without radio
 #     or cryptography (local extension)
 #
 # @stdio: standard I/O (since 1.5)
@@ -588,6 +602,16 @@
 ##
 { 'struct': 'ChardevCommonWrapper',
   'data': { 'data': 'ChardevCommon' } }
+
+##
+# @ChardevBtTestWrapper:
+#
+# @data: Synthetic device fixture configuration
+#
+# Since: 9.2
+##
+{ 'struct': 'ChardevBtTestWrapper',
+  'data': { 'data': 'ChardevBtTest' } }
 
 ##
 # @ChardevMuxWrapper:
@@ -712,7 +736,7 @@
             'braille': { 'type': 'ChardevCommonWrapper',
                          'if': 'CONFIG_BRLAPI' },
             'testdev': 'ChardevCommonWrapper',
-            'bt-test': 'ChardevCommonWrapper',
+            'bt-test': 'ChardevBtTestWrapper',
             'stdio': 'ChardevStdioWrapper',
             'console': { 'type': 'ChardevCommonWrapper',
                          'if': 'CONFIG_WIN32' },

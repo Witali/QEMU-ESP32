@@ -851,6 +851,9 @@ QemuOptsList qemu_chardev_opts = {
             .name = "backend",
             .type = QEMU_OPT_STRING,
         },{
+            .name = "profile",
+            .type = QEMU_OPT_STRING,
+        },{
             .name = "path",
             .type = QEMU_OPT_STRING,
         },{

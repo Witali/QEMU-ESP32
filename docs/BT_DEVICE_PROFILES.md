@@ -26,6 +26,42 @@ data service is not advertised as the Serial Port Profile.
 
 ## Profile and transport lifecycle
 
+Select a profile explicitly on the optional backend; omitting `profile` preserves
+the keyboard default and the existing `data:{}` QMP creation form:
+
+```text
+-serial stdio -serial null -chardev bt-test,id=bt,profile=ble-sensor -serial chardev:bt -monitor none
+```
+
+The new optional string belongs only to `bt-test` configuration; the shared
+chardev option table gains its string declaration. Other backend parsers and
+all UART/machine code are unchanged. QMP creation uses the standard form:
+
+```json
+{"execute":"chardev-add","arguments":{"id":"fixture","backend":{"type":"bt-test","data":{"profile":"ble-data"}}}}
+```
+
+Use `qom-get` on `/chardevs/bt` for `x-synthetic-profile` and
+`x-synthetic-capabilities`. `x-synthetic-profile` is also writable when the
+selection conditions below hold. The existing status fields remain aggregate
+only; its label stays `synthetic-v1` for keyboard and is `synthetic-v2` for other
+profiles. Existing keyboard/scenario/reset/disconnect properties retain their
+names. Additional write-only properties accept synthetic fixtures:
+
+| Property | Example value | Meaning |
+| --- | --- | --- |
+| `x-synthetic-mouse` | `"05 81 7f"` | Buttons5, X=-127, Y=127; three hexadecimal bytes |
+| `x-synthetic-sensor` | `"73 -1234"` | Battery73%, temperature-12.34 Celsius; decimal integers |
+| `x-synthetic-data` | `"01 02 03"` | Three data bytes;0..20 space-separated hexadecimal bytes |
+
+For data, an empty string sets an empty value. Sensor temperature-32768 means
+unknown. Injection into the wrong profile, malformed/out-of-range values or
+insufficient notification queue space returns a generic error without echoing
+input. Sensor/data injection can set a disconnected fixture; HCI/system/reset
+then restores defaults, so inject after reset when preserving a value matters.
+No payload getter, log or environment capture is introduced. Use synthetic
+test values only. Backend logging, replay and migration remain blocked.
+
 The pure-C registry supplies the profile name, bearer, fixed public peer identity
 and capability text. Adding a class requires its own registry entry, bounded
 state, wire implementation and independent tests; a Class of Device number alone
