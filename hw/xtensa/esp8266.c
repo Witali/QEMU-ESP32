@@ -34,6 +34,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->uart_irq));
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
+    device_cold_reset(DEVICE(&s->gpio));
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         device_cold_reset(DEVICE(&s->uart[i]));
     }
@@ -58,6 +59,14 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "uart-irq", &s->uart_irq, TYPE_OR_IRQ);
     object_initialize_child(obj, "cache", &s->cache, TYPE_ESP8266_CACHE);
     object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
+    object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
+    object_property_set_link(OBJECT(&s->gpio), "iomux", OBJECT(&s->iomux),
+                              &error_abort);
+    /* Model a board wired for flash boot, independently of ROM contents. */
+    qdev_prop_set_uint32(DEVICE(&s->gpio), "initial-inputs",
+                         (1U << 0) | (1U << 2));
+    qdev_prop_set_uint32(DEVICE(&s->gpio), "initial-input-mask",
+                         (1U << 0) | (1U << 2) | (1U << 15));
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         g_autofree char *name = g_strdup_printf("uart%d", i);
 
@@ -87,6 +96,14 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);
     qdev_realize(DEVICE(&s->iomux), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->iomux), 0, ESP8266_IOMUX_BASE);
+    qdev_realize(DEVICE(&s->gpio), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->gpio), 0, ESP8266_GPIO_BASE);
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->gpio), 0,
+                       xtensa_get_extints(&s->cpu.env)[4]);
+    for (int gpio = 0; gpio < 16; gpio++) {
+        qdev_connect_gpio_out_named(DEVICE(&s->iomux), "config-changed", gpio,
+            qdev_get_gpio_in_named(DEVICE(&s->gpio), "iomux-changed", gpio));
+    }
 
     qdev_prop_set_uint16(DEVICE(&s->uart_irq), "num-lines", 2);
     qdev_realize(DEVICE(&s->uart_irq), NULL, &error_fatal);

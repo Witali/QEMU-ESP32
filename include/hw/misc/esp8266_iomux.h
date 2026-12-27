@@ -16,6 +16,10 @@ struct Esp8266IomuxState {
     uint32_t config;
     uint32_t pads[16];
     uint32_t function[16];
+    qemu_irq config_changed[16];
 };
+
+uint32_t esp8266_iomux_gpio_config(Esp8266IomuxState *s, unsigned gpio);
+unsigned esp8266_iomux_gpio_function(Esp8266IomuxState *s, unsigned gpio);
 
 #endif

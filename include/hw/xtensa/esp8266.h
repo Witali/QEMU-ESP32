@@ -4,6 +4,7 @@
 
 #include "hw/boards.h"
 #include "hw/char/esp8266_uart.h"
+#include "hw/gpio/esp8266_gpio.h"
 #include "hw/misc/esp8266_cache.h"
 #include "hw/misc/esp8266_iomux.h"
 #include "hw/or-irq.h"
@@ -29,6 +30,7 @@ struct Esp8266SocState {
     Esp8266UartState uart[2];
     Esp8266CacheState cache;
     Esp8266IomuxState iomux;
+    Esp8266GpioState gpio;
     OrIRQState uart_irq;
     MemoryRegion dram;
     MemoryRegion iram;

@@ -9,6 +9,7 @@
 
 #include "qemu/osdep.h"
 #include "hw/misc/esp8266_iomux.h"
+#include "hw/irq.h"
 #include "migration/vmstate.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
@@ -20,6 +21,23 @@
 static const uint8_t pad_gpio[] = {
     12, 13, 14, 15, 3, 1, 6, 7, 8, 9, 10, 11, 0, 2, 4, 5,
 };
+
+uint32_t esp8266_iomux_gpio_config(Esp8266IomuxState *s, unsigned gpio)
+{
+    assert(gpio < ARRAY_SIZE(s->function));
+    for (int i = 0; i < ARRAY_SIZE(pad_gpio); i++) {
+        if (pad_gpio[i] == gpio) {
+            return s->pads[i];
+        }
+    }
+    g_assert_not_reached();
+}
+
+unsigned esp8266_iomux_gpio_function(Esp8266IomuxState *s, unsigned gpio)
+{
+    assert(gpio < ARRAY_SIZE(s->function));
+    return s->function[gpio];
+}
 
 static uint64_t esp8266_iomux_read(void *opaque, hwaddr address, unsigned size)
 {
@@ -48,6 +66,7 @@ static void esp8266_iomux_write(void *opaque, hwaddr address,
         s->pads[index] = pad;
         /* Function bit 2 lives at pad bit 8, apart from bits 4-5. */
         s->function[pad_gpio[index]] = ((pad >> 4) & 3) | ((pad >> 6) & 4);
+        qemu_set_irq(s->config_changed[pad_gpio[index]], 1);
     }
 }
 
@@ -67,6 +86,9 @@ static void esp8266_iomux_reset(DeviceState *dev)
     s->config = 0;
     memset(s->pads, 0, sizeof(s->pads));
     memset(s->function, 0, sizeof(s->function));
+    for (int gpio = 0; gpio < ARRAY_SIZE(s->function); gpio++) {
+        qemu_set_irq(s->config_changed[gpio], 1);
+    }
 }
 
 static void esp8266_iomux_init(Object *obj)
@@ -76,6 +98,8 @@ static void esp8266_iomux_init(Object *obj)
     memory_region_init_io(&s->mmio, obj, &esp8266_iomux_ops, s,
                           TYPE_ESP8266_IOMUX, ESP8266_IOMUX_SIZE);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->mmio);
+    qdev_init_gpio_out_named(DEVICE(obj), s->config_changed,
+                             "config-changed", ARRAY_SIZE(s->function));
     for (int gpio = 0; gpio < ARRAY_SIZE(s->function); gpio++) {
         g_autofree char *name = g_strdup_printf("gpio%d-function", gpio);
 

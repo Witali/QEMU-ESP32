@@ -22,6 +22,11 @@
 #define CACHE_2M (1 << 24)
 #define CACHE_HIGH (1 << 25)
 #define MIB 0x100000
+#define GPIO 0x60000300
+#define GPIO_PIN(n) (GPIO + 0x28 + (n) * 4)
+#define IO_GPIO4 0x6000083c
+#define P4 (1U << 4)
+#define P5 (1U << 5)
 
 static QTestState *start(void)
 {
@@ -185,18 +190,24 @@ static void test_cache(void)
     unlink(filename);
 }
 
-static unsigned iomux_function(QTestState *s, unsigned gpio)
+static unsigned qom_uint(QTestState *s, const char *path, const char *property)
 {
-    g_autofree char *property = g_strdup_printf("gpio%u-function", gpio);
     QDict *response = qtest_qmp(s,
         "{ 'execute': 'qom-get', 'arguments': { 'path': %s, 'property': %s } }",
-        "/machine/soc/iomux", property);
+        path, property);
     unsigned value;
 
     g_assert_true(qdict_haskey(response, "return"));
     value = qdict_get_int(response, "return");
     qobject_unref(response);
     return value;
+}
+
+static unsigned iomux_function(QTestState *s, unsigned gpio)
+{
+    g_autofree char *property = g_strdup_printf("gpio%u-function", gpio);
+
+    return qom_uint(s, "/machine/soc/iomux", property);
 }
 
 static void test_iomux(void)
@@ -239,6 +250,140 @@ static void test_iomux(void)
     qtest_quit(s);
 }
 
+static QTestState *start_gpio(void)
+{
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/gpio", "sysbus-irq");
+    return s;
+}
+
+static void gpio_input(QTestState *s, int pin, int level)
+{
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", pin, level);
+}
+
+static void gpio_reset(QTestState *s)
+{
+    qtest_qmp_assert_success(s, "{ 'execute': 'system_reset' }");
+    qtest_qmp_eventwait(s, "RESET");
+}
+
+static void test_gpio_pads_straps(void)
+{
+    QTestState *s = start_gpio();
+
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00030005);
+    gpio_input(s, 0, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00030004);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00010004);
+    gpio_input(s, 0, 1);
+    gpio_input(s, 15, 1);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00078005);
+    gpio_input(s, 15, 0);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00030005);
+
+    qtest_writel(s, GPIO, 0xa55a0010);
+    qtest_writel(s, GPIO + 0x04, P5);
+    g_assert_cmphex(qtest_readl(s, GPIO), ==, 0xa55a0030);
+    qtest_writel(s, GPIO + 0x08, P4);
+    g_assert_cmphex(qtest_readl(s, GPIO), ==, 0xa55a0020);
+    qtest_writel(s, GPIO + 0x0c, 0x3f0030);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "output-levels"), ==, P5);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "output-enabled"), ==,
+                    P4 | P5);
+    qtest_writel(s, IO_GPIO4, 0x10);  /* GPIO4 selects its clock function. */
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "output-enabled"), ==, P5);
+    qtest_writel(s, IO_GPIO4, 0x80);  /* GPIO mode with pull-up. */
+    qtest_writel(s, GPIO + 0x14, P5);
+    qtest_writel(s, GPIO_PIN(4), 4); /* Open drain. */
+    qtest_writel(s, GPIO + 0x04, P4);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "output-enabled"), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, P4);
+    qtest_writel(s, GPIO + 0x08, P4);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "output-enabled"), ==, P4);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, 0);
+    qtest_writel(s, GPIO + 0x04, P4);
+    gpio_input(s, 4, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, 0);
+    gpio_input(s, 4, -1); /* Release external drive; pull-up is effective. */
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, P4);
+    qtest_writel(s, IO_GPIO4, 0x40); /* Pull-down replaces pull-up. */
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, 0);
+    qtest_writel(s, GPIO + 0x18, 0xffffffff);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) >> 16, ==, 3);
+    qtest_writel(s, GPIO_PIN(4), 0xffffffff);
+    g_assert_cmphex(qtest_readl(s, GPIO_PIN(4)), ==, 0x785);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x0c), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x1c), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO_PIN(4)), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18), ==, 0x00030005);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_quit(s);
+}
+
+static void test_gpio_interrupts(void)
+{
+    QTestState *s = start_gpio();
+
+    gpio_input(s, 4, 0);
+    qtest_writel(s, GPIO_PIN(4), 1 << 7); /* Rising edge. */
+    gpio_input(s, 4, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x1c), ==, P4);
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO_PIN(4), 2 << 7); /* Falling edge. */
+    gpio_input(s, 4, 0);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO_PIN(4), 3 << 7); /* Both edges. */
+    gpio_input(s, 4, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    gpio_input(s, 4, 0);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    qtest_writel(s, GPIO_PIN(4), 4 << 7); /* Low level. */
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_true(qtest_get_irq(s, 0)); /* Active level reasserts. */
+    gpio_input(s, 4, 1);
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO_PIN(4), 5 << 7); /* High level. */
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_true(qtest_get_irq(s, 0));
+    gpio_input(s, 4, 0);
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO_PIN(4), 0);
+    gpio_input(s, 4, 1);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x20, 1U << 16);
+    g_assert_false(qtest_get_irq(s, 0)); /* GPIO16 belongs to RTC. */
+    qtest_writel(s, GPIO + 0x20, P4 | P5);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x24, P5);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, GPIO + 0x1c, P4);
+    g_assert_true(qtest_get_irq(s, 0));
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x1c), ==, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x18) & P4, ==, P4);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -247,5 +392,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/memory", test_memory);
     qtest_add_func("/esp8266/cache/banks-readonly-reset", test_cache);
     qtest_add_func("/esp8266/iomux/config-select-reset", test_iomux);
+    qtest_add_func("/esp8266/gpio/pads-straps-reset", test_gpio_pads_straps);
+    qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
     return g_test_run();
 }
