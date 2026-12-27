@@ -75,6 +75,18 @@ class ProfileHost(Host):
         self.complete(0x0c03)
         self.complete(0x0c01, bytes([255]) * 8)
         if self.le:
+            # Core7.8.10/11 defaults are usable without Set Scan Parameters.
+            self.complete(0x200c, b'\x01\x01')
+            ad = b'\x02\x01\x06'
+            if self.profile == 'ble-sensor':
+                ad += b'\x05\x03\x0f\x18\x1a\x18\x0c\x09QEMU Sensor'
+            else:
+                ad += b'\x11\x07' + SERVICE + b'\x09\x09QEMUData'
+            need(len(ad) <= 31, 'Legacy advertising-data bound')
+            self.event(0x3e, b'\x02\x01\x00\x00' + self.peer +
+                       bytes([len(ad)]) + ad + b'\xe2')
+            self.complete(0x200c, b'\x00\xff')  # Ignored duplicate filter.
+            self.quiet()
             self.status(0x200d, b'\x10\x00\x10\x00\x00\x00' + self.peer +
                         b'\x00\x18\x00\x28\x00\x00\x00\xc8\x00\x00\x00\x00\x00')
             self.event(0x3e, b'\x01\x00\x01\x00\x00\x00' + self.peer +
