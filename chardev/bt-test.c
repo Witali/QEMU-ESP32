@@ -295,8 +295,9 @@ static void host_done(BtTest *s, const uint8_t *p, unsigned length)
     unsigned count = 0;
     bool valid = length >= 1 && length == 1u + 4u * p[0];
 
-    if (!s->flow_control) {
-        return; /* Core Vol 4 E 7.3.38 explicitly ignores this when disabled. */
+    if (!s->flow_control || !s->linked) {
+        /* Core 7.3.38/40: no flow control, connection or local loopback. */
+        return;
     }
     for (unsigned i = 0; valid && i < p[0]; i++) {
         valid = get16(p + 1 + 4 * i) == BT_TEST_HANDLE;
@@ -392,7 +393,8 @@ static void command(BtTest *s, const uint8_t *packet)
         }
         break;
     case H_HOST_BUFFER:
-        if (s->flow_control || !get16(p) || !get16(p + 3) || p[2] || get16(p + 5)) {
+        /* Core 7.3.39: ignore synchronous length when its packet total is0. */
+        if (s->flow_control || !get16(p) || !get16(p + 3) || get16(p + 5)) {
             complete(s, opcode, 0x12, NULL, 0, true);
             return;
         }
