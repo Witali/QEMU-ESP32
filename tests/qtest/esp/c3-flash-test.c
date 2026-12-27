@@ -118,9 +118,9 @@ static void test_c3_flash_phases(const void *opaque)
         g_test_message("%s opcode=0x%02x", family, reads[i].opcode);
         value = spi_read(qts, reads[i].opcode, reads[i].ctrl,
                           reads[i].mode, reads[i].dummy);
-        g_assert_cmphex(value, ==, ldl_le_p(payload));
+        g_assert_cmphex(value, ==, (uint32_t)ldl_le_p(payload));
         value = qtest_readl(qts, C3_SPI1 + 0x5c);
-        g_assert_cmphex(value, ==, ldl_le_p(payload + 4));
+        g_assert_cmphex(value, ==, (uint32_t)ldl_le_p(payload + 4));
     }
     esp_qtest_quit(qts);
     ret = unlink(path);
