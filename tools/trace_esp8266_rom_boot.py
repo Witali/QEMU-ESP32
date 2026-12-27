@@ -74,6 +74,10 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
                 qmp(stream, "stop")
                 need(not qmp(stream, "query-status")["running"], "Guest stop")
                 result["registersAfter"] = registers(stream)
+                result["spi0Registers"] = {
+                    f"0x{offset:02x}": vm.read(0x60000200 + offset)
+                    for offset in (0, 4, 8, 12, 16, 28, 32, 36, 48, 248)
+                }
                 qmp(stream, "quit")
                 quit_ok = vm.proc.wait(timeout=3) == 0
         finally:

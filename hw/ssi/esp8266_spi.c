@@ -55,6 +55,10 @@ static bool esp8266_spi_readonly_opcode(uint8_t opcode)
     switch (opcode) {
     case 0x03: /* READ */
     case 0x0b: /* FAST READ */
+    case 0x3b: /* DUAL OUTPUT READ */
+    case 0x6b: /* QUAD OUTPUT READ */
+    case 0xbb: /* DUAL I/O READ */
+    case 0xeb: /* QUAD I/O READ */
     case 0x9f: /* JEDEC ID */
     case 0x05: /* STATUS1 */
     case 0x35: /* STATUS2 */
@@ -198,11 +202,23 @@ static bool esp8266_spi_command(Esp8266SpiState *s, uint32_t command)
     case BIT(18):
         return esp8266_spi_user(s);
     case BIT(31):
-        if (REG(s, CTRL) & MULTILINE_READ) {
-            return false;
+        opcode = 0x03;
+        if (REG(s, CTRL) & BIT(13)) {
+            opcode = 0x0b;
+            dummy = 1;
+            if (REG(s, CTRL) & BIT(24)) {
+                opcode = 0xeb;
+                /* One mode byte and four dummy clocks on four wires. */
+                dummy = 3;
+            } else if (REG(s, CTRL) & BIT(23)) {
+                opcode = 0xbb;
+                dummy = 1; /* Mode byte on two address/data wires. */
+            } else if (REG(s, CTRL) & BIT(20)) {
+                opcode = 0x6b;
+            } else if (REG(s, CTRL) & BIT(14)) {
+                opcode = 0x3b;
+            }
         }
-        opcode = REG(s, CTRL) & BIT(13) ? 0x0b : 0x03;
-        dummy = opcode == 0x0b;
         addr_len = 3;
         rx_len = REG(s, ADDR) >> 24;
         if (!rx_len || rx_len > sizeof(rx)) {

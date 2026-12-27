@@ -612,6 +612,47 @@ static void test_sar_observed_clear(void)
     }
 }
 
+static void test_spi_read_modes(void)
+{
+    static const uint32_t modes[] = {
+        0, 1U << 13, (1U << 13) | (1U << 14),
+        (1U << 13) | (1U << 23), (1U << 13) | (1U << 20),
+        (1U << 13) | (1U << 24),
+    };
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+
+    qtest_writel(s, SPI0 + 4, (16U << 24) | 0x1234);
+    for (int mode = 0; mode < ARRAY_SIZE(modes); mode++) {
+        qtest_writel(s, SPI0 + 8, modes[mode]);
+        qtest_writel(s, SPI0, 1U << 31);
+        for (int i = 0; i < 4; i++) {
+            /* Real flash gates quad output with its QE status bit. */
+            g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + i * 4), ==,
+                            mode < 4 ? ldl_le_p(image + 0x1234 + i * 4) :
+                            0xffffffff);
+        }
+    }
+    qtest_writel(s, SPI0 + 8, 1U << 13);
+    qtest_writel(s, SPI0, 1U << 30); /* WREN */
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (1U << 27));
+    qtest_writel(s, SPI0 + 0x20, 15U << 17);
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | 0x01); /* Two-byte WRSR. */
+    qtest_writel(s, SPI0 + SPI_W0, 0x0200); /* SR1=0, SR2.QE=1. */
+    qtest_writel(s, SPI0, 1U << 18);
+    for (int mode = 4; mode < ARRAY_SIZE(modes); mode++) {
+        qtest_writel(s, SPI0 + 8, modes[mode]);
+        qtest_writel(s, SPI0, 1U << 31);
+        for (int i = 0; i < 4; i++) {
+            g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + i * 4), ==,
+                            ldl_le_p(image + 0x1234 + i * 4));
+        }
+    }
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -628,5 +669,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
+    qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
     return g_test_run();
 }
