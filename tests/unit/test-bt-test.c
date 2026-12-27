@@ -481,8 +481,9 @@ static void test_signaling_rejection_and_fragmentation(void)
     signal[9] = 0x47;
     send_l2cap(&s, 1, signal, 12);
     /* H4 ACL5 + L2CAP4 + signaling4 + echoed data4 = 17 bytes. */
-    CHECK(expect_acl(&s, 1, wire) == 17 && wire[10] == 0x46);
-    CHECK(expect_acl(&s, 1, wire) == 13 && wire[10] == 0x47);
+    CHECK(expect_acl(&s, 1, wire) == 17 && wire[9] == 9 && wire[10] == 0x46);
+    CHECK(!memcmp(wire + 13, signal + 4, 4));
+    CHECK(expect_acl(&s, 1, wire) == 13 && wire[9] == 9 && wire[10] == 0x47);
     /* Oversized C-frame reassembled from multiple credited HCI ACL fragments. */
     memset(signal, 0, sizeof(signal));
     signal[0] = 8;
