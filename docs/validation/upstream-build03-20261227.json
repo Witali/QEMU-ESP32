@@ -1,0 +1,21 @@
+{
+  "source": "2540fcb91d50adb1deea970746067ea1f84a4656",
+  "pid": 18972,
+  "timeoutSeconds": 3600,
+  "timedOut": false,
+  "exitCode": 1,
+  "activeJobProcessesAtCollection": 0,
+  "inputPins": 11729,
+  "changedInputCount": 0,
+  "changedInputPaths": [],
+  "products": {},
+  "logSHA256": "0ed7922c1d3e4ae4e60716ea5178def4f843196336caf6f01bb097a195009529",
+  "ownerSHA256": "0a6d1a7a2bb8d79b4dcc21dc83199b8840736cd450484c631e91a43ce0a5534a",
+  "kind": "compiler-negative",
+  "batch": "Build03",
+  "collectedSession": "16028",
+  "receiptSHA256": "6f24d809c580e81d0a80ed6062381c306e2bce0d1382560234968b6b98d18a30",
+  "manifestSHA256": "c0a8314e5e20e5522d1c8a8739a76bc22c316dfe4b89b0a1c622bec61f989c89",
+  "diagnosis": "Five duplicate MAN_GIGADEVICE labels after automatic upstream/local QE merge; GCC rejected hw/block/m25p80.c. Configure passed, Ninja stopped after 1063 scheduled steps; no emulator product or runtime result.",
+  "retryAuthorized": false
+}

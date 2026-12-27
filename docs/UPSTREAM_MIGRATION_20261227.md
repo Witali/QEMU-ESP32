@@ -221,3 +221,30 @@ folder / `build03.sh`, Git ceiling and explicit package version above.
 Bounds remain 3,600 seconds, at most four compiler jobs and zero emulator
 launches. No installed/consumer runtime or dependency is overwritten. The
 consumed Build02 grant does not admit this separate proposal.
+
+Build03 first compiler negative collected: owner/session 16028 and bash PID
+18972 exited 1, no timeout, natural final Job count zero; all 11,729 input
+pins unchanged. Configure passed both targets and slirp. GCC rejected five
+duplicate GigaDevice case labels introduced by automatic merging of already
+overlapping QE support. No executable product or runtime result exists.
+[Canonical receipt](validation/upstream-build03-20261227.json). Focused fix
+`ac4767fe2d` removes only those five labels; existing handlers stay unchanged.
+
+Build04 is prepared from `ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b` with the
+current fixed test selection. No further test expansion is planned before
+collecting the build and prepared regression results. Source export session
+59364 exited zero. Fresh task-owned outputs preserve all failed capsules.
+The build uses the same configure flags, package version
+`esp-upstream-ac4767fe2d`, task-local Git ceiling and private 3,600-second Job,
+with at most four compiler jobs. Ninja adds `-k0` to collect independent
+compile failures in one transaction. No emulator launch is included.
+
+| Build04 pin | SHA-256 |
+| --- | --- |
+| Source archive | `d0e8e3e96887f44c1da5020903f8e3f1fb3559de5785902974eb43cabce80d85` |
+| 11,730-file manifest | `5be2cc8672760fdfb41387137590a4444c93ccdc2007e63488cfed2544cf07f6` |
+| Script | `0ecc883a126adb527d781ecdf6cd05863c7da9cd6ac0503b3f8f28688b3fac37` |
+| Owner | `36bb33aebfc57c9eede54bacabeda1eade9705c845d8d51731d7d633ae245a13` |
+
+The exact owner/script paths use `.build/upstream-build04/owner.py` and
+`build04.sh`. This is a separate unexecuted proposal, awaiting its own ACK.
