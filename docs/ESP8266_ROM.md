@@ -63,6 +63,15 @@ consumer-runtime update is included. ELF/disassembly/first-failure artifacts
 remain in their ignored research outputs. The helper itself contains no ROM
 bytes and accepts a separately supplied local input.
 
+Later on the same date, after the cache/IRAM stage, the human explicitly
+requested committing and pushing `codex/esp8266-bringup` to the configured
+`origin` (`Witali/QEMU-ESP32`). That topic-branch publication instruction
+includes this already retained input and its provenance. It does not supply
+an upstream ROM license or change the SDK table's original conditions, and
+neither input is claimed to be relicensed under QEMU's GPL. The exact outgoing
+history/content/ref is reviewed separately before push. No install wiring,
+runtime promotion or publication of ignored research artifacts is added.
+
 The application goal remains unchanged: ordinary RTOS SDK Hello World first,
 our ESP8266 yoRadio second. Next model work uses the actual chip-local memory,
 cache/SPI, reset and interrupt contracts. Finding ROM bytes does not supply

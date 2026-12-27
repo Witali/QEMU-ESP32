@@ -37,5 +37,6 @@
   ],
   "identificationReport": "../docs/validation/esp8266-rom-review-20261227.json",
   "installationWiringAdded": false,
-  "publicationRequested": false
+  "publicationRequested": true,
+  "publicationScope": "Explicit human instruction to push codex/esp8266-bringup to configured origin Witali/QEMU-ESP32 after the current cache/IRAM stage; input licenses and provenance remain unchanged"
 }
