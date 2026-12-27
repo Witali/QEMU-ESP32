@@ -69,12 +69,18 @@ def exercise(vm, stream, result):
     sample(1, "power-on-app")
 
     for core in (0, 1):
+        peer_marker = DRAM + (1 - core) * 16 + 8
+        sentinel = 0x51a71000 | core
+        # A reset peer would write its normal marker again; comparing that
+        # marker with itself cannot detect accidental peer re-execution.
+        vm.write(peer_marker, sentinel)
         for word in range(3):
             vm.write(DRAM + core * 16 + word * 4, 0)
         # RTC_CNTL_OPTIONS0 SW_PROCPU_RESET / SW_APPCPU_RESET.
         vm.write(0x3ff48000, 1 << (5 - core))
         sample(core, "cpu-reset-" + str(core))
-        need(vm.read(DRAM + (1 - core) * 16 + 8) == 0xc0decafe,
+        result["peer-sentinel-after-reset-" + str(core)] = vm.read(peer_marker)
+        need(vm.read(peer_marker) == sentinel,
              "CPU-only reset disturbed peer mailbox")
 
     for core in (0, 1):
