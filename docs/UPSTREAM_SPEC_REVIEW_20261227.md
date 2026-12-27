@@ -7,6 +7,10 @@ specific source, build and result is recorded. The main migration checklist
 remains authoritative; this document does not qualify a candidate binary.
 The [111-commit inventory](validation/upstream-commits-20261227.json) records
 exact paths and preliminary review categories. Pending rows remain open.
+The [35-file overlap ledger](validation/upstream-overlaps-20261227.json)
+records exact base/local/upstream/merge blobs, preservation decisions and
+required validation for every path changed on both sides. Six merged blobs
+are byte-identical to local main. Runtime validation remains pending.
 
 ## Official references
 
@@ -165,3 +169,27 @@ The inventory now sends QMP quit and collects its exit before freeing state,
 as the ESP cases already do. This test-driver-only change is outside frozen
 Build03 and requires a separately identified driver rebuild before claiming
 natural shutdown of both inventory and test VMs.
+
+## New-platform review boundaries
+
+Official public manuals checked during review include
+[C6 v1.2](https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf#page=1),
+[H2 v1.2](https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf#page=1),
+[C5 v1.1](https://documentation.espressif.com/esp32-c5_technical_reference_manual_en.pdf#page=1)
+and [C61 v1.0](https://documentation.espressif.com/esp32-c61_technical_reference_manual_en.pdf#page=1).
+C6 table 5.3-1 maps HP SRAM at `0x40800000`; this supports the chip-specific
+GDMA descriptor-base correction `337e362072`. C5 register 2.66 describes
+SHV-selectable indirect vectoring and byte-wide CLIC attributes, matching
+the intent of `73015dceb5`. C61 register 8.38 identifies offset `0xb0` as
+ECC power control, supporting removal of the unrelated random-value stub
+in `524198124c`; its complete reset bits are not qualified by that deletion.
+
+The added PMA and upper-PMP CSRs have storage-only paths, not full access
+enforcement. Hardware-loop/PIE/DSP state readback does not implement those
+instruction sets. New-platform clocks/analog-ready/reset and ROM patches
+include compatibility approximations. In particular S3's cross-core reset
+20-ms hold is an explicit scheduling approximation, not a TRM-derived reset
+latency. Preserve these distinctions in final reporting. Generic MTTCG
+validation must not rely on the upstream issue's external-device firmware
+or its fourteen concurrent boots; the local validation owner permits one
+VM at a time. The original issue is diagnosis evidence, not our test result.
