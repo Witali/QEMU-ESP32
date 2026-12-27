@@ -1,5 +1,17 @@
 # Branch catalog
 
+27 December 2026 final upstream integration: merge
+`e57ec974ec836d7e3bb351c532f45c2c742cb838` on local main contains validated
+topic `7598e68d9a12c6e604c3778e7bc01dd6604e8baa` and pinned Espressif
+`093b0c343e5457f16ead57d89cf2a75361cf3acf`. Ancestry and the resulting source
+were checked; differences from the topic are main-owned documentation only.
+The [result](UPSTREAM_MIGRATION_RESULT_20261227.md) records tests, corrected
+models and explicit limits. Installed/consumer runtimes are unchanged.
+All 27 local branches and 27 tracking refs are retained and cataloged; remote
+freshness remains the scoped snapshots below, with no further fetch or push.
+The upstream worktree is retained as the immutable tested source/evidence
+lane. ESP8266 remains an independent active, not yet runtime-qualified lane.
+
 27 December 2026: human-authorized ESP8266 source investigation/bring-up
 uses `codex/esp8266-bringup` at exact base
 `e6f1dbf7f436b0249108d4bf2fa00f5131e57974` in
@@ -73,7 +85,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | Branch | Purpose / known status |
 | --- | --- |
 | `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
-| `codex/upstream-20261120` | Active complete Espressif upstream integration from plan commit `04d7147ec0`, pinned to `093b0c343e54`. Official specification review, adapted local contracts, new regression tests and separately coordinated Windows candidates; no installed/consumer runtime replacement. |
+| `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
