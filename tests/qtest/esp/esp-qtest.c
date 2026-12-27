@@ -56,6 +56,16 @@ void esp_qtest_quit(QTestState *qts)
     qtest_quit(qts);
 }
 
+char *esp_qtest_quote_path(const char *path)
+{
+#ifdef _WIN32
+    /* Windows filenames cannot contain quotes; temporary names end in a file. */
+    return g_strdup_printf("\"%s\"", path);
+#else
+    return g_shell_quote(path);
+#endif
+}
+
 void esp_qtest_set_irq(QTestState *qts, int source, int level)
 {
     qtest_set_irq_in(qts, "/machine/soc/intmatrix", NULL, source, level);

@@ -52,6 +52,9 @@ void esp_qtest_system_reset(QTestState *qts);
 /* Request QMP quit and collect natural exit before freeing qtest state. */
 void esp_qtest_quit(QTestState *qts);
 
+/* Quote a filename for libqtest's platform-specific process launcher. */
+char *esp_qtest_quote_path(const char *path);
+
 /* Drive an input line on /machine/soc/intmatrix. */
 void esp_qtest_set_irq(QTestState *qts, int source, int level);
 
