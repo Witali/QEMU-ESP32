@@ -1,0 +1,26 @@
+{
+  "source": "b4be3b127fbaf4c94f1cbf8a17be55d6fb028706",
+  "argv": [
+    "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+    "--noprofile",
+    "--norc",
+    "/c/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-build01/build01.sh"
+  ],
+  "pid": 16720,
+  "timeoutSeconds": 3600,
+  "timedOut": false,
+  "exitCode": 0,
+  "activeJobProcessesAtCollection": 0,
+  "inputPins": 11480,
+  "changedInputCount": 0,
+  "changedInputPaths": [],
+  "products": {
+    "qemu-system-xtensa.exe": "cfd98873796ab7598462d21d7c15e6b4903a8056ca4e2b61046406159a958453",
+    "tests/qtest/esp8266-test.exe": "6e7c4c1be1f7d5763782702a6adafcbcbaa7041e22fa72d514e689775afabaf3"
+  },
+  "logSHA256": "1f18a231f9836cec9f0ffbbceec26126d2142cc55b595533bed27503088b9ac8",
+  "ownerSHA256": "4911f64ab774507e038b5d4153790f96b2b12f7007e3ebdbe2e5387e07bde180",
+  "date": "2026-12-27",
+  "case": "esp8266-build01",
+  "receiptSHA256": "5c718abc0587d818801694c287948d37c3165feb8e0c56f1fc9765447f1e6606"
+}

@@ -45,6 +45,8 @@ static void esp8266_soc_init(Object *obj)
 {
     Esp8266SocState *s = ESP8266_SOC(obj);
 
+    qbus_init(&s->periph_bus, sizeof(s->periph_bus), TYPE_SYSTEM_BUS,
+              DEVICE(s), "esp8266-peripherals");
     object_initialize_child(obj, "cpu0", &s->cpu,
                             XTENSA_CPU_TYPE_NAME("lx106"));
     s->cpu_clk = clock_new(obj, "cpu-clock");
@@ -86,7 +88,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
         qdev_prop_set_chr(uart, "chardev", serial_hd(i));
         qdev_prop_set_bit(uart, "tx-only", i == 1);
-        qdev_realize(uart, NULL, &error_fatal);
+        qdev_realize(uart, &s->periph_bus, &error_fatal);
         sysbus_mmio_map(busdev, 0,
                         i == 0 ? ESP8266_UART0_BASE : ESP8266_UART1_BASE);
         sysbus_connect_irq(busdev, 0,

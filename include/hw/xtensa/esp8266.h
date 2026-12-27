@@ -21,6 +21,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266SocState, ESP8266_SOC)
 
 struct Esp8266SocState {
     DeviceState parent_obj;
+    BusState periph_bus;
     XtensaCPU cpu;
     Clock *cpu_clk;
     Esp8266UartState uart[2];
