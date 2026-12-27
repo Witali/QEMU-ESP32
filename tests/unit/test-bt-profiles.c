@@ -335,8 +335,10 @@ static void test_le_scan(void)
         2, 1, 6, 5, 3, 0x0f, 0x18, 0x1a, 0x18,
         12, 9, 'Q', 'E', 'M', 'U', ' ', 'S', 'e', 'n', 's', 'o', 'r', 0xe2 };
     init(&s, BT_TEST_BLE_SENSOR);
-    command(&s, 0x200c, enable, 2);
-    cc(&s, 0x200c, 0x12);
+    simple(&s, 0x200c, enable, 2); /* Official reset scan defaults are usable. */
+    CHECK(packet(&s, out) == sizeof(expected) + 3 && out[1] == 0x3e);
+    CHECK(!memcmp(out + 3, expected, sizeof(expected)));
+    simple(&s, 0x200c, disable, 2);
     params[3] = 0x11;
     command(&s, 0x200b, params, 7);
     cc(&s, 0x200b, 0x12);

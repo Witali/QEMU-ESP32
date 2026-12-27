@@ -113,6 +113,9 @@ command produces one deterministic ADV_IND observation, subject to both the
 global LE Meta mask and LE subevent mask. There is no periodic advertising or
 radio timing. Advertising uses Flags, the actual service UUID list and a
 complete fixed name, within31 bytes. No scan response is needed for the fixture.
+Reset defaults permit passive scanning immediately: interval/window0x0010 and
+public own addressing. Disabling scanning ignores Filter_Duplicates, including
+reserved values in that ignored field, as required by Core7.8.11.
 
 LE Create Connection validates scan/interval/latency/timeout fields, public
 addressing and the single-link boundary. Success emits Command Status followed

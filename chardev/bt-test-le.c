@@ -40,6 +40,8 @@ void bt_test_le_defaults(BtTest *s)
 {
     memset(&s->le, 0, sizeof(s->le));
     s->le.event_mask = 0x1f; /* Core default: original five LE subevents. */
+    /* Core7.8.10: passive, interval/window0x0010, public own address. */
+    s->le.scan_parameters = true;
     s->le.battery = 100;
     s->le.temperature = 2000;
 }
@@ -156,8 +158,9 @@ void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p)
         s->le.scan_parameters = true;
         break;
     case LE_SCAN_ENABLE:
-        if (p[0] > 1 || p[1] > 1 ||
-            (p[0] && (!s->le.scan_parameters || s->linked))) {
+        /* Core7.8.11: Filter_Duplicates is ignored for disable. */
+        if (p[0] > 1 ||
+            (p[0] && (p[1] > 1 || !s->le.scan_parameters || s->linked))) {
             bt_test_complete(s, opcode, 0x12, NULL, 0);
             return;
         }
