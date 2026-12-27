@@ -153,3 +153,37 @@ while assessing compatibility with a physical capture in the consumer
 project. No device access is delegated to this task. Later source-only
 fractional-timer and BT-register tests are outside this first frozen capsule.
 Installed/consumer binaries and all previous evidence remain unchanged.
+
+2026-12-27 Build02 preparation: coordinator collected the physical scheduling
+boundary and offered a compiler-only window, up to four Ninja jobs. No VM
+admission follows. Build01 remains unexecuted. New frozen source is
+`3846cbac928df5a7346d0e31ef16d28ab0f0bb99`, including the later BT/TIMG,
+SYSTIMER/UART, SHA-224, flash-phase and classic CPENABLE test preparation.
+All new tests remain unrun. Natural QMP quit collection was added to the
+ESP qtest runner. Complete source review and implementation validation are open.
+
+Build02 is an LF Git archive under task-owned `.build/upstream-build02`.
+The unchanged local dependency copies are dtc, keycodemapdb and patched
+slirp-win32; downloads and installation are disabled.
+
+| Build02 pin | SHA-256 / value |
+| --- | --- |
+| Source archive | `4a7c5fa5a98b07453c95ddece811c7ba1d9ac6f60c56510a6139f5f1d45672b0` |
+| Input manifest, 11,727 files | `052f5a5d6620c018c7e41dcfc20a6f31095744a1e46734aafc916c85694c1fee` |
+| Build script | `5db82c67f4e377a48a0ec352ac3f75d490df2dd6074e754aef9f7c9e53e9c6ed` |
+| Suspended-before-Job-assignment owner | `fb06c7855ea71132da4822bd91e71abc3c828930728f47b2c6a3b69bb1c21d19` |
+| Whole-transaction bound | 3,600 seconds, at most four compiler jobs, zero emulator launches |
+
+Owner argv is the existing MSYS2 MinGW Python with `-B` and task-local
+`owner.py`; it starts the existing MSYS2 bash with `--noprofile --norc` and
+task-local `build02.sh`, hidden in a private kill-on-close Windows Job.
+The script, from its frozen `src` directory, runs:
+
+```sh
+./configure --disable-download --enable-fdt=internal --target-list=xtensa-softmmu,riscv32-softmmu --enable-gcrypt --enable-pixman --enable-sdl --enable-slirp --enable-stack-protector --disable-gtk --disable-tools --disable-docs --disable-plugins --disable-werror --static --without-default-features -Desp_debug=false
+ninja -C build -j4 qemu-system-xtensa.exe qemu-system-riscv32.exe tests/qtest/esp/esp-qtest.exe
+```
+
+Source export session 88028 collected exit zero. No Build02 compiler process
+has started at this checkpoint. Launch awaits the coordinator's exact-batch
+acknowledgement; successful builds will not imply a regression pass.
