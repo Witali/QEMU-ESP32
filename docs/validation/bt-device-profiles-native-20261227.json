@@ -1,0 +1,276 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "implementationSource": "642099902c74e8847261b297934a675ce8bb3615",
+  "base": "ffa22d8a24c6980471614dc76431cd8cf0d0e7a9",
+  "scope": "Native synthetic C protocol proof only; QEMU backend/runtime/firmware/radio remain separate.",
+  "compiledFiles": [
+    "chardev/bt-test.c",
+    "chardev/bt-test-profile.c",
+    "chardev/bt-test-le.c",
+    "include/chardev/bt-test.h",
+    "include/chardev/bt-test-internal.h",
+    "tests/unit/test-bt-test.c",
+    "tests/unit/test-bt-profiles.c"
+  ],
+  "sourceFileSHA256": {
+    "chardev/bt-test.c": "cdd79fb9f39856634e84045e9aa8b97e9394ffcd77684d3d2b7f50f942a211d4",
+    "chardev/bt-test-profile.c": "0e8f41ea3d5751dff9749d74eda34b2eca42f7e6519dba1d3edde0faa98371b2",
+    "chardev/bt-test-le.c": "800a9bf86e7c7b575ad7f829d9bbe3d37d2870c6799c45aa190813b22cdf58b4",
+    "include/chardev/bt-test.h": "31f8dc27988cc0c76ae9f181fb1fa22e2e6111380ea5b98a80217b3907bdd00c",
+    "include/chardev/bt-test-internal.h": "68436a683ffdf771e01c5b0634879114142c5d1f6f5b06d6ef356b1e21236b3e",
+    "tests/unit/test-bt-test.c": "19511d3be72c887822ec44845bec7966db2e31d81127675d1b75e91f0da0148a",
+    "tests/unit/test-bt-profiles.c": "2dfdf86c18f5e97b5b3d6915d34b0fd147042269b9886d33321b2a1a5a9a1699",
+    "chardev/char-bt-test.c": "8f8b8f9200551df2c5286e15c1fe828217a09f748b25e24939c1449f63bca861",
+    "chardev/char.c": "4635576caecff53211fe55e5aa51509dfe4dab5d3a70557e037f1c628a0c1c42",
+    "qapi/char.json": "283e39c2c7d09f07ef718a237a9af450127190f6c0ca0f5bd84c70b6c46b38e8",
+    "chardev/meson.build": "091cb1c2d96bb661a6da8d7f59a9723887b982d76c0c90540968bdf6057742ed",
+    "tests/unit/meson.build": "065e5e86e00a4c39dbdcf262e43159e2f66f4ff978625ecb6f7669bb317c5844",
+    "tools/test_bt_profiles_chardev.py": "37fe77853726d2f50fe59f135b9e2e9728e030d9af79a237cb4955c247b0717c"
+  },
+  "batches": [
+    {
+      "capsule": ".build/profiles-native01",
+      "source": "f1e93ac06db3cc8a322188eb6156474928d63610",
+      "manifestSHA256": "da04a42aa9c6a09d4726e59824b43d0a65a12326b657138cf3077746fcba420e",
+      "ownerSHA256": "7c2b2f30e5bc2f364c104e2e5e8f3d1d5e502fb183f5551a6a700f293007aa72",
+      "workerSHA256": "90944535b0cf5ac7e641fe102dbe788d61429ad03283a65f11588d3bda621407",
+      "outcome": "withdrawn-never-run",
+      "description": "Withdrawn before launch after two independently reviewed scan contract findings. No compiler/native child ran."
+    },
+    {
+      "capsule": ".build/profiles-native02",
+      "source": "e28948a5df0841f26dacd1c7464f216cd990a178",
+      "manifestSHA256": "45a39c3bdcd56b9d4290ce75d6bc6785878bd113af3f8b9b81b37ce9fbf13fb5",
+      "ownerSHA256": "7c2b2f30e5bc2f364c104e2e5e8f3d1d5e502fb183f5551a6a700f293007aa72",
+      "workerSHA256": "e606c4e0a0ac91c446534fba99fd681ea967f5a247d60fc211054688ff0311e3",
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 3360,
+      "changedInputCount": 0,
+      "products": {
+        "test-bt-test.exe": "b39534742be5d226dd8b634a2a0aaaa6f9a91463519dbc15fc545807361b8d2f",
+        "test-bt-test-ndebug.exe": "ec703d3e7b41f134b003502ebb23c807a828b2b06e9580a32466841219055902",
+        "test-bt-profiles.exe": "879a53d38d4413decd6cf5be35f54066d1b6ed1fed13b3077e0445cd7c2baf6c",
+        "test-bt-profiles-ndebug.exe": "d50b7c53d171a22f8f830fb7052864a5d0485b2dbcdbe7f9d2f0c4bc2161aaab"
+      },
+      "logSHA256": "64d1a6582e39ffb3aec773de4adee7811b55940e99c9efd8f610a1f798ea445c",
+      "receiptSHA256": "0990dbcea76b708a36f6c83ca56218f6b8cec1a212d2b33de211271d78bc30a1",
+      "casesSHA256": "0a2be1c115a4719d8c966bf3f627f630bbf094c06383bcc56739383d7ac9abe0",
+      "cases": [
+        {
+          "label": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-le-scan-defaults",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "# le-scan-defaults status=18",
+          "matched": true
+        },
+        {
+          "label": "ordinary-le-scan-disable-filter",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "# le-scan-disable-filter status=18",
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-le-scan-defaults",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "# le-scan-defaults status=18",
+          "matched": true
+        },
+        {
+          "label": "ndebug-le-scan-disable-filter",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "exactFailure": "# le-scan-disable-filter status=18",
+          "matched": true
+        }
+      ],
+      "observedCounts": [
+        {
+          "checks": 14401,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 5323,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 14401,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 5323,
+          "contextBytes": 9912
+        }
+      ],
+      "outcome": "expected-old-source-proof",
+      "description": "Both scan controls observe status18 in both modes before correction; no unexpected failure."
+    },
+    {
+      "capsule": ".build/profiles-native03",
+      "source": "642099902c74e8847261b297934a675ce8bb3615",
+      "manifestSHA256": "f3697ad5e8cde89628cb7c7a3dda406fe2e0e1422f5f612879ccc5cdd80691a2",
+      "ownerSHA256": "7c2b2f30e5bc2f364c104e2e5e8f3d1d5e502fb183f5551a6a700f293007aa72",
+      "workerSHA256": "4bd1120768678671389166e74e63d5fe82ab7b3c73f417b7c58ce5bd7cfa7794",
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 3360,
+      "changedInputCount": 0,
+      "products": {
+        "test-bt-test.exe": "32adbca02d94af7af2b13b2d14f202dd2e5c2ad939b9b7c8c92f67c3c3cadf3e",
+        "test-bt-test-ndebug.exe": "5cd5449f089a23ecfc2c84c3e3805825d9895fa2a1725c48048d785a690dc9fb",
+        "test-bt-profiles.exe": "6ffd4e38f3d5160583562b61e5f90c93dfab516f7aed236cef3f8f4354295b08",
+        "test-bt-profiles-ndebug.exe": "b386247fe75ec8917bff56806c7db8b62d6a2ec0e91267a65744b615626aeed8"
+      },
+      "logSHA256": "029faf8b520899da68d834c01f6df044dc830314103ebed9dca9becd533c949c",
+      "receiptSHA256": "1b3d5c4cbb8fe6c04a6361c9915c3094f4b79d4e104cf08e42214bec567df0a0",
+      "casesSHA256": "f2349448c64e0bc9754d82e1bb15d6aa0ab3f153e0d441dada3e82c33f14ad2c",
+      "cases": [
+        {
+          "label": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        },
+        {
+          "label": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "exactFailure": null,
+          "matched": true
+        }
+      ],
+      "observedCounts": [
+        {
+          "checks": 14401,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 5545,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 14401,
+          "contextBytes": 9912
+        },
+        {
+          "checks": 5545,
+          "contextBytes": 9912
+        }
+      ],
+      "outcome": "all-positive",
+      "description": "All18 keyboard and15 profile groups pass in ordinary and NDEBUG, including both corrected scan controls."
+    }
+  ],
+  "limits": [
+    "Public synthetic LE values only; no SMP, pairing, cryptography or radio.",
+    "Native context9912 bytes is host-side fixture storage, not firmware RAM.",
+    "QAPI schema generation passed source-only; typed CLI/QMP and actual UART2 still need candidate execution.",
+    "No installed/consumer runtime or physical device was changed."
+  ]
+}

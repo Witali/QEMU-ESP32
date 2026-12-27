@@ -13,7 +13,7 @@ targets that stable keyboard contract; it does not acquire LE support here.
 | `keyboard` (default) | Classic Basic L2CAP/HIDP | Existing Boot ID1 keyboard, association scenarios and admission checks |
 | `mouse` | Classic Basic L2CAP/HIDP | Boot ID2, three buttons, relative X/Y, current buttons GET_REPORT |
 | `ble-sensor` | LE fixed ATT CID4 | Battery Level read/notify and Temperature read |
-| `ble-data` | LE fixed ATT CID4 | Custom service: up to20 bytes, read/write/write-command/notify loopback |
+| `ble-data` | LE fixed ATT CID4 | Custom service: up to 20 bytes, read/write/write-command/notify loopback |
 
 These are finite synthetic peer fixtures for testing host code, not a complete
 Bluetooth controller or a Bluetooth qualification claim. There is one link per
@@ -50,11 +50,11 @@ names. Additional write-only properties accept synthetic fixtures:
 
 | Property | Example value | Meaning |
 | --- | --- | --- |
-| `x-synthetic-mouse` | `"05 81 7f"` | Buttons5, X=-127, Y=127; three hexadecimal bytes |
-| `x-synthetic-sensor` | `"73 -1234"` | Battery73%, temperature-12.34 Celsius; decimal integers |
-| `x-synthetic-data` | `"01 02 03"` | Three data bytes;0..20 space-separated hexadecimal bytes |
+| `x-synthetic-mouse` | `"05 81 7f"` | Buttons 5, X=-127, Y=127; three hexadecimal bytes |
+| `x-synthetic-sensor` | `"73 -1234"` | Battery 73%, temperature -12.34 Celsius; decimal integers |
+| `x-synthetic-data` | `"01 02 03"` | Three data bytes; 0..20 space-separated hexadecimal bytes |
 
-For data, an empty string sets an empty value. Sensor temperature-32768 means
+For data, an empty string sets an empty value. Sensor temperature -32768 means
 unknown. Injection into the wrong profile, malformed/out-of-range values or
 insufficient notification queue space returns a generic error without echoing
 input. Sensor/data injection can set a disconnected fixture; HCI/system/reset
@@ -66,14 +66,14 @@ The pure-C registry supplies the profile name, bearer, fixed public peer identit
 and capability text. Adding a class requires its own registry entry, bounded
 state, wire implementation and independent tests; a Class of Device number alone
 does not implement a profile. The common H4 parser, one command credit, one
-128-byte controller ACL credit, host fragmentation/credits,16-slot event/ACL
+128-byte controller ACL credit, host fragmentation/credits, 16-slot event/ACL
 queues and terminal framing-error policy are shared. Profile selection requires
 a disconnected, nonfaulted, drained transport with no partial packet or pending
 credits and no active scan. Selecting a different profile resets the fixture and
 scenario to `confirm`; it cannot replace a live GATT database or HID device.
 
 Independent reset preserves the selected profile and aggregate counters and
-restores deterministic values: battery100%, temperature2000 (20.00 Celsius),
+restores deterministic values: battery 100%, temperature 2000 (20.00 Celsius),
 empty data, zero buttons, no CCCD subscription, scan disabled and default masks.
 Disconnect clears session/channels/subscription but preserves sensor/data
 values. HCI Reset finishes any H4 packet already in progress as before. An
@@ -187,10 +187,19 @@ wire/API requirements, with no copied specification tables or descriptors.
 - [Assigned Numbers](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Assigned_Numbers/out/en/index-en.html), [Battery Service1.1 §3.1](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/BAS_v1.1/out/en/index-en.html) and [GATT Specification Supplement §3.235](https://btprodspecificationrefs.blob.core.windows.net/gatt-specification-supplement/GATT_Specification_Supplement.pdf): service/type identifiers, Battery Level and Temperature encodings. This fixture makes no full Environmental Sensing Profile/service-conformance claim.
 - [QEMU chardev/serial invocation](https://www.qemu.org/docs/master/system/invocation.html) and [QMP/QOM](https://www.qemu.org/docs/master/interop/qemu-qmp-ref.html): explicit opt-in and control. This tree's `qapi/char.json`, `chardev/char.c`, `include/chardev/char.h` and QOM property APIs determine the local implementation.
 
+The [native evidence record](validation/bt-device-profiles-native-20261227.json)
+binds implementation `642099902c74e8847261b297934a675ce8bb3615` to four strict
+C11/O2/Wall/Wextra/Werror/pedantic/static builds and passing ordinary/NDEBUG
+suites: unchanged keyboard 18 groups/14,401 guards and profiles 15 groups/5,545
+guards per mode. The 9,912-byte context is host fixture storage, not firmware RAM.
+Native02 separately reproduced both official scan mismatches in each mode
+before correction; Native01 was withdrawn before any execution. All executed
+owners closed naturally at Job0 with unchanged inputs. No negative was erased.
+
 `test-bt-profiles` supplies independent wire transcripts for the registry,
 mouse, LE masks/connection negatives, both GATT databases, errors, subscription,
-queue atomicity, fragmented credits and reset/isolation. The unchanged18-group
-keyboard suite remains required. Native execution, QAPI generation, actual
-chardev/UART2 runtime and affected ESP32/C3/S3 regressions need separate collected
-source-bound evidence before integration. No such follow-on result is claimed
-by this initial source contract, and no follow-on publication is authorized.
+queue atomicity, fragmented credits and reset/isolation. QAPI generation passed
+source-only. Actual chardev/UART2 runtime and affected ESP32/C3/S3 regressions
+still need collected candidate evidence before integration. Native execution
+establishes no firmware, radio or cryptographic result, and no follow-on
+publication is authorized.
