@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+#ifndef HW_XTENSA_ESP8266_H
+#define HW_XTENSA_ESP8266_H
+
+#include "hw/boards.h"
+#include "hw/char/esp8266_uart.h"
+#include "hw/or-irq.h"
+#include "target/xtensa/cpu.h"
+
+#define TYPE_ESP8266_SOC "xtensa.esp8266"
+OBJECT_DECLARE_SIMPLE_TYPE(Esp8266SocState, ESP8266_SOC)
+
+#define ESP8266_ROM_BASE  0x40000000
+#define ESP8266_ROM_SIZE  0x10000
+#define ESP8266_DRAM_BASE 0x3ffe8000
+#define ESP8266_DRAM_SIZE 0x18000
+#define ESP8266_IRAM_BASE 0x40100000
+#define ESP8266_IRAM_SIZE 0x8000
+#define ESP8266_UART0_BASE 0x60000000
+#define ESP8266_UART1_BASE 0x60000f00
+
+struct Esp8266SocState {
+    DeviceState parent_obj;
+    XtensaCPU cpu;
+    Clock *cpu_clk;
+    Esp8266UartState uart[2];
+    OrIRQState uart_irq;
+    MemoryRegion dram;
+    MemoryRegion iram;
+    MemoryRegion rom;
+    uint32_t entry;
+    bool direct_boot;
+};
+
+#endif

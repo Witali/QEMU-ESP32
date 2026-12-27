@@ -1,0 +1,189 @@
+/*
+ * Experimental ESP8266 SoC and direct-ELF bring-up machine.
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include "qemu/osdep.h"
+#include "elf.h"
+#include "exec/address-spaces.h"
+#include "hw/loader.h"
+#include "hw/qdev-clock.h"
+#include "hw/qdev-properties.h"
+#include "hw/xtensa/esp8266.h"
+#include "qapi/error.h"
+#include "qemu/error-report.h"
+#include "qemu/module.h"
+#include "sysemu/qtest.h"
+#include "sysemu/reset.h"
+#include "sysemu/sysemu.h"
+
+#define TYPE_ESP8266_MACHINE MACHINE_TYPE_NAME("esp8266")
+OBJECT_DECLARE_SIMPLE_TYPE(Esp8266MachineState, ESP8266_MACHINE)
+
+struct Esp8266MachineState {
+    MachineState parent_obj;
+    Esp8266SocState soc;
+};
+
+static void esp8266_machine_reset(void *opaque)
+{
+    Esp8266SocState *s = opaque;
+
+    /* These children are not on an independently resetting peripheral bus. */
+    device_cold_reset(DEVICE(&s->uart_irq));
+    for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
+        device_cold_reset(DEVICE(&s->uart[i]));
+    }
+    xtensa_select_static_vectors(&s->cpu.env, 1);
+    cpu_reset(CPU(&s->cpu));
+    if (s->direct_boot) {
+        s->cpu.env.pc = s->entry;
+    }
+}
+
+static void esp8266_soc_init(Object *obj)
+{
+    Esp8266SocState *s = ESP8266_SOC(obj);
+
+    object_initialize_child(obj, "cpu0", &s->cpu,
+                            XTENSA_CPU_TYPE_NAME("lx106"));
+    s->cpu_clk = clock_new(obj, "cpu-clock");
+    clock_set_hz(s->cpu_clk, 80000000);
+    qdev_connect_clock_in(DEVICE(&s->cpu), "clk-in", s->cpu_clk);
+    object_initialize_child(obj, "uart-irq", &s->uart_irq, TYPE_OR_IRQ);
+    for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
+        g_autofree char *name = g_strdup_printf("uart%d", i);
+
+        object_initialize_child(obj, name, &s->uart[i], TYPE_ESP8266_UART);
+    }
+}
+
+static void esp8266_soc_realize(DeviceState *dev, Error **errp)
+{
+    Esp8266SocState *s = ESP8266_SOC(dev);
+    MemoryRegion *memory = get_system_memory();
+
+    qdev_realize(DEVICE(&s->cpu), NULL, &error_fatal);
+    memory_region_init_ram(&s->dram, OBJECT(s), "esp8266.dram",
+                           ESP8266_DRAM_SIZE, &error_fatal);
+    memory_region_add_subregion(memory, ESP8266_DRAM_BASE, &s->dram);
+    memory_region_init_ram(&s->iram, OBJECT(s), "esp8266.iram",
+                           ESP8266_IRAM_SIZE, &error_fatal);
+    memory_region_add_subregion(memory, ESP8266_IRAM_BASE, &s->iram);
+    /* Empty unless the supplied synthetic ELF includes its own vectors. */
+    memory_region_init_rom(&s->rom, OBJECT(s), "esp8266.rom",
+                           ESP8266_ROM_SIZE, &error_fatal);
+    memory_region_add_subregion(memory, ESP8266_ROM_BASE, &s->rom);
+
+    qdev_prop_set_uint16(DEVICE(&s->uart_irq), "num-lines", 2);
+    qdev_realize(DEVICE(&s->uart_irq), NULL, &error_fatal);
+    /* External input 5 corresponds to CPU IRQ5 in the LX106 overlay. */
+    qdev_connect_gpio_out(DEVICE(&s->uart_irq), 0,
+                          xtensa_get_extints(&s->cpu.env)[5]);
+    for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
+        DeviceState *uart = DEVICE(&s->uart[i]);
+        SysBusDevice *busdev = SYS_BUS_DEVICE(uart);
+
+        qdev_prop_set_chr(uart, "chardev", serial_hd(i));
+        qdev_prop_set_bit(uart, "tx-only", i == 1);
+        qdev_realize(uart, NULL, &error_fatal);
+        sysbus_mmio_map(busdev, 0,
+                        i == 0 ? ESP8266_UART0_BASE : ESP8266_UART1_BASE);
+        sysbus_connect_irq(busdev, 0,
+                           qdev_get_gpio_in(DEVICE(&s->uart_irq), i));
+    }
+}
+
+static void esp8266_soc_class_init(ObjectClass *klass, void *data)
+{
+    DeviceClass *dc = DEVICE_CLASS(klass);
+
+    dc->realize = esp8266_soc_realize;
+    dc->user_creatable = false;
+}
+
+static bool esp8266_executable_address(uint64_t address)
+{
+    return (address >= ESP8266_IRAM_BASE &&
+            address < ESP8266_IRAM_BASE + ESP8266_IRAM_SIZE) ||
+           (address >= ESP8266_ROM_BASE &&
+            address < ESP8266_ROM_BASE + ESP8266_ROM_SIZE);
+}
+
+static void esp8266_machine_init(MachineState *machine)
+{
+    Esp8266SocState *s = &ESP8266_MACHINE(machine)->soc;
+
+    if (machine->ram_size != 0) {
+        error_report("esp8266: SRAM size is fixed; do not specify -m");
+        exit(EXIT_FAILURE);
+    }
+    if (machine->firmware) {
+        error_report("esp8266: ROM boot is not implemented; "
+                     "use a synthetic ELF");
+        exit(EXIT_FAILURE);
+    }
+    if (!machine->kernel_filename && !qtest_enabled()) {
+        error_report("esp8266: -kernel requires a self-contained Xtensa ELF; "
+                     "flash/SDK boot is not implemented");
+        exit(EXIT_FAILURE);
+    }
+    object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
+    qdev_realize(DEVICE(s), NULL, &error_fatal);
+    esp8266_machine_reset(s);
+
+    if (machine->kernel_filename) {
+        uint64_t entry;
+        ssize_t result = load_elf(machine->kernel_filename, NULL, NULL, NULL,
+                                  &entry, NULL, NULL, NULL, 0, EM_XTENSA, 0, 0);
+
+        if (result < 0) {
+            error_report("esp8266: cannot load ELF: %s",
+                         load_elf_strerror(result));
+            exit(EXIT_FAILURE);
+        }
+        if (!esp8266_executable_address(entry)) {
+            error_report("esp8266: ELF entry must be in modeled IRAM or ROM");
+            exit(EXIT_FAILURE);
+        }
+        s->entry = entry;
+        s->direct_boot = true;
+    }
+    qemu_register_reset(esp8266_machine_reset, s);
+}
+
+static void esp8266_machine_class_init(ObjectClass *klass, void *data)
+{
+    static const char *const valid_cpu_types[] = {
+        XTENSA_CPU_TYPE_NAME("lx106"), NULL,
+    };
+    MachineClass *mc = MACHINE_CLASS(klass);
+
+    mc->desc = "ESP8266 (experimental direct ELF, untimed UART)";
+    mc->init = esp8266_machine_init;
+    mc->default_cpu_type = XTENSA_CPU_TYPE_NAME("lx106");
+    mc->valid_cpu_types = valid_cpu_types;
+    mc->min_cpus = mc->max_cpus = mc->default_cpus = 1;
+    mc->default_ram_size = 0;
+    mc->no_parallel = true;
+    mc->no_floppy = true;
+    mc->no_cdrom = true;
+    mc->no_sdcard = true;
+}
+
+static const TypeInfo esp8266_types[] = {
+    {
+        .name = TYPE_ESP8266_SOC,
+        .parent = TYPE_DEVICE,
+        .instance_size = sizeof(Esp8266SocState),
+        .instance_init = esp8266_soc_init,
+        .class_init = esp8266_soc_class_init,
+    }, {
+        .name = TYPE_ESP8266_MACHINE,
+        .parent = TYPE_MACHINE,
+        .instance_size = sizeof(Esp8266MachineState),
+        .class_init = esp8266_machine_class_init,
+    },
+};
+
+DEFINE_TYPES(esp8266_types)
