@@ -64,7 +64,7 @@ static void esp8266_cache_write(void *opaque, hwaddr address,
     if (value & ~CACHE_FIELDS) {
         qemu_log_mask(LOG_UNIMP,
                       "esp8266.cache: unmodeled control bits 0x%08x\n",
-                      (uint32_t)value & ~CACHE_FIELDS);
+                      (uint32_t)(value & ~CACHE_FIELDS));
     }
     s->control = value & CACHE_FIELDS;
     esp8266_cache_update(s);

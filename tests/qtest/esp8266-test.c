@@ -127,7 +127,6 @@ static void test_memory(void)
 static void test_cache(void)
 {
     g_autofree char *filename = NULL;
-    g_autofree char *quoted = NULL;
     g_autofree uint8_t *image = g_malloc0(8 * MIB);
     GError *error = NULL;
     int fd = g_file_open_tmp("esp8266-cache-XXXXXX", &filename, &error);
@@ -144,9 +143,9 @@ static void test_cache(void)
     g_assert_true(g_file_set_contents(filename, (char *)image,
                                      8 * MIB, &error));
     g_assert_no_error(error);
-    quoted = g_shell_quote(filename);
     s = qtest_initf("-machine esp8266 -serial null -serial null "
-                    "-drive if=mtd,format=raw,readonly=on,file=%s", quoted);
+                    "-drive \"if=mtd,format=raw,readonly=on,file=%s\"",
+                    filename);
     g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
 
     for (int segment = 0; segment < 4; segment++) {
