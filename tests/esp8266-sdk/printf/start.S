@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
     .section .text.start, "ax"
+    .literal_position
     .global _start
     .type _start, @function
 _start:

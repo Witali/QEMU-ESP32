@@ -125,7 +125,7 @@ def check_guest(vm, stream, result):
     need(len(result["passes"]) == 2, "Reset pass missing")
 
 
-def run(qemu, elf, out, result):
+def run(qemu, elf, out, result, checker=check_guest, expected_uart=b"ZZ"):
     folder = out / "tcg"
     folder.mkdir()
     uart_log = folder / "uart.bin"
@@ -154,7 +154,7 @@ def run(qemu, elf, out, result):
                 need("QMP" in json.loads(stream.readline(65536)), "QMP greeting")
                 qmp(stream, "qmp_capabilities")
                 need(qmp(stream, "query-name")["name"] == name, "QMP owner")
-                check_guest(vm, stream, result)
+                checker(vm, stream, result)
                 qmp(stream, "quit")
                 quit_ok = vm.proc.wait(timeout=3) == 0
         finally:
@@ -162,7 +162,7 @@ def run(qemu, elf, out, result):
             result.update(exit_code=vm.proc.returncode, qmp_quit=quit_ok,
                           eof=vm.eof.is_set(), controller_errors=len(vm.errors))
         need(quit_ok and not vm.errors and vm.eof.is_set(), "Guest collection")
-        need(uart_log.read_bytes() == b"ZZ", "Console markers across reset")
+        need(uart_log.read_bytes() == expected_uart, "Console markers across reset")
 
 
 def main():
