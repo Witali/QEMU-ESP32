@@ -103,7 +103,12 @@ static void test_c3_flash_phases(const void *opaque)
     memcpy(image + TEST_ADDR, payload, sizeof(payload));
     ok = g_file_set_contents(path, (const char *)image, FLASH_SIZE, NULL);
     g_assert_true(ok);
+#ifdef _WIN32
+    /* libqtest uses CreateProcess directly, which does not parse shell quotes. */
+    quoted_path = g_strdup_printf("\"%s\"", path);
+#else
     quoted_path = g_shell_quote(path);
+#endif
     qts = qtest_initf("-machine esp32c3,flash-model=%s "
                       "-drive if=mtd,format=raw,snapshot=on,file=%s",
                       family, quoted_path);
