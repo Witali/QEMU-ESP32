@@ -1,14 +1,14 @@
 # Espressif upstream integration plan, 27 December 2026
 
-Current checkpoint: task source `97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c`.
-Pinned upstream is merged in the isolated branch; local main contains only
-planning/evidence updates. Both Windows emulator links succeeded in Build04.
-Runtime checks exposed two specification-backed defects: truncated TIMG
-prescaler frequency and C3 MPP low-bit mirroring. Separate corrective commits
-are prepared and a new build is being frozen; neither correction is qualified
-yet. GDMA, SYSTIMER, UART reset, raw IRQ status, machine initialization and
-classic CPENABLE controls have collected results. See the
-[runtime receipt](validation/upstream-regressions-20261227.json).
+Validation checkpoint: topic `7598e68d9a12c6e604c3778e7bc01dd6604e8baa`.
+The complete pinned upstream history and corrective adaptations are committed
+and validated in the isolated branch. Final model source is `3ad9186152`;
+final S3 guest-writer test source is `a117395d44`. The
+[final result](UPSTREAM_MIGRATION_RESULT_20261227.md),
+[canonical receipt](validation/upstream-final-20261227.json), 111-commit
+review matrix and 35-file overlap ledger record exact identities/results.
+All required migration validation is collected; local main implementation
+merge and final handoff remain the last two transactions at this checkpoint.
 
 The human's later scheduling instruction supersedes the historical serialized
 VM holds below: independent finite functional QEMU guests may run by exact
@@ -70,7 +70,7 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
 - [x] **2. Preserve plan and isolate integration.** Commit this plan on main;
   verify committed/effective `/.worktree/` ignore, create the task worktree on
   its own branch and commit the branch-catalog update on main.
-- [ ] **3. Map changes to official contracts.** Inventory all 111 upstream
+- [x] **3. Map changes to official contracts.** Inventory all 111 upstream
   commits, group platform additions separately from fixes and map substantive
   behavior changes to official documentation. Maintain a review matrix with
   exact commit/path, reference section/page, specified behavior, source
@@ -84,7 +84,7 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
   contracts and the documented upstream fixes. Review all resulting changes;
   record every conflict/resolution and semantic adaptation. Keep the existing
   main unchanged until validation passes.
-- [ ] **5. Add focused regressions and corrections.** Extend meaningful tests
+- [x] **5. Add focused regressions and corrections.** Extend meaningful tests
   for changed behavior, with documentation-derived expectations. Use the old
   implementation as a failing control where practical. Cover CPU/reset,
   classic UART FIFO reset plus refill-tail acknowledgement, C3 TIMG divider,
@@ -92,11 +92,11 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
   SPI mode/dummy conventions and systimer boundaries. Test each evidenced
   adaptation and retain all initial failures. Document unsupported/ambiguous
   behavior rather than inventing an acceptance oracle.
-- [ ] **6. Build separate Windows candidates.** Freeze source and commands;
+- [x] **6. Build separate Windows candidates.** Freeze source and commands;
   coordinate bounded offline Xtensa and RISC-V builds with SDL/slirp and
   required FDT. Capture tool/dependency identities, exit status and binary
   hashes. Build relevant unit/qtests. Do not replace an existing executable.
-- [ ] **7. Run bounded regressions.** Run one owned VM at a time with finite
+- [x] **7. Run bounded regressions.** Run one owned VM at a time with finite
   deadlines, fresh disposable synthetic inputs/output directories and natural
   shutdown. Cover upstream ESP qtests/new-machine initialization and the
   existing local clock/stall/IRQ/ISA/cycle/LX6, UART/keyboard, DAC/PCM/FIFO/reset,
@@ -105,7 +105,7 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
   are relevant. Use identical baselines; add narrower tests when a failure
   isolates a missing contract. No private game/media upload or new physical
   qualification is needed for this source migration.
-- [ ] **8. Resolve and repeat affected checks.** Diagnose each failure across
+- [x] **8. Resolve and repeat affected checks.** Diagnose each failure across
   firmware, launch/settings, timing and host layers before assigning an
   emulator cause. Fix supported defects in focused commits, add independent
   regressions and rerun affected suites. A clean text merge is insufficient.
@@ -317,3 +317,30 @@ The 16,001-file manifest is
 worker `d22329fa2f34fa75db471c35fd076fe3617c4c05ddd114460a677b7bacab6a52`;
 owner `08f15cc45e9b17ca0aebff9c19603eeb4c664c993388a80025b18aa8914c7395`.
 Exact case plan/argv generator are retained in task `.build/upstream-smoke01`.
+
+
+2026-12-27 final validation checkpoint: Build07 passed both Windows targets
+and the ESP C driver at source97fd0505fa; Build10 compiled only three CLIC
+mask corrections and relinked a separate RISC-V binary at source3ad9186152.
+All 43 initial ESP smoke commands pass. Final11's 45 other commands pass;
+the preserved S3 host-debug MMIO stale-page diagnostic is distinct from the
+firmware path. Guest-core MMIO cases pass64 and1024 page switches with two
+active TCG cores and natural QMP exits. Both SPI input-delay settings pass391
+checks after the exact helper-pin refresh. Existing classic/CYD and C2/C3
+CPU/reset/IRQ/ISA/UART, SPI/SD, current DAC/FIFO/PCM/reset, LCD/expander,
+scheduler,513-opcode/1539-mode-run LX6 and120 extension controls pass.
+Native16 timing,10 slirp and351 DHCP cases plus905 guards/10000 non-DHCP
+packets pass, as does real loopback slirp backend migration. Legacy DAC
+payload-only expectations and debug injection remain explicit diagnostic
+limits, not silently converted into passes. All selected private owners
+collected with unchanged inputs, no outer timeout and final Job zero.
+No benchmark or physical/radio qualification follows.
+
+Among677 local-only paths,675 remain byte-identical; only two test harnesses
+changed. Six final overlap blobs remain identical to starting main. Initial
+compiler/fixture/model negatives remain in immutable capsules and commits.
+Installed Xtensa2d9df6b4..., qualified FIFOb9ef6d5f... and clean C3 source
+6d8606eb... were rechecked after runtime collection. No consumer contract,
+installed binary, shared dependency, old ref or physical device was changed.
+The pre-merge main anchor and actual merge/result transaction are recorded
+in the final journal entry below once collected.
