@@ -88,3 +88,11 @@ inputs. Main independently checked all five products and 69 final functional
 invocations. Source remains `642099902c74e8847261b297934a675ce8bb3615`;
 no installed-runtime update or profile implementation integration/publication
 is part of this completed build/test task.
+
+## Separate paused BLE keyboard roadmap
+
+The human has requested a [BLE keyboard roadmap](BT_BLE_KEYBOARD_PLAN_20261227.md)
+covering LE discovery/address ownership, ATT/GATT HIDS, report handling and
+separate SDK/firmware guest gates. Existing public LE sensor/data fixtures are
+not HIDS support. This is a plan-only follow-on: implementation/build/guest
+work remains paused and the completed qualification above is unchanged.
