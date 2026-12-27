@@ -6,8 +6,9 @@
 #include <stdint.h>
 
 /* One owner, externally serialized. No allocation, resynchronization or retries.
- * Accommodate the SDK's 1021-byte host ACL MTU plus the five H4/HCI bytes. */
-#define TEST_H4_CAPACITY 1026
+ * Pinned Bluedroid bt_target.h declares L2CAP_MTU_SIZE1691 in Host Buffer
+ * Size. Back that complete ACL payload plus all five H4/HCI header bytes. */
+#define TEST_H4_CAPACITY 1696
 #define TEST_H4_TX_SLOTS 4
 typedef struct TestH4Packet {
     uint8_t bytes[TEST_H4_CAPACITY];

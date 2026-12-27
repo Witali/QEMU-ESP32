@@ -25,7 +25,9 @@ int main(void)
     const uint8_t event[] = { 4, 14, 4, 1, 3, 12, 0 };
     const uint8_t empty_event[] = { 4, 0xff, 0 };
     const uint8_t empty_acl[] = { 2, 1, 0x20, 0, 0 };
-    uint8_t maximum[1026] = { 2, 1, 0, 0xfd, 3 };
+    uint8_t maximum[TEST_H4_CAPACITY] = {
+        2, 1, 0, (TEST_H4_CAPACITY - 5) & 0xff, (TEST_H4_CAPACITY - 5) >> 8
+    };
     size_t n;
     test_h4_init(&s);
     CHECK(!test_h4_pending(&s, &n) && !n);
@@ -48,7 +50,7 @@ int main(void)
     CHECK(s.sent == 4 && !s.count);
     for (unsigned i = 0; i < 16; i++) {
         CHECK(test_h4_enqueue(&s, maximum, sizeof(maximum)));
-        CHECK(test_h4_advance(&s, 1026));
+        CHECK(test_h4_advance(&s, sizeof(maximum)));
     }
     maximum[2] = 0x20;
     for (unsigned i = 0; i < 16; i++) {
@@ -74,7 +76,7 @@ int main(void)
         test_h4_init(&s);
         CHECK(test_h4_receive(&s, type) == -1 && s.errors == 1);
     }
-    for (unsigned length = 1022; length <= 65535; length += 113) {
+    for (unsigned length = TEST_H4_CAPACITY - 4; length <= 65535; length += 113) {
         const uint8_t header[] = { 2, 1, 0x20, length, length >> 8 };
         test_h4_init(&s);
         for (unsigned i = 0; i < 4; i++) {

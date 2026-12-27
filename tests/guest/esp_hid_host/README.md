@@ -23,7 +23,8 @@ will replace vendor-controller initialization and raw example logging. This
 is an adapted official example, not an unmodified vendor-controller test.
 
 `main/h4_stream.[ch]` is an allocation-free, externally serialized H4 stream:
-four copied TX packets, maximum 1026 bytes (1021 ACL plus H4/HCI), retained
+four copied TX packets, maximum1696 bytes (the pinned Bluedroid host's
+1691-byte ACL capacity plus H4/HCI), retained
 offset on zero/short UART writes, and one retained RX event or ACL packet.
 Malformed type/length, queue overflow, delivery failure and impossible write
 counts are terminal. No payload scanning or silent packet/credit recovery is
