@@ -411,6 +411,23 @@ static void test_rtc_status_store(void)
     }
 }
 
+static void test_rtc_control_subset(void)
+{
+    QTestState *s = start();
+
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 0);
+    qtest_writel(s, 0x60000708, 1U << 21);
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 1U << 21);
+    /* Unsupported sleep/control writes fail without modifying the latch. */
+    qtest_writel(s, 0x60000708, 1U << 20);
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 1U << 21);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 1U << 21);
+    qtest_writel(s, 0x60000708, qtest_readl(s, 0x60000708) & ~(1U << 21));
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 0);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -422,5 +439,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/gpio/pads-straps-reset", test_gpio_pads_straps);
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
     qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
+    qtest_add_func("/esp8266/rtc/control-subset", test_rtc_control_subset);
     return g_test_run();
 }

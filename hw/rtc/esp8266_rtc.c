@@ -9,10 +9,36 @@
 #include "qemu/osdep.h"
 #include "hw/rtc/esp8266_rtc.h"
 #include "migration/vmstate.h"
+#include "qemu/bitops.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
 
 #define POWER_ON_RESET 1
+/* The retained ROM reset-reason helper reads/modifies/clears this bit. */
+#define ROM_CONTROL_FIELD BIT(21)
+
+static uint64_t esp8266_rtc_control_read(void *opaque, hwaddr address,
+                                       unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    return s->control;
+}
+
+static MemTxResult esp8266_rtc_control_write(void *opaque, hwaddr address,
+                                           uint64_t value, unsigned size,
+                                           MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    /* Reject sleep/unknown requests rather than acknowledging their effects. */
+    if (value & ~ROM_CONTROL_FIELD) {
+        qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported control write\n");
+        return MEMTX_ERROR;
+    }
+    s->control = value;
+    return MEMTX_OK;
+}
 
 static uint64_t esp8266_rtc_state_read(void *opaque, hwaddr address,
                                      unsigned size)
@@ -53,6 +79,14 @@ static const MemoryRegionOps esp8266_rtc_state_ops = {
     .impl = { .min_access_size = 4, .max_access_size = 4 },
 };
 
+static const MemoryRegionOps esp8266_rtc_control_ops = {
+    .read = esp8266_rtc_control_read,
+    .write_with_attrs = esp8266_rtc_control_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
 static const MemoryRegionOps esp8266_rtc_store_ops = {
     .read = esp8266_rtc_store_read,
     .write = esp8266_rtc_store_write,
@@ -73,6 +107,10 @@ static void esp8266_rtc_init(Object *obj)
                           "esp8266.rtc.store", sizeof(s->store));
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->state_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->store_mmio);
+    /* Inferred one-bit latch, zero cold policy; no sleep-event producer. */
+    memory_region_init_io(&s->control_mmio, obj, &esp8266_rtc_control_ops, s,
+                          "esp8266.rtc.control-subset", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->control_mmio);
 }
 
 static const VMStateDescription esp8266_rtc_vmstate = {

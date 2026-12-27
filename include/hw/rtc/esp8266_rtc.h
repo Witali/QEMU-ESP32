@@ -9,6 +9,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 
 #define ESP8266_RTC_STATE_BASE 0x60000714
 #define ESP8266_RTC_STORE_BASE 0x60000730
+#define ESP8266_RTC_CONTROL_BASE 0x60000708
 
 struct Esp8266RtcState {
     SysBusDevice parent_obj;
@@ -17,6 +18,8 @@ struct Esp8266RtcState {
     uint32_t reset_cause;
     uint32_t wakeup_cause;
     uint32_t store[4];
+    MemoryRegion control_mmio;
+    uint32_t control;
 };
 
 #endif

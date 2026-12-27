@@ -94,6 +94,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     qdev_realize(DEVICE(&s->rtc), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 0, ESP8266_RTC_STATE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 1, ESP8266_RTC_STORE_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 2, ESP8266_RTC_CONTROL_BASE);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
