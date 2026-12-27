@@ -14,5 +14,7 @@ int bt_test_le_command_length(uint16_t opcode);
 void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p);
 void bt_test_att(BtTest *s, const uint8_t *p, unsigned length);
 void bt_test_le_defaults(BtTest *s);
+void bt_test_sdp(BtTest *s, const uint8_t *data, unsigned length);
+const uint8_t *bt_test_hid_report_map(unsigned *length);
 
 #endif

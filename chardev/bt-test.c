@@ -259,10 +259,12 @@ static void link_clear(BtTest *s)
     s->l2cap_used = s->l2cap_wanted = 0;
     s->host_pending = 0;
     s->mouse_buttons = 0;
+    s->leds = 0;
     s->le.cccd = 0;
     memset(s->l2cap, 0, sizeof(s->l2cap));
     memset(s->keyboard, 0, sizeof(s->keyboard));
     memset(s->channel, 0, sizeof(s->channel));
+    memset(&s->sdp, 0, sizeof(s->sdp));
     memset(&s->acl, 0, sizeof(s->acl));
 }
 
@@ -596,9 +598,10 @@ static uint8_t next_id(BtTest *s)
     return id;
 }
 
-static int local_channel(uint16_t cid)
+static int local_channel(const BtTest *s, uint16_t cid)
 {
-    return cid == 0x40 ? 0 : cid == 0x41 ? 1 : -1;
+    return cid == 0x40 ? 0 : cid == 0x41 ? 1 :
+           cid == 0x42 && s->profile == BT_TEST_CLASSIC_HID ? 2 : -1;
 }
 
 static bool known_response(uint8_t code)
@@ -610,7 +613,7 @@ static bool known_response(uint8_t code)
 
 static void config_request(BtTest *s, uint8_t id, const uint8_t *p, unsigned n)
 {
-    int index = n >= 4 ? local_channel(get16(p)) : -1;
+    int index = n >= 4 ? local_channel(s, get16(p)) : -1;
     uint8_t reply[BT_TEST_SIGNAL_MTU - 4] = { 0 };
     unsigned result = 0, extra = 0;
     uint16_t mtu = 672;
@@ -714,14 +717,18 @@ static void signaling(BtTest *s, const uint8_t *p, unsigned n)
             }
             psm = get16(v);
             peer = get16(v + 2);
-            index = psm == 0x11 ? 0 : psm == 0x13 ? 1 : -1;
+            index = psm == 0x11 ? 0 : psm == 0x13 ? 1 :
+                    psm == 1 && s->profile == BT_TEST_CLASSIC_HID ? 2 : -1;
             if (index < 0) {
                 result = 2;
-            } else if (!s->encrypted || !s->authenticated) {
+            } else if (index != 2 && (!s->encrypted || !s->authenticated)) {
                 result = 3;
             } else if (peer < 0x40 || s->channel[index].peer ||
-                       peer == s->channel[1 - index].peer ||
-                       (index == 1 && (!s->boot || !channel_open(&s->channel[0])))) {
+                       (index != 0 && peer == s->channel[0].peer) ||
+                       (index != 1 && peer == s->channel[1].peer) ||
+                       (index != 2 && peer == s->channel[2].peer) ||
+                       (index == 1 && (!channel_open(&s->channel[0]) ||
+                        (!s->boot && s->profile != BT_TEST_CLASSIC_HID)))) {
                 result = 4;
             }
             put16(reply, result ? 0 : 0x40 + index);
@@ -747,7 +754,7 @@ static void signaling(BtTest *s, const uint8_t *p, unsigned n)
             config_request(s, id, v, length);
             break;
         case 5:
-            index = length >= 6 ? local_channel(get16(v)) : -1;
+            index = length >= 6 ? local_channel(s, get16(v)) : -1;
             if (index >= 0 && s->channel[index].peer &&
                 id == s->channel[index].config_id &&
                 !get16(v + 2) && !get16(v + 4)) {
@@ -768,14 +775,19 @@ static void signaling(BtTest *s, const uint8_t *p, unsigned n)
             }
             break;
         case 6:
-            index = length == 4 ? local_channel(get16(v)) : -1;
-            if (index < 0 || s->channel[index].peer != get16(v + 2)) {
+            index = length == 4 ? local_channel(s, get16(v)) : -1;
+            if (index < 0 || (index == 2 && !s->channel[index].peer) ||
+                s->channel[index].peer != get16(v + 2)) {
                 reject(s, id, 2, length >= 2 ? get16(v) : 0,
                        length >= 4 ? get16(v + 2) : 0);
             } else {
                 signal_out(s, 7, id, v, 4);
                 memset(&s->channel[index], 0, sizeof(s->channel[index]));
-                s->boot = false;
+                if (index == 2) {
+                    memset(&s->sdp, 0, sizeof(s->sdp));
+                } else {
+                    s->boot = false;
+                }
             }
             break;
         case 8:
@@ -820,6 +832,17 @@ static void l2cap_in(BtTest *s)
         signaling(s, p, n);
         return;
     }
+    if (cid == 0x42 && s->profile == BT_TEST_CLASSIC_HID &&
+        channel_open(&s->channel[2])) {
+        bt_test_sdp(s, p, n);
+        return;
+    }
+    if (cid == 0x41 && s->profile == BT_TEST_CLASSIC_HID && s->encrypted &&
+        channel_open(&s->channel[1]) && n == 3 && p[0] == 0xa2 && p[1] == 1 &&
+        p[2] <= 0x1f) {
+        s->leds = p[2]; /* Interrupt OUT has no HANDSHAKE. */
+        return;
+    }
     if (cid != 0x40 || !s->encrypted || !channel_open(&s->channel[0]) ||
         n > BT_TEST_ACL_MTU || n == 0) {
         s->errors++;
@@ -846,8 +869,9 @@ static void l2cap_in(BtTest *s)
     } else if (n == 1 && p[0] == 0x60) {
         const uint8_t protocol[] = { 0xa0, s->boot ? 0 : 1 };
         l2cap_out(s, s->channel[0].peer, protocol, sizeof(protocol), 0);
-    } else if (n == 2 && p[0] == 0x41 && p[1] == 1 && s->boot &&
-               s->profile == BT_TEST_KEYBOARD) {
+    } else if (n == 2 && p[0] == 0x41 && p[1] == 1 &&
+               ((s->boot && s->profile == BT_TEST_KEYBOARD) ||
+                s->profile == BT_TEST_CLASSIC_HID)) {
         uint8_t report[10] = { 0xa1, 1 };
         /* HID3.1.2.3: instantaneous state, without consuming queued input. */
         memcpy(report + 2, s->keyboard, sizeof(s->keyboard));
@@ -856,6 +880,14 @@ static void l2cap_in(BtTest *s)
                s->profile == BT_TEST_MOUSE) {
         /* Relative motion is an event; GET_REPORT reads held buttons only. */
         const uint8_t report[] = { 0xa1, 2, s->mouse_buttons, 0, 0 };
+        l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
+    } else if (s->profile == BT_TEST_CLASSIC_HID && n == 3 && p[0] == 0x52 &&
+               p[1] == 1 && p[2] <= 0x1f) {
+        s->leds = p[2];
+        reply = 0;
+        l2cap_out(s, s->channel[0].peer, &reply, 1, 0);
+    } else if (s->profile == BT_TEST_CLASSIC_HID && n == 2 && p[0] == 0x42 && p[1] == 1) {
+        const uint8_t report[] = { 0xa2, 1, s->leds };
         l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
     } else {
         l2cap_out(s, s->channel[0].peer, &reply, 1, 0);
@@ -1025,8 +1057,9 @@ bool bt_test_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6])
 {
     uint8_t report[10] = { 0xa1, 1, modifiers, 0 };
 
-    if (s->profile != BT_TEST_KEYBOARD || s->fault || !s->encrypted ||
-        !s->authenticated || !s->boot ||
+    if ((s->profile != BT_TEST_KEYBOARD && s->profile != BT_TEST_CLASSIC_HID) ||
+        s->fault || !s->encrypted || !s->authenticated ||
+        (!s->boot && s->profile != BT_TEST_CLASSIC_HID) ||
         !channel_open(&s->channel[0]) || !channel_open(&s->channel[1]) ||
         s->acl.count == BT_TEST_QUEUE) {
         return false;

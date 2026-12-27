@@ -193,6 +193,9 @@ static void test_registry(void)
         bt_test_reset(&s);
         CHECK(s.profile == i && !s.input_used && s.command_ready);
     }
+    /* The public LE scenario boundary belongs to that fixture, independent
+     * of which new profile is last in the registry. */
+    CHECK(bt_test_set_profile(&s, BT_TEST_BLE_DATA));
     CHECK(!bt_test_set_scenario(&s, BT_TEST_REJECT_AUTH));
     CHECK(bt_test_set_scenario(&s, BT_TEST_REJECT_CONNECTION));
     CHECK(bt_test_set_profile(&s, BT_TEST_MOUSE));

@@ -21,6 +21,7 @@ typedef enum BtTestProfile {
     BT_TEST_MOUSE,
     BT_TEST_BLE_SENSOR,
     BT_TEST_BLE_DATA,
+    BT_TEST_CLASSIC_HID,
     BT_TEST_PROFILES
 } BtTestProfile;
 
@@ -68,14 +69,23 @@ typedef struct BtTestChannel {
     bool configured_in, configured_out;
 } BtTestChannel;
 
+typedef struct BtTestSdp {
+    uint8_t request[128], response[1024];
+    uint16_t request_length, response_length, offset, epoch;
+    uint8_t operation;
+    bool active;
+} BtTestSdp;
+
 typedef struct BtTest {
     BtTestQueue events, acl;
     BtTestPacket output;
-    BtTestChannel channel[2];
+    BtTestChannel channel[3]; /* Third channel is SDP, new Classic HID only. */
+    BtTestSdp sdp;
     uint8_t input[BT_TEST_H4_MAX];
     uint8_t l2cap[BT_TEST_L2CAP_MAX + 4];
     uint8_t keyboard[8]; /* Current synthetic USB Boot fields, not queued data. */
     uint8_t mouse_buttons;
+    uint8_t leds;
     BtTestLe le;
     size_t input_used, input_wanted, l2cap_used, l2cap_wanted;
     uint64_t event_mask;

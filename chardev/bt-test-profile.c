@@ -18,6 +18,9 @@ static const BtTestProfileInfo profiles[] = {
     { "ble-data", "QEMUData",
       "synthetic-v2 le att23 data20 read write notify public-unencrypted no-smp no-radio",
       { 4, 0, 0, 0, 0, 2 }, true },
+    { "classic-hid", "QEMU SDP Keyboard",
+      "synthetic-v3 classic sdp report-keyboard boot synthetic-security no-radio",
+      { 5, 0, 0, 0, 0, 2 }, false },
 };
 
 const BtTestProfileInfo *bt_test_profile_info(BtTestProfile profile)
