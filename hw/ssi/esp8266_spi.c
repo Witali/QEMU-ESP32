@@ -30,6 +30,8 @@ enum {
 #define TRANS_ENABLE BIT(9)
 #define TRANS_COUNT (0xfU << 23)
 #define MULTILINE_READ (BIT(24) | BIT(23) | BIT(20) | BIT(14))
+/* Set by the supplied ROM Enable_QMode before SPI_write_status(0x0200). */
+#define WRSR_TWO_BYTES BIT(22)
 
 static void esp8266_spi_update_irq(Esp8266SpiState *s)
 {
@@ -243,7 +245,8 @@ static bool esp8266_spi_command(Esp8266SpiState *s, uint32_t command)
     case BIT(26):
         opcode = 0x01;
         tx[0] = REG(s, RD_STATUS);
-        tx_len = 1;
+        tx[1] = REG(s, RD_STATUS) >> 8;
+        tx_len = REG(s, CTRL) & WRSR_TWO_BYTES ? 2 : 1;
         break;
     case BIT(21):
         opcode = 0xb9;

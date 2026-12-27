@@ -779,6 +779,90 @@ static void test_spi_read_modes(void)
     check_spi_image_file(filename, image);
 }
 
+static uint8_t spi_status2(QTestState *s)
+{
+    uint32_t control = qtest_readl(s, SPI0 + 8);
+    uint8_t status;
+
+    qtest_writel(s, SPI0 + 8, 1U << 13);
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (1U << 28));
+    qtest_writel(s, SPI0 + 0x20, 7U << 8);
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | 0x35);
+    qtest_writel(s, SPI0, 1U << 18);
+    status = qtest_readl(s, SPI0 + SPI_W0);
+    qtest_writel(s, SPI0 + 8, control);
+    return status;
+}
+
+static void test_spi_status_read_matrix(void)
+{
+    static const uint32_t modes[] = {
+        0, 1U << 13, (1U << 13) | (1U << 14),
+        (1U << 13) | (1U << 23), (1U << 13) | (1U << 20),
+        (1U << 13) | (1U << 24), (1U << 24) | (1U << 23),
+    };
+    static const uint32_t offsets[] = {
+        0, 0x1234, 0xfff0, 0x10000, 0xffff0, 0x1fffc0,
+    };
+    static const unsigned lengths[] = { 1, 7, 8, 31, 32, 64 };
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+
+    g_assert_cmphex(spi_status2(s) & 2, ==, 0);
+    /* Actual ROM sequence: CTRL.bit22, WREN, RD_STATUS=0x0200, WRSR. */
+    qtest_writel(s, SPI0 + 8, (1U << 13) | (1U << 22));
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0 + 0x10, 0x0200);
+    qtest_writel(s, SPI0, 1U << 26);
+    g_assert_cmphex(spi_status2(s) & 2, ==, 2);
+    /* One-byte status writes must leave the second status byte unchanged. */
+    qtest_writel(s, SPI0 + 8, 1U << 13);
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0 + 0x10, 0);
+    qtest_writel(s, SPI0, 1U << 26);
+    g_assert_cmphex(spi_status2(s) & 2, ==, 2);
+    for (int mode = 0; mode < ARRAY_SIZE(modes); mode++) {
+        qtest_writel(s, SPI0 + 8, modes[mode]);
+        for (int address = 0; address < ARRAY_SIZE(offsets); address++) {
+            for (int length = 0; length < ARRAY_SIZE(lengths); length++) {
+                unsigned count = lengths[length];
+
+                for (int word = 0; word < 16; word++) {
+                    qtest_writel(s, SPI0 + SPI_W0 + word * 4, 0xa5a5a5a5);
+                }
+                qtest_writel(s, SPI0 + 4, (count << 24) | offsets[address]);
+                qtest_writel(s, SPI0, 1U << 31);
+                for (unsigned word = 0; word < 16; word++) {
+                    uint32_t expected = 0;
+
+                    for (unsigned byte = 0; byte < 4; byte++) {
+                        unsigned index = word * 4 + byte;
+                        uint8_t value = index < count ?
+                            image[offsets[address] + index] : 0xa5;
+
+                        expected |= (uint32_t)value << (byte * 8);
+                    }
+                    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + word * 4),
+                                    ==, expected);
+                }
+            }
+        }
+    }
+    /* The two-byte form can also clear QE; the shared NOR enforces it. */
+    qtest_writel(s, SPI0 + 8, (1U << 13) | (1U << 22));
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0 + 0x10, 0);
+    qtest_writel(s, SPI0, 1U << 26);
+    g_assert_cmphex(spi_status2(s) & 2, ==, 0);
+    qtest_writel(s, SPI0 + 8, (1U << 13) | (1U << 24));
+    qtest_writel(s, SPI0 + 4, (8U << 24) | 0x10000);
+    qtest_writel(s, SPI0, 1U << 31);
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0), ==, 0xffffffff);
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
 static void test_efuse_identity(void)
 {
     for (int profile = 0; profile < 2; profile++) {
@@ -852,6 +936,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
+    qtest_add_func("/esp8266/spi/status-width-read-matrix",
+                   test_spi_status_read_matrix);
     qtest_add_func("/esp8266/efuse/identity-reset-readonly",
                     test_efuse_identity);
     qtest_add_func("/esp8266/phy/config-word-reset", test_phy_config);

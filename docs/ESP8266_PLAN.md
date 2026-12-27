@@ -36,6 +36,11 @@ and all first negatives; a product pass does not qualify the whole batch.
 
 ## Next: correct the ROM SPIRead path
 
+The human additionally requires correct flash reads in ordinary SPI, DIO and
+QIO modes. Acceptance must cover mode-dependent command/address/dummy phases,
+QE behavior, different addresses and lengths, and boundary crossings; reaching
+one SDK marker does not qualify these modes.
+
 1. Use a fresh finite diagnostic capsule with the same ROM, SDK flash and
    candidate. Record the actual SPI frame and W0 buffer for the factory header
    at `0x10000`, plus status/QIO-enable state, address and dummy phases. The
@@ -52,6 +57,18 @@ and all first negatives; a product pass does not qualify the whole batch.
    visible and preserve readonly program/erase enforcement.
 5. Build the changed TUs once in a fresh frozen case, run the device/controller
    suite, then repeat stock SDK startup. Record the next actual boundary.
+
+Prepared correction after Trace12: the supplied ROM `Enable_QMode` sets
+CTRL.bit22 (literal `0x00400000` at ROM `0x40000414`), then calls
+`SPI_write_status` with `0x0200`. The frontend previously transmitted one
+status byte and lost Winbond SR2.QE. Dedicated WRSR now selects one or two
+bytes from RD_STATUS according to that control field. The shared NOR device,
+ROM and image remain unchanged. The twentieth C test prepares the real ROM
+status sequence, one-byte SR2 preservation and two-byte QE clearing, plus
+252 exact-data transfers: seven control profiles, six offsets and six lengths
+across SPI/fast/DOUT/DIO/QOUT/QIO and disabled-FASTRD selection. All 64 buffer
+bytes are checked after every transfer, including untouched tail bytes.
+Compilation/collection remains due before calling the correction validated.
 
 ## Then: reach the application and qualify FreeRTOS
 
