@@ -5,6 +5,8 @@
  */
 
 #include "qemu/osdep.h"
+#include "qemu/timer.h"
+#include "hw/sysbus.h"
 #include "hw/timer/esp_systimer.h"
 #include "esp-qtest.h"
 
