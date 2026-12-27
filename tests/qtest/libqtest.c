@@ -1551,6 +1551,9 @@ static struct MachInfo *qtest_get_machines(const char *var)
         }
     }
 
+    /* Collect the successful inventory probe naturally on Windows too. */
+    qtest_qmp_assert_success(qts, "{'execute': 'quit'}");
+    qtest_wait_qemu(qts);
     qtest_quit(qts);
     qobject_unref(response);
 

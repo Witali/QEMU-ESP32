@@ -158,3 +158,10 @@ HMP quit. This is a pending check of an apparent incomplete upstream fix;
 no runtime failure or corrective emulator change is asserted yet. This
 controller was added after Build02's source freeze and is independently
 versioned; the frozen emulator inputs remain unchanged.
+
+The ESP runner's machine inventory also uses a successful `query-machines`
+probe from `libqtest`. Its old cleanup force-terminated that probe on Windows.
+The inventory now sends QMP quit and collects its exit before freeing state,
+as the ESP cases already do. This test-driver-only change is outside frozen
+Build03 and requires a separately identified driver rebuild before claiming
+natural shutdown of both inventory and test VMs.
