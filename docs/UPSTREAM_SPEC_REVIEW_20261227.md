@@ -141,3 +141,10 @@ SHA-256 `8d50dbbc8dc4d251f1b75f97608890ef95da08b06a68fb4a27a1e6a2a35941a7`.
 The test also checks the retained SSI byte-alignment convention with one
 compensation clock. It does not claim analog sampling fidelity or complete
 continuous-read/wrap support. These tests are unrun and outside Build01.
+
+New `tools/test_esp32_cpenable_reset.py` generates minimal LX6 reset stubs
+for both classic cores. Each records CPENABLE, writes it to zero and records
+that write. The controller checks power-on, each RTC CPU-only reset and QMP
+system reset, with peer-mailbox isolation and natural QMP quit. The policy
+oracle is the upstream silicon observation, with the public-documentation
+limitation above. No emulator execution has yet qualified this test.
