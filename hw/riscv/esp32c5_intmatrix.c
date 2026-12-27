@@ -32,9 +32,9 @@
 #include "hw/riscv/esp32c5_intmatrix.h"
 #include "esp_cpu.h"
 
-#define BIT_SET(reg, bit)    ((reg) & BIT(bit))
-#define CLEAR_BIT(reg, bit)  do { (reg) &= ~BIT(bit); } while (0)
-#define SET_BIT(reg, bit)    do { (reg) |= BIT(bit); } while (0)
+#define BIT_SET(reg, bit)    ((reg) & BIT_ULL(bit))
+#define CLEAR_BIT(reg, bit)  do { (reg) &= ~BIT_ULL(bit); } while (0)
+#define SET_BIT(reg, bit)    do { (reg) |= BIT_ULL(bit); } while (0)
 
 #define LEVELS_SET(a, b)     ((a)[(b) / 64] &  (1ULL << ((b) % 64)))
 #define LEVELS_RAISE(a, b)   do { (a)[(b) / 64] |=  (1ULL << ((b) % 64)); } while (0)
@@ -182,7 +182,7 @@ static uint64_t clic_read(void *opaque, hwaddr addr, unsigned int size)
         if (line < ESP32C5_CLIC_NUM_INT) {
             uint32_t val = s->clic_ctrl[line];
             if (line <= ESP32C5_CPU_INT_COUNT) {
-                if (s->irq_enabled & BIT(line)) {
+                if (s->irq_enabled & BIT_ULL(line)) {
                     val |= (1 << 8);
                 }
                 val = (val & ~(0xFFu << 24)) |
@@ -234,9 +234,9 @@ static void clic_write(void *opaque, hwaddr addr, uint64_t value,
 
             const uint8_t ie = (cur >> 8) & 1;
             if (ie) {
-                s->irq_enabled |= BIT(line);
+                s->irq_enabled |= BIT_ULL(line);
             } else {
-                s->irq_enabled &= ~BIT(line);
+                s->irq_enabled &= ~BIT_ULL(line);
             }
             s->irq_prio[line] = (cur >> 24) & 0xff;
             esp_cpu_clic_set_line(s->cpu, line, (cur >> 16) & 0xff, s->irq_prio[line]);

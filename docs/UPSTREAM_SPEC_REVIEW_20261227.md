@@ -196,6 +196,22 @@ pending.
 
 ## New-platform review boundaries
 
+Checks09 confirms a Windows LLP64 portability defect in C5/C61/H4 CLIC:
+enabling line 33 also reads as enabling untouched line 1. All three fail
+the same independent-line test; P4, already using `BIT_ULL`, passes it.
+The official [IDF v6.1.1 C5 CLIC header](https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32c5/include/soc/clic_reg.h)
+defines indexed word/byte controls at four-byte strides, with independent
+IE bits (lines 74, 105--110 and 129--135); retrieved SHA-256
+`f91719a3abd9524fb34378583fbc36716a1ab99ed055189caa21a948b14fe007`.
+The shared official CLIC LL header specifies 48 lines. Upstream's storage
+is 64-bit, but `BIT(line)` uses 32-bit `unsigned long` on Windows. Correct
+only these three adapters to `BIT_ULL` for their line masks, matching P4
+and the shared ESP CPU. The regression covers lines 33/40/44/47 and their
+low partners, both enable directions and byte IE/ATTR writes. Corrective
+build/replay is pending; preserve the first negative (natural QMP exit
+zero for every model and all 519 input pins unchanged). Classic/C3 models
+are unaffected by this source correction.
+
 Core07's two SPI input-delay controllers stopped before launching QEMU:
 their exact helper hash still preceded local `acee70fb2b`. The complete
 helper diff only adds `close(expected_exit=False)` and suppresses the old
