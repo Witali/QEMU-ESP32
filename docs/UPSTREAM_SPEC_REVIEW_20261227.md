@@ -196,6 +196,15 @@ pending.
 
 ## New-platform review boundaries
 
+The finite local generic-TLB regression is
+`tools/test_esp32s3_iommu_mttcg.py`: synthetic LX7-compatible ROM, two distinct
+TCG vCPU threads continuously reading the S3 flash mapping, 64 page switches
+and separate progress/data mailboxes. It requires both cores eventually to
+observe every selected page and collects QMP quit. This exercises the IOMMU
+notifier path without the original external-firmware workload; it is not a
+proof against every race. This newly prepared controller is unrun, and does
+not change frozen Build07 emulator source.
+
 Official public manuals checked during review include
 [C6 v1.2](https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf#page=1),
 [H2 v1.2](https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf#page=1),
