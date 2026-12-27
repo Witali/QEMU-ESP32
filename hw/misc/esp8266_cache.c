@@ -24,9 +24,54 @@
 #define CACHE_SEGMENT    (3U << 16)
 #define CACHE_MAP_2M     BIT(24)
 #define CACHE_MAP_HIGH   BIT(25)
+#define CACHE_FULL       BIT(26)
 #define CACHE_FIELDS     (CACHE_ENABLE | CACHE_SEGMENT | CACHE_MAP_2M | \
-                          CACHE_MAP_HIGH)
+                          CACHE_MAP_HIGH | CACHE_FULL)
 #define CACHE_1M         0x100000
+/* The 16-KiB-cache ROM profile leaves the first extra IRAM bank available. */
+#define CACHE_BANK0      BIT(4)
+#define CACHE_BANK1      BIT(3)
+#define CACHE_BANKS      (CACHE_BANK0 | CACHE_BANK1)
+
+static void esp8266_cache_update_allocation(Esp8266CacheState *s)
+{
+    memory_region_transaction_begin();
+    memory_region_set_enabled(&s->iram_bank[0], !(s->allocation & CACHE_BANK0));
+    memory_region_set_enabled(&s->iram_bank[1], !(s->allocation & CACHE_BANK1));
+    memory_region_transaction_commit();
+}
+
+static uint64_t esp8266_cache_allocation_read(void *opaque, hwaddr address,
+                                            unsigned size)
+{
+    Esp8266CacheState *s = opaque;
+
+    return s->allocation;
+}
+
+static MemTxResult esp8266_cache_allocation_write(void *opaque, hwaddr address,
+                                                uint64_t value, unsigned size,
+                                                MemTxAttrs attrs)
+{
+    Esp8266CacheState *s = opaque;
+
+    if (value & ~CACHE_BANKS) {
+        qemu_log_mask(LOG_UNIMP,
+                      "esp8266.cache: unsupported SRAM allocation bits\n");
+        return MEMTX_ERROR;
+    }
+    s->allocation = value;
+    esp8266_cache_update_allocation(s);
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_cache_allocation_ops = {
+    .read = esp8266_cache_allocation_read,
+    .write_with_attrs = esp8266_cache_allocation_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static void esp8266_cache_update(Esp8266CacheState *s)
 {
@@ -97,6 +142,9 @@ static void esp8266_cache_reset(DeviceState *dev)
     /* Disabled bootstrap state; not a verified silicon reset-value claim. */
     s->control = 0;
     esp8266_cache_update(s);
+    /* Keep the existing 32-KiB IRAM bootstrap profile; not a silicon claim. */
+    s->allocation = CACHE_BANKS;
+    esp8266_cache_update_allocation(s);
 }
 
 static void esp8266_cache_realize(DeviceState *dev, Error **errp)
@@ -150,6 +198,18 @@ static void esp8266_cache_init(Object *obj)
     memory_region_set_enabled(&s->window, false);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->control_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->window);
+    memory_region_init_io(&s->allocation_mmio, obj,
+                          &esp8266_cache_allocation_ops, s,
+                          "esp8266.cache.sram-allocation", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->allocation_mmio);
+    for (int i = 0; i < ARRAY_SIZE(s->iram_bank); i++) {
+        g_autofree char *name = g_strdup_printf("esp8266.cache.iram-bank%d", i);
+
+        memory_region_init_ram(&s->iram_bank[i], obj, name,
+                               ESP8266_CACHE_BANK_SIZE, &error_abort);
+        memory_region_set_enabled(&s->iram_bank[i], false);
+        sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iram_bank[i]);
+    }
 }
 
 static const Property esp8266_cache_properties[] = {

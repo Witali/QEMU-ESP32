@@ -10,6 +10,9 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266CacheState, ESP8266_CACHE)
 #define ESP8266_CACHE_CTRL_BASE 0x3ff0000c
 #define ESP8266_CACHE_BASE      0x40200000
 #define ESP8266_CACHE_MAX_FLASH 0x800000
+#define ESP8266_CACHE_ALLOC_BASE 0x3ff00024
+#define ESP8266_CACHE_IRAM_BASE 0x40108000
+#define ESP8266_CACHE_BANK_SIZE 0x4000
 
 struct Esp8266CacheState {
     SysBusDevice parent_obj;
@@ -19,6 +22,9 @@ struct Esp8266CacheState {
     BlockBackend *blk;
     uint32_t control;
     uint32_t image_size;
+    MemoryRegion allocation_mmio;
+    MemoryRegion iram_bank[2];
+    uint32_t allocation;
 };
 
 #endif

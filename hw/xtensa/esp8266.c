@@ -129,6 +129,11 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 2, ESP8266_CACHE_ALLOC_BASE);
+    for (int i = 0; i < 2; i++) {
+        sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 3 + i,
+                        ESP8266_CACHE_IRAM_BASE + i * ESP8266_CACHE_BANK_SIZE);
+    }
 
     qdev_prop_set_uint16(DEVICE(&s->spi_irq), "num-lines", 2);
     qdev_realize(DEVICE(&s->spi_irq), NULL, &error_fatal);

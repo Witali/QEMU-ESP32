@@ -537,6 +537,62 @@ static void test_cache_flush(void)
     check_spi_image_file(filename, image);
 }
 
+static void test_cache_allocation(void)
+{
+    const uint32_t allocation = 0x3ff00024;
+    const uint32_t base[2] = { 0x40108000, 0x4010c000 };
+    const uint32_t mask[2] = { 1U << 4, 1U << 3 };
+    const uint32_t full_cache = 1U << 26;
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+
+    g_assert_cmphex(qtest_readl(s, allocation), ==, 0x18);
+    qtest_writel(s, allocation, 0);
+    for (int i = 0; i < 2; i++) {
+        g_assert_cmphex(qtest_readl(s, base[i]), ==, 0);
+        qtest_writel(s, base[i], 0x826600a0 + i);
+        qtest_writel(s, base[i] + 0x3ffc, 0x826600e0 + i);
+    }
+    qtest_writel(s, 0x40100000, 0x826600f0);
+    for (int i = 0; i < 2; i++) {
+        qtest_writel(s, allocation, mask[i]);
+        g_assert_cmphex(qtest_readl(s, base[i]), !=, 0x826600a0 + i);
+        qtest_writel(s, base[i], 0xdeadbeef);
+        g_assert_cmphex(qtest_readl(s, base[1 - i]), ==, 0x826600a1 - i);
+        qtest_writel(s, allocation, 0);
+        g_assert_cmphex(qtest_readl(s, base[i]), ==, 0x826600a0 + i);
+        g_assert_cmphex(qtest_readl(s, base[i] + 0x3ffc), ==, 0x826600e0 + i);
+    }
+    /* ROM v=0: 16 KiB cache, with the lower extra bank available as IRAM. */
+    qtest_writel(s, allocation, 8);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE);
+    g_assert_cmphex(qtest_readl(s, base[0]), ==, 0x826600a0);
+    g_assert_cmphex(qtest_readl(s, base[1]), !=, 0x826600a1);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE), ==, ldl_le_p(image));
+    /* ROM v=1: 32 KiB cache and both extra banks removed from IRAM. */
+    qtest_writel(s, allocation, 0x18);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | full_cache);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, CACHE_ENABLE | full_cache);
+    for (int i = 0; i < 2; i++) {
+        g_assert_cmphex(qtest_readl(s, base[i]), !=, 0x826600a0 + i);
+    }
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE), ==, ldl_le_p(image));
+    qtest_writel(s, allocation, 0x19); /* Unknown fields cannot change banks. */
+    g_assert_cmphex(qtest_readl(s, allocation), ==, 0x18);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, allocation), ==, 0x18);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
+    qtest_writel(s, allocation, 0);
+    g_assert_cmphex(qtest_readl(s, 0x40100000), ==, 0x826600f0);
+    for (int i = 0; i < 2; i++) {
+        g_assert_cmphex(qtest_readl(s, base[i]), ==, 0x826600a0 + i);
+        g_assert_cmphex(qtest_readl(s, base[i] + 0x3ffc), ==, 0x826600e0 + i);
+    }
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
 static void test_spi_flash(void)
 {
     g_autofree char *filename = NULL;
@@ -783,6 +839,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/memory", test_memory);
     qtest_add_func("/esp8266/cache/banks-readonly-reset", test_cache);
     qtest_add_func("/esp8266/cache/flush-request-completion", test_cache_flush);
+    qtest_add_func("/esp8266/cache/iram-bank-allocation",
+                   test_cache_allocation);
     qtest_add_func("/esp8266/iomux/config-select-reset", test_iomux);
     qtest_add_func("/esp8266/gpio/pads-straps-reset", test_gpio_pads_straps);
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
