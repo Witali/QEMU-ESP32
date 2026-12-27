@@ -23,25 +23,25 @@ required checks pass. The installed QEMU must not change.
   scope. The initial eight-file change adds isolated core/backend, QAPI
   registration, Meson wiring, tests and documentation; no machine/CPU/UART
   implementation changes. Recheck this scope at final freeze.
-- [ ] Review official Core6.0 H4/HCI/L2CAP and HID1.1.2 contracts and current
+- [x] Review official Core6.0 H4/HCI/L2CAP and HID1.1.2 contracts and current
   QEMU chardev/QOM/reset/migration interfaces. Prove suspected mismatches
   before fixes; retain old failing controls. Synthetic controller outcomes
   are not real radio, pairing or cryptographic interoperability.
-- [ ] Run strict standalone C11 core tests with and without NDEBUG. Add
+- [x] Run strict standalone C11 core tests with and without NDEBUG. Add
   meaningful controls for any confirmed edge; compile/test actual source.
   Preserve Native01's MSYS sandbox initialization failure as launcher evidence.
-- [ ] Freeze and coordinate one offline Windows Xtensa/RISC-V candidate build,
+- [x] Freeze and coordinate one offline Windows Xtensa/RISC-V candidate build,
   at most four compiler jobs and 3600 seconds, in fresh ignored task outputs.
   Build the actual QEMU backend/QAPI and native unit test; no install/download.
-- [ ] Exercise the actual optional backend with QMP and classic UART2:
+- [x] Exercise the actual optional backend with QMP and classic UART2:
   framing/credits, Boot ordering, press/release/modifiers, reset/disconnect,
   malformed/negative admission, backpressure and independent instances.
   Verify default absence, QOM errors/lifecycle and logging/migration limits.
-- [ ] Run candidate ESP32/C3/S3 C qtests plus affected reset/clock/UART/IRQ,
+- [x] Run candidate ESP32/C3/S3 C qtests plus affected reset/clock/UART/IRQ,
   classic peripheral and audio/keyboard regressions using task-local outputs
   and disabled host audio. Preserve oracles and all first failures. No physical
   devices, private input, consumer firmware edits or host-speed inference.
-- [ ] Record exact source/binary/command/receipt identities, fixes, official
+- [x] Record exact source/binary/command/receipt identities, fixes, official
   references and finite qualification limits. Check all required results.
 - [ ] Only after those gates pass: merge the exact tested topic into main,
   review the merge, update the main branch catalog, verify protected runtime
@@ -65,3 +65,12 @@ Functional guests may run by notification in isolated outputs/sockets.
 Sustained compiler batches receive an exact resource assessment. Each private
 Job must collect actual child terminals, unchanged pins and final active zero.
 No frozen capsule is overwritten or retried under a consumed grant.
+
+## Collected qualification
+
+The [result](BT_KEYBOARD_QUALIFICATION_RESULT_20261227.md) and its linked JSON
+record complete all source/build/backend/regression gates at topic
+`314d9f450cca44c8fd492b68608f036f23546c6c`. No unresolved negative remains.
+Installed and consumer-pinned runtimes match their pre-task identities.
+Main integration/publication is the final authorized gate; the branch catalog
+and ignored publication receipt retain its exact resulting identities.

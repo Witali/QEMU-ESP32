@@ -1,0 +1,537 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "result": "PASS",
+  "scope": "Optional synthetic Classic H4/Boot keyboard and existing-model functional regression qualification.",
+  "base": "632760d825abbe87c54f1a4b1d2d07c564d74341",
+  "implementationSource": "dca1950a3c41273d4898053a7a6db858280b9db0",
+  "qualifiedTopicTip": "314d9f450cca44c8fd492b68608f036f23546c6c",
+  "backendControllerSource": "7cca0d73194000d42224c50c9fc8a05a26ca1c85",
+  "uartOracleSource": "314d9f450cca44c8fd492b68608f036f23546c6c",
+  "implementationFileSHA256": {
+    "chardev/bt-test.c": "16d7087622da2a266ed8e5f572355f8655eab49aabcfa912fc934c8d9f2d0445",
+    "chardev/char-bt-test.c": "40ffdfdaba7a71ce99e2eadb7185c02c971b2949b964c0d2bad054a1ac1c2c80",
+    "include/chardev/bt-test.h": "1b50ad97a0e043c438f5e81d836defe93139a21e034dabd8caf743c4545979ec",
+    "chardev/meson.build": "f3fb58ef3bf3ed10f3ede5876323edb7502d952f201687ecf36d0ca265e43ce8",
+    "qapi/char.json": "cf7b820f7614ee97ae889a29d35259c73067285a6af73d427bb326894eb008e6",
+    "tests/unit/test-bt-test.c": "19511d3be72c887822ec44845bec7966db2e31d81127675d1b75e91f0da0148a",
+    "tests/unit/meson.build": "b65f2dc243aaacfc4c7b06a7675d7ffa8e2cdd712963e659dacc9944350d2d22"
+  },
+  "frozenArchiveFileSHA256": {
+    "chardev/bt-test.c": "879205695acebb26355a07538b8535e313c12e532f6d9d26fd61f87e8e3f0ef1",
+    "chardev/char-bt-test.c": "cca55e3653d47b1dd4707f1b3e1e030c848e032113e28ee9c3ab68364ef1d387",
+    "include/chardev/bt-test.h": "9ab3d928552f0f116766656d5ddd3fe09d1b9953cee513fda1f759016332d0cb",
+    "chardev/meson.build": "e088750e8f82d029d0b573bece1892fb2364efc404490b840c647381e37b4ff7",
+    "qapi/char.json": "d5a2af90a5da91d29414877370337f8eab3aa85f7600a87a9e93ac1dc851cee2",
+    "tests/unit/test-bt-test.c": "ea1ab9ea6b51f71695c839adfcf2dbe12937a169f37cd6d94049cbec922bdf57",
+    "tests/unit/meson.build": "23f5684e95984a9a2e9087b9f537601dbf2f8132feed7eb2bfd83568349e2292"
+  },
+  "archiveTextEquality": "Exact source equality after CRLF/LF normalization; both byte identities retained.",
+  "products": {
+    "qemu-system-xtensa.exe": "c81b2b22f4aab298b3e0b6c1d0dd5516b0a4c7c8ae00c0bf9ef40f75eeded49e",
+    "qemu-system-riscv32.exe": "58d80edfcd4729c94e55418e7f4d3cae35d625344a72f8d0dfecef50f54c2b7b",
+    "tests/qtest/esp/esp-qtest.exe": "e4dd2873dacc487fc0d64cec8e5daf6f2529e9b615eb0bdca18e84f959a2fc53",
+    "tests/unit/test-bt-test.exe": "6275eb7917de0a27ed282be697ec3f781bfbe7d3fa99190b5e72cf4c421e5b19"
+  },
+  "nativeRecord": "bt-keyboard-native-20261227.json",
+  "nativeRecordSHA256": "226fe38ed2e65ab9f4611af441a38c603b2fe3514b2fa0b2bc6e1a6bc00757cb",
+  "nativeFinalResult": {
+    "groupsPerMode": 18,
+    "guardsPerMode": 14401,
+    "modes": [
+      "ordinary",
+      "NDEBUG"
+    ],
+    "contextBytes": 9872,
+    "contextScope": "QEMU host-side fixture, not firmware RAM",
+    "compilerOptions": [
+      "C11",
+      "O2",
+      "Wall",
+      "Wextra",
+      "Werror",
+      "pedantic",
+      "static"
+    ],
+    "expectedFailuresRemaining": 0,
+    "passed": true
+  },
+  "transport": {
+    "wirePackets": 90,
+    "queuedReports": 23,
+    "bootReportId": 1,
+    "consoleIsolated": true
+  },
+  "batches": [
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/build02",
+      "manifestSHA256": "51ce901c46ca408d807deca09860d90ac37eb9c716cd57916fe812f54f84fcca",
+      "receiptSHA256": "154e5643ccf84a930f64b1672b8beb6ec693588e857464ad097c97aada5fba26",
+      "ownerSHA256": "09b2d957b04791153a522287a8a22bb76819e9b2e14bc03d46f1d4744691c977",
+      "logSHA256": "e0a25e38bb6b0a775ff8dcf267f3cd3d0fd1da3ffa78e3f54e8009f39c00979f",
+      "timeoutSeconds": 3600,
+      "inputPins": 15094,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "qemu-system-xtensa.exe": "c81b2b22f4aab298b3e0b6c1d0dd5516b0a4c7c8ae00c0bf9ef40f75eeded49e",
+        "qemu-system-riscv32.exe": "58d80edfcd4729c94e55418e7f4d3cae35d625344a72f8d0dfecef50f54c2b7b",
+        "tests/qtest/esp/esp-qtest.exe": "e4dd2873dacc487fc0d64cec8e5daf6f2529e9b615eb0bdca18e84f959a2fc53",
+        "tests/unit/test-bt-test.exe": "6275eb7917de0a27ed282be697ec3f781bfbe7d3fa99190b5e72cf4c421e5b19"
+      }
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/backend01",
+      "manifestSHA256": "3f42fa1c24e4d0e29b14ea10bf514fcbe7ef0c08a53e51fd4689648fbff21aa3",
+      "receiptSHA256": "4a937f053fc8e451206d17c4a6048a66d6d59f3bd8e525905702cf94722c84cb",
+      "ownerSHA256": "d7bf8e62aa2d3b8c546684b95a27a889f9576247c47d60a0c84239f44a4c1742",
+      "logSHA256": "da141fed8150a42b27be63b3ead85c0e6949b81829fbd8098699579bc0c6cfac",
+      "timeoutSeconds": 600,
+      "inputPins": 15102,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "worker-report.json": "cce21732c576d86bd13dd8ac5611997459c3decdb60d2e37e53076623089b2d5"
+      },
+      "commandPlanSHA256": "46239ebccee76f77d64b8d424f026d1929f1575900a02ea1a2077348b09172d9",
+      "controllers": [
+        {
+          "case": "qemu-unit-core",
+          "passed": true
+        },
+        {
+          "case": "uart2-qmp-backend",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/smoke02",
+      "manifestSHA256": "77d7d7f8ab2117cba18aeae98eb214e28408be11a8519c613cd52c8164640e81",
+      "receiptSHA256": "64c53ade9d59f7205812d23a041fa49edef8214e85446a7448f57ab28a212e6a",
+      "ownerSHA256": "8ddc319d03679a03c00f1ad5693358fc5c735a7b8518ed476f5a9df8b22a8914",
+      "logSHA256": "96ee02a0f641537ce1549f643d9f0be66ab591091bb0e7412a3b85fcc4397461",
+      "timeoutSeconds": 900,
+      "inputPins": 15100,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "worker-report.json": "706492d14fc85ad744e4567392a8f659c36d1475a5ffd69cee3888c69b47f59e"
+      },
+      "commandPlanSHA256": "4f071ea3732c4efe9f2a29a56689da7b215521f5ceaa2a7de58071d7b802a0f9",
+      "controllers": [
+        {
+          "case": "xtensa/version",
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/status",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/timg/esp32s3",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "passed": true
+        },
+        {
+          "case": "riscv32/version",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/timg/esp32c3",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "passed": true
+        },
+        {
+          "case": "c3-mstatus",
+          "passed": true
+        },
+        {
+          "case": "classic-cpenable",
+          "passed": true
+        },
+        {
+          "case": "s3-iommu-mttcg",
+          "passed": true
+        },
+        {
+          "case": "clic-lines",
+          "passed": true
+        },
+        {
+          "case": "riscv-isa",
+          "passed": true
+        },
+        {
+          "case": "riscv-isa-noicount",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/io01",
+      "manifestSHA256": "f6624abc4faf4c4f7e40e4be517b96ed476d5264ef24ac933df82b0385c56f7a",
+      "receiptSHA256": "45354372d0e1612a7f2346065dbd0b6a2f5292e10cd9710e1aa54e60af98904f",
+      "ownerSHA256": "945795c8d70cb0a00a3b1dd9d6087e08853a18b240c7cd9ca9b54f173340a66c",
+      "logSHA256": "69c40f901a90718923ef34bb0d41dc6070c2c162babb2ef0ba2040e26ccd57ff",
+      "timeoutSeconds": 1800,
+      "inputPins": 15100,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "worker-report.json": "5fdb36338319de2885ff818d5716b79bb5d9e310a46c9afab240c046d9807bdc"
+      },
+      "commandPlanSHA256": "9967c8dd6655aa1c8c4209e12c81f26030cb45506d0fceacb1d5eb17cc30c38b",
+      "controllers": [
+        {
+          "case": "i2s-reset",
+          "passed": true
+        },
+        {
+          "case": "i2s-dac-timeline",
+          "passed": true
+        },
+        {
+          "case": "dac-pcm",
+          "passed": true
+        },
+        {
+          "case": "dac-timeline",
+          "passed": true
+        },
+        {
+          "case": "panel",
+          "passed": true
+        },
+        {
+          "case": "pcf8574",
+          "passed": true
+        },
+        {
+          "case": "pcf8575",
+          "passed": true
+        },
+        {
+          "case": "test_small_tv_network.py",
+          "passed": true
+        },
+        {
+          "case": "test_esp_services.py",
+          "passed": true
+        },
+        {
+          "case": "slirp-hostfwd-migration",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/core02",
+      "manifestSHA256": "fae3e9dd7d44146fea635e3a9fc0147b13b0153bffefb2189eaca728198533c4",
+      "receiptSHA256": "edb5ba6c8bcc2634a692f4c7a56f9c3e6d1d296767fc6ddb80a24eaedb3c2459",
+      "ownerSHA256": "6a663731464551c55c5b2c274add779259437cc7304b17140b2ab0e9c214d99d",
+      "logSHA256": "ddacc5ebfd2bc851828d153a0ac7f8e1fde6a6edebac575264e664833aa8e9c7",
+      "timeoutSeconds": 1800,
+      "inputPins": 15100,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 1,
+      "products": {
+        "worker-report.json": "e7191cdc0e110790031c9c21b5ea6c1a85fdb404f55542a314b23394089d1014"
+      },
+      "commandPlanSHA256": "9fa5ccee712549767f19ec60454128c693e4b3f103e19ce1eedf4c6daa146f2b",
+      "controllers": [
+        {
+          "case": "clock",
+          "passed": true
+        },
+        {
+          "case": "uart",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/uart-baseline01",
+      "manifestSHA256": "f385f194d20a67ff91857a8da937d701e5584b64ab088ebe7a5ab7552ed15008",
+      "receiptSHA256": "2f1fc7c273b01dbdd9618800f9e7f249411032e08466fa02626246a4b06d3569",
+      "ownerSHA256": "4af834dc3c8e63fb7480467bfbf5adbc9ccffa078c4fbdf02c174b9728a9d4e0",
+      "logSHA256": "7fc8175de137b312064b036fce93097b5345658ae9bf1cc11d98f6edcc96cf2d",
+      "timeoutSeconds": 180,
+      "inputPins": 15101,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "worker-report.json": "c2b66a1396ea1ff07767e513811266bd7c8cfcc882657693d766c9d3a83a4b60"
+      },
+      "commandPlanSHA256": "59402cef13041f7f8f85bfc594b9db1761eea0a6721884522f0131813cc81c12"
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/core03",
+      "manifestSHA256": "c47e4f9287c24d55250e67672139d638fe0347ee7fdbbae10192e61732895656",
+      "receiptSHA256": "dc2a12808e1406a90cb2950674b350a4836bcc0f94d6caa6dd6612ae3b6098b9",
+      "ownerSHA256": "c985c5674ce0825fd3f928b1b32d1452656f77aecc3403898d2b25ebe4ab7617",
+      "logSHA256": "b204920734116e9bc26dadfc9fa87390760f915a3bfd488d712ca70bbeae77a1",
+      "timeoutSeconds": 1800,
+      "inputPins": 15104,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 1,
+      "products": {
+        "worker-report.json": "e02fabd195359a9d99d5cdc07ff239bd5387bdfa8957952ebe8dcec4c9f8d80f"
+      },
+      "commandPlanSHA256": "82a622f4a4bfb33aa3eaa46531ebe0fa51c7e1b5b908408f04b651e763d8ea64",
+      "controllers": [
+        {
+          "case": "prior-uart-corrected",
+          "passed": true
+        },
+        {
+          "case": "uart",
+          "passed": true
+        },
+        {
+          "case": "uart-tail",
+          "passed": true
+        },
+        {
+          "case": "keyboard-uart",
+          "passed": true
+        },
+        {
+          "case": "idf6",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "capsule": ".build/bluetooth-qualification-20261227/core04",
+      "manifestSHA256": "a14a1db7deb38824b3fcb5193f1edc46f59f6df4e8f0739ab356f6d4f5fc6b9a",
+      "receiptSHA256": "a1740a1ca1a6bff9e4c9fb615cd6cddbf2bbd74d76f4a3feb96722405914b399",
+      "ownerSHA256": "3c022f66f18b640aaadca8928712bac2df55ee8491910dc334afe3918b2eab4a",
+      "logSHA256": "7d88629d11159648d31ca37d9cff6753eec2a2417cd4e7dcb4ca55b4ced59470",
+      "timeoutSeconds": 1800,
+      "inputPins": 15101,
+      "changedInputCount": 0,
+      "activeJobProcessesAtCollection": 0,
+      "exitCode": 0,
+      "products": {
+        "worker-report.json": "fa97536c079872ab867e28bbd17ac8a477ba9fb6e6dc50b699314e85759213e1"
+      },
+      "commandPlanSHA256": "c5be68818abc2c35a7f3308a3420126c27fc6909627212d19f677ffecd571f69",
+      "controllers": [
+        {
+          "case": "idf6",
+          "passed": true
+        },
+        {
+          "case": "spi-delay0",
+          "passed": true
+        },
+        {
+          "case": "spi-delay25",
+          "passed": true
+        },
+        {
+          "case": "sdspi",
+          "passed": true
+        },
+        {
+          "case": "modular-classic",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "priorCandidateUartObservationsEqual": true,
+  "protected": {
+    "installedFiles": 28,
+    "installedUnchanged": true,
+    "baselineSHA256": "d98e8f0894701804b3919283a1d4b3d11b95151a3150fe682bdad4e3823382f4",
+    "fifoSHA256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "c3Source": "6d8606eb86593b066d418c6c4cede317ca0722d0",
+    "c3Clean": true,
+    "backups": {
+      "previous": {
+        "files": 10,
+        "snapshotSHA256": "c3b354b9aaa25557891865dfc4969ec6099974a1372d6291387bba0401634b7d"
+      },
+      "previous02": {
+        "files": 10,
+        "snapshotSHA256": "c3b354b9aaa25557891865dfc4969ec6099974a1372d6291387bba0401634b7d"
+      }
+    }
+  },
+  "topicChangedPaths": [
+    "chardev/bt-test.c",
+    "chardev/char-bt-test.c",
+    "chardev/meson.build",
+    "docs/BT_KEYBOARD_TEST.md",
+    "docs/validation/bt-keyboard-native-20261227.json",
+    "include/chardev/bt-test.h",
+    "qapi/char.json",
+    "tests/unit/meson.build",
+    "tests/unit/test-bt-test.c",
+    "tools/test_bt_keyboard_chardev.py",
+    "tools/test_esp32_uart_rx.py"
+  ],
+  "unresolvedNegatives": [],
+  "retainedNegatives": [
+    "Native01: MSYS sandbox initialization before compiler; native Python used in later capsules.",
+    "Native02: strict signedness compiler error; fixed with unsigned length literal.",
+    "Native03: Echo fixture length 21 instead of actual 17; independent length correction.",
+    "Native04: ten declared old-source semantic negatives matched, followed by all-positive Native05.",
+    "Build01: owner script filename guard failed before process launch; fresh Build02 passed.",
+    "Core02 UART: stale normalized-register oracle; same failure on retained prior binary. TRM-based pointer oracle fixed; old/new observations equal.",
+    "Core03 IDF6: direct .build child guard rejected nested output before VM; fresh Core04 uses compliant output paths."
+  ],
+  "limits": [
+    "No vendor controller library or firmware adapter qualification.",
+    "No real radio, pairing, encryption or physical keyboard interoperability claim.",
+    "No BLE/GATT, mouse, RFCOMM, audio profile or virtual-cable support.",
+    "No installation, consumer contract change, physical device access or performance claim."
+  ]
+}
