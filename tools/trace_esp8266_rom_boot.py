@@ -42,7 +42,7 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
                 "-S", "-nic", "none", "-display", "none", "-monitor", "none",
                 "-chardev", "file,id=uart0,path=" + uart.as_posix(),
                 "-serial", "chardev:uart0", "-serial", "none",
-                "-d", "guest_errors,unimp", "-D", str(log),
+                "-d", "guest_errors,unimp,int", "-D", str(log),
                 "-qtest", "stdio", "-qtest-log", "none", "-qmp",
                 "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
         result["argv"] = argv
@@ -97,6 +97,10 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
     addresses = Counter(re.findall(r"(?:addr |at )(0x[0-9a-fA-F]+)", text))
     result["mmioAddresses"] = addresses.most_common(32)
     result["firstMmioLines"] = text.splitlines()[:24]
+    result["firstExceptionLines"] = [
+        line for line in text.splitlines()
+        if line.startswith("xtensa_cpu_do_interrupt(")
+    ][:16]
     result["diagnosticCollected"] = True
 
 
