@@ -48,3 +48,11 @@ command offsets `0x0c/0x10`, with a specific APLL completion rule; C3 has a
 PICSimLab-compatible ANA offset-`0x48` read value in another chip's region.
 Neither establishes ESP8266 semantics. Retain that ROM fault until its own
 contract can be justified; do not transplant either value or a readiness rule.
+
+Collected reuse result: SPI Smoke03 passed all twelve ESP8266 C tests and
+thirteen controller cases using the existing unchanged `m25p80`/SSI objects.
+The flash instance alone selects wire-byte dummy mode. Tests include actual
+flash data/status, whole-frame readonly enforcement, cache/file invariants,
+reset and shared IRQ. This is a validated reuse boundary, not a claim that
+ESP32/C3/S3 controller registers are interchangeable or that their full
+regressions have been run on a proposed integration.
