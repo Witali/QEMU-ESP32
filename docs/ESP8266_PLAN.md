@@ -3,6 +3,30 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Paused DPORT checkpoint
+
+New direct human priority pauses implementation, research, compilers and
+guests for the physical Bluetooth-keyboard task. Source
+`b92ed96f6d82f46f89a0245d0d55a7d667a130d7` prepares DPORT NMI/WDEV/edge
+gates, per-instance CPU clock selection and three additional tests. It is
+**uncompiled and unrun**. The frozen five-command one-compiler capsule
+`.build/esp8266-dport-build01` was prepared but never launched; its outputs
+are empty. No compiler/VM/preparation actor remains.
+
+[Exact checkpoint](validation/esp8266-dport-checkpoint-20261227.json) binds
+manifest `96ce0515bf93dff00a73bcd353b5f98c21d1bb894238ff54adbb71123db34465`,
+owner/worker/commands, 41 local and 20,593 external pins. Trace14 used the
+previous qualified emulator and naturally collected the original exception
+PC `0x40100998`, mapped to `vPortETSIntrLock`, `port.c:298`. Latest actual
+qualification remains twenty C tests/252 SPI transfers/thirteen controller
+cases; the three DPORT tests and real handler delivery have not passed.
+
+Resume first with the exact prepared build after explicit resumption and
+fresh resource/pin/output checks and notification. Then run twenty-three
+C tests/the thirteen controller cases and a fresh stock SDK trace. Do not
+claim Hello World, countdown/restart or other-model integration qualification
+from the prepared source. Keep the application goals below unchanged.
+
 ## Objective and ownership
 
 Run the unchanged official ESP8266 RTOS SDK Hello World through real
