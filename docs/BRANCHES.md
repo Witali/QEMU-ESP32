@@ -1,5 +1,25 @@
 # Branch catalog
 
+27 December 2026 official HID-host compatibility branch-creation journal: the
+human requested bringing the official `esp_hid_host` example up in QEMU,
+coordinating its UART2 host transport and required SDP/HIDS support, then
+running a separate source-bound example test. Created
+`codex/esp-hid-host-qemu` at exact retained qualified profile documentation tip
+`d6ba7293aaf068bcefbc821200d52b88f5c09290`, in the initially clean ordinary C:
+worktree `.worktree/esp-hid-host-qemu`, with committed/effective root ignore.
+This is an explicit dependency on the qualified profile topic, not a claim
+that its implementation has been integrated into main. The dedicated model
+owner owns this new source lane; main retains catalog/integration ownership.
+First work is source-bound SDK startup/transport/security/discovery diagnosis
+before isolated model changes and new finite workload proposals. Preserve both
+previous qualification lanes, installed/consumer runtimes and physical security
+checks; no fabricated successful vendor initialization or radio claim.
+The separate firmware owner's current TEST-firmware/MiniBoot UART2 integration
+uses the stable keyboard contract and is not replaced by this official-example
+lane. No compiler/guest, implementation integration, publication, installation
+or device action is started by this catalog entry. Snapshot: 30 local branches,
+27 tracking refs and 18 worktrees; no remote refresh.
+
 27 December 2026 new Bluetooth profile qualification checkpoint: the human
 authorized building/testing the new profiles and ESP32/C3/S3 regressions while
 preserving installed QEMU. Exact implementation/controller source
@@ -171,6 +191,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/esp-hid-host-qemu` | Active isolated official ESP-IDF HID-host compatibility source work, based on retained qualified profile tip `d6ba7293aa`. UART2/controller-disabled startup diagnosis and scoped SDP/HIDS additions with separate future tests. Source preparation at creation; preserve old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
