@@ -487,6 +487,9 @@
 #
 # @testdev: device for test-suite control (since 2.2)
 #
+# @bt-test: Synthetic Classic Boot keyboard test fixture, without radio
+#     or cryptography (local extension)
+#
 # @stdio: standard I/O (since 1.5)
 #
 # @console: Windows console (since 1.5)
@@ -525,6 +528,7 @@
             'wctablet',
             { 'name': 'braille', 'if': 'CONFIG_BRLAPI' },
             'testdev',
+            'bt-test',
             'stdio',
             { 'name': 'console', 'if': 'CONFIG_WIN32' },
             { 'name': 'spicevmc', 'if': 'CONFIG_SPICE' },
@@ -708,6 +712,7 @@
             'braille': { 'type': 'ChardevCommonWrapper',
                          'if': 'CONFIG_BRLAPI' },
             'testdev': 'ChardevCommonWrapper',
+            'bt-test': 'ChardevCommonWrapper',
             'stdio': 'ChardevStdioWrapper',
             'console': { 'type': 'ChardevCommonWrapper',
                          'if': 'CONFIG_WIN32' },

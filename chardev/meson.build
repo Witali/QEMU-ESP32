@@ -29,6 +29,8 @@ endif
 chardev_ss = chardev_ss.apply({})
 
 system_ss.add(files(
+    'bt-test.c',
+    'char-bt-test.c',
     'char-hmp-cmds.c',
     'msmouse.c',
     'wctablet.c',
