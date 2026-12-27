@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-gpio-smoke01",
+  "result": "NEGATIVE",
+  "manifestSHA256": "8d267afd0fcdd8444f314e0e2f6d02daaceabaa143121683d008ce198eedc28b",
+  "receipt": {
+    "source": "eb407e90afe702a4fc6bae1d9eb6be90ab028b17",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-gpio-smoke01\\worker.py"
+    ],
+    "pid": 5544,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 13,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "1a07e424b3645df990d5fefe5b5ffa846f2437f0a772334c030cfdec989e6e98",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-gpio-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 16288,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "diagnosis": "GPIO realize rejected a null IOMUX link before guest execution. object_property_set_link() serializes the target canonical path; during SoC instance_init the SoC is not yet parented to the machine, so the path is absent and the empty link is selected. Set the link in SoC realize after parenting, before GPIO realize.",
+  "sdkBootPassed": false,
+  "laterCasesRun": false
+}
