@@ -99,9 +99,15 @@ def fixture():
     return bytes(image)
 
 
-def check_guest(vm, stream, result):
+def check_guest(vm, stream, result, reset_restores_mailbox=True):
     result["passes"] = []
+    result["reset_restores_elf_mailbox"] = reset_restores_mailbox
     for iteration in range(2):
+        if not reset_restores_mailbox:
+            if iteration:
+                need(vm.read(DRAM) == DONE, "ROM reset must retain SRAM")
+            # A host-controlled completion watchpoint, not a ROM service hook.
+            vm.write(DRAM, 0)
         need(vm.read(DRAM) == 0, "Mailbox not restored before boot")
         qmp(stream, "cont")
         deadline = time.monotonic() + 2
@@ -120,12 +126,15 @@ def check_guest(vm, stream, result):
         if iteration == 0:
             qmp(stream, "system_reset")
             deadline = time.monotonic() + 2
-            while vm.read(DRAM) != 0 and time.monotonic() < deadline:
+            while (reset_restores_mailbox and vm.read(DRAM) != 0
+                   and time.monotonic() < deadline):
                 time.sleep(0.005)
     need(len(result["passes"]) == 2, "Reset pass missing")
 
 
-def run(qemu, elf, out, result, checker=check_guest, expected_uart=b"ZZ"):
+def run(qemu, elf, out, result, checker=check_guest, expected_uart=b"ZZ",
+        boot_option="-kernel"):
+    need(boot_option in ("-kernel", "-bios"), "Unsupported test boot option")
     folder = out / "tcg"
     folder.mkdir()
     uart_log = folder / "uart.bin"
@@ -135,7 +144,7 @@ def run(qemu, elf, out, result, checker=check_guest, expected_uart=b"ZZ"):
         listener.listen(1)
         listener.settimeout(4)
         command = [str(qemu), "-name", name, "-machine", "esp8266",
-                   "-kernel", str(elf), "-accel", "tcg,thread=single",
+                   boot_option, str(elf), "-accel", "tcg,thread=single",
                    "-icount", "shift=3,sleep=on", "-S", "-nic", "none",
                    "-display", "none", "-monitor", "none",
                    "-chardev", f"file,id=uart0,path={uart_log.as_posix()}",

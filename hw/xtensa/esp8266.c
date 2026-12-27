@@ -128,14 +128,13 @@ static void esp8266_machine_init(MachineState *machine)
         error_report("esp8266: SRAM size is fixed; do not specify -m");
         exit(EXIT_FAILURE);
     }
-    if (machine->firmware) {
-        error_report("esp8266: ROM boot is not implemented; "
-                     "use a synthetic ELF");
+    if (machine->firmware && machine->kernel_filename) {
+        error_report("esp8266: choose either -bios ROM or -kernel ELF");
         exit(EXIT_FAILURE);
     }
-    if (!machine->kernel_filename && !qtest_enabled()) {
+    if (!machine->kernel_filename && !machine->firmware && !qtest_enabled()) {
         error_report("esp8266: -kernel requires a self-contained Xtensa ELF; "
-                     "flash/SDK boot is not implemented");
+                     "alternatively supply an explicit 64-KiB -bios ROM");
         exit(EXIT_FAILURE);
     }
     object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
@@ -146,6 +145,17 @@ static void esp8266_machine_init(MachineState *machine)
     qdev_realize(DEVICE(s), NULL, &error_fatal);
     esp8266_machine_reset(s);
 
+    if (machine->firmware) {
+        if (get_image_size(machine->firmware) != ESP8266_ROM_SIZE) {
+            error_report("esp8266: -bios must name an exact 64-KiB ROM image");
+            exit(EXIT_FAILURE);
+        }
+        if (load_image_targphys(machine->firmware, ESP8266_ROM_BASE,
+                                ESP8266_ROM_SIZE) != ESP8266_ROM_SIZE) {
+            error_report("esp8266: cannot load the supplied ROM image");
+            exit(EXIT_FAILURE);
+        }
+    }
     if (machine->kernel_filename) {
         uint64_t entry;
         ssize_t result = load_elf(machine->kernel_filename, NULL, NULL, NULL,
@@ -173,7 +183,7 @@ static void esp8266_machine_class_init(ObjectClass *klass, void *data)
     };
     MachineClass *mc = MACHINE_CLASS(klass);
 
-    mc->desc = "ESP8266 (experimental direct ELF, untimed UART)";
+    mc->desc = "ESP8266 (experimental ELF/explicit ROM, untimed UART)";
     mc->init = esp8266_machine_init;
     mc->default_cpu_type = XTENSA_CPU_TYPE_NAME("lx106");
     mc->valid_cpu_types = valid_cpu_types;
