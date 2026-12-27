@@ -1,5 +1,17 @@
 # Branch catalog
 
+27 December 2026 pause-checkpoint publication: only
+`origin/codex/qemu-qualification-checkpoint` was published and independently
+server-verified at `b90baa39910de734a9e1b6314c307510dce3f921`. Its eight
+newly exposed commits contain documentation only; all 36 objects/11 blobs
+were locally reviewed with zero sensitive findings. No force, tags, unrelated
+ref, main push, runtime replacement or workload was selected. Server main
+remained `ffa22d8a24c6980471614dc76431cd8cf0d0e7a9`. The resume record is
+`docs/QEMU_RESUME_CHECKPOINT_20261227.md` on that task branch. Main retains this
+local catalog-only publication receipt; other owners' final branch publications
+remain their separate scopes. Snapshot: 31 local branches, 29 tracking refs
+and 19 worktrees, no fetch.
+
 27 December 2026 pause/publication checkpoint: the human prioritized physical
 Bluetooth keyboard testing and stopped new QEMU implementation, experiments,
 builds and guests. Created `codex/qemu-qualification-checkpoint` at clean main
@@ -261,6 +273,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | Ref | Purpose recorded by tip / status |
 | --- | --- |
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
+| `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
 | `origin/codex/esp8266-bringup` | Newly published and independently server-verified on 2026-12-27 at `ce2a8aa17df1d108ee5aad9ff1c3d4b5577a5537`. Experimental ESP8266 source/tests/forward plan; partial stock-SDK application startup, explicit SAR accommodation and ROM provenance limits. No complete application or main integration claim. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
