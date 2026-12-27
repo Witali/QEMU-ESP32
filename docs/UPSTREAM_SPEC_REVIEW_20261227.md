@@ -233,6 +233,18 @@ notifier path without the original external-firmware workload; it is not a
 proof against every race. This newly prepared controller is unrun, and does
 not change frozen Build07 emulator source.
 
+Final11's other 45 commands pass, including all corrective CLIC and C2/C3
+checks, but the original S3 debug-injection variant observes one core's old
+flash page after a host QTest MMIO write while both cores run. Both cores
+continue making progress and QMP quit exits zero. Preserve that diagnostic;
+it is not yet evidence that firmware MMIO has the same fault. The revised
+S3 fixture makes core 0 perform the MMIO write and only requests the page
+through ordinary shared DRAM, matching the upstream firmware reproducer.
+The unchanged observation/progress assertions still require both cores to
+see all 64 pages. Explicit `--mmu-writer=qtest` retains the earlier diagnostic
+mode. Guest-writer replay is pending; no generic TLB model change follows
+from the debug-only observation.
+
 Official public manuals checked during review include
 [C6 v1.2](https://documentation.espressif.com/esp32-c6_technical_reference_manual_en.pdf#page=1),
 [H2 v1.2](https://documentation.espressif.com/esp32-h2_technical_reference_manual_en.pdf#page=1),

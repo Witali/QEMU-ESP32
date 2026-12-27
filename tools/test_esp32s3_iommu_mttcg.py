@@ -20,18 +20,30 @@ from test_esp32_clock_stall import need, qmp
 from test_esp32_idf6_compat import StoppedQTest
 
 DRAM = 0x3fc90000
+REQUEST = DRAM + 0x100
 MMU = 0x600c5000
 VALUES = (0x12345678, 0xa3b4c5d6)
 
 
-def rom_stub():
-    p = Program(a2=DRAM, a5=0x3c000000, a6=0)
+def rom_stub(guest_writer):
+    literals = dict(a2=DRAM, a5=0x3c000000, a6=0)
+    if guest_writer:
+        literals.update(a9=REQUEST, a10=MMU)
+    p = Program(**literals)
     # The model's fixed PRID values cdcd/abab differ at bit 13. Give each
     # core an eight-byte observation mailbox without shared writers.
     p.emit(0x03eb30)          # rsr a3, PRID
     p.emit(0x044d30)          # extui a4, a3, 13, 1 (r=4, s=shift, t=3)
     p.emit(0xb02420)          # addx8 a2, a4, a2
     start = len(p.code)
+    if guest_writer:
+        branch = len(p.code)
+        p.emit(0)            # core 1 skips the MMIO writer
+        p.emit(0x002982,     # l32i a8, a9, 0 (requested page)
+               0x006a82,     # s32i a8, a10, 0 (MMU entry)
+               0x0020c0)     # memw
+        offset = (len(p.code) - (branch + 4)) & 0xfff
+        p.code[branch:branch + 3] = (0x456 | offset << 12).to_bytes(3, 'little')
     p.emit(0x002572,          # l32i a7, a5, 0
            0x006272,          # s32i a7, a2, 0
            0x01c662,          # addi a6, a6, 1
@@ -49,13 +61,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--qemu', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--mmu-writer', choices=('guest', 'qtest'), default='guest',
+                        help='Guest MMIO reproduces the firmware path; qtest is a separate debug-injection diagnostic')
     args = parser.parse_args()
     qemu = args.qemu.resolve(strict=True)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     rom = out / 'esp32s3_rev0_rom.bin'
     need(not Path(rom.name).exists(), 'Local ROM shadow')
-    rom.write_bytes(rom_stub())
+    rom.write_bytes(rom_stub(args.mmu_writer == 'guest'))
     flash = out / 'flash.bin'
     data = bytearray(4 * 1024 * 1024)
     for page, value in enumerate(VALUES):
@@ -66,7 +80,7 @@ def main():
         'test_esp32_cycles.py', 'test_esp32_clock_stall.py', 'test_esp32_idf6_compat.py')]
     pins = [digest(p) for p in inputs]
     report = dict(passed=False, source_contract='QEMU MTTCG: Memory maps and TLBs',
-                  remaps=[], inputs_sha256=pins)
+                  mmu_writer=args.mmu_writer, remaps=[], inputs_sha256=pins)
     vm = None
     quit_ok = False
     with socket.socket() as listener:
@@ -96,7 +110,7 @@ def main():
                 previous = [0, 0]
                 for turn in range(64):
                     page = turn & 1
-                    vm.write(MMU, page)
+                    vm.write(REQUEST if args.mmu_writer == 'guest' else MMU, page)
                     while True:
                         rows = [[vm.read(DRAM + core * 8 + offset) for offset in (0, 4)]
                                 for core in (0, 1)]
