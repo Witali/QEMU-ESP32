@@ -18,6 +18,8 @@
 #define LOOPBACK (1 << 14)
 #define CACHE_CTRL 0x3ff0000c
 #define CACHE_BASE 0x40200000
+#define CACHE_FLUSH (1 << 0)
+#define CACHE_FLUSH_DONE (1 << 1)
 #define CACHE_ENABLE (1 << 8)
 #define CACHE_2M (1 << 24)
 #define CACHE_HIGH (1 << 25)
@@ -467,6 +469,41 @@ static void check_spi_image_file(const char *filename, const uint8_t *image)
     unlink(filename);
 }
 
+static void test_cache_flush(void)
+{
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image(&filename, &image);
+    uint32_t control;
+
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
+    /* A guest cannot create a completion without requesting the operation. */
+    qtest_writel(s, CACHE_CTRL, CACHE_FLUSH_DONE);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_HIGH | CACHE_FLUSH);
+    control = qtest_readl(s, CACHE_CTRL);
+    g_assert_cmphex(control, ==, CACHE_ENABLE | CACHE_HIGH | CACHE_FLUSH |
+                    CACHE_FLUSH_DONE);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE), ==, ldl_le_p(image + MIB));
+    /* The ROM clears the request using a readback that includes completion. */
+    qtest_writel(s, CACHE_CTRL, control & ~CACHE_FLUSH);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, CACHE_ENABLE | CACHE_HIGH);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE), ==, ldl_le_p(image + MIB));
+    qtest_writel(s, CACHE_CTRL, CACHE_FLUSH);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==,
+                    CACHE_FLUSH | CACHE_FLUSH_DONE);
+    qtest_writel(s, CACHE_CTRL, 0);
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_FLUSH);
+    qtest_qmp_assert_success(s, "{ 'execute': 'system_reset' }");
+    qtest_qmp_eventwait(s, "RESET");
+    g_assert_cmphex(qtest_readl(s, CACHE_CTRL), ==, 0);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE), ==, ldl_le_p(image));
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
 static void test_spi_flash(void)
 {
     g_autofree char *filename = NULL;
@@ -712,6 +749,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/uart/shared-irq", test_shared_irq);
     qtest_add_func("/esp8266/memory", test_memory);
     qtest_add_func("/esp8266/cache/banks-readonly-reset", test_cache);
+    qtest_add_func("/esp8266/cache/flush-request-completion", test_cache_flush);
     qtest_add_func("/esp8266/iomux/config-select-reset", test_iomux);
     qtest_add_func("/esp8266/gpio/pads-straps-reset", test_gpio_pads_straps);
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);

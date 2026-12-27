@@ -18,6 +18,8 @@
 #include "qemu/module.h"
 #include "sysemu/block-backend.h"
 
+#define CACHE_FLUSH      BIT(0)
+#define CACHE_FLUSH_DONE BIT(1)
 #define CACHE_ENABLE     BIT(8)
 #define CACHE_SEGMENT    (3U << 16)
 #define CACHE_MAP_2M     BIT(24)
@@ -61,13 +63,23 @@ static void esp8266_cache_write(void *opaque, hwaddr address,
 {
     Esp8266CacheState *s = opaque;
 
-    if (value & ~CACHE_FIELDS) {
+    if (value & ~(CACHE_FIELDS | CACHE_FLUSH | CACHE_FLUSH_DONE)) {
         qemu_log_mask(LOG_UNIMP,
                       "esp8266.cache: unmodeled control bits 0x%08x\n",
-                      (uint32_t)(value & ~CACHE_FIELDS));
+                      (uint32_t)(value & ~(CACHE_FIELDS | CACHE_FLUSH |
+                                           CACHE_FLUSH_DONE)));
     }
-    s->control = value & CACHE_FIELDS;
+    /* Completion is readonly, including in a guest read/modify/write. */
+    s->control = value & (CACHE_FIELDS | CACHE_FLUSH);
     esp8266_cache_update(s);
+    /*
+     * The supplied ROM requests a flush with bit0, polls bit1 and clears bit0.
+     * This immutable read-through model has no resident cache lines or pending
+     * fills. All flush work is therefore complete once the mapping is updated.
+     */
+    if (s->control & CACHE_FLUSH) {
+        s->control |= CACHE_FLUSH_DONE;
+    }
 }
 
 static const MemoryRegionOps esp8266_cache_ops = {
