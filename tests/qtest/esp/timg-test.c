@@ -1,6 +1,7 @@
 /*
  * QTest for the ESP timer group registers.
- * The expected values were measured on silicon.
+ * Register oracles: ESP32-C3 TRM v1.4, 11.2.1/11.2.2, 11.2.6 and 11.5.
+ * The original ESP32-S3 expectations were measured on silicon upstream.
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 or
@@ -68,11 +69,20 @@ static void test_timg(const void *data)
                                 TIMG_T0CONFIG, DIVIDER, 80);
     timg_start(qts, base, cfg80);
     qtest_clock_step(qts, NANOSECONDS_PER_SECOND);
+    /* The TRM requires a disabled timer when resetting the prescaler. */
+    esp_reg_writel(qts, base, A_TIMG_T0CONFIG, cfg80);
     esp_reg_writel(qts, base, A_TIMG_T0CONFIG,
-                   cfg80 | R_TIMG_T0CONFIG_EN_MASK |
-                   R_TIMG_T0CONFIG_DIVCNT_RST_MASK);
+                   cfg80 | R_TIMG_T0CONFIG_DIVCNT_RST_MASK);
+    g_assert_cmpuint(timg_read(qts, base), ==, 1000000);
+    esp_reg_writel(qts, base, A_TIMG_T0CONFIG,
+                   cfg80 | R_TIMG_T0CONFIG_EN_MASK);
     qtest_clock_step(qts, NANOSECONDS_PER_SECOND);
     g_assert_cmpuint(timg_read(qts, base), ==, 2000000);
+
+    /* Acknowledge changes interrupt state, not the selected divided clock. */
+    esp_reg_writel(qts, base, A_TIMG_INT_CLR_TIMG, UINT32_MAX);
+    qtest_clock_step(qts, NANOSECONDS_PER_SECOND);
+    g_assert_cmpuint(timg_read(qts, base), ==, 3000000);
 
     /* Reading faster than the counter ticks does not stop it */
     timg_start(qts, base, R_TIMG_T0CONFIG_INCREASE_MASK);
@@ -88,9 +98,13 @@ static void test_timg(const void *data)
 static void register_timg_tests(void)
 {
     static const TimgCase esp32s3 = { "esp32s3", DR_REG_TIMERGROUP0_BASE };
+    static const TimgCase esp32c3 = { "esp32c3", 0x6001f000 };
 
     if (qtest_has_machine(esp32s3.machine)) {
         qtest_add_data_func("/esp/timg/esp32s3", &esp32s3, test_timg);
+    }
+    if (qtest_has_machine(esp32c3.machine)) {
+        qtest_add_data_func("/esp/timg/esp32c3", &esp32c3, test_timg);
     }
 }
 

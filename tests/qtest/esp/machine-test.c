@@ -16,7 +16,8 @@ static void test_machine_init(const void *data)
     const char *machine = data;
     QTestState *qts = qtest_initf("-machine %s", machine);
 
-    g_assert_cmpint(qtest_clock_step(qts, 10 * SCALE_MS), ==, 10 * SCALE_MS);
+    int64_t now = qtest_clock_step(qts, 10 * SCALE_MS);
+    g_assert_cmpint(now, ==, 10 * SCALE_MS);
     qtest_quit(qts);
 }
 

@@ -1,0 +1,81 @@
+# Upstream contract review, 27 December 2026
+
+Candidate scope: Espressif `093b0c343e5457f16ead57d89cf2a75361cf3acf`
+combined with local `04d7147ec0` on `codex/upstream-20261120`.
+This is an ongoing source review. All newly added tests are unrun until a
+specific source, build and result is recorded. The main migration checklist
+remains authoritative; this document does not qualify a candidate binary.
+
+## Official references
+
+* [ESP32 TRM v5.9](https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf),
+  chapters 8, 10, 19 and 20.
+* [ESP32-C3 TRM v1.4](https://documentation.espressif.com/esp32-c3_technical_reference_manual_en.pdf),
+  chapters 1, 2, 8, 10, 11, 16, 26 and 27.
+* [Versioned IDF UART guide](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32c3/api-reference/peripherals/uart.html),
+  input flushing and FIFO/overflow events.
+* [QEMU MTTCG design](https://www.qemu.org/docs/master/devel/multi-thread-tcg.html),
+  Memory maps and TLBs / Emulated hardware state; compare the matching
+  `docs/devel/multi-thread-tcg.rst` retained in the pinned source.
+* [QEMU testing guide](https://www.qemu.org/docs/master/devel/testing/main.html),
+  QTest and portable tests.
+
+Public TRM versions above were checked on 27 December 2026. Register layouts
+also have vendor headers in this source and in versioned IDF. A header's
+address/mask alone is not evidence of a behavioral contract.
+
+## Fix review and test oracles
+
+| Change | Official contract / source assessment | Disposition and tests |
+| --- | --- | --- |
+| UART RXFIFO_RST `4dcc05c03e` | ESP32 19.3/CONF0 and C3 26.4.2 specify receive FIFO reset. C3 UART guide explains discarding buffered input. | Keep upstream ring representation and explicit reset, preserving local classic IRQ latches and fast RX. New `uart-test.c` checks discarded bytes and post-reset reception on classic/C3/S3. |
+| UART overflow `31c98902dd` | TRM describes overflow interrupt; exact corrupted-byte ordering is not established by the cited prose. Upstream records empirical ring behavior. | Retain opt-in overflow with default off. Reject simultaneous fast-rx/overflow as incompatible line-time policies. Overflow flag, pacing and negative configuration controls remain required. |
+| TIMG `94b0258d35`, `a7b46d7446`, `fa040a3daa` | C3 11.2.1 maps encoded 0/1 to divisors 65536/2; prescaler reset requires the counter disabled. 11.2.6 limits acknowledgement to interrupt state. 11.5 supplies reset bits. | Preserve local clock properties; remove local rate overwrite on acknowledgement. Extend `timg-test.c` to C3 and add count-preserving reset/acknowledgement checks. Long-run fractional-rate fidelity still needs review. |
+| SYSTIMER `c2b0075550` | C3 10.4.2/table 10.4-2 requires target crossing or immediate delivery of a recently passed target. 10.4.3 distinguishes configuration from load synchronization. | Keep ceiling deadlines and periodic rearm. Remove the upstream 10-us firmware grace delay: no such interval is specified. New `systimer-test.c` tests 62/63-ns boundary and already-passed target. Period/load ordering remains to be checked. |
+| C3 raw status `cbf704f7e9` | C3 chapter 8 separates peripheral source status from CPU enable/priority and pending state. | Preserve local EIP/priority implementation. New `c3-status-test.c` checks both source words, read-only behavior, deassertion and reset. |
+| GDMA EOF/error/reset series | C3 2.4.5--2.4.7 and EOF-address registers describe completion identity, error interruption and channel reset. | Keep shared fixes and test the actual C3 register adapter. New `c3-gdma-test.c` checks multi-descriptor data/EOF, invalid source without destination corruption and cancelled pending start. Upstream S3 tests are retained separately. |
+| Classic IRQ OR / status | ESP32 chapter 8 routing and status contract; local implementation already combines sources. | Use upstream bounded map access and output-level tracking, retain raw DPORT status. Existing status/clock-stall tests plus shared-line/edge controls must pass. |
+| Generic TLB `1bfac25add` | QEMU MTTCG design requires safe ownership/synchronization for per-vCPU TLB modifications. | Upstream schedules the invalidation on its owner. No classic-cache causal claim. Threaded S3 reproducer / generic regression still required. |
+| CPENABLE `b3b25021b1`, `82ff71181a` | The searched ESP32 TRM does not document CPENABLE reset. Official IDF Xtensa configuration confirms coprocessor support, not reset value. | Retain the upstream reset policy as empirical compatibility behavior. Test both cores/reset types; explicitly do not label `0xff` as independently proved by the public TRM. |
+| C3 SPI mode/dummy / GD QE | TRM SPI phase controls and the selected flash manufacturer's mode/dummy/QE protocol must agree together. | Preserve classic local input-delay/byte-dummy convention. Combine C3 WB_MODE with upstream rounding; additional manufacturer/compensation tests and datasheet checks remain required. |
+| C3 mstatus / new CPU CSRs | C3 register 1.5 and the chip-specific CPU chapters distinguish C3 standard masking from newer PLIC/CLIC. | Preserve local C3 arbitration/C2 PMP, retain newer CPU modes; guard ISA properties under TCG. ISA/masking/reset and new-machine initialization checks remain required. |
+| BT clock registers | C3 chapter 16 contains clock-divider register definitions. No controller/radio behavior follows from readback. | Retain readback/masks/reset. Add mask/reset checks; no HCI/HID interoperability claim. |
+| Windows build guards / slirp | QEMU build/test documentation and dependency APIs; local pinned slirp remains the selected Windows static dependency. | Keep local listener/backlog patches, integrate detection/guard improvements. Offline Windows candidates, network regressions and portable qtests remain required. |
+
+## Conflict resolution ledger
+
+The initial merge stopped in 18 files. Resolutions below are source changes
+only and remain subject to build, regression and final source review.
+
+* `hw/char/esp32_uart.c`, `include/hw/char/esp32_uart.h`: upstream RX ring,
+  local FULL/TOUT latch rules, both runtime options and explicit exclusion.
+* `hw/gpio/esp32_gpio.c`, `include/hw/gpio/esp32_gpio.h`: keep existing matrix
+  and external-input paths; select upstream configurable-offset GPIO behavior
+  for new-chip layouts. Keep one shared IO_MUX array. Avoid a 32-bit shift by
+  high pin numbers in the new low-32-bit loopback path. This does not implement
+  additional high GPIO banks.
+* `hw/riscv/Kconfig`: retain C2 and all new upstream machines.
+* `hw/ssi/esp32_spi.c`, `include/hw/ssi/esp32_spi.h`: retain local DMA,
+  transfer completion, opcode selection and input-delay-aware dummy logic.
+* `hw/ssi/esp32c3_spi.c`: keep local opcode/write handling; add upstream
+  mode phase and dummy rounding.
+* `hw/timer/esp_systimer.c`: configurable frequency with upward-rounded
+  deadlines; documented immediate late alarm.
+* `hw/timer/esp_timg.c`: merge upstream timer fixes and new-chip clock inputs
+  with local APB/XTAL properties.
+* `hw/xtensa/esp32.c`, `target/xtensa/op_helper.c`: preserve local cycle-mode
+  rebase/compare paths; retain upstream normal-mode clock and reset fixes.
+* `hw/xtensa/esp32_intc.c`, `include/hw/xtensa/esp32_intc.h`: use upstream
+  bitmap/status/routing implementation and eliminate duplicate declarations.
+* `include/hw/riscv/esp32c3_intmatrix.h`: add source-status offsets while
+  preserving vendor-derived priority/EIP definitions.
+* `target/riscv/cpu.c`: retain allocated FDT ISA-base formatting and upstream
+  bounded XLEN value.
+* `target/riscv/esp_cpu.c`, `target/riscv/esp_cpu.h`: keep C2 clock/PMP and C3
+  cause-provider hooks, add upstream CLIC/CSR/64-bit IRQ-line handling and
+  shared-TCG-table re-entry guard.
+
+Auto-merged files also require review. In particular, C3's locally added ISA
+properties needed an explicit TCG guard although Git reported no conflict.
+New-machine support is initial upstream support, not complete validation of
+each peripheral or undocumented silicon behavior.
