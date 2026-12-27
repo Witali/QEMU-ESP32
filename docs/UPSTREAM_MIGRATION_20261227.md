@@ -278,3 +278,26 @@ Export/pin session 82937 collected zero. Proposed bound is 300 seconds,
 one compiler and one linker sequentially, in the same private assigned-before-
 resume Job design. No configure, full rebuild, emulator launch, dependency
 change or installation. The separate proposal is unexecuted pending ACK.
+
+Qtest05 collected successfully after ACK: owner and bash PID 17004 exited
+zero, no timeout, natural final Job count zero; all 15,993 input pins unchanged.
+ESP driver SHA-256 is
+`0a6584561d6e14a61e16eff5f7584ae8fdc065cf2e87b9831822753aa15a06a7`.
+[Canonical collection](validation/upstream-qtest05-20261227.json).
+No compiler or VM is currently active. Later small compiler/link batches of
+this reviewed family, at most 300 seconds with one compiler/linker at a time,
+are compatible by exact notification until the coordinator announces a tight
+window. Full builds and VM batches still require concrete resource assessment.
+
+Smoke01 is frozen and unexecuted, awaiting its separate VM resource ACK. It
+uses the two retained Build04 emulators and Qtest05 driver; tests each frozen
+ESP qtest inventory item once, then the prepared C3 MPP and classic CPENABLE
+controllers. Bounds are 900 seconds total, 84 commands maximum, one VM at a
+time, 20 seconds per qtest and 25 per controller; an uncollected child stops
+the batch. Headless, host audio disabled, only synthetic input and task-local
+QTest/QMP sockets. No compiler, physical device, consumer change or benchmark.
+The 16,001-file manifest is
+`fdb0e09e16415a686b5426ce59f3f392ac334f3854b36dce3441944460be4bc1`;
+worker `d22329fa2f34fa75db471c35fd076fe3617c4c05ddd114460a677b7bacab6a52`;
+owner `08f15cc45e9b17ca0aebff9c19603eeb4c664c993388a80025b18aa8914c7395`.
+Exact case plan/argv generator are retained in task `.build/upstream-smoke01`.
