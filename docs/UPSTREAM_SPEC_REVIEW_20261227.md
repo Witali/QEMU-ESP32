@@ -126,3 +126,18 @@ message independently checked with Python hashlib. A plain multi-block run
 alone would not exercise context replacement. This checks functional
 compatibility of the register save/restore interface.
 The test remains unrun and is outside Build01.
+
+New `c3-flash-test.c` covers single/fast/dual-output/quad-output/dual-I/O/
+quad-I/O reads for both GD25Q and W25Q, including SR2.QE programming and
+the explicit mode-byte phase. It uses disposable 4-MiB synthetic images
+with distinct adjacent bytes. Winbond's original W25Q32JV RevI (2021)
+datasheet, pages 27--32, is available through this
+[vendor-authored PDF mirror](https://devzone.nordicsemi.com/cfs-file/__key/communityserver-discussions-components-files/4/W25Q32JV-RevI-05042021-Plus.pdf).
+Its quad-I/O phase agrees with GigaDevice's four-clock/two-byte dummy phase.
+The official
+[IDF v6.1.1 SPI HAL](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hal_mspi/spi_flash_hal.c),
+`get_dummy_n`, derives extra controller clocks from input delay; retrieved
+SHA-256 `8d50dbbc8dc4d251f1b75f97608890ef95da08b06a68fb4a27a1e6a2a35941a7`.
+The test also checks the retained SSI byte-alignment convention with one
+compensation clock. It does not claim analog sampling fidelity or complete
+continuous-read/wrap support. These tests are unrun and outside Build01.
