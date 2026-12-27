@@ -6,6 +6,7 @@
 #include "hw/char/esp8266_uart.h"
 #include "hw/gpio/esp8266_gpio.h"
 #include "hw/misc/esp8266_cache.h"
+#include "hw/misc/esp8266_dport.h"
 #include "hw/misc/esp8266_iomux.h"
 #include "hw/misc/esp8266_phy.h"
 #include "hw/misc/esp8266_sar.h"
@@ -34,6 +35,7 @@ struct Esp8266SocState {
     Clock *cpu_clk;
     Esp8266UartState uart[2];
     Esp8266CacheState cache;
+    Esp8266DportState dport;
     Esp8266IomuxState iomux;
     Esp8266GpioState gpio;
     Esp8266RtcState rtc;

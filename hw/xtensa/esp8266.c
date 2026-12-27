@@ -35,6 +35,7 @@ static void esp8266_machine_reset(void *opaque)
     Esp8266SocState *s = opaque;
 
     /* These children are not on an independently resetting peripheral bus. */
+    device_cold_reset(DEVICE(&s->dport));
     device_cold_reset(DEVICE(&s->uart_irq));
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
@@ -64,8 +65,8 @@ static void esp8266_soc_init(Object *obj)
               DEVICE(s), "esp8266-peripherals");
     object_initialize_child(obj, "cpu0", &s->cpu,
                             XTENSA_CPU_TYPE_NAME("lx106"));
-    s->cpu_clk = clock_new(obj, "cpu-clock");
-    clock_set_hz(s->cpu_clk, 80000000);
+    object_initialize_child(obj, "dport", &s->dport, TYPE_ESP8266_DPORT);
+    s->cpu_clk = qdev_get_clock_out(DEVICE(&s->dport), "cpu-clock");
     qdev_connect_clock_in(DEVICE(&s->cpu), "clk-in", s->cpu_clk);
     object_initialize_child(obj, "uart-irq", &s->uart_irq, TYPE_OR_IRQ);
     object_initialize_child(obj, "cache", &s->cache, TYPE_ESP8266_CACHE);
@@ -100,6 +101,17 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     MemoryRegion *memory = get_system_memory();
 
     qdev_realize(DEVICE(&s->cpu), NULL, &error_fatal);
+    qdev_realize(DEVICE(&s->dport), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 0, ESP8266_DPORT_IRQ_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 1, ESP8266_DPORT_CLOCK_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 2, ESP8266_WDEV_ENABLE_BASE);
+    /* LX106 external inputs 12/6/7 map to NMI14/WDT8/FRC1 IRQ9. */
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->dport), 0,
+                       xtensa_get_extints(&s->cpu.env)[12]);
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->dport), 1,
+                       xtensa_get_extints(&s->cpu.env)[6]);
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->dport), 2,
+                       xtensa_get_extints(&s->cpu.env)[7]);
     memory_region_init_ram(&s->dram, OBJECT(s), "esp8266.dram",
                            ESP8266_DRAM_SIZE, &error_fatal);
     memory_region_add_subregion(memory, ESP8266_DRAM_BASE, &s->dram);

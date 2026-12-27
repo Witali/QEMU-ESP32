@@ -198,12 +198,12 @@ static void test_cache(void)
     unlink(filename);
 }
 
-static unsigned qom_uint(QTestState *s, const char *path, const char *property)
+static uint64_t qom_uint(QTestState *s, const char *path, const char *property)
 {
     QDict *response = qtest_qmp(s,
         "{ 'execute': 'qom-get', 'arguments': { 'path': %s, 'property': %s } }",
         path, property);
-    unsigned value;
+    uint64_t value;
 
     g_assert_true(qdict_haskey(response, "return"));
     value = qdict_get_int(response, "return");
@@ -467,6 +467,103 @@ static void test_rtc_ram(void)
         g_assert_cmphex(qtest_readl(s, 0x60001200), ==, 0x82660080);
         qtest_quit(s);
     }
+}
+
+static QTestState *start_dport(void)
+{
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/dport", "sysbus-irq");
+    return s;
+}
+
+static void test_dport_nmi(void)
+{
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = start_dport();
+
+        g_assert_cmphex(qtest_readl(s, 0x3ff00000), ==, 0);
+        g_assert_cmphex(qtest_readl(s, 0x3ff20c18), ==, 0);
+        qtest_set_irq_in(s, "/machine/soc/dport", "wdev", 27, 1);
+        qtest_writel(s, 0x3ff00000, 1);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_writel(s, 0x3ff20c18, 1U << 27);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_writel(s, 0x3ff00000, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_writel(s, 0x3ff00000, 2); /* Unsupported fields do not unmask. */
+        g_assert_cmphex(qtest_readl(s, 0x3ff00000), ==, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_writel(s, 0x3ff00000, 1);
+        qtest_writel(s, 0x3ff20c18, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_writel(s, 0x3ff20c18, 1U << 27);
+        g_assert_true(qtest_get_irq(s, 0));
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, 0x3ff00000), ==, 0);
+        g_assert_cmphex(qtest_readl(s, 0x3ff20c18), ==, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        /* A controller reset does not change its external event pin. */
+        qtest_writel(s, 0x3ff00000, 1);
+        qtest_writel(s, 0x3ff20c18, 1U << 27);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_set_irq_in(s, "/machine/soc/dport", "wdev", 27, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_quit(s);
+    }
+}
+
+static void test_dport_edge(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_set_irq_in(s, "/machine/soc/dport", "edge", 0, 1);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_writel(s, 0x3ff00004, 3);
+    g_assert_true(qtest_get_irq(s, 1));
+    g_assert_false(qtest_get_irq(s, 2));
+    qtest_set_irq_in(s, "/machine/soc/dport", "edge", 1, 1);
+    g_assert_true(qtest_get_irq(s, 2));
+    qtest_writel(s, 0x3ff00004, 2);
+    g_assert_false(qtest_get_irq(s, 1));
+    g_assert_true(qtest_get_irq(s, 2));
+    qtest_writel(s, 0x3ff00004, 4);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00004), ==, 2);
+    g_assert_true(qtest_get_irq(s, 2));
+    qtest_set_irq_in(s, "/machine/soc/dport", "edge", 1, 0);
+    g_assert_false(qtest_get_irq(s, 2));
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00004), ==, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    g_assert_false(qtest_get_irq(s, 1));
+    g_assert_false(qtest_get_irq(s, 2));
+    qtest_quit(s);
+}
+
+static void test_dport_clock(void)
+{
+    QTestState *s = start_dport();
+    const char *clocks[] = {
+        "/machine/soc/dport/cpu-clock", "/machine/soc/cpu0/clk-in",
+    };
+
+    for (int mode = 0; mode < 2; mode++) {
+        qtest_writel(s, 0x3ff00014, mode);
+        g_assert_cmphex(qtest_readl(s, 0x3ff00014), ==, mode);
+        for (int i = 0; i < ARRAY_SIZE(clocks); i++) {
+            g_assert_cmphex(qom_uint(s, clocks[i], "qtest-clock-period"), ==,
+                            mode ? 26843545600ULL : 53687091200ULL);
+        }
+    }
+    qtest_writel(s, 0x3ff00014, 2);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00014), ==, 1);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00014), ==, 0);
+    for (int i = 0; i < ARRAY_SIZE(clocks); i++) {
+        g_assert_cmphex(qom_uint(s, clocks[i], "qtest-clock-period"), ==,
+                        53687091200ULL);
+    }
+    qtest_quit(s);
 }
 
 static QTestState *start_spi_image(char **filename, uint8_t **image)
@@ -931,6 +1028,9 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
     qtest_add_func("/esp8266/rtc/control-subset", test_rtc_control_subset);
     qtest_add_func("/esp8266/rtc/ram-retention", test_rtc_ram);
+    qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
+    qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
+    qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
