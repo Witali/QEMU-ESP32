@@ -46,6 +46,8 @@
 /**
  * Index where priority registers start
  */
+#define ESP32C3_INTMATRIX_IO_STATUS_START (0xf8 / sizeof(uint32_t))
+#define ESP32C3_INTMATRIX_IO_STATUS_END   (0x100 / sizeof(uint32_t))
 #define ESP32C3_INTMATRIX_REG_INDEX(reg) \
     (((reg) - DR_REG_INTERRUPT_BASE) / sizeof(uint32_t))
 #define ESP32C3_INTMATRIX_IO_PRIO_START \

@@ -1228,15 +1228,17 @@ if not get_option('slirp').auto() or have_system
                          static: true)
   endif
 
-  # https://gitlab.freedesktop.org/slirp/libslirp/-/merge_requests/134
-  slirp_cflags = []
-  if host_os == 'windows' and get_option('prefer_static')
-    slirp_cflags += ['-DLIBSLIRP_STATIC'] 
-  endif
+  if slirp_dep.found()
+    # https://gitlab.freedesktop.org/slirp/libslirp/-/merge_requests/134
+    slirp_cflags = []
+    if host_os == 'windows' and get_option('prefer_static')
+      slirp_cflags += ['-DLIBSLIRP_STATIC']
+    endif
 
-  slirp = declare_dependency(dependencies: [slirp_dep],
-                          compile_args: slirp_cflags,
-                          version: slirp_dep.version())
+    slirp = declare_dependency(dependencies: [slirp_dep],
+                               compile_args: slirp_cflags,
+                               version: slirp_dep.version())
+  endif
 
   # slirp < 4.7 is incompatible with CFI support in QEMU.  This is because
   # it passes function pointers within libslirp as callbacks for timers.
@@ -2644,7 +2646,11 @@ config_host_data.set('HAVE_GETIFADDRS', cc.has_function('getifaddrs'))
 config_host_data.set('HAVE_GLIB_WITH_SLICE_ALLOCATOR', glib_has_gslice)
 config_host_data.set('HAVE_GLIB_WITH_ALIGNED_ALLOC', glib_has_aligned_alloc)
 config_host_data.set('HAVE_OPENPTY', cc.has_function('openpty', dependencies: util))
-config_host_data.set('HAVE_STRCHRNUL', cc.has_function('strchrnul'))
+config_host_data.set('HAVE_STRCHRNUL', cc.has_function('strchrnul', prefix: '''
+  #ifndef _GNU_SOURCE
+  #define _GNU_SOURCE
+  #endif
+  #include <string.h>'''))
 config_host_data.set('HAVE_SYSTEM_FUNCTION', cc.has_function('system', prefix: '#include <stdlib.h>'))
 if rbd.found()
   config_host_data.set('HAVE_RBD_NAMESPACE_EXISTS',

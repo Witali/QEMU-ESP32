@@ -430,3 +430,5 @@ foreach dir : target_dirs
          suite: ['qtest', 'qtest-' + target_base])
   endforeach
 endforeach
+
+subdir('esp')

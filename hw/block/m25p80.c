@@ -865,6 +865,7 @@ static void complete_collecting_data(Flash *s)
             break;
         case MAN_GIGADEVICE:
         case MAN_WINBOND:
+        case MAN_GIGADEVICE:
             if (s->len > 1) {
                 s->quad_enable = !!(s->data[1] & 0x02);
             }
@@ -881,6 +882,7 @@ static void complete_collecting_data(Flash *s)
         switch (get_man(s)) {
         case MAN_GIGADEVICE:
         case MAN_WINBOND:
+        case MAN_GIGADEVICE:
             s->quad_enable = !!(s->data[0] & 0x02);
             s->write_enable = false;
             s->pending_delay_ns = flash_operation_delay(s, WRSR2);
@@ -1062,6 +1064,7 @@ static void decode_fast_read_cmd(Flash *s)
     switch (get_man(s)) {
     /* Dummy cycles - modeled with bytes writes instead of bits */
     case MAN_SST:
+    case MAN_GIGADEVICE:
         s->needed_bytes += 1;
         break;
     case MAN_WINBOND:
@@ -1184,9 +1187,13 @@ static void decode_qio_read_cmd(Flash *s)
     }
     switch (get_man(s)) {
     case MAN_WINBOND:
-    case MAN_GIGADEVICE:
         s->needed_bytes += WINBOND_CONTINUOUS_READ_MODE_CMD_LEN;
         s->needed_bytes += 4;
+        break;
+    case MAN_GIGADEVICE:
+        s->needed_bytes += GIGADEVICE_CONTINUOUS_READ_MODE_CMD_LEN;
+        /* 4 dummy cycles on 4 lines */
+        s->needed_bytes += 2;
         break;
     case MAN_SPANSION:
         s->needed_bytes += SPANSION_CONTINUOUS_READ_MODE_CMD_LEN;
@@ -1401,6 +1408,7 @@ static void decode_new_cmd(Flash *s, uint32_t value)
             break;
         case MAN_GIGADEVICE:
         case MAN_WINBOND:
+        case MAN_GIGADEVICE:
             s->needed_bytes = 2;
             s->state = STATE_COLLECTING_VAR_LEN_DATA;
             break;
@@ -1428,6 +1436,7 @@ static void decode_new_cmd(Flash *s, uint32_t value)
         switch (get_man(s)) {
         case MAN_GIGADEVICE:
         case MAN_WINBOND:
+        case MAN_GIGADEVICE:
             s->needed_bytes = 1;
             s->state = STATE_COLLECTING_DATA;
             s->pos = 0;
@@ -1608,6 +1617,7 @@ static void decode_new_cmd(Flash *s, uint32_t value)
             break;
         case MAN_GIGADEVICE:
         case MAN_WINBOND:
+        case MAN_GIGADEVICE:
             s->data[0] = (!!s->quad_enable) << 1;
             s->pos = 0;
             s->len = 1;

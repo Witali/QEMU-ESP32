@@ -129,3 +129,44 @@ config RISCV_ESP32C2
     depends on RISCV32
     select RISCV_ESP32C3
     select ST7789
+config RISCV_ESP32C6
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
+
+config RISCV_ESP32C5
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
+
+config RISCV_ESP32C61
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
+
+config RISCV_ESP32P4
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
+
+config RISCV_ESP32H4
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
+
+config RISCV_ESP32H2
+    bool
+    default y
+    depends on RISCV32
+    select OPENCORES_ETH
+    select UNIMP
