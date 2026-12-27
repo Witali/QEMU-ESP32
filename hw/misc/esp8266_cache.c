@@ -96,9 +96,14 @@ static void esp8266_cache_realize(DeviceState *dev, Error **errp)
     if (!s->blk) {
         return;
     }
-    if (blk_is_writable(s->blk)) {
+    if (blk_supports_write_perm(s->blk)) {
         error_setg(errp,
                    "esp8266.cache: only readonly=on images are supported");
+        return;
+    }
+    ret = blk_set_perm(s->blk, BLK_PERM_CONSISTENT_READ,
+                       BLK_PERM_CONSISTENT_READ, errp);
+    if (ret < 0) {
         return;
     }
     length = blk_getlength(s->blk);
