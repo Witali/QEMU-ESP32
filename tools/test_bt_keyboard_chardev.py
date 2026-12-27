@@ -18,6 +18,7 @@ from test_esp32_idf6_compat import StoppedQTest, need
 
 UART = 0x3ff6e000
 PEER = bytes([1, 0, 0, 0, 0, 2])  # Fixed public fixture, never host identity.
+BLOCKER = 'Synthetic Bluetooth test session'
 
 
 def sha(path):
@@ -74,7 +75,7 @@ def machine(qemu, rom, folder, selected):
         port = reserve.getsockname()[1]
     argv = [str(qemu), '-M', 'esp32', '-accel', 'qtest', '-L', str(rom),
             '-display', 'none', '-monitor', 'none', '-nic', 'none',
-            '-global', 'esp_soc.uart.fast-rx=on', '-serial', 'null',
+            '-global', 'driver=esp_soc.uart,property=fast-rx,value=on', '-serial', 'null',
             '-serial', 'null', '-qtest', 'stdio', '-qtest-log', 'none',
             '-qmp', f'tcp:127.0.0.1:{port},server=on,wait=off']
     argv += (['-chardev', 'bt-test,id=bt', '-serial', 'chardev:bt']
@@ -210,6 +211,10 @@ class Host:
         self.vm.write(UART + 0x20, 0)
         need(self.vm.read(UART + 0x1c) & 255 == 0, 'Reset UART2 FIFO')
 
+    def resets(self):
+        fields = dict(item.split('=', 1) for item in self.property('status').split()[1:])
+        return int(fields['resets'])
+
 
 def exercise(vm, monitor):
     host = Host(vm, monitor)
@@ -265,11 +270,15 @@ def exercise(vm, monitor):
     need(vm.read(0x3ff4001c) & 255 == 0, 'Console UART0 isolation')
     before_aux = host.property('status')
     monitor.call('chardev-add', id='aux', backend={'type': 'bt-test', 'data': {}})
+    reasons = monitor.call('query-migrate').get('blocked-reasons', [])
+    need(sum(BLOCKER in reason for reason in reasons) == 2, 'Two explicit instance blockers')
     monitor.call('qom-set', path='/chardevs/aux', property='x-synthetic-reset', value=True)
     need(host.property('status') == before_aux, 'Independent instance reset')
     monitor.call('chardev-remove', id='aux')
-    error = monitor.call('migrate', error=True, uri='tcp:127.0.0.1:1')
-    need('Synthetic Bluetooth test session' in error.get('desc', ''), 'Opt-in migration blocker')
+    # Xtensa CPU VMState also blocks migration; query all reasons rather than
+    # assuming the first migrate error identifies this particular backend.
+    reasons = monitor.call('query-migrate').get('blocked-reasons', [])
+    need(sum(BLOCKER in reason for reason in reasons) == 1, 'Only live backend blocker remains')
     host.property('disconnect', True)
     host.event(5, b'\x00\x01\x00\x13')
     host.property('keys', '02 04 00 00 00 00 00', error=True)
@@ -286,7 +295,13 @@ def exercise(vm, monitor):
     need('fault=1 ' in host.property('status'), 'Terminal framing fault')
     host.independent_reset()
     host.complete(0x0c03)
+    before_reset = host.resets()
     monitor.call('system_reset')
+    deadline = time.monotonic() + 3
+    while host.resets() == before_reset:
+        need(time.monotonic() < deadline, 'System reset callback deadline')
+        time.sleep(.01)
+    need(host.resets() == before_reset + 1, 'Exactly one backend system reset callback')
     need('linked=0 ' in host.property('status'), 'System reset clears fixture link')
     host.complete(0x0c03)
     return {'wirePackets': host.packets, 'queuedReports': len(admitted),
@@ -310,6 +325,8 @@ def main():
                  'Default must not instantiate Bluetooth')
             monitor.call('qom-get', error=True, path='/chardevs/bt',
                          property='x-synthetic-status')
+            reasons = monitor.call('query-migrate').get('blocked-reasons', [])
+            need(not any(BLOCKER in reason for reason in reasons), 'No default backend blocker')
         with machine(exe, rom, out/'selected', True) as (vm, monitor):
             report['transport'] = exercise(vm, monitor)
         for name, extra, phrase in [
