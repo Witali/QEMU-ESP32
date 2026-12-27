@@ -1,0 +1,24 @@
+{
+  "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+  "pid": 26604,
+  "timeoutSeconds": 3600,
+  "timedOut": false,
+  "exitCode": 1,
+  "activeJobProcessesAtCollection": 0,
+  "inputPins": 11730,
+  "changedInputCount": 0,
+  "changedInputPaths": [],
+  "products": {
+    "qemu-system-xtensa.exe": "5a935de801b9e901c4cc43f76374530168efba47a825b652dea07808ceaa36af",
+    "qemu-system-riscv32.exe": "037ae77dd5fa7157e1b9c5ef1f9e2216d03cc88486078f5e43b9b1c992dca238"
+  },
+  "logSHA256": "12f2ba03bf18b699a8594c9ce7079650f0639155b3c04c6e2537a08235b91734",
+  "ownerSHA256": "36bb33aebfc57c9eede54bacabeda1eade9705c845d8d51731d7d633ae245a13",
+  "kind": "emulator-links-complete-test-driver-negative",
+  "batch": "Build04",
+  "collectedSession": "32581",
+  "receiptSHA256": "e858cdb00811b36576a5edea6a4c948eaaf016a0856b924c335e06892125a221",
+  "manifestSHA256": "5be2cc8672760fdfb41387137590a4444c93ccdc2007e63488cfed2544cf07f6",
+  "diagnosis": "Both Windows emulator links completed. Only systimer-test.c failed because its model/register header needs timer and sysbus types. No emulator runtime result. Test-only include correction is 8de25401d05b2115fc0373d3f0b8553772d3d7a2.",
+  "retryAuthorized": false
+}

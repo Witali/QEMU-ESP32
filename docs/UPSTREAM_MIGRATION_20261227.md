@@ -248,3 +248,33 @@ compile failures in one transaction. No emulator launch is included.
 
 The exact owner/script paths use `.build/upstream-build04/owner.py` and
 `build04.sh`. This is a separate unexecuted proposal, awaiting its own ACK.
+
+Build04 collected: both Windows emulator links completed at source
+`ac4767fe2d`. Xtensa SHA-256 is
+`5a935de801b9e901c4cc43f76374530168efba47a825b652dea07808ceaa36af`;
+RISC-V32 is `037ae77dd5fa7157e1b9c5ef1f9e2216d03cc88486078f5e43b9b1c992dca238`.
+Overall build exit is 1 because only `systimer-test.c` lacked timer/sysbus
+type includes. No emulator runtime result exists. Owner/session 32581 and
+bash PID 26604 closed with natural final Job count zero, no timeout, and
+all 11,730 pins unchanged.
+[Canonical receipt](validation/upstream-build04-20261227.json).
+
+Test-only fix `8de25401d05b2115fc0373d3f0b8553772d3d7a2` adds those two
+includes. Qtest05 compiles only that file and links a separate ESP driver
+under `.build/upstream-qtest05`, using Build04 objects read-only. The exact
+expanded commands come from Ninja's compilation database: compilation
+changes only source/output/dependency-output paths, and linking changes
+only that object and the output executable. Emulator binaries are retained.
+The source/old objects/libraries and commands have 15,993 input pins.
+
+| Qtest05 pin | SHA-256 |
+| --- | --- |
+| Manifest | `8a59ad3275f9ad059090f63505b38cc2475558f57874f8455b6c88fea8066b8d` |
+| Exact command JSON | `d015349f71c9947f743ff98c66617e7edb99e8ad6c52d2d441e5d76861b69c7b` |
+| Script | `06ff1ed648d2ba293a3079dbb8fac3313b8a008993ac96157efa1467c4ea0e25` |
+| Owner | `3f674ff3e329bf38c797aee0554015dac94ce0979e3c9b9e1279b433810cfd60` |
+
+Export/pin session 82937 collected zero. Proposed bound is 300 seconds,
+one compiler and one linker sequentially, in the same private assigned-before-
+resume Job design. No configure, full rebuild, emulator launch, dependency
+change or installation. The separate proposal is unexecuted pending ACK.
