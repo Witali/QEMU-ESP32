@@ -1,5 +1,17 @@
 # Branch catalog
 
+27 December 2026 installed-runtime and publication checkpoint: the human
+explicitly authorized promoting the qualified main binaries with backup and
+rollback, then pushing main to `origin`. The [installation record](QEMU_RUNTIME_INSTALLATION_20261227.md)
+binds the deployed code, eleven passing acceptance checks and complete old
+runtime snapshots. Consumer-pinned FIFO/C3 models remain unchanged. The
+new-chip compatibility requirement is committed in root `AGENTS.md`.
+Immediately before publication, `origin/main` was checked on the server at
+`675c876f85ba73e5bec93154ce0d013aa206b4bc`. Only `refs/heads/main` is selected
+for publication; no tags or experiment branches. This is a pre-publication
+snapshot, not a claim that historical remote tips below are current. No
+branches were created or removed by the runtime deployment.
+
 27 December 2026 final upstream integration: merge
 `e57ec974ec836d7e3bb351c532f45c2c742cb838` on local main contains validated
 topic `7598e68d9a12c6e604c3778e7bc01dd6604e8baa` and pinned Espressif
@@ -132,7 +144,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote integration point `ac11c1b59d` at the 22 December pre-push check. |
+| `origin/main` | Remote integration branch; server verified at `675c876f85ba` immediately before the authorized 27 December main publication. Other rows retain their dated snapshots. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
