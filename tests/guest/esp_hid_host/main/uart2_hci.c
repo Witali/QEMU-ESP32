@@ -19,7 +19,7 @@ static TestH4Stream stream;
 static esp_bluedroid_hci_driver_callbacks_t callbacks;
 static SemaphoreHandle_t mutex, stopped;
 static QueueHandle_t events;
-static bool running, stop_requested;
+static bool running, stop_requested, quiesced;
 
 static bool lock(void)
 {
@@ -78,19 +78,23 @@ static void uart_worker(void *unused)
         if (!lock()) {
             abort();
         }
-        while (xQueueReceive(events, &event, 0) == pdTRUE) {
+        unsigned waiting = uxQueueMessagesWaiting(events), drained = 0;
+        test_h4_uart_events(&stream, waiting, 0, 32, false);
+        while (drained < 32 && xQueueReceive(events, &event, 0) == pdTRUE) {
+            drained++;
             if (event.type == UART_FIFO_OVF || event.type == UART_BUFFER_FULL ||
                 event.type == UART_FRAME_ERR || event.type == UART_PARITY_ERR) {
                 test_h4_fail(&stream);
             }
         }
+        test_h4_uart_events(&stream, waiting, drained, 32, false);
         cb = callbacks;
         finish = stop_requested || stream.failed;
         if (!finish) {
             size_t n;
             const uint8_t *p = test_h4_pending(&stream, &n);
             if (p) {
-                int written = uart_tx_chars(PORT, p, n);
+                int written = uart_tx_chars(PORT, (const char *)p, n);
                 if (written < 0 || (size_t)written > n) {
                     test_h4_fail(&stream);
                     finish = true;
@@ -189,6 +193,7 @@ esp_err_t test_uart2_start(void)
     test_h4_init(&stream);
     memset(&callbacks, 0, sizeof(callbacks));
     stop_requested = false;
+    quiesced = false;
     running = !error;
     if (!error && xTaskCreate(uart_worker, "synthetic_h4", 4096, NULL, 12, NULL)
         != pdPASS) {
@@ -204,19 +209,36 @@ esp_err_t test_uart2_start(void)
     return error;
 }
 
-esp_err_t test_uart2_stop(void)
+esp_err_t test_uart2_quiesce(void)
 {
+    TickType_t start = xTaskGetTickCount(), budget = pdMS_TO_TICKS(2000);
     if (!lock()) {
         return ESP_ERR_INVALID_STATE;
     }
     stop_requested = true;
+    bool already = quiesced;
     unlock();
-    if (xSemaphoreTake(stopped, pdMS_TO_TICKS(2000)) != pdTRUE) {
-        /* No forced deletion of a task that might own a host callback. */
-        return ESP_ERR_TIMEOUT;
+    if (!already) {
+        TickType_t elapsed = xTaskGetTickCount() - start;
+        if (elapsed >= budget || xSemaphoreTake(stopped, budget - elapsed) != pdTRUE) {
+            /* One entry deadline, including mutex time; no forced deletion. */
+            return ESP_ERR_TIMEOUT;
+        }
     }
-    esp_err_t error = uart_driver_delete(PORT);
+    /* The lifecycle owner serializes quiesce/stop/register. The producer has
+     * joined; no cached callback can now race with host HAL queue destruction. */
+    quiesced = true;
     memset(&callbacks, 0, sizeof(callbacks));
+    return ESP_OK;
+}
+
+esp_err_t test_uart2_stop(void)
+{
+    esp_err_t error = test_uart2_quiesce();
+    if (error) {
+        return error;
+    }
+    error = uart_driver_delete(PORT);
     vSemaphoreDelete(stopped);
     vSemaphoreDelete(mutex);
     mutex = stopped = NULL;

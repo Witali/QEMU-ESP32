@@ -15,6 +15,15 @@ void test_h4_fail(TestH4Stream *s)
     }
 }
 
+bool test_h4_uart_events(TestH4Stream *s, unsigned waiting, unsigned drained,
+                         unsigned capacity, bool hardware_error)
+{
+    if (!capacity || waiting >= capacity || drained >= capacity || hardware_error) {
+        test_h4_fail(s);
+    }
+    return !s->failed;
+}
+
 static size_t packet_size(const uint8_t *p, size_t n, bool receive)
 {
     if (!n || (receive ? p[0] != 2 && p[0] != 4 : p[0] != 1 && p[0] != 2)) {

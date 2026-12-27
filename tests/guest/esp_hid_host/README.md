@@ -24,11 +24,18 @@ queue wrap and coordinated parser reset.
 `main/uart2_hci.c` uses the official UART APIs, UART2 at 115200 8N1 without
 RTS/CTS, a 4096-byte driver RX ring and a 32-event queue. It does not attach
 UART0 or select physical pins. Only the worker owns RX; TX state and aggregate
-counters are serialized. UART errors are terminal. The worker polls without
+counters are serialized. UART errors and conservative event-queue saturation
+(a full snapshot or at least 32 drained events) are terminal, including when a
+hardware-error event could have been dropped behind data events. The worker polls without
 an infinite UART wait and yields every tick. Shutdown requests a stop and
 waits at most two seconds; it never forcibly deletes a task inside an SDK host
-callback. Callers must stop the host before detaching/deleting the transport.
-A timeout retains its resources for explicit failure collection.
+callback. `test_uart2_quiesce()` joins the producer while the host callback
+target is still alive. One lifecycle owner serializes these calls. Keep the
+transport alive through genuine `esp_bluedroid_disable()` completion, then
+quiesce before `esp_bluedroid_deinit()` frees HAL queues. Driver detach then precedes final UART
+resource deletion. The initial guest uses whole-system reset/quit; a complete
+hot host shutdown sequence is not yet qualified. A timeout retains its
+resources for explicit failure collection.
 
 Reset qualification initially uses a whole disposable guest/system reset,
 with the QEMU controller, UART FIFO and guest parser reset together. A chardev

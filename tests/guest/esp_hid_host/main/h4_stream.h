@@ -29,4 +29,7 @@ bool test_h4_advance(TestH4Stream *s, size_t n);
 int test_h4_receive(TestH4Stream *s, uint8_t byte);
 bool test_h4_release(TestH4Stream *s);
 void test_h4_fail(TestH4Stream *s);
+/* Event-queue saturation can hide a dropped hardware-error event. */
+bool test_h4_uart_events(TestH4Stream *s, unsigned waiting, unsigned drained,
+                         unsigned capacity, bool hardware_error);
 #endif

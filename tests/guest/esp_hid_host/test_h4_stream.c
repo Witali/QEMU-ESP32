@@ -93,6 +93,15 @@ int main(void)
     test_h4_init(&s); /* Coordinated transport reset clears partial RX/TX. */
     CHECK(!s.rx.length && !s.count && !s.failed && !s.sent && !s.received);
     receive(&s, event, sizeof(event));
+    CHECK(test_h4_uart_events(&s, 31, 31, 32, false));
+    CHECK(!test_h4_uart_events(&s, 32, 0, 32, false)); /* Hidden error, queue full. */
+    CHECK(s.errors == 1 && !test_h4_pending(&s, &n));
+    test_h4_init(&s);
+    CHECK(!test_h4_uart_events(&s, 1, 32, 32, false)); /* Full during drain. */
+    test_h4_init(&s);
+    CHECK(!test_h4_uart_events(&s, 0, 0, 32, true));
+    test_h4_init(&s);
+    CHECK(!test_h4_uart_events(&s, 0, 0, 0, false));
     printf("PASS bounded-h4 checks=%u\n", checks);
     return 0;
 }
