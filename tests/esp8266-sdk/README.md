@@ -68,3 +68,12 @@ FreeRTOS Hello World example. It should print a greeting and exercise decimal,
 signed, padded hexadecimal, string and percent output, then publish a mailbox
 marker. The same complete output is required after a system reset. It makes no
 claim about physical UART baud timing, cache-controller behavior or SDK tasks.
+
+Collected on 27 December 2026: the RAM source-component fixture compiled and
+passed exact formatting/UART output twice across system reset. See
+[the compiler receipt](../../docs/validation/sdk-printf05-20261227.json) and
+[the functional receipt](../../docs/validation/sdk-printf-run01-20261227.json).
+The unmodified full SDK example remains a separate target. SDK02 stopped at
+CMake's missing output `sdkconfig` check; SDK03 seeds that generated output
+before CMake and is separately frozen for resource assessment. No full SDK
+boot pass follows from the component result.

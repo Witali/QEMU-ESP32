@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-printf05",
+  "receipt": {
+    "source": "6ef0542ad3a315028ccbabf032ba783e7a85e7ee",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-printf05\\worker.py"
+    ],
+    "pid": 2488,
+    "timeoutSeconds": 120,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 4,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "sdk-printf.elf": "7fb95b78c0e15b4ff61eabc0569457fa8cf2f848e1487a427683997442be87b7"
+    },
+    "logSHA256": "01d6e32611b90492e55549a3a89391183fc2fe359752e16e3e1b7318420635b4",
+    "ownerSHA256": "0bd0cc651d7a9f08d2c89bc99bf6b0fd76a527fc16a864b4057d15dcb1f7d4dd"
+  },
+  "receiptSHA256": "2d3171cbb127ecdc9f87e9e19eec6f42cb832fd0e24166b1334eebd1340b5dad",
+  "manifestSHA256": "39d96918ef77c50d033984220909cb79db8e9d1f61474c5c0986288a24b7ffe7",
+  "externalInputFiles": 4655,
+  "scope": "Compile unchanged SDK ets_printf.c into a small CALL0 RAM fixture; no full RTOS boot."
+}
