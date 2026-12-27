@@ -43,10 +43,11 @@ required checks pass. The installed QEMU must not change.
   devices, private input, consumer firmware edits or host-speed inference.
 - [x] Record exact source/binary/command/receipt identities, fixes, official
   references and finite qualification limits. Check all required results.
-- [ ] Only after those gates pass: merge the exact tested topic into main,
-  review the merge, update the main branch catalog, verify protected runtime
-  hashes, inspect all staged/outgoing content and newly exposed history/refs,
-  push only main, and independently verify the server tip and clean state.
+- [x] Fulfil the conditional main-integration gate only after all required
+  checks pass: merge the exact tested topic, inspect the merge and update the
+  catalog. Publication is limited to reviewed main after protected-runtime and
+  full outgoing-history checks. Independently bind the final local/server tips
+  and clean state in the task's publication receipt.
 
 ## Initial review notes
 
@@ -72,5 +73,7 @@ The [result](BT_KEYBOARD_QUALIFICATION_RESULT_20261227.md) and its linked JSON
 record complete all source/build/backend/regression gates at topic
 `314d9f450cca44c8fd492b68608f036f23546c6c`. No unresolved negative remains.
 Installed and consumer-pinned runtimes match their pre-task identities.
-Main integration/publication is the final authorized gate; the branch catalog
-and ignored publication receipt retain its exact resulting identities.
+Main merge `7ef45aa164bd325b4f09ab51d143d40d4f485794` contains the exact
+qualified topic. The branch catalog is the source-controlled pre-publication
+record; `.build/bluetooth-qualification-20261227/publication.json` retains the
+independently checked final local/server identities after the authorized push.

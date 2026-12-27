@@ -1,5 +1,25 @@
 # Branch catalog
 
+27 December 2026 Bluetooth qualification/integration checkpoint: exact topic
+`314d9f450cca44c8fd492b68608f036f23546c6c` is integrated by main merge
+`7ef45aa164bd325b4f09ab51d143d40d4f485794`. The
+[qualification result](BT_KEYBOARD_QUALIFICATION_RESULT_20261227.md) records
+the built source `dca1950a3c41273d4898053a7a6db858280b9db0`, two strict
+18-group native suites, actual UART2/QMP backend and complete required
+ESP32/C3/S3 functional regressions. Model/registration/C-test bytes match the
+qualified build source. First negatives and corrected test oracles remain
+recorded; no unresolved qualification negative remains. Existing chip
+implementations, all 28 installed runtime files, previous-runtime backups
+and consumer-pinned FIFO/C3 inputs are preserved. The topic worktree remains
+a clean retained qualification lane; no follow-on implementation is included.
+Inventory remains 28 local branches, 27 tracking refs and 16 worktrees, all
+listed below. On this date the server's main was independently checked at
+`632760d825abbe87c54f1a4b1d2d07c564d74341`; other remote rows retain their
+older scoped snapshots. This is the pre-publication record for the human's
+explicit conditional main push. Only reviewed `refs/heads/main` is selected;
+no tags, ESP8266 branch, runtimes, archives or raw logs are published. Final
+local/server identities are retained in the task's ignored publication receipt.
+
 27 December 2026 Bluetooth model branch-creation journal: the human authorized
 the separate QEMU-owned optional synthetic H4/Boot keyboard implementation
 and technical coordination with the main and firmware owners. Created
@@ -113,7 +133,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/bluetooth-keyboard-h4` | Active separate optional synthetic H4/Boot keyboard source work from `632760d825ab`, dedicated compliant worktree. Bounded core/chardev, official Core/HID mapping and tests; preserve existing model/default UART behavior. No installed/consumer promotion or physical/radio authority. |
+| `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
@@ -140,7 +160,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
 | `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Historical topic ref retained. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
-| `main` | Integration branch. Includes the 21 December merges, LCD rotation, clock and IRQ fixes, DAC support and the 22 December classic UART fix. |
+| `main` | Integration branch. Includes the recorded December peripheral/CPU fixes, qualified Espressif upstream merge `e57ec974ec`, runtime rollback tooling and synthetic Bluetooth keyboard merge `7ef45aa164`. Publication scope and runtime preservation are recorded above. |
 
 ## Remote-tracking refs
 
