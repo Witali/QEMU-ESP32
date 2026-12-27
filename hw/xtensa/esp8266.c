@@ -41,7 +41,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->gpio));
     device_cold_reset(DEVICE(&s->sar));
     device_cold_reset(DEVICE(&s->phy_config));
-    /* RTC status/store remains powered across this digital reset. */
+    /* RTC status/store/RAM remains powered across this digital reset. */
     device_cold_reset(DEVICE(&s->spi_irq));
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
         device_cold_reset(DEVICE(&s->spi[i]));
@@ -115,6 +115,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 0, ESP8266_RTC_STATE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 1, ESP8266_RTC_STORE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 2, ESP8266_RTC_CONTROL_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 3, ESP8266_RTC_RAM_BASE);
 
     qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);

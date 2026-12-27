@@ -436,6 +436,39 @@ static void test_rtc_control_subset(void)
     qtest_quit(s);
 }
 
+static void test_rtc_ram(void)
+{
+    const uint32_t base = 0x60001000;
+    const unsigned words = 0x400 / 4;
+
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = start();
+
+        for (unsigned i = 0; i < words; i++) {
+            g_assert_cmphex(qtest_readl(s, base + i * 4), ==, 0);
+            qtest_writel(s, base + i * 4, 0x82660000U + i);
+        }
+        /* Adjacent unmapped writes cannot wrap into either end of RTC RAM. */
+        qtest_writel(s, base - 4, 0xdeadbeef);
+        qtest_writel(s, base + 0x400, 0xdeadbeef);
+        for (int reset = 0; reset < 2; reset++) {
+            gpio_reset(s);
+            for (unsigned i = 0; i < words; i++) {
+                g_assert_cmphex(qtest_readl(s, base + i * 4), ==,
+                                0x82660000U + i);
+            }
+        }
+        /* RTC contents do not alias DRAM, IRAM or the four scratch words. */
+        qtest_writel(s, 0x60001104, 0x10203040);
+        qtest_writel(s, 0x3ffe8000, 0xdeadbeef);
+        qtest_writel(s, 0x40100000, 0xdeadbeef);
+        qtest_writel(s, 0x60000730, 0xdeadbeef);
+        g_assert_cmphex(qtest_readl(s, 0x60001104), ==, 0x10203040);
+        g_assert_cmphex(qtest_readl(s, 0x60001200), ==, 0x82660080);
+        qtest_quit(s);
+    }
+}
+
 static QTestState *start_spi_image(char **filename, uint8_t **image)
 {
     GError *error = NULL;
@@ -755,6 +788,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
     qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
     qtest_add_func("/esp8266/rtc/control-subset", test_rtc_control_subset);
+    qtest_add_func("/esp8266/rtc/ram-retention", test_rtc_ram);
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);

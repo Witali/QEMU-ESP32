@@ -1,5 +1,5 @@
 /*
- * ESP8266 always-on reset status and software scratch registers.
+ * ESP8266 always-on reset status, scratch registers and retained RTC RAM.
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * Register addresses/fields follow official RTOS SDK rtc_register.h,
@@ -71,6 +71,31 @@ static void esp8266_rtc_store_write(void *opaque, hwaddr address,
     s->store[address / 4] = value;
 }
 
+static uint64_t esp8266_rtc_ram_read(void *opaque, hwaddr address,
+                                   unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    return s->ram[address / 4];
+}
+
+static void esp8266_rtc_ram_write(void *opaque, hwaddr address,
+                                uint64_t value, unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    s->ram[address / 4] = value;
+}
+
+static const MemoryRegionOps esp8266_rtc_ram_ops = {
+    .read = esp8266_rtc_ram_read,
+    .write = esp8266_rtc_ram_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    /* Aligned word access, as used by the SDK RTC storage interfaces. */
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
 static const MemoryRegionOps esp8266_rtc_state_ops = {
     .read = esp8266_rtc_state_read,
     .write = esp8266_rtc_state_write,
@@ -111,6 +136,10 @@ static void esp8266_rtc_init(Object *obj)
     memory_region_init_io(&s->control_mmio, obj, &esp8266_rtc_control_ops, s,
                           "esp8266.rtc.control-subset", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->control_mmio);
+    /* Zero cold policy; the always-on RAM is not cleared on digital reset. */
+    memory_region_init_io(&s->ram_mmio, obj, &esp8266_rtc_ram_ops, s,
+                          "esp8266.rtc.ram", sizeof(s->ram));
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->ram_mmio);
 }
 
 static const VMStateDescription esp8266_rtc_vmstate = {
@@ -122,7 +151,7 @@ static void esp8266_rtc_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
-    /* No digital-reset callback: retain the always-on status/store domain. */
+    /* No digital-reset callback: retain the always-on status/store/RAM. */
     dc->vmsd = &esp8266_rtc_vmstate;
     dc->user_creatable = false;
 }
