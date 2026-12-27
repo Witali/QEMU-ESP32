@@ -1,5 +1,13 @@
 # Branch catalog
 
+27 December 2026: human-authorized ESP8266 source investigation/bring-up
+uses `codex/esp8266-bringup` at exact base
+`e6f1dbf7f436b0249108d4bf2fa00f5131e57974` in
+`.worktree/esp8266-bringup`. It follows the existing QEMU tree and initially
+targets synthetic ELF direct boot, LX106 and separate minimal UART devices.
+It does not qualify ROM/SDK/cache/Wi-Fi or replace current runtimes. This
+is a separate workstream from the upstream migration; no tracking-ref refresh.
+
 27 December 2026: created `codex/upstream-20261120` from main plan commit
 `04d7147ec0` in `.worktree/upstream-20261120` for the user-authorized complete
 Espressif integration, official-documentation review and added regressions.
@@ -64,6 +72,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
 | `codex/upstream-20261120` | Active complete Espressif upstream integration from plan commit `04d7147ec0`, pinned to `093b0c343e54`. Official specification review, adapted local contracts, new regression tests and separately coordinated Windows candidates; no installed/consumer runtime replacement. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
