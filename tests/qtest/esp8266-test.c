@@ -188,11 +188,13 @@ static void test_cache(void)
 static unsigned iomux_function(QTestState *s, unsigned gpio)
 {
     g_autofree char *property = g_strdup_printf("gpio%u-function", gpio);
-    QDict *response = qtest_qmp_assert_success_ref(s,
+    QDict *response = qtest_qmp(s,
         "{ 'execute': 'qom-get', 'arguments': { 'path': %s, 'property': %s } }",
         "/machine/soc/iomux", property);
-    unsigned value = qdict_get_int(response, "return");
+    unsigned value;
 
+    g_assert_true(qdict_haskey(response, "return"));
+    value = qdict_get_int(response, "return");
     qobject_unref(response);
     return value;
 }
