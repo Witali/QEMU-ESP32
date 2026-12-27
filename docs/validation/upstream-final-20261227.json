@@ -1,0 +1,1263 @@
+{
+  "upstream": "093b0c343e5457f16ead57d89cf2a75361cf3acf",
+  "mergeBase": "40edccac415693c5130f91c01d84176ae6008566",
+  "startingMain": "675c876f85ba73e5bec93154ce0d013aa206b4bc",
+  "sourceReviewed": "a117395d4400205cf84dac84d93df79e247f71a7",
+  "modelSources": {
+    "xtensa": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+    "riscv32": "3ad918615282ad20f1999690a5227b636e990fe4"
+  },
+  "binarySHA256": {
+    "xtensa": "046c15751633d1336e8d7599d22566bfbd09562f061d0753abbae58c0d183bd1",
+    "riscv32": "c73fae968fb452c78a55fddd2057f675fb458123167d0310b87120037c4e3f8d"
+  },
+  "qualifiedScope": "Pinned upstream source migration with tested classic/CYD,C2/C3/shared fixes and initial new-platform models; see report for explicit limits.",
+  "localOnlyPreservation": {
+    "paths": 677,
+    "byteIdentical": 675,
+    "changedHarnesses": [
+      "tests/slirp_hostfwd_migration_test.py",
+      "tools/test_esp32_spi_input_delay.py"
+    ],
+    "implementationPathsChanged": []
+  },
+  "finalReviewCommitRows": 111,
+  "overlapRows": 35,
+  "batches": [
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 28476,
+      "timeoutSeconds": 3600,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 11730,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "qemu-system-xtensa.exe": "046c15751633d1336e8d7599d22566bfbd09562f061d0753abbae58c0d183bd1",
+        "qemu-system-riscv32.exe": "61fadc61ab4e6a825a85c1f5332b6ba729ae36ba0ebad21ab9bc89e3147d329b",
+        "tests/qtest/esp/esp-qtest.exe": "a312678ae4150b2cd405d0cf0400d35236f5dfe8c24359f258c8c947b6f737e1"
+      },
+      "logSHA256": "049fa92c9b9882750c23248cdd8d611288e42893a8cac7e9c40a2dcd94ad8b54",
+      "ownerSHA256": "dbe2e6f95e5611684923cbb86aa9dec0167b6497509112b89f388f53ab9bfba2",
+      "batch": "build07",
+      "receiptSHA256": "ca0b58d2ca31ff52d6a24025e0c686437852d84a0d56a4e020765c288b1eb5d2",
+      "manifestSHA256": "ea01cd73b0b0fb81fc155363b0805191e287b652700b5e13357d5ac42f4c634f"
+    },
+    {
+      "source": "2f3caeaa22cbffccc90419bd5190ee9d4d58aace",
+      "pid": 16056,
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16005,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "esp-qtest.c.obj": "afbb51bf39ed6491b6c59bcebe011b38b68344072a78f00180feef325bbcdea8",
+        "c3-flash-test.c.obj": "199c4352ee8affb02cce76d09525d7e8ef5cba8d2b7a9327fdfcddfafe947243",
+        "machine-test.c.obj": "671a08eff3c1ae70eff4bb3f3e33e1e54b2e5733ae75f800479a45b45e6fe5e0",
+        "esp-qtest.exe": "9b7222c5e4f59149d645f8a4d978ee95902c476ce022a64db1b9b56828651859"
+      },
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ownerSHA256": "a4bc030f2f8759c3c950c633d1aa4c79745a305b3398599555669f4fbb54ca0a",
+      "batch": "qtest06",
+      "receiptSHA256": "4f2f43a57f6cd6271e9d6d0f4bdb1b4059b82858f733e237a0521acae89f868c",
+      "manifestSHA256": "4485cd4154c39dae687412740715a095a8988e86d2288ed064b46f358fe00b3f"
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 22156,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 514,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "d49561ce32001deb2cfc3866aa002e3c53dd1c26308f369dd769181f1e79acea"
+      },
+      "logSHA256": "6f53946745578256a93cfa4548e355f27c29fb3651ef1ae1b5557e6f1abd4028",
+      "ownerSHA256": "7ceaf3211e7db720a71b9ccf362bfcd97601f91a063f7b90d621d0f4dd706b31",
+      "batch": "smoke06",
+      "receiptSHA256": "4cc82d2553aa2288548af248d6cd599cb47fbe2b1158168985435604dcd17285",
+      "manifestSHA256": "ba93f119792bbf2f43809e0cb34f49b0bd2560796e44ebe3151c1a9b9d259ef4",
+      "passed": true,
+      "cases": [
+        {
+          "case": "xtensa/version",
+          "exitCode": 0,
+          "stdoutSHA256": "00889c9f98501e9b95816acb716b2cd3af0653d6cb4debac05518d194a00a574",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "549d9337af29c89472df3b9c61524b49d5e14aa2e0b05f5a66aaa4606118a502",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "ba477bc3b4465d2ee7ed76952ac500119fb4e3eb81372e84a17102a2d7d5d3c0",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "exitCode": 0,
+          "stdoutSHA256": "af8860ff3b134cdc0fec586f7cc72199cb2b39e5a6ec89c524f8fe73eddaa50d",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "exitCode": 0,
+          "stdoutSHA256": "91b8ec5cd1cefd9c7296d9e61335259f0d8a07b1bfb670f812c5f49cd34a22bc",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/status",
+          "exitCode": 0,
+          "stdoutSHA256": "6c4ac9cf620ac2d2248f5a26ffcb3fd7eea3291245463a12a4a051138055c7c9",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "dce6c9be45eb11c757066a652e2bf3a0536e9c90c6c19703a5fd24ad1578819b",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "exitCode": 0,
+          "stdoutSHA256": "68527d4a93c787ff30d2a31e3d80935c0bccbade8e22b15c26d90c210b574544",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "072c063b641b3412d6ebd0a3c92fd6c371db25f6beba10f5d506769a3148f09e",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "0fdd7a550ae0aa0c5e3ce04e004ad6870cfda55523a330e187fa78c7b04036b6",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "a86602f3f337c866a931c1e23df266e62830490b30bf37f341bb8abafba98fd1",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "exitCode": 0,
+          "stdoutSHA256": "0496c4ed11240816c224de654189c39e6f989501cbfeabac06659e57516dfd40",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "exitCode": 0,
+          "stdoutSHA256": "dc17ebb0134b6affe0aa8ada51d617adf0f2b69d2751c71b14992f38a3e465a8",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/timg/esp32s3",
+          "exitCode": 0,
+          "stdoutSHA256": "8e7eef3aa11660e094a98f7bd0802987e1ae280df365f8eff83edfdb0141b063",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "adda0f74eeab8bb022220c38bc42211d8ae9c6b626b1a474ec09e825a9d3d9c1",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "312fe08364a3b26ca640e95c2a3bf114ad92cd451b215b5040498fe2ad201ec7",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "stdoutSHA256": "00889c9f98501e9b95816acb716b2cd3af0653d6cb4debac05518d194a00a574",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "1e45127293f97e0462cd16cef31efe6dd405fe2b2f0dccfbcfe76f0ba762a16c",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "exitCode": 0,
+          "stdoutSHA256": "c3a3923d2702d5b26236b41d6b1c22fbf580daa5f45deddd58f6e67650e1d55a",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "exitCode": 0,
+          "stdoutSHA256": "673bdf2e2c1879522f80bd991e5787300b7644fe2ba636e6f6f608e97972f995",
+          "stderrSHA256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "exitCode": 0,
+          "stdoutSHA256": "37c6d5126589239b35ee98d878c89c9cf28165d3e0e7e1bc43b53ab832304f21",
+          "stderrSHA256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "0d9d12b41be5b1a3d3fe54a2a939d71f07114f2f1e48804fb293bc243ccc92b7",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "exitCode": 0,
+          "stdoutSHA256": "a661b7b541e63a493caede71e5dd9e7138e11b61d762d078b2d9f9522c597087",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "exitCode": 0,
+          "stdoutSHA256": "38ae16edf5e33d5f9fa415ee21ab2efd993c47b70c6add679e33156c87d67b6d",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "exitCode": 0,
+          "stdoutSHA256": "14c650ee82d89f9fd1c3a5d84014a491c1e1f9810e0f95d1e79d166da6dc4600",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "exitCode": 0,
+          "stdoutSHA256": "08bf7d2edc5e8f425a7d47e89b050f52e91576e3e3259494c29a5dd12057676d",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "183aba66f8dbc33f31ab1a6f398ca38721af132f376ff3db57a7886858569065",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "92cdd9e6e94153fb37064d26e2ddc18375c8dedeecb4ac918e96a9c48d219414",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "8f5343cdc630b3ff838e52a36010f3f4c9a4bedac6f84562cc2addd292e03c61",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "6ae29225e89d7306f25b7b99e015f857c40b8eb72db9f1548643228f3b84dccd",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "a73db0ad39da2daa3ab9bdc148f2ff7d7e0c2fafe7ef2ace0c8194362018af6f",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "7a29f028b1ef66904f34d0faaae8d4a91a27e099777677924e6384d1d3a531f3",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "1efd85d76377d35feae83e697a8b4cf4e082a9625d798d9c1431614c6d08a0a0",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "903254ac81c0384e2800a51d0d46a6f77038cf66dee90f67387db823f7e43f00",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "exitCode": 0,
+          "stdoutSHA256": "91acbf0fb5f4387dae6b3f1e9b8875fdba19a8f97d0d98f7f18e6dbcbe28c2e4",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "exitCode": 0,
+          "stdoutSHA256": "dd55852a88de1360f6707008c5f5b9e7cebe5e4162c0d7b4bd3ebbfd8a881f44",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "exitCode": 0,
+          "stdoutSHA256": "ddb8b0cb3e4d3889988b75547312757b4c496433e1cb6e3d999e21bd7e65d906",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/timg/esp32c3",
+          "exitCode": 0,
+          "stdoutSHA256": "cec6caf129630934688085c66ea5be298e7a3918980679c17b03d0ce47eb19d3",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "a1f1ab2b4fbe744a5f07c6a21e92a330269a877ea53831d03cce6ac58f101264",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "exitCode": 0,
+          "stdoutSHA256": "3cf8dfa293e63ee714cc1e8e0c21e1b2bf9fcd630961ff2199ff200611188690",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "c3-mstatus",
+          "exitCode": 0,
+          "stdoutSHA256": "ac7f45a7327720d17db05d91d941bfa2e2c5efa32c64123f8e522cb276f75955",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "classic-cpenable",
+          "exitCode": 0,
+          "stdoutSHA256": "cdb7f7c1940adb1662b78ccede8292f4240e2227dc694778cd237bea20e3d357",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "s3-iommu-mttcg",
+          "exitCode": 0,
+          "stdoutSHA256": "e62524ae9ab9431fb48cfe2acdddb8d2189c3cfa72f23b43c35985e3ed70a5c0",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 6468,
+      "timeoutSeconds": 1500,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 514,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "d60862047335ab04bed4ef2b4e5229051a56dd23b6db27b0ab6bf81f951810f2"
+      },
+      "logSHA256": "be3495930b26e8ad0231caeb20c94e0015054c8253e3f839ffd57739f2ae60e3",
+      "ownerSHA256": "3b5893bc8a59f750ed39ec6ca6118c386f4f09a808d639d3654027f242658f6d",
+      "batch": "regress-core07",
+      "receiptSHA256": "738696e1537a6d4112dce1704649b6a04525fb9e682d1aef6a580f14f6be3597",
+      "manifestSHA256": "9cc9ec486635a3bbce8a6859b0d4656c5bb8ae22efbfd3cf4c663d759db9a454",
+      "passed": false,
+      "cases": [
+        {
+          "case": "clock",
+          "exitCode": 0,
+          "stdoutSHA256": "747973cf6471964d52675e7d0a527125484216cf38b5f6a9cec30f6050cb1c6c",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "747973cf6471964d52675e7d0a527125484216cf38b5f6a9cec30f6050cb1c6c",
+          "controllerPassed": true
+        },
+        {
+          "case": "riscv-isa",
+          "exitCode": 0,
+          "stdoutSHA256": "1521ca98952c80155e968765b902dc0d24594f569117191d99397fcab3b31018",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv-isa-noicount",
+          "exitCode": 0,
+          "stdoutSHA256": "1521ca98952c80155e968765b902dc0d24594f569117191d99397fcab3b31018",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "uart",
+          "exitCode": 1,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "654d06e96571301312edee354e41c53c7d33b41c73e9679878f5c6fb33f0a330",
+          "passed": false
+        },
+        {
+          "case": "uart-tail",
+          "exitCode": 1,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "4d74f062a0eff79b8f4a42bba1dd11c9754b0a4b4548bf0de93df98bdc9c0da6",
+          "passed": false
+        },
+        {
+          "case": "keyboard-uart",
+          "exitCode": 0,
+          "stdoutSHA256": "ec42a108d52969c00c3dfc77dfd78adda657f5719e232b0465583c2fd2e63b06",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "ec42a108d52969c00c3dfc77dfd78adda657f5719e232b0465583c2fd2e63b06",
+          "controllerPassed": true
+        },
+        {
+          "case": "idf6",
+          "exitCode": 0,
+          "stdoutSHA256": "f4b9700dbbda3eeb8bdf2ab42a19496ce171984faf5273a883af4e9d20fd4bb7",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "956b186d13bfc4c342ab8913d3d31d73d2cdfe34fecc30bce9a0a9ab08d4f5d9",
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "spi-delay0",
+          "exitCode": 1,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "02b215dd24340ad273f92a5de803906700674fff820dac92761e48d1fd1460a8",
+          "passed": false
+        },
+        {
+          "case": "spi-delay25",
+          "exitCode": 1,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "02b215dd24340ad273f92a5de803906700674fff820dac92761e48d1fd1460a8",
+          "passed": false
+        },
+        {
+          "case": "sdspi",
+          "exitCode": 0,
+          "stdoutSHA256": "82cad628436f44dfee225b8b0d74c5071386b6ef03eda42a99eb98c7b1136487",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "b0feec8930152c5f3b9ba2c35f0702a466e8c671b67f865465c6e327b7c31057",
+          "controllerPassed": true
+        },
+        {
+          "case": "modular-classic",
+          "exitCode": 0,
+          "stdoutSHA256": "c7d649adbca4ef7b0efe6ac515e06111bdc34dcc0ff405a79d99d92e9bdca141",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 18804,
+      "timeoutSeconds": 1500,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 514,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "9aa5867a16e4fa66d56aab1018624ea55dfd658261cd684dfba2fd5da71b9af3"
+      },
+      "logSHA256": "7127f0a7fce1d24822f0cc768c301877924e25af01d968d807562b1c179b8d15",
+      "ownerSHA256": "b8b3623d8139c97a1cb22dc1fae3e98c8f5bbcff8073011e719e9aaf316bfaa7",
+      "batch": "regress-io07",
+      "receiptSHA256": "aceae8e157099e34ec619eae54705fc4f7d26610bada95abb5939387368a0596",
+      "manifestSHA256": "1b8a8fdfc92c5660827ffddd4d4561eb8b1381275645ad69223c2e1521e871b4",
+      "passed": false,
+      "cases": [
+        {
+          "case": "i2s-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "4e9ad23a58dae1a9611bf7ffee5df06322dc06597bace61dcb65beef9eebc93f",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "4e9ad23a58dae1a9611bf7ffee5df06322dc06597bace61dcb65beef9eebc93f",
+          "controllerPassed": true
+        },
+        {
+          "case": "i2s-dac",
+          "exitCode": 1,
+          "stdoutSHA256": "64ade59f6fb43b32c010ddf35c06ce0ff37acf7c1a33f440387327af6afb621f",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false,
+          "controllerReportSHA256": "64ade59f6fb43b32c010ddf35c06ce0ff37acf7c1a33f440387327af6afb621f",
+          "controllerPassed": false
+        },
+        {
+          "case": "i2s-dac-timeline",
+          "exitCode": 0,
+          "stdoutSHA256": "4e5f74f004fc5115e39dd9d2d1c5aba6f897a0ed01dd60c94ac2c4ff0765311e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "4e5f74f004fc5115e39dd9d2d1c5aba6f897a0ed01dd60c94ac2c4ff0765311e",
+          "controllerPassed": true
+        },
+        {
+          "case": "dac-pcm",
+          "exitCode": 0,
+          "stdoutSHA256": "064f251c0a1b9df649a0e43119a89b8eb05a9ceb12d3a7c8a0f279ce257fad3f",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "064f251c0a1b9df649a0e43119a89b8eb05a9ceb12d3a7c8a0f279ce257fad3f",
+          "controllerPassed": true
+        },
+        {
+          "case": "dac-timeline",
+          "exitCode": 0,
+          "stdoutSHA256": "c1e6f779c0acaa231716b3e3a83b29b62c56ff751085c85ab410b47ea2e0b359",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "034f8cb5207cf055678450d1d827635477005c7e1dc11f64ff26cf805a8b97c4",
+          "controllerPassed": true
+        },
+        {
+          "case": "panel",
+          "exitCode": 0,
+          "stdoutSHA256": "119324fa12d039713c93e4f3dc7b218df804e9953cb3fffe6e43ef52a479961b",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "pcf8574",
+          "exitCode": 0,
+          "stdoutSHA256": "a17643b5bae4c0b5c32acae15cfff16c69114592d3299bd4ccd0d9352b32194e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "5b56778ab09fba6bd0192e9813384813a62869d742dea8ff5d10fe61abe3a1a7",
+          "controllerPassed": true
+        },
+        {
+          "case": "pcf8575",
+          "exitCode": 0,
+          "stdoutSHA256": "745f6816de56140b392bf2ad918e4687d7610882b1eb89ef763d73e9e6601d43",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "7e965eb8c6ce6e8cdda528e1c3541c7168027697d17a33d2b598a1b79e280ea6",
+          "controllerPassed": true
+        },
+        {
+          "case": "test_small_tv_network.py",
+          "exitCode": 0,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "35705f23532c77d7b92175a00c73f87100f3a298c31663c4f6fb2e01f7ec83a1",
+          "passed": true
+        },
+        {
+          "case": "test_esp_services.py",
+          "exitCode": 0,
+          "stdoutSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSHA256": "e513802b5d197706178ea383a43db35a6f9a2a5408acc081aebefb520079a453",
+          "passed": true
+        },
+        {
+          "case": "slirp-hostfwd-migration",
+          "exitCode": 0,
+          "stdoutSHA256": "5672e6fccb2c9189d4ed4b189884b1cdafaacad2edfc06da6a71b814bfacc933",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "bbdfdfd8bc8741db450103c48e66aed47f701c6aa3675dee2a079f9f313933a4",
+          "controllerPassed": true
+        }
+      ]
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 11184,
+      "timeoutSeconds": 2700,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 514,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "1a529c138a025f8ce3c3ff4ab7b71766d7be9044bcebdf5eb74bb2603451972b"
+      },
+      "logSHA256": "13c1e3d49e5a5571281c8799cdb9516cb8b7e1cfd9a81ecc6cac9d2223637538",
+      "ownerSHA256": "c2ba189377d28386a5784397412646b78e27c401979042a86e32ccf83d5f508c",
+      "batch": "regress-cycles07",
+      "receiptSHA256": "88a145f5143ee1d820b0e0d41df41e4ca5436f014d40d824bed0433d493333f2",
+      "manifestSHA256": "e96a5c92ea5eb7d964ff292d4a10ebdcbaadce227bd21f36686e69c88f934e40",
+      "passed": true,
+      "cases": [
+        {
+          "case": "cycles",
+          "exitCode": 0,
+          "stdoutSHA256": "877d155c4d5fdb8c40fb6fb90153b5bfe48211a3e814e880babab7f8170cfe50",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "f359547051f1958854a6e0fe2f9b8f55095d86dca4bf7f2adb44a6247fb47694",
+          "controllerPassed": null
+        },
+        {
+          "case": "lx6",
+          "exitCode": 0,
+          "stdoutSHA256": "e830304b19db77307e9d0be986f5180c139b10792ab9b549c1e677c6ad48633a",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "lx6-extensions",
+          "exitCode": 0,
+          "stdoutSHA256": "eb6b198f32bffc0d9172eaf882149092fab93e06db672ef3a3dc1b0cf7bb161a",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 3476,
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 12245,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "test-esp32-timing.exe": "64c9448e5ca800ea7462fe93e8727b99a2c8f13472fe05dea912191ad2a68809",
+        "slirp/port-tests.exe": "bcc125a34b28f412741f19a5826969653f25c548f58ac805cb1e93ff3e59093a",
+        "slirp/report.json": "bfbbca76a7e0e27979a0f0c68f6d229445c60dd509af2ccc06b86b326aca22b2",
+        "dhcp/protocol.dll": "fd7f8373fa05f2b6ef9a684e69eee7168a1f58ed9974309d84bc20b1b489ea24",
+        "dhcp/report.json": "7908fab6e73e0dd6d63f6e1752e603457584313cedc35e07b51a0c0d541f13c2"
+      },
+      "logSHA256": "b5b50a5839227c347dcdc7e278c9d2ec7515aab7a60ff18805f8b1630dd5fa46",
+      "ownerSHA256": "008691ae06caa974b2e409f96b8d87c9b2c31245a09a20f7aeebbfd2c637803b",
+      "batch": "native08",
+      "receiptSHA256": "3edaf4246a322ff5c0c22f82f7c2c01278559431d85447bd6f1bc820fc149db3",
+      "manifestSHA256": "aac2300ec7fccbc31882488d232ad3504ff9adf21fe1659e152b0c571b0eb0b5"
+    },
+    {
+      "source": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+      "pid": 12596,
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 519,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "f91424e0bc0e1d6d0b8ea731a80398e0a60f298801b795070788cc47a528fb18"
+      },
+      "logSHA256": "f7451a861432c9cb9b9bb2a25e40c405d67a2e722fc9472ac1780946b8c66cfc",
+      "ownerSHA256": "0d2e31f6c016ec2875224b2c4c0c52b31301a7d608e64aaa2aac054581958b39",
+      "batch": "checks09",
+      "receiptSHA256": "e414d6528ae7188e7040c9afe965cbfc3abc2408b1e9e9a150a7a3f4fe5fe01f",
+      "manifestSHA256": "72cae876e86833dc470ad8d23ca8bd554d603716a134f40b1d3de33aa5b8afe9",
+      "passed": false,
+      "cases": [
+        {
+          "case": "spi-delay0",
+          "exitCode": 0,
+          "stdoutSHA256": "f4b9700dbbda3eeb8bdf2ab42a19496ce171984faf5273a883af4e9d20fd4bb7",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "6acf4b5dd142acfdde26d7fc66ca192dfb9066a26c6f2dae64db49c33def100c",
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "spi-delay25",
+          "exitCode": 0,
+          "stdoutSHA256": "f4b9700dbbda3eeb8bdf2ab42a19496ce171984faf5273a883af4e9d20fd4bb7",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true,
+          "controllerReportSHA256": "622fcd9bb75f3dcc1164966667ffe812ea777c3bf13bdeb62ee355e66d2b6853",
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "clic-lines",
+          "exitCode": 1,
+          "stdoutSHA256": "800130134f5df14e10eb4ea6fed86a7fe8bae9a38139b25d1ea207581836d632",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false,
+          "controllerReportSHA256": "800130134f5df14e10eb4ea6fed86a7fe8bae9a38139b25d1ea207581836d632",
+          "controllerPassed": false
+        }
+      ]
+    },
+    {
+      "source": "3ad918615282ad20f1999690a5227b636e990fe4",
+      "pid": 27084,
+      "timeoutSeconds": 300,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 13425,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "esp32c5_intmatrix.obj": "9d2b869bbec496657687ec2c21c710a5e4f1879534754f6e687a973984ee4503",
+        "esp32c61_intmatrix.obj": "44611871a2d0d9c89d071fc527b5006744adf31b222edda975b0144aaf64e642",
+        "esp32h4_intmatrix.obj": "27b43a1a7967e85a05623438dade1efec9a71c2fb13954b535eba2fcde51964f",
+        "qemu-system-riscv32.exe": "c73fae968fb452c78a55fddd2057f675fb458123167d0310b87120037c4e3f8d"
+      },
+      "logSHA256": "b3b360922297521df328e3a3985b5e23205f8fc077d4c0671c106a39dc0073f0",
+      "ownerSHA256": "4f3841f206f3b7eead766d18e5a3af9ffb500f8a1a475e0b82ea2ee926bf4023",
+      "batch": "build10",
+      "receiptSHA256": "1847e2149eef86b9d8588bb53370810108bcc47d42199ae145dd064b2d5d7aea",
+      "manifestSHA256": "763708fff25c926bfa3e7ff784a9c9c0eadcca37cb0e87c006eb16221682ce5d"
+    },
+    {
+      "source": "3ad918615282ad20f1999690a5227b636e990fe4",
+      "pid": 23324,
+      "timeoutSeconds": 900,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 532,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "af9a9d81b21bb3fbbc85e12007b3214c970ee2948656c766e47446c4180e5787"
+      },
+      "logSHA256": "a5f944d05f594ed68e3600aeab41d2ffe6f36011dea687500dd2dbb4cee13fcb",
+      "ownerSHA256": "399e1093131a224e5c1e9ca5189fba73673bcd063340c4465eab60e614b3cfe1",
+      "batch": "final11",
+      "receiptSHA256": "a6b665137d3531fcc70635991e8f6678f8e8708e7f1d4271203e89c419125def",
+      "manifestSHA256": "11a1514451b7155aa931a7a05ddc8588d97c42c1f9b84b8975fab162837effa2",
+      "passed": false,
+      "cases": [
+        {
+          "case": "xtensa/version",
+          "exitCode": 0,
+          "stdoutSHA256": "00889c9f98501e9b95816acb716b2cd3af0653d6cb4debac05518d194a00a574",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "61d0382c6c8650cb2a4aa2be13503064f044a844b1161786a4e509ab455d3560",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "145bc56fc3ec6784f838afad07a23339ae55128132c84375f9ad927869b938ba",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "exitCode": 0,
+          "stdoutSHA256": "6c707ba615e69335a1cb4e8211f7d6440efbeae1a60e3f8c918d2047682e3f05",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "exitCode": 0,
+          "stdoutSHA256": "4f190ee145866fb4d18f8f88e9d920a23221217bc75982b07453d264dab73583",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/status",
+          "exitCode": 0,
+          "stdoutSHA256": "59ad92ec881a219bfcd3021d8d0fdd8f2568c4bbaf38adc8da4f221d041114c3",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "2085a116e0f2347b0db7c6b30e3b04e2e91e0b46493a974f1c364cbc1eac2507",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "exitCode": 0,
+          "stdoutSHA256": "b685270b663629dca86735971391dff2aad049dadd23747e9bad0932b25a690c",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "e58398b21fee499310ee5f281e1dbad8f63d7fd82646ad3e380bc3f7439986d7",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "d1ae0a8dfedc7b0e9c2981e9949effd55eee8c974a3130e4baec37449b5eb0f5",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "699dfa271d29c47b8e23b093e6dbc6b9e1a1ac3725268da55f5b07ec52b1ae07",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "exitCode": 0,
+          "stdoutSHA256": "ac3a98e82e7541ab6932a22980532e15c051614a52e950154729f100aa1faad7",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "exitCode": 0,
+          "stdoutSHA256": "c82dd172e03133829d1329b669e7e1ed254de27cd318954cbf8d901c9e82b648",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/timg/esp32s3",
+          "exitCode": 0,
+          "stdoutSHA256": "f0fe28acfb2cf288d55675a6e92b60340c69e1ece4e7bf4d5c35ef9b7b2e90b5",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "92d66d0ddc4dc9bcb6b631ac1b57df9a7b8d6615538aa7a9724adb94a908807a",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "33d1b69568e18c593dc503ee27a65e2999c53dd6dc967021e0634429653ce7c5",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "stdoutSHA256": "00889c9f98501e9b95816acb716b2cd3af0653d6cb4debac05518d194a00a574",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "stdoutSHA256": "55d84e030430422866274bc0881b49c12252620d44a0d6fef91c486c3baef295",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "exitCode": 0,
+          "stdoutSHA256": "e4eea3b3c31564f4432807fed5c9821aafebdeb33d0d0a522f3b26e0f4f9642c",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "exitCode": 0,
+          "stdoutSHA256": "c995ad3bfdebea10703be264c00f6afa810bb29bdae13a324d4f7fb4d07e6e51",
+          "stderrSHA256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "exitCode": 0,
+          "stdoutSHA256": "5f9e35ada47e3e9c3fb3b06dbf0ad77511a487c0759f5a6f521cc36c541283e9",
+          "stderrSHA256": "9b84897e8a8cf208b80b43c2c8e5868a877c1971cf171cdbf76cdaebb34d7096",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "exitCode": 0,
+          "stdoutSHA256": "a56019bd87997856936a5616d31a37f47f136bb767a78fe7eeba8ba73e5fd287",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "exitCode": 0,
+          "stdoutSHA256": "628ba001027af6afb103b15c639531d415ddf1f470a9fa6a8b5a4ef824e80e81",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "exitCode": 0,
+          "stdoutSHA256": "c65210e51e1c86abd1f9df6b777004fb4bdd217c8d3cc02b5999657ee655c802",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "exitCode": 0,
+          "stdoutSHA256": "ad30488dc18f2a91f0a3c7aec1de9eb6538c78fdb8d4c9aeedc9114d41535637",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "exitCode": 0,
+          "stdoutSHA256": "e44a7552eb06949b82fa0bdff6f2e3bbb8f2d31d467598af1b0f452240592343",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "4c4dd2b3a9c8fba7b3576742d23bfb0adbe2cee0224af3adc9374aff755a445d",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "f85fe41603990ceb0f1d1d7323ad926389fcd4eb021afb58a1ececa2e420e01a",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "ad89ce220dc9ea20dc1d3274be07537ffb8bdb55f603643c24f22553c4729a1f",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "af9b0a5cfc934f4c3ce34c1401d4303f006ba20d311472a0ca1b640be2e4a642",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "269a91553b7a35c3315e8b7bf2d837e7c497d5f46a1f21e92ee000f26733c4ca",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "ca3fea5017a4411e3e2d65b666724e21bb1fb89c2d9b5cde2387f976cb4137fb",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "d2e334561762b89c8d93d4c7e23f2b03aa36d621c18fcd08cd8b939cbeed9762",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "exitCode": 0,
+          "stdoutSHA256": "9ff26c5ac92f0bf36319c6a1feeb3362187414a2cffe8533c60350144e6721bf",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "exitCode": 0,
+          "stdoutSHA256": "157889c4e33219d2d72d39207bca7d0904e22f7ebd1eaf70500468d6f000c757",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "exitCode": 0,
+          "stdoutSHA256": "8efdedc9219d69e7858d6a84b1bbdc72f9d4a8e5c931d76f32d36f805fdef7a0",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "exitCode": 0,
+          "stdoutSHA256": "fea3f1dc94758e4d5544434277b0b2842926438a661f9bef690fc69e458baba5",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/timg/esp32c3",
+          "exitCode": 0,
+          "stdoutSHA256": "168b0580160c187b647b4006c1c01f3be31c7bca48e548f007e4b87f1631d314",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "exitCode": 0,
+          "stdoutSHA256": "01ed2fbaed8baea2d451537363a40911a1f9415ca6b8ab818dd1ab9b85edc764",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "exitCode": 0,
+          "stdoutSHA256": "758fb3554703ef9a272f928715b825b56cfc768ac11042790ec4b0f98ae788f3",
+          "stderrSHA256": "06d5c832836a73023cf750a40680d729cc2b3090cc7748ffe8168e18b9f3d766",
+          "passed": true
+        },
+        {
+          "case": "c3-mstatus",
+          "exitCode": 0,
+          "stdoutSHA256": "0e55d1704d1dd55873f1bbe5b143de21e1e3ac319825eaef951d451df19d3e00",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "classic-cpenable",
+          "exitCode": 0,
+          "stdoutSHA256": "cdb7f7c1940adb1662b78ccede8292f4240e2227dc694778cd237bea20e3d357",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "s3-iommu-mttcg",
+          "exitCode": 1,
+          "stdoutSHA256": "da59531e609989d8c049382088b111744ad8a8b69b38809f62a13a7382e39b23",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false
+        },
+        {
+          "case": "clic-lines",
+          "exitCode": 0,
+          "stdoutSHA256": "844eb2558bcc59c71c02f2ef6b313748d6e1b0cee8822de036bd98a2b1ef8cfe",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv-isa",
+          "exitCode": 0,
+          "stdoutSHA256": "1521ca98952c80155e968765b902dc0d24594f569117191d99397fcab3b31018",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        },
+        {
+          "case": "riscv-isa-noicount",
+          "exitCode": 0,
+          "stdoutSHA256": "1521ca98952c80155e968765b902dc0d24594f569117191d99397fcab3b31018",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "3ad918615282ad20f1999690a5227b636e990fe4",
+      "pid": 24208,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 536,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "43c77bc52a7ea9641b864ae903d72b432a7976f2eb88c18aebca962211f46b19"
+      },
+      "logSHA256": "7b8cf8a9666e10c83838aeddc9e799697d38ca458e549c00161f75372b6fa326",
+      "ownerSHA256": "189740b669f4040ecc6c2984a0d7369147fede7e68a31ffb05d59a5d5fede3dd",
+      "batch": "iommu12",
+      "receiptSHA256": "ade91fe2deb6e58afa13c52e2c1782914e1cbb59ff2d6e165f509d6dcf2c8ae9",
+      "manifestSHA256": "195755434c89f41600958487332f610e6a6bf9eec714948ef8a13b58f86bdc7d",
+      "passed": true,
+      "cases": [
+        {
+          "case": "s3-guest-mmu-writer",
+          "exitCode": 0,
+          "stdoutSHA256": "220d664e6f8efd12ed11a8765fdeaaa1624f59184d254f99b5ff8ce76ff3be6e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "3ad918615282ad20f1999690a5227b636e990fe4",
+      "pid": 1768,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 536,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "715fbce13b7b91d562b2fc99ab667394a3779307a78470dff7057751da067b87"
+      },
+      "logSHA256": "e9df568f534702901467385470d6c239c061ded24eb81ff2729aa1acb845439f",
+      "ownerSHA256": "0063a9865cccb14d562f799576e80614b4b9baf8c3a5eb3b0a763e8b7502dd9c",
+      "batch": "iommu13",
+      "receiptSHA256": "1c2512423ee1b1105f1bc665e6739eec63f9dfc89f02385c6254b9b97b0f3111",
+      "manifestSHA256": "7573cbd5d198015fb40279fb0e0498696b4517b52586528e3420a18dde712dea",
+      "passed": true,
+      "cases": [
+        {
+          "case": "s3-guest-mmu-writer",
+          "exitCode": 0,
+          "stdoutSHA256": "c4be8fad91849992b5b73e88609eff242b82721ab639c3584224c08b224b2d7a",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 6860,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16021,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "8f0f28926d353b36bb29c6dd49bbc36ac900a12799061c162feeb730de386611"
+      },
+      "logSHA256": "0af646118ec6318ee5140e93af712dcd8c92206542cb44476ccd37546ff6dd3a",
+      "ownerSHA256": "214dc510057448c699dc5e17c7b2fe8a9142d579d7f054d0dfa6974b09dbf053",
+      "batch": "iommu-control01",
+      "receiptSHA256": "f5469ff3a1ac2553fa67f64410f848bc9bcaffdb935967a8555d103867966096",
+      "manifestSHA256": "ddaf7a5d1cc89982e6a6447a959e794d06aed679d7092c57292f3126a81e891e",
+      "passed": false,
+      "cases": [
+        {
+          "case": "s3-iommu-control",
+          "exitCode": 1,
+          "stdoutSHA256": "9880d8c60f8d5fcf4b3de72cd08f15c409e254bab151a69071cf26ecb0bdd84e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 28920,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16021,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "5d0f9b8227df361e217928ae85eb21dd5ca14128bd83776f2737d05c29d0f622"
+      },
+      "logSHA256": "82cb330f01d5761414ced050746d259af6f8aaf14cd153bab23aa787a7bb9278",
+      "ownerSHA256": "100fa7e4b715e31943d0d18bc0dd0e6b27cdd0ecd2534446dae314e286881ccc",
+      "batch": "iommu-control02",
+      "receiptSHA256": "47dea074675837b5d55249dffbb8501f3ac6a5f172d59569880d41bb41f75fb0",
+      "manifestSHA256": "f395fb76e51045cd18c9b2726bdb7efbaded41295295429ac0622f667ceec739",
+      "passed": false,
+      "cases": [
+        {
+          "case": "s3-iommu-control",
+          "exitCode": 1,
+          "stdoutSHA256": "543c952b840dc387f0a08b9c6b47f112631b02357aa7b7762a782ce690aac90e",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "source": "ac4767fe2dca9a1e09e2c9ce04158de6491b3e0b",
+      "pid": 22348,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 16021,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "8ce7b6a9be55540a1d1255f454b9a9fa62dc97fbabaf92c879858fadd614e3b7"
+      },
+      "logSHA256": "2073af42ca29fd3c0fe934558dcb3204026482c958ef895e0ca4ffc79793dde2",
+      "ownerSHA256": "bb17de66c2da9c0e5c1937bc2256087de837fee54bd4e5087f0108a5a673ad68",
+      "batch": "iommu-control03",
+      "receiptSHA256": "9a37716c444867047ece1e3cb9870c6caa8a1f8d589f8b29d73ff9b4ebcfb5fa",
+      "manifestSHA256": "e14d0329ed02f154a54379eaafc279b799fa045bf17ad7d0816e476bb52491a3",
+      "passed": true,
+      "cases": [
+        {
+          "case": "s3-iommu-control",
+          "exitCode": 0,
+          "stdoutSHA256": "cd5538d984765f4e535b1eb257b3f74bc175909aaa2adbac080d3625e099dbe9",
+          "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "acceptedDiagnostics": {
+    "legacyDac": "Legacy payload-only expected frames are for old pre-timeline binaries; current explicit timeline suite passes.",
+    "s3DebugInjection": "Concurrent host QTest MMIO variant has a retained stale-page negative. Guest core0 MMIO passes64/1024; no firmware regression or complete-race proof is inferred."
+  },
+  "preservedConsumers": {
+    "fifoSource": "204c719d65cdc8892dcbd2143a9d217d89a6c104",
+    "fifoBinarySHA256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "c3Source": "6d8606eb86593b066d418c6c4cede317ca0722d0"
+  },
+  "installedRuntimeReplaced": false,
+  "published": false,
+  "physicalDeviceAccess": false,
+  "preservationChecks": {
+    "installedXtensaSHA256": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "fifoXtensaSHA256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "c3WorktreeHEAD": "6d8606eb86593b066d418c6c4cede317ca0722d0",
+    "c3WorktreeStatus": "clean",
+    "checkedAfterRuntimeBatches": true
+  }
+}

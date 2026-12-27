@@ -54,6 +54,10 @@ typedef struct ESP32C3SpiTransaction {
     uint32_t addr;
     uint32_t addr_bytes;
 
+    /* Flash mode bits, sent between the address and the dummy phase */
+    uint32_t mode;
+    uint32_t mode_bytes;
+
     uint32_t dummy_bytes;
 
     void* data;
@@ -168,6 +172,7 @@ static void esp32c3_spi_perform_transaction(ESP32C3SpiState *s, ESP32C3SpiTransa
     qemu_set_irq(s->cs_gpio[0], 0);
     esp32c3_spi_txrx_buffer(s, &t->cmd, t->cmd_bytes, NULL, 0);
     esp32c3_spi_txrx_buffer(s, &t->addr, t->addr_bytes, NULL, 0);
+    esp32c3_spi_txrx_buffer(s, &t->mode, t->mode_bytes, NULL, 0);
     esp32c3_spi_dummy_cycles(s, t->dummy_bytes);
     esp32c3_spi_txrx_buffer(s, t->data, t->tx_bytes, t->data, t->rx_bytes);
     qemu_set_irq(s->cs_gpio[0], 1);
@@ -176,29 +181,35 @@ static void esp32c3_spi_perform_transaction(ESP32C3SpiState *s, ESP32C3SpiTransa
 
 static inline void esp32c3_spi_get_addr(ESP32C3SpiState *s, uint32_t* addr, uint32_t* len)
 {
-    const uint32_t address = FIELD_EX32(s->mem_addr, SPI_MEM_ADDR, USR_ADDR_VALUE);
+    uint32_t address = FIELD_EX32(s->mem_addr, SPI_MEM_ADDR, USR_ADDR_VALUE);
+    const uint32_t address_len = FIELD_EX32(s->mem_user1, SPI_MEM_USER1, USR_ADDR_BITLEN);
+    *len = (address_len + 1) / 8;
+
+    if (s->addr_phase_has_wb_mode && *len == 4) {
+        address = (address << 8) | FIELD_EX32(s->mem_rd_st, SPI_MEM_RD_STATUS, WB_MODE);
+    }
     /* SPI Flash expects the address to be sent with MSB first. We make the assumption that
      * the host computer uses a little-endian CPU. */
     *addr = bswap32(address);
-
-    const uint32_t address_len = FIELD_EX32(s->mem_user1, SPI_MEM_USER1, USR_ADDR_BITLEN);
-    *len = (address_len + 1) / 8;
 }
 
 static inline void esp32c3_spi_get_dummy(ESP32C3SpiState *s, uint32_t *len)
 {
-    uint32_t clocks = FIELD_EX32(s->mem_user1, SPI_MEM_USER1,
-                                 USR_DUMMY_CYCLELEN) + 1;
-    unsigned lanes = 1;
+    /* The field holds the cycle count minus one */
+    const uint32_t field = FIELD_EX32(s->mem_user1, SPI_MEM_USER1, USR_DUMMY_CYCLELEN);
 
-    /* In DOUT/QOUT the address and dummy phase are still single-wire.
-     * DIO/QIO send mode bits and dummy clocks on two/four wires. */
-    if (s->mem_ctrl & R_SPI_MEM_CTRL_FREAD_QIO_MASK) {
-        lanes = 4;
-    } else if (s->mem_ctrl & R_SPI_MEM_CTRL_FREAD_DIO_MASK) {
-        lanes = 2;
+    /* The emulated devices count this phase in bytes. In a DIO or QIO read a
+     * cycle carries 2 or 4 bits. Round down: IDF adds cycles to compensate for
+     * input delay, which the flash does not see as data. */
+    if (FIELD_EX32(s->mem_ctrl, SPI_MEM_CTRL, FREAD_QIO)) {
+        *len = (field + 1) * 4 / 8;
+    } else if (FIELD_EX32(s->mem_ctrl, SPI_MEM_CTRL, FREAD_DIO)) {
+        *len = (field + 1) * 2 / 8;
+    } else {
+        /* 8 cycles, with or without one added for input delay, are 1 byte.
+         * The 18 cycles of an octal PSRAM read are the 3 bytes the model expects. */
+        *len = (field + 7) / 8;
     }
-    *len = DIV_ROUND_UP(clocks * lanes, 8);
 }
 
 static uint8_t esp32c3_spi_read_opcode(ESP32C3SpiState *s)
@@ -249,6 +260,11 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
         esp32c3_spi_get_addr(s, &t.addr, &t.addr_bytes);
         if (t.addr_bytes > 0 && t.addr_bytes <= 4) {
             t.addr = t.addr >> (32 - t.addr_bytes * 8);
+        }
+
+        if (FIELD_EX32(s->mem_rd_st, SPI_MEM_RD_STATUS, WB_MODE_EN)) {
+            t.mode = FIELD_EX32(s->mem_rd_st, SPI_MEM_RD_STATUS, WB_MODE);
+            t.mode_bytes = (FIELD_EX32(s->mem_rd_st, SPI_MEM_RD_STATUS, WB_MODE_BITLEN) + 1) / 8;
         }
 
         /* Only calculate and include dummy cycles when the USR_DUMMY bit is set! */

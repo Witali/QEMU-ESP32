@@ -144,6 +144,11 @@ static void gpio_iomux_write(void *opaque, hwaddr addr, uint64_t value, unsigned
 {
     Esp32GpioState *s = opaque;
     s->iomux_regs[addr/4] = value;
+    /* New offset-layout chips currently expose the low 32 GPIO levels. */
+    if (s->num_gpios && addr / 4 < MIN(s->num_gpios, 32)) {
+        s->gpio_pullup = deposit32(s->gpio_pullup, addr / 4, 1,
+                                  !!(value & BIT(ESP_IOMUX_FUN_PU_BIT)));
+    }
     gpio_refresh(s);
 }
 
@@ -190,6 +195,19 @@ static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
 {
     Esp32GpioState *s = ESP32_GPIO(opaque);
     uint64_t r = 0;
+    if (s->num_gpios) {
+        if (addr == s->strap_offset) {
+            r = s->strap_mode;
+        } else if (s->out_off && addr == s->out_off) {
+            r = s->gpio_out;
+        } else if (s->enable_off && addr == s->enable_off) {
+            r = s->gpio_enable;
+        } else if (s->in_off && addr == s->in_off) {
+            r = (s->gpio_out & s->gpio_enable) |
+                (s->gpio_pullup & ~s->gpio_enable);
+        }
+        return r;
+    }
     if (s->matrix_enabled) {
         unsigned in_base = s->matrix_c3 ? 0x154 : 0x130;
         unsigned out_base = s->matrix_c3 ? 0x554 : 0x530;
@@ -225,6 +243,22 @@ static void esp32_gpio_write(void *opaque, hwaddr addr,
                        uint64_t value, unsigned int size)
 {
     Esp32GpioState *s = ESP32_GPIO(opaque);
+    if (s->num_gpios) {
+        if (s->out_off && addr == s->out_off) {
+            s->gpio_out = value;
+        } else if (s->out_w1ts_off && addr == s->out_w1ts_off) {
+            s->gpio_out |= value;
+        } else if (s->out_w1tc_off && addr == s->out_w1tc_off) {
+            s->gpio_out &= ~value;
+        } else if (s->enable_off && addr == s->enable_off) {
+            s->gpio_enable = value;
+        } else if (s->enable_w1ts_off && addr == s->enable_w1ts_off) {
+            s->gpio_enable |= value;
+        } else if (s->enable_w1tc_off && addr == s->enable_w1tc_off) {
+            s->gpio_enable &= ~value;
+        }
+        return;
+    }
 
     if (s->matrix_enabled) {
         unsigned in_base = s->matrix_c3 ? 0x154 : 0x130;
@@ -271,7 +305,7 @@ regular_write:
     }
 }
 
-static const MemoryRegionOps uart_ops = {
+static const MemoryRegionOps gpio_ops = {
     .read =  esp32_gpio_read,
     .write = esp32_gpio_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
@@ -281,6 +315,9 @@ static void esp32_gpio_reset_hold(Object *obj, ResetType type)
 {
     Esp32GpioState *s = ESP32_GPIO(obj);
 
+    s->gpio_out = 0;
+    s->gpio_enable = 0;
+    s->gpio_pullup = 0;
     s->enabled = 0;
     memset(s->func_in,0,sizeof(s->func_in));
     memset(s->signal_duty,0,sizeof(s->signal_duty));
@@ -303,8 +340,9 @@ static void esp32_gpio_init(Object *obj)
     object_property_set_int(obj, "strap_mode", ESP32_STRAP_MODE_FLASH_BOOT, &error_fatal);
     /* GPIO0 has an external pull-up and the BOOT button drives it low. */
     s->in = 1;
+    s->strap_offset = A_GPIO_STRAP;
 
-    memory_region_init_io(&s->iomem, obj, &uart_ops, s,
+    memory_region_init_io(&s->iomem, obj, &gpio_ops, s,
                           TYPE_ESP32_GPIO, 0x1000);
     sysbus_init_mmio(sbd, &s->iomem);
     memory_region_init_io(&s->iomux,obj,&gpio_iomux_ops,s,"esp.gpio.iomux",0x400);

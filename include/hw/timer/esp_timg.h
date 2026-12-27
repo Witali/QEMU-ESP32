@@ -48,7 +48,7 @@
 #define ESP_RC_SLOW_FREQ        136000
 #define ESP_RC_FAST_FREQ        17500000
 #define ESP_RC_FAST_DIV_FREQ    (ESP_RC_FAST_FREQ / 256)
-#define ESP_XTAL32K_FREQ        32000
+#define ESP_XTAL32K_FREQ        32768
 
 
 /**
@@ -84,10 +84,11 @@ typedef struct ESPVirtualCounter {
     QEMUTimer timer;
     /* Timer current value in ticks */
     uint64_t value;
-    /* Time when the value was last updated */
+    /* Epoch of the current run; reads do not discard fractional ticks */
     uint64_t base;
-    /* Frequency, in Hz, of the timer */
+    /* Source frequency in Hz and integer prescaler (not rounded output Hz) */
     uint64_t frequency;
+    uint32_t divider;
 } ESPVirtualCounter;
 
 
@@ -162,6 +163,21 @@ typedef struct ESPTimgState {
 
     /* Property used to disable the watchdog from command line */
     bool wdt_disable;
+
+    /* Per-machine clock frequencies (Hz) */
+    uint32_t xtal_freq;
+    /*
+     * Set for SoCs where WDTCONFIG0 has no USE_XTAL bit because the MWDT is
+     * always clocked from XTAL, the source being selected in the clock/reset
+     * controller instead (ESP32-P4).
+     */
+    bool wdt_clk_is_xtal;
+    /*
+     * Calibration CLK_SEL → oscillator frequency mapping.
+     * Index = register CLK_SEL value, value = frequency in Hz.
+     * Non-zero entries override the default (C3-compatible) mapping.
+     */
+    uint32_t cali_osc_freq[8];
 } ESPTimgState;
 
 

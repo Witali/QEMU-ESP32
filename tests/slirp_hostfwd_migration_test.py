@@ -140,6 +140,10 @@ def main():
         alias = next(port for port in ports if port != peer_port)
         assert 49152 <= alias <= 65535
         report['guest_alias'] = alias
+        target_qmp.execute('quit')
+        target.wait(timeout=10)
+        assert source.returncode == target.returncode == 0
+        report['natural_qmp_exit_codes'] = [source.returncode, target.returncode]
         report['passed'] = True
     except Exception as error:
         report['error'] = str(error)

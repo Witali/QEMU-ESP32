@@ -22,80 +22,103 @@
 
 #define IRQ_MAP(cpu, input) s->irq_map[cpu][input]
 
-static void esp32_intmatrix_update_output(Esp32IntMatrixState *s,
-                                          int cpu_index, int out_index)
+/*
+ * The matrix is combinational: a CPU interrupt line is the OR of every source
+ * currently routed to it. So the level of each source is kept, and a line is
+ * recomputed whenever something that feeds it changes: a source's level, or a
+ * mapping that routes a source to it or away from it.
+ */
+static bool esp32_intmatrix_line_level(Esp32IntMatrixState *s, int cpu,
+                                       int line)
 {
-    bool level = false;
+    for (int n = 0; n < ESP32_INT_MATRIX_INPUTS; ++n) {
+        if (IRQ_MAP(cpu, n) == line && test_bit(n, s->irq_levels)) {
+            return true;
+        }
+    }
+    return false;
+}
 
+static void esp32_intmatrix_update_line(Esp32IntMatrixState *s, int cpu,
+                                        int line)
+{
+    if (s->outputs[cpu] == NULL) {
+        return;
+    }
+    const XtensaConfig *config = s->cpu[cpu]->env.config;
+    for (int int_index = 0; int_index < config->nextint; ++int_index) {
+        if (config->extint[int_index] != line) {
+            continue;
+        }
+        const bool level = esp32_intmatrix_line_level(s, cpu, line);
+        const bool former = (s->out_levels[cpu] & BIT(line)) != 0;
+        /*
+         * Only a change is forwarded: re-raising an edge-triggered CPU
+         * interrupt would inject an edge the hardware never produced.
+         */
+        if (level != former) {
+            s->out_levels[cpu] ^= BIT(line);
+            qemu_set_irq(s->outputs[cpu][int_index], level);
+        }
+        return;
+    }
     /*
-     * ESP-IDF routes disabled peripheral sources to CPU interrupt 6.
-     * That number is also an internal timer interrupt and must never be
-     * driven by the external interrupt matrix.
+     * Not an external interrupt of this CPU (e.g. 6, used to disconnect a
+     * source): nothing is wired to it.
      */
-    if (out_index == INTMATRIX_UNINT_VALUE) {
-        return;
-    }
-    if (s->outputs[cpu_index] == NULL) {
-        return;
-    }
-    for (int source = 0; source < ESP32_INT_MATRIX_INPUTS; source++) {
-        if (IRQ_MAP(cpu_index, source) == out_index &&
-            s->input_levels[source]) {
-            level = true;
-            break;
-        }
-    }
-    for (int int_index = 0;
-         int_index < s->cpu[cpu_index]->env.config->nextint;
-         int_index++) {
-        if (s->cpu[cpu_index]->env.config->extint[int_index] == out_index) {
-            qemu_set_irq(s->outputs[cpu_index][int_index], level);
-            break;
-        }
-    }
 }
 
 static void esp32_intmatrix_irq_handler(void *opaque, int n, int level)
 {
     Esp32IntMatrixState *s = ESP32_INTMATRIX(opaque);
 
-    s->input_levels[n] = level;
-    for (int cpu = 0; cpu < ESP32_CPU_COUNT; cpu++) {
-        esp32_intmatrix_update_output(s, cpu, IRQ_MAP(cpu, n));
+    assert(n < ESP32_INT_MATRIX_INPUTS);
+    if (level) {
+        set_bit(n, s->irq_levels);
+    } else {
+        clear_bit(n, s->irq_levels);
+    }
+    for (int i = 0; i < ESP32_CPU_COUNT; ++i) {
+        esp32_intmatrix_update_line(s, i, IRQ_MAP(i, n));
     }
 }
 
-static inline uint8_t* get_map_entry(Esp32IntMatrixState* s, hwaddr addr)
+static inline uint8_t *get_map_entry(Esp32IntMatrixState *s, hwaddr addr,
+                                     int *cpu, int *source)
 {
     int source_index = addr / sizeof(uint32_t);
-    if (source_index > ESP32_INT_MATRIX_INPUTS * ESP32_CPU_COUNT) {
+    if (source_index >= ESP32_INT_MATRIX_INPUTS * ESP32_CPU_COUNT) {
         error_report("%s: source_index %d out of range", __func__, source_index);
         return NULL;
     }
-    int cpu_index = source_index / ESP32_INT_MATRIX_INPUTS;
-    source_index = source_index % ESP32_INT_MATRIX_INPUTS;
-    return &IRQ_MAP(cpu_index, source_index);
+    *cpu = source_index / ESP32_INT_MATRIX_INPUTS;
+    *source = source_index % ESP32_INT_MATRIX_INPUTS;
+    return &IRQ_MAP(*cpu, *source);
 }
 
 static uint64_t esp32_intmatrix_read(void* opaque, hwaddr addr, unsigned int size)
 {
     Esp32IntMatrixState *s = ESP32_INTMATRIX(opaque);
-    uint8_t* map_entry = get_map_entry(s, addr);
+    int cpu, source;
+    uint8_t *map_entry = get_map_entry(s, addr, &cpu, &source);
     return (map_entry != NULL) ? *map_entry : 0;
 }
 
 static void esp32_intmatrix_write(void* opaque, hwaddr addr, uint64_t value, unsigned int size)
 {
     Esp32IntMatrixState *s = ESP32_INTMATRIX(opaque);
-    uint8_t* map_entry = get_map_entry(s, addr);
-    if (map_entry != NULL) {
-        int entry = addr / sizeof(uint32_t);
-        int cpu = entry / ESP32_INT_MATRIX_INPUTS;
-        int old_output = *map_entry;
-
-        *map_entry = value & 0x1f;
-        esp32_intmatrix_update_output(s, cpu, old_output);
-        esp32_intmatrix_update_output(s, cpu, *map_entry);
+    int cpu, source;
+    uint8_t *map_entry = get_map_entry(s, addr, &cpu, &source);
+    if (map_entry == NULL) {
+        return;
+    }
+    const uint8_t old_line = *map_entry;
+    const uint8_t new_line = value & 0x1f;
+    *map_entry = new_line;
+    if (old_line != new_line) {
+        /* The source leaves the old line and starts feeding the new one. */
+        esp32_intmatrix_update_line(s, cpu, old_line);
+        esp32_intmatrix_update_line(s, cpu, new_line);
     }
 }
 
@@ -111,7 +134,7 @@ static uint64_t esp32_intmatrix_status_read(void *opaque, hwaddr addr,
     uint32_t status = 0;
     for (int bit = 0; bit < 32; ++bit) {
         const int source = word * 32 + bit;
-        if (source < ESP32_INT_MATRIX_INPUTS && s->input_levels[source]) {
+        if (source < ESP32_INT_MATRIX_INPUTS && test_bit(source, s->irq_levels)) {
             status |= BIT(bit);
         }
     }
@@ -139,9 +162,15 @@ static const MemoryRegionOps esp_intmatrix_ops = {
 static void esp32_intmatrix_reset_hold(Object *obj, ResetType type)
 {
     Esp32IntMatrixState *s = ESP32_INTMATRIX(obj);
+    /*
+     * This reset comes with the reset of the peripherals, and not all of their
+     * models lower their interrupt on reset. On silicon no source is asserted
+     * after a system reset. A CPU reset does not get here, and keeps the levels.
+     */
+    bitmap_zero(s->irq_levels, ESP32_INT_MATRIX_INPUTS);
     memset(s->irq_map, INTMATRIX_UNINT_VALUE, sizeof(s->irq_map));
-    memset(s->input_levels, 0, sizeof(s->input_levels));
     for (int i = 0; i < ESP32_CPU_COUNT; ++i) {
+        s->out_levels[i] = 0;
         if (s->outputs[i] == NULL) {
             continue;
         }
@@ -172,7 +201,6 @@ static void esp32_intmatrix_init(Object *obj)
     memory_region_init_io(&s->iomem, obj, &esp_intmatrix_ops, s,
                           TYPE_ESP32_INTMATRIX, ESP32_INT_MATRIX_INPUTS * ESP32_CPU_COUNT * sizeof(uint32_t));
     sysbus_init_mmio(sbd, &s->iomem);
-
     memory_region_init_io(&s->status_iomem, obj, &esp_intmatrix_status_ops, s,
                           TYPE_ESP32_INTMATRIX ".status",
                           ESP32_CPU_COUNT * ESP32_INT_MATRIX_STATUS_WORDS *

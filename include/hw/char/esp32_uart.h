@@ -59,6 +59,7 @@ REG32(UART_RXD_CNT, 0x30)
 
 /* TODO: implement */
 REG32(UART_CONF0, 0x20)
+    FIELD(UART_CONF0, RXFIFO_RST, 17, 1)
 REG32(UART_CONF1, 0x24)
     FIELD(UART_CONF1, TOUT_EN, 31, 1)
     FIELD(UART_CONF1, TOUT_THRD, 24, 7)
@@ -88,9 +89,22 @@ typedef struct ESPUARTState {
     bool throttle_rx;
     bool rxfifo_tout;
     bool fast_rx;
+    /* A byte was lost because the RX FIFO was full. */
+    bool rxfifo_ovf;
+    /* Property. False: a full FIFO stops the chardev being read, so no input is
+     * lost. True: input arrives at the baud rate on the virtual clock and can
+     * overflow the FIFO, as on a board. Without -icount the virtual clock runs
+     * while the host is not running the guest, so a guest that keeps up on a
+     * board can still lose bytes.
+     */
+    bool rx_overflow;
     unsigned baud_rate;
 
-    Fifo8 rx_fifo;
+    /* The RX FIFO keeps separate pointers because they can go out of step */
+    uint8_t rx_mem[UART_FIFO_LENGTH];
+    uint32_t rx_rd;
+    uint32_t rx_wr;
+    uint32_t rx_cnt;
     Fifo8 tx_fifo;
     guint tx_watch_handle;
 
@@ -112,6 +126,8 @@ typedef struct ESPUARTClass {
     /* Virtual attributes/methods */
     void (*uart_write)(void *opaque, hwaddr addr, uint64_t value, unsigned int size);
     uint64_t (*uart_read)(void *opaque, hwaddr addr, unsigned int size);
+    /* Where this chip has RXFIFO_RST in CONF0 */
+    uint32_t rxfifo_rst_mask;
 } ESP32UARTClass;
 
 
