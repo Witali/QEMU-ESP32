@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rom-build01",
+  "result": "PASS",
+  "manifestSHA256": "dafe592d6af05fd11cfd043222a4219f97d59aba489c07e67acf248156516f70",
+  "receipt": {
+    "source": "bbbec80dbcdddfc0df8dfc7cf9e551b036d1a51b",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-build01\\worker.py"
+    ],
+    "pid": 2028,
+    "timeoutSeconds": 180,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 5,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "61db059b313c15a5eab12c2dfbe55b245f8acbe4ff66f6fde7910752efd4ca1e"
+    },
+    "logSHA256": "7dbca2892574894cb1b7939ce63b0cf71d2742c058869f0cb3a98318467cf16c",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "externalInputPins": 20037,
+  "commandCount": 2,
+  "compilerJobs": 1,
+  "compilerWarningCount": 0,
+  "scope": "Only ESP8266 board TU/relink; validated cache object reused. No guest or ROM execution."
+}
