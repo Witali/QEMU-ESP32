@@ -764,6 +764,11 @@ static void l2cap_in(BtTest *s)
         s->errors++;
         return;
     }
+    if ((p[0] & 0xf0) == 0x10) {
+        /* HID3.1.2.2: unsupported control operations are silently ignored.
+         * This diagnostic subset has no power or virtual-cable/bond model. */
+        return;
+    }
     if (n == 1 && p[0] == 0x70) {
         if (s->scenario == BT_TEST_REJECT_BOOT) {
             reply = 3;
@@ -785,8 +790,6 @@ static void l2cap_in(BtTest *s)
         /* HID3.1.2.3: instantaneous state, without consuming queued input. */
         memcpy(report + 2, s->keyboard, sizeof(s->keyboard));
         l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
-    } else if (n == 1 && p[0] == 0x15) {
-        bt_test_disconnect(s);
     } else {
         l2cap_out(s, s->channel[0].peer, &reply, 1, 0);
     }
