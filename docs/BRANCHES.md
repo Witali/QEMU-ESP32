@@ -1,5 +1,15 @@
 # Branch catalog
 
+27 December 2026: created `codex/upstream-20261120` from main plan commit
+`04d7147ec0` in `.worktree/upstream-20261120` for the user-authorized complete
+Espressif integration, official-documentation review and added regressions.
+The [migration plan](UPSTREAM_MIGRATION_20261227.md) pins upstream
+`093b0c343e5457f16ead57d89cf2a75361cf3acf`. All upstream server heads and
+release tags were checked on 27 December; exact objects were fetched without
+updating tracking refs/tags/FETCH_HEAD. Their retained refs below remain the
+older snapshot. Origin server state was not refreshed. Source preparation
+only at branch creation; no candidate build, VM or main implementation merge.
+
 Snapshot taken on 21 December 2026 after four local merges into `main`.
 Updated on the same date for the verified SuperMini branch publication.
 Updated on 22 December 2026 after merging the UART receive interrupt fixes.
@@ -54,6 +64,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/upstream-20261120` | Active complete Espressif upstream integration from plan commit `04d7147ec0`, pinned to `093b0c343e54`. Official specification review, adapted local contracts, new regression tests and separately coordinated Windows candidates; no installed/consumer runtime replacement. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
