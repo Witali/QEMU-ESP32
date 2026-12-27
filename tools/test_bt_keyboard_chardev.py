@@ -223,6 +223,11 @@ def exercise(vm, monitor):
     host.acl(0x81, pressed)
     host.l2cap(0x40, b'\x41\x01')
     host.acl(0x80, pressed)
+    # HID_CONTROL is deliberately outside this no-bond diagnostic subset.
+    for operation in (b'\x10', b'\x15'):
+        host.l2cap(0x40, operation)
+        need(vm.read(UART + 0x1c) & 255 == 0, 'Unsupported HID_CONTROL must be silent')
+        need(' linked=1 ' in host.property('status'), 'HID_CONTROL must not disconnect ACL')
     host.property('keys', '00 e0 00 00 00 00 00', error=True)
     host.property('keys', '00 04 04 00 00 00 00', error=True)
     host.property('keys', '00 00 00 00 00 00 00')
