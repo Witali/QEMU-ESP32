@@ -56,10 +56,12 @@ verified; C3/S3 transport mappings/configurations require their own checks.
 
 ## Finite test stages
 
-1. **Current executable qualification:** run unchanged synthetic-v1 keyboard
+1. **Current executable qualification (PASS):** unchanged synthetic-v1 keyboard
    and new profile UART2/QMP controllers, both QEMU-linked units and the
-   existing ESP32/C3/S3 regressions. The fixed Boot vectors agree with the
-   audited SDK input boundary. This executes the QEMU model, not ESP-IDF.
+   existing ESP32/C3/S3 regressions passed the collected 69-invocation
+   [candidate selection](validation/bt-device-profiles-qualification-20261227.json).
+   The fixed Boot vectors agree with the audited SDK input boundary. This
+   executes the QEMU model, not ESP-IDF.
 2. **Stable keyboard adapter guest:** the firmware owner supplies its separately
    named QEMU-only UART2 adapter, retaining physical VHCI as default. Freeze
    source, SDK inputs, image, transport bounds and finite reset/credit/input

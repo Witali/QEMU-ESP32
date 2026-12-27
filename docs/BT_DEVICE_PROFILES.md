@@ -199,10 +199,34 @@ owners closed naturally at Job0 with unchanged inputs. No negative was erased.
 `test-bt-profiles` supplies independent wire transcripts for the registry,
 mouse, LE masks/connection negatives, both GATT databases, errors, subscription,
 queue atomicity, fragmented credits and reset/isolation. QAPI generation passed
-source-only. Actual chardev/UART2 runtime and affected ESP32/C3/S3 regressions
-still need collected candidate evidence before integration. Native execution
-establishes no firmware, radio or cryptographic result, and no follow-on
-publication is authorized.
+and the offline two-target candidate compiled and linked successfully. The
+[full qualification record](validation/bt-device-profiles-qualification-20261227.json)
+binds all five products to that same implementation and 69 passing functional
+invocations:
+
+| Collected selection | Result |
+| --- | --- |
+| QEMU-linked units and real UART2/QMP controllers | 18 keyboard/15 profile unit groups; unchanged keyboard 90 packets/23 queued reports; mouse 36, sensor 29 and data 55 packets, including 26 admitted notifications |
+| Supported-model/ISA/reset selection | All 46 cases pass, including ESP32, ESP32-C3 and ESP32-S3 |
+| Clock, UART/default-off-on/tail, ASCII, compatibility, SPI, SD and modular | All 9 controllers pass |
+| I2S/DAC timeline, panel, PCF and network | All 10 controllers pass; panel includes 4 rejection and 12 positive rotation/mode outcomes |
+
+The first AF_UNIX socket failure was reproduced as WinSock 10013 inside the
+sandbox; all four short/long and native/forward-slash host controls passed
+outside it. Fresh Smoke02 then passed unchanged model assertions. IO01 was
+never run after a stale output/report path was found. IO02 preserved four audio
+positives and the complete panel transcript, then stopped at an erroneous JSON
+report declaration: the panel helper writes stdout only. IO03 ran only the five
+remaining controllers. The worker's strict report-existence check was retained
+for helpers that actually write reports. No model correction or rebuild was
+needed for these launch/declaration findings; all original evidence is retained.
+
+All executed owners collected natural Job0 and unchanged frozen inputs. All 28
+installed runtime files, both complete old-runtime snapshots, the pinned FIFO
+binary and clean C3 source remain unchanged. Candidate products stay in ignored
+task outputs. This establishes synthetic QEMU behavior, not SDK guest, physical
+keyboard, radio or cryptographic interoperability. The topic is not merged or
+published by this qualification, and no installed runtime is replaced.
 
 The separate [ESP-IDF example audit and test plan](BT_ESP_IDF_EXAMPLE_TESTS.md)
 pins the installed official HID-host example and identifies its genuine SDK
