@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rom-trace01",
+  "compatibilityResult": "ROM_STARTUP_BLOCKED_BY_MISSING_IOMUX",
+  "manifestSHA256": "d7ca7a7911113f8f4a30ceec6c57a777abc68645a34307847a21ca3e23ee26a7",
+  "receipt": {
+    "source": "b504c7b38a09aa5aa9731b5d3834921296d6d106",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-trace01\\worker.py"
+    ],
+    "pid": 25124,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "9625135bcf3afe0bb175b5ef47fe993b8de4f307a4cb78b877a141ed4944ffe8",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "trace": {
+    "diagnosticCollected": true,
+    "romExecutionStarted": true,
+    "sdkBootPassed": false,
+    "runBoundSeconds": 0.2,
+    "logStopThresholdBytes": 4194304,
+    "scope": "Offline ROM startup; no radio/physical devices",
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace01/inputs/bundle/qemu-system-xtensa.exe",
+      "-name",
+      "esp8266-rom-trace-8f7fa357db6540f6aad0836e227862ca",
+      "-machine",
+      "esp8266",
+      "-bios",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace01/inputs/bundle/esp8266-rom.bin",
+      "-drive",
+      "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace01/inputs/bundle/hello-world-flash.bin",
+      "-accel",
+      "tcg,thread=single",
+      "-icount",
+      "shift=3,sleep=on",
+      "-S",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=uart0,path=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace01/result/uart.bin",
+      "-serial",
+      "chardev:uart0",
+      "-serial",
+      "none",
+      "-d",
+      "guest_errors,unimp",
+      "-D",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace01/result/mmio.log",
+      "-qtest",
+      "stdio",
+      "-qtest-log",
+      "none",
+      "-qmp",
+      "tcp:127.0.0.1:63852"
+    ],
+    "registersBefore": "\r\nCPU#0\r\nPC=40000080\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000000     INTCLEAR=00000000       CCOUNT=00000000         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=00000000      VECBASE=40000000         EPC1=00000000\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=00000000     EXCSAVE2=00000000\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=00000000\r\n        DEPC=00000000     EXCVADDR=00000000          SAR=00000000      LITBASE=00000000\r\n          PS=0000001f    INTENABLE=00000000     DBREAKA0=00000000     DBREAKC0=00000000\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=00000000  A01=00000000  A02=00000000  A03=00000000\r\n A04=00000000  A05=00000000  A06=00000000  A07=00000000\r\n A08=00000000  A09=00000000  A10=00000000  A11=00000000\r\n A12=00000000  A13=00000000  A14=00000000  A15=00000000\r\n\r\nAR00=00000000 AR01=00000000 AR02=00000000 AR03=00000000  =\r\nAR04=00000000 AR05=00000000 AR06=00000000 AR07=00000000   \r\nAR08=00000000 AR09=00000000 AR10=00000000 AR11=00000000   \r\nAR12=00000000 AR13=00000000 AR14=00000000 AR15=00000000   \r\n",
+    "stopReason": "declared-run-bound",
+    "registersAfter": "\r\nCPU#0\r\nPC=40000050\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000000     INTCLEAR=00000000       CCOUNT=00000000         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=00000000      VECBASE=40000000         EPC1=40003ae2\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=00000000     EXCSAVE2=00000000\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=0000000f\r\n        DEPC=00000000     EXCVADDR=60000818          SAR=00000000      LITBASE=00000000\r\n          PS=00000030    INTENABLE=00000000     DBREAKA0=00000000     DBREAKC0=00000000\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=60000600  A01=3fffffe0  A02=ffffff7f  A03=40003bbc\r\n A04=fffffecf  A05=0000000e  A06=4000dc3c  A07=3fffc1e0\r\n A08=4000dc3c  A09=00000000  A10=00000000  A11=00000000\r\n A12=00000000  A13=00000000  A14=00000000  A15=00000000\r\n\r\nAR00=60000600 AR01=3fffffe0 AR02=ffffff7f AR03=40003bbc  =\r\nAR04=fffffecf AR05=0000000e AR06=4000dc3c AR07=3fffc1e0   \r\nAR08=4000dc3c AR09=00000000 AR10=00000000 AR11=00000000   \r\nAR12=00000000 AR13=00000000 AR14=00000000 AR15=00000000   \r\n",
+    "exitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "uartBytes": 0,
+    "uartSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mmioLogBytes": 3562839,
+    "mmioLogSHA256": "2a70471772406652cef08bf9175d4a2d2d5bd00426781a2f62fa2ef992fbef1f",
+    "mmioAddresses": [
+      [
+        "0x60000818",
+        24237
+      ],
+      [
+        "0x818",
+        24237
+      ]
+    ],
+    "firstMmioLines": [
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x60000818, size 4, region '(null)', reason: rejected",
+      "Invalid read at addr 0x818, size 4, region '(null)', reason: rejected"
+    ]
+  },
+  "registerSummaryAfter": {
+    "PC": "40000050",
+    "EXCCAUSE": "0000000f",
+    "EXCVADDR": "60000818",
+    "EPC1": "40003ae2"
+  },
+  "flashLayout": {
+    "sourceFlasherArgsSHA256": "8803c65ad1dfb3d08eb35378079e1a500c4a6d2263258c7865abe473151f7c64",
+    "size": 2097152,
+    "fillByte": 255,
+    "segments": [
+      {
+        "offset": "0x0",
+        "bytes": 9968,
+        "source": "bootloader/bootloader.bin",
+        "sha256": "4d15c0ff949d8fe501a97fbca0fb2e6e6fb84102ad3d6c00db02c185e51abf9a"
+      },
+      {
+        "offset": "0x8000",
+        "bytes": 3072,
+        "source": "partition_table/partition-table.bin",
+        "sha256": "5d1dbc1e3c50d7bc93b123215900b57fdfda24131e76da03999a54fe9b554ec3"
+      },
+      {
+        "offset": "0x10000",
+        "bytes": 160992,
+        "source": "hello-world.bin",
+        "sha256": "bdd4cbc949f52ed57fd6c2692547513f26456436dfab80521dcbf78c935e665f"
+      }
+    ]
+  },
+  "uartBytes": 0,
+  "diagnosis": "Retained ROM began at 0x40000080. First unmapped read was 0x60000818, which the official SDK pin_mux_register.h identifies as PERIPHS_IO_MUX_U0TXD_U. Repeated unmapped 0x818 reads and stopped PC 0x40000050 are retained as exception-path evidence; no UART or SDK boot occurred. Implement and test chip-local IOMUX configuration semantics before repeating; do not return an invented readiness value.",
+  "sdkBootPassed": false,
+  "existingChipModelsQualified": false,
+  "scope": "One 0.2-second offline ROM/readonly SDK-flash diagnostic, QMP stop/quit/EOF/natural owner closure; no ROM function interception or physical device."
+}
