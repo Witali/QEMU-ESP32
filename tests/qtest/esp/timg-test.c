@@ -64,6 +64,11 @@ static void test_timg(const void *data)
     g_assert_cmpuint(timg_ticks_per_second(qts, base, 0), ==, 1220);
     g_assert_cmpuint(timg_ticks_per_second(qts, base, 65535), ==, 1220);
 
+    /* Retain the rational prescaler rate over a longer virtual interval. */
+    timg_start(qts, base, R_TIMG_T0CONFIG_INCREASE_MASK);
+    qtest_clock_step(qts, 10 * NANOSECONDS_PER_SECOND);
+    g_assert_cmpuint(timg_read(qts, base), ==, 12207);
+
     /* DIVCNT_RST leaves the rate and the count alone */
     uint32_t cfg80 = FIELD_DP32(R_TIMG_T0CONFIG_INCREASE_MASK,
                                 TIMG_T0CONFIG, DIVIDER, 80);

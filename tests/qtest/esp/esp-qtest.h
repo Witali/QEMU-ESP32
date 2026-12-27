@@ -9,6 +9,10 @@
 #ifndef TESTS_QTEST_ESP_QTEST_H
 #define TESTS_QTEST_ESP_QTEST_H
 
+#ifdef G_DISABLE_ASSERT
+#error "ESP qtests require enabled GLib checks; disabled checks must not pass."
+#endif
+
 #include "libqtest.h"
 #include "hw/registerfields.h"
 

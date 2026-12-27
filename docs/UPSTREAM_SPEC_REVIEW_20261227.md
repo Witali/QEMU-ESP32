@@ -5,6 +5,8 @@ combined with local `04d7147ec0` on `codex/upstream-20261120`.
 This is an ongoing source review. All newly added tests are unrun until a
 specific source, build and result is recorded. The main migration checklist
 remains authoritative; this document does not qualify a candidate binary.
+The [111-commit inventory](validation/upstream-commits-20261227.json) records
+exact paths and preliminary review categories. Pending rows remain open.
 
 ## Official references
 
@@ -79,3 +81,34 @@ Auto-merged files also require review. In particular, C3's locally added ISA
 properties needed an explicit TCG guard although Git reported no conflict.
 New-machine support is initial upstream support, not complete validation of
 each peripheral or undocumented silicon behavior.
+
+## Supplemental documentation discrepancies
+
+The C3 TRM v1.4 register 16.9 labels the fractional-divider bits reserved,
+while the official
+[IDF v6.1.1 header](https://github.com/espressif/esp-idf/blob/v6.1.1/components/soc/esp32c3/register/soc/system_reg.h)
+defines the integer and fractional fields with reset annotations. The fetched
+header SHA-256 is
+`9514012b8317576fa16a5915d37419f6499f3be0de6e9c53a4ba01de26f3bbd7`.
+Its masks/defaults agree with upstream. `c3-clock-test.c` uses those official
+SDK definitions as its readback/reset oracle. Public TRM agreement alone is
+not claimed for the omitted fields.
+
+[GigaDevice GD25Q32C Rev4.1](https://download.gigadevice.com/Datasheet/DS-00088-GD25Q32C-Rev4.1.pdf),
+section 7.11 and figure 13 on page 23, distinguishes mode byte and four
+four-lane dummy clocks, with QE at S9. This supports the local three-byte
+mode/dummy convention for that flash model and upstream's corrected fallback.
+Compensating host-controller clocks still require controller-specific tests.
+
+A longer TIMG prescaler test is added after the first candidate freeze: at
+80 MHz / 65536, ten virtual seconds contain 12,207 whole ticks. It is
+intended to expose residual integer-rate truncation in upstream's first fix.
+It is unrun and no new timer correction is made from an assumed pass/fail.
+The first build capsule at `44ca9a9975` remains immutable and does not contain
+these later clock/long-rate tests.
+
+Additional source-only cases check opt-in UART overflow without assuming the
+post-overflow corrupted-byte sequence, and rearming periodic SYSTIMER after
+an expired target. The common qtest header rejects disabled GLib checks;
+required machine clock advancement executes before its assertion. These
+later test changes are also unrun and outside Build01.
