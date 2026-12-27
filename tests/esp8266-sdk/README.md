@@ -52,3 +52,19 @@ and [machine implementation review](../../docs/ESP8266.md) record exact identiti
 and the current execution state. Separate compiler resource assessment and
 functional-run notification apply to these finite cases. The next radio task
 remains deferred until the SDK boundary is understood.
+
+## Smaller SDK source-component example
+
+`printf/` supplies a small CALL0 RAM entry, linker layout and application for
+the SDK's original `components/esp8266/source/ets_printf.c`. That SDK C file is
+compiled unchanged. Its documented `USING_NEW_ETS_VPRINTF` implementation and
+UART0 register definitions provide the actual guest-side formatting and MMIO
+output; no host-side SDK or ROM function replacement is used. Standard library
+helpers, if needed, come from the existing LX106 toolchain without the ROM
+linker aliases. The fixture has no SDK/FreeRTOS startup, flash image or mask ROM.
+
+This source-component test is a distinct smaller milestone, not the unmodified
+FreeRTOS Hello World example. It should print a greeting and exercise decimal,
+signed, padded hexadecimal, string and percent output, then publish a mailbox
+marker. The same complete output is required after a system reset. It makes no
+claim about physical UART baud timing, cache-controller behavior or SDK tasks.
