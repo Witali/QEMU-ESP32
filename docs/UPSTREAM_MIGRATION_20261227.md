@@ -51,7 +51,7 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
 - [x] **1. Establish exact baseline.** Inspect instructions, contracts,
   catalog, refs/worktrees, ancestry, upstream server heads/releases and source
   overlaps. Record current immutable inputs above.
-- [ ] **2. Preserve plan and isolate integration.** Commit this plan on main;
+- [x] **2. Preserve plan and isolate integration.** Commit this plan on main;
   verify committed/effective `/.worktree/` ignore, create the task worktree on
   its own branch and commit the branch-catalog update on main.
 - [ ] **3. Map changes to official contracts.** Inventory all 111 upstream
@@ -133,3 +133,23 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
 2026-12-27: Human authorizes complete migration, official-documentation
 comparison and added tests. Active goal created. Source preparation starts;
 no build, regression VM, model change or main merge has occurred yet.
+
+2026-12-27 source checkpoint: plan `04d7147ec0` and branch catalog
+`579828e4ea` are committed on main. The isolated task branch contains merge
+`da27c32aa5` and specification-derived tests/review at
+`44ca9a9975755cb447d69503955975d695dc7af1`. Eighteen source conflicts have
+been resolved; complete source review and runtime validation remain open.
+The candidate keeps documented immediate late-SYSTIMER delivery rather than
+the upstream 10-us grace interval, preserves local contracts and adds UART,
+C3 raw-status/GDMA/TIMG/SYSTIMER regression coverage. These tests are unrun.
+
+Build01 is prepared from a separate immutable LF export of `44ca9a9975`:
+11,722 source/dependency hashes, manifest SHA-256
+`ce1441e022f088a6fcc9b5a5d017bb3a73cd87cb78429503a25305bebb07c61e`.
+It configures both Windows softmmu targets and the ESP qtest driver offline,
+with at most four compiler jobs and a private 3,600-second Job owner. It has
+not launched. The coordinator has temporarily held new compiler/QEMU starts
+while assessing compatibility with a physical capture in the consumer
+project. No device access is delegated to this task. Later source-only
+fractional-timer and BT-register tests are outside this first frozen capsule.
+Installed/consumer binaries and all previous evidence remain unchanged.
