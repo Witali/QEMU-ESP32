@@ -1,5 +1,22 @@
 # Branch catalog
 
+27 December 2026 Bluetooth model branch-creation journal: the human authorized
+the separate QEMU-owned optional synthetic H4/Boot keyboard implementation
+and technical coordination with the main and firmware owners. Created
+`codex/bluetooth-keyboard-h4` at exact main base
+`632760d825abbe87c54f1a4b1d2d07c564d74341`, worktree
+`.worktree/bluetooth-keyboard-h4`, initially clean. The committed root ignore
+is effective and both checkout and worktree are ordinary directories on C:.
+The implementation owner is the dedicated QEMU Bluetooth model chat.
+The initial scope is an isolated bounded C core, opt-in chardev, official
+Core/HID contract review and independent tests. Preserve UART0/console,
+existing ASCII input, model defaults and installed/consumer-pinned runtimes.
+Synthetic controller authentication/encryption is a diagnostic boundary,
+not radio or cryptographic interoperability. Compiler/guest batches need
+their separate frozen finite execution proposal. This catalog entry starts
+none and integrates no model code. Snapshot: 28 local branches, 27 tracking
+refs, 16 worktrees; no fetch or new publication for this branch creation.
+
 27 December 2026 installed-runtime and publication checkpoint: the human
 explicitly authorized promoting the qualified main binaries with backup and
 rollback, then pushing main to `origin`. The [installation record](QEMU_RUNTIME_INSTALLATION_20261227.md)
@@ -96,6 +113,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/bluetooth-keyboard-h4` | Active separate optional synthetic H4/Boot keyboard source work from `632760d825ab`, dedicated compliant worktree. Bounded core/chardev, official Core/HID mapping and tests; preserve existing model/default UART behavior. No installed/consumer promotion or physical/radio authority. |
 | `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
