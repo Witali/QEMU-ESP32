@@ -1,5 +1,23 @@
 # Branch catalog
 
+27 December 2026 new Bluetooth profile qualification checkpoint: the human
+authorized building/testing the new profiles and ESP32/C3/S3 regressions while
+preserving installed QEMU. Exact implementation/controller source
+`642099902c74e8847261b297934a675ce8bb3615` in
+`codex/bluetooth-device-profiles` passed the offline two-target Windows build,
+both strict native modes and all 69 required functional invocations. The
+[result](BT_DEVICE_PROFILES_QUALIFICATION_RESULT_20261227.md), recorded by main
+commit `2d377b965a`, binds products, receipts, official-contract corrections,
+retained launcher/report-declaration negatives and qualification limits.
+Candidate capability is synthetic Classic keyboard/mouse and public LE/GATT
+sensor/data fixtures. Existing chip implementation source, all 28 installed
+runtime files, both backup inventories, consumer-pinned FIFO/C3 inputs and
+eight prior keyboard qualification capsule receipts remain unchanged. The
+implementation/evidence stays in its isolated worktree; main records reviewed
+documentation only for this task. Snapshot remains 29 local branches,
+27 tracking refs and 17 worktrees. No fetch, new implementation integration
+or publication was performed for this build/test instruction.
+
 27 December 2026 Bluetooth device-profile branch-creation journal: the human
 requested a separate extensible synthetic device/profile foundation, including
 basic device classes, data exchange and BLE sensors. Created
@@ -153,7 +171,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/bluetooth-device-profiles` | Active isolated synthetic device/profile foundation from qualified main `ffa22d8a24`, compliant worktree. Planned Classic Boot mouse and separate LE/GATT data/sensor fixtures with truthful capability boundaries; source preparation only at creation, no runtime/physical qualification or automatic merge/push. |
+| `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active separate ESP8266 source investigation and finite synthetic ELF/LX106/UART bring-up from `e6f1dbf7f4`; official-spec and external-source/license review, existing QEMU directory structure, isolated worktree. No installed/consumer changes or physical authority. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
