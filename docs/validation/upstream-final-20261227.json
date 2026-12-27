@@ -1259,5 +1259,24 @@
     "c3WorktreeHEAD": "6d8606eb86593b066d418c6c4cede317ca0722d0",
     "c3WorktreeStatus": "clean",
     "checkedAfterRuntimeBatches": true
+  },
+  "mainIntegration": {
+    "merge": "e57ec974ec836d7e3bb351c532f45c2c742cb838",
+    "preMergeMain": "9e48b5ed0cd4f2594e39b2b79060640291e78edd",
+    "testedTopic": "7598e68d9a12c6e604c3778e7bc01dd6604e8baa",
+    "catalogCommit": "cd79b6b1deb7da40f890c42f497217aa8a7ef66b",
+    "stagedPathsReviewed": 331,
+    "sensitiveFindings": 0,
+    "unresolvedConflicts": 0,
+    "validatedModelCodeMatches": true,
+    "topicDifferences": "main-owned documentation only",
+    "localBranchesRetained": 27,
+    "trackingRefsRetained": 27,
+    "worktreesRetained": 15,
+    "protectedPinsRecheckedAfterMerge": true,
+    "completionHandoffs": [
+      "PowerManga main coordinator",
+      "originating Bluetooth thread"
+    ]
   }
 }

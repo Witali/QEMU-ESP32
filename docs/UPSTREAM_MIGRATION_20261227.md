@@ -1,14 +1,15 @@
 # Espressif upstream integration plan, 27 December 2026
 
-Validation checkpoint: topic `7598e68d9a12c6e604c3778e7bc01dd6604e8baa`.
-The complete pinned upstream history and corrective adaptations are committed
-and validated in the isolated branch. Final model source is `3ad9186152`;
-final S3 guest-writer test source is `a117395d44`. The
-[final result](UPSTREAM_MIGRATION_RESULT_20261227.md),
-[canonical receipt](validation/upstream-final-20261227.json), 111-commit
-review matrix and 35-file overlap ledger record exact identities/results.
-All required migration validation is collected; local main implementation
-merge and final handoff remain the last two transactions at this checkpoint.
+Completed on 27 December 2026. Local main merge
+`e57ec974ec836d7e3bb351c532f45c2c742cb838` contains validated topic
+`7598e68d9a12c6e604c3778e7bc01dd6604e8baa` and the complete pinned upstream.
+The catalog is updated at `cd79b6b1deb7da40f890c42f497217aa8a7ef66b`.
+All ten plan items have recorded results; required migration, build,
+regression, local integration and handoff work is complete within the
+explicit qualification scope. The [final result](UPSTREAM_MIGRATION_RESULT_20261227.md)
+and [canonical receipt](validation/upstream-final-20261227.json) bind the
+source/binary/test identities, retained negatives and diagnostic limits.
+Historical preparation checkpoints below retain their original state.
 
 The human's later scheduling instruction supersedes the historical serialized
 VM holds below: independent finite functional QEMU guests may run by exact
@@ -109,12 +110,12 @@ were fetched without ref/tag/FETCH_HEAD updates. Preserve old refs and evidence.
   firmware, launch/settings, timing and host layers before assigning an
   emulator cause. Fix supported defects in focused commits, add independent
   regressions and rerun affected suites. A clean text merge is insufficient.
-- [ ] **9. Integrate validated result locally.** Recheck main ownership/state,
+- [x] **9. Integrate validated result locally.** Recheck main ownership/state,
   inspect staged content for sensitive data, commit completed logical changes
   and merge the validated branch into local main. Commit catalog/results
   updates separately. Retain old topic refs/worktrees/binaries and record exact
   source/test/binary identities, remaining limits and rollback reference.
-- [ ] **10. Complete handoff and goal.** Relay concise evidence to the
+- [x] **10. Complete handoff and goal.** Relay concise evidence to the
   PowerManga coordinator and originating chat. Mark the goal complete only
   after all required migration, tests and local integration are finished.
   Consumer contracts and installed binaries remain explicitly owned by their
@@ -320,27 +321,51 @@ Exact case plan/argv generator are retained in task `.build/upstream-smoke01`.
 
 
 2026-12-27 final validation checkpoint: Build07 passed both Windows targets
-and the ESP C driver at source97fd0505fa; Build10 compiled only three CLIC
-mask corrections and relinked a separate RISC-V binary at source3ad9186152.
+and the ESP C driver at source 97fd0505fa; Build10 compiled only three CLIC
+mask corrections and relinked a separate RISC-V binary at source 3ad9186152.
 All 43 initial ESP smoke commands pass. Final11's 45 other commands pass;
 the preserved S3 host-debug MMIO stale-page diagnostic is distinct from the
-firmware path. Guest-core MMIO cases pass64 and1024 page switches with two
-active TCG cores and natural QMP exits. Both SPI input-delay settings pass391
+firmware path. Guest-core MMIO cases pass 64 and 1024 page switches with two
+active TCG cores and natural QMP exits. Both SPI input-delay settings pass 391
 checks after the exact helper-pin refresh. Existing classic/CYD and C2/C3
 CPU/reset/IRQ/ISA/UART, SPI/SD, current DAC/FIFO/PCM/reset, LCD/expander,
-scheduler,513-opcode/1539-mode-run LX6 and120 extension controls pass.
-Native16 timing,10 slirp and351 DHCP cases plus905 guards/10000 non-DHCP
+scheduler, 513-opcode/1539-mode-run LX6 and 120 extension controls pass.
+Native 16 timing, 10 slirp and 351 DHCP cases plus 905 guards/10000 non-DHCP
 packets pass, as does real loopback slirp backend migration. Legacy DAC
 payload-only expectations and debug injection remain explicit diagnostic
 limits, not silently converted into passes. All selected private owners
 collected with unchanged inputs, no outer timeout and final Job zero.
 No benchmark or physical/radio qualification follows.
 
-Among677 local-only paths,675 remain byte-identical; only two test harnesses
+Among 677 local-only paths, 675 remain byte-identical; only two test harnesses
 changed. Six final overlap blobs remain identical to starting main. Initial
 compiler/fixture/model negatives remain in immutable capsules and commits.
-Installed Xtensa2d9df6b4..., qualified FIFOb9ef6d5f... and clean C3 source
+Installed Xtensa 2d9df6b4..., qualified FIFO b9ef6d5f... and clean C3 source
 6d8606eb... were rechecked after runtime collection. No consumer contract,
 installed binary, shared dependency, old ref or physical device was changed.
 The pre-merge main anchor and actual merge/result transaction are recorded
 in the final journal entry below once collected.
+
+
+2026-12-27 completion: pre-merge main anchor
+`9e48b5ed0cd4f2594e39b2b79060640291e78edd`; implementation merge
+`e57ec974ec836d7e3bb351c532f45c2c742cb838`; focused catalog commit
+`cd79b6b1deb7da40f890c42f497217aa8a7ef66b`. Merge was stopped before commit
+for inspection: 331 staged paths, zero unresolved conflicts, no sensitive
+pattern findings and no installed/consumer paths. Verified upstream/topic
+ancestry and code equivalence to validated model source `3ad9186152`.
+Differences from the tested topic are main-owned documentation only.
+All 27 local branches, 27 tracking refs and 15 worktrees remain retained;
+committed/effective `/.worktree/` ignore is preserved. Both protected Xtensa
+binary hashes, original clean C3 source and clean tested worktree were
+rechecked after merge. No workload is active in this lane.
+
+Concrete source-bound completion handoffs were accepted by the PowerManga
+main coordinator and the originating Bluetooth thread. They include exact
+sources/binaries, useful fixes, finite collected test results and the explicit
+new-platform/debug-injection limits. Consumer contracts remain unchanged;
+future runtime promotion or additional physical/model work is separate.
+The human-requested ESP8266 lane remains independent. Its outgoing technical
+message was blocked by automatic approval review because prior messaging
+permission named a different chat; an explicit target-permission question is
+pending. No relay/build bypass is authorized by this completed migration.

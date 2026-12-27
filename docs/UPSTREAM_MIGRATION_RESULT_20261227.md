@@ -2,7 +2,7 @@
 
 The complete pinned upstream history is integrated in the isolated topic
 branch and the required Windows source-migration validation is collected.
-Local main integration is the final transaction recorded by the main journal.
+Local main integration completed as `e57ec974ec836d7e3bb351c532f45c2c742cb838`; the main journal records the final transaction.
 This result preserves the previous installed and consumer-qualified runtimes.
 
 ## Exact source and runtime identities
