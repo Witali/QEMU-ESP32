@@ -7,6 +7,7 @@
 #include "hw/gpio/esp8266_gpio.h"
 #include "hw/misc/esp8266_cache.h"
 #include "hw/misc/esp8266_iomux.h"
+#include "hw/misc/esp8266_sar.h"
 #include "hw/or-irq.h"
 #include "hw/rtc/esp8266_rtc.h"
 #include "hw/ssi/esp8266_spi.h"
@@ -34,6 +35,7 @@ struct Esp8266SocState {
     Esp8266IomuxState iomux;
     Esp8266GpioState gpio;
     Esp8266RtcState rtc;
+    Esp8266SarState sar;
     Esp8266SpiState spi[2];
     OrIRQState spi_irq;
     DeviceState *flash;

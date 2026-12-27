@@ -590,6 +590,28 @@ static void test_spi_shared_irq(void)
     qtest_quit(s);
 }
 
+static void test_sar_observed_clear(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf("-machine esp8266,rom-zero-clear=%s "
+                                    "-serial null -serial null",
+                                    enabled ? "on" : "off");
+
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, 0);
+        qtest_writel(s, 0x60000d48, 0);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, enabled);
+        qtest_writel(s, 0x60000d48, 1);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, enabled);
+        gpio_reset(s);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -605,5 +627,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
+    qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
     return g_test_run();
 }

@@ -26,7 +26,7 @@ def registers(stream):
                **{"command-line": "info registers"})
 
 
-def trace(qemu, rom, flash, out, seconds, result):
+def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -34,7 +34,8 @@ def trace(qemu, rom, flash, out, seconds, result):
         listener.bind(("127.0.0.1", 0))
         listener.listen(1)
         listener.settimeout(4)
-        argv = [str(qemu), "-name", name, "-machine", "esp8266",
+        machine = "esp8266,rom-zero-clear=on" if rom_zero_clear else "esp8266"
+        argv = [str(qemu), "-name", name, "-machine", machine,
                 "-bios", str(rom), "-drive",
                 "if=mtd,format=raw,readonly=on,file=" + flash.as_posix(),
                 "-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on",
@@ -94,6 +95,8 @@ def main():
     for name in ("qemu", "rom", "flash", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=0.2)
+    parser.add_argument("--rom-zero-clear", action="store_true",
+                        help="Explicit experimental SAR zero-write subset")
     args = parser.parse_args()
     if not 0 < args.seconds <= 2:
         parser.error("--seconds must be greater than zero and at most two")
@@ -102,12 +105,13 @@ def main():
     result = {"diagnosticCollected": False, "romExecutionStarted": False,
               "sdkBootPassed": False, "runBoundSeconds": args.seconds,
               "logStopThresholdBytes": 4 * 1024 * 1024,
+              "experimentalRomZeroClear": args.rom_zero_clear,
               "scope": "Offline ROM startup; no radio/physical devices"}
     try:
         need(args.rom.stat().st_size == 65536, "ROM must be exactly 64 KiB")
         result.update(romSHA256=digest(args.rom), flashSHA256=digest(args.flash))
         trace(args.qemu.resolve(), args.rom.resolve(), args.flash.resolve(),
-              out, args.seconds, result)
+              out, args.seconds, result, args.rom_zero_clear)
     finally:
         (out / "report.json").write_text(json.dumps(result, indent=2) + "\n",
                                          encoding="utf-8")

@@ -27,6 +27,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266MachineState, ESP8266_MACHINE)
 struct Esp8266MachineState {
     MachineState parent_obj;
     Esp8266SocState soc;
+    bool rom_zero_clear;
 };
 
 static void esp8266_machine_reset(void *opaque)
@@ -38,6 +39,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
     device_cold_reset(DEVICE(&s->gpio));
+    device_cold_reset(DEVICE(&s->sar));
     /* RTC status/store remains powered across this digital reset. */
     device_cold_reset(DEVICE(&s->spi_irq));
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
@@ -69,6 +71,7 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
+    object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
     object_initialize_child(obj, "spi-irq", &s->spi_irq, TYPE_OR_IRQ);
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
         g_autofree char *name = g_strdup_printf("spi%d", i);
@@ -108,6 +111,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 0, ESP8266_RTC_STATE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 1, ESP8266_RTC_STORE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 2, ESP8266_RTC_CONTROL_BASE);
+
+    qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
@@ -210,6 +216,8 @@ static void esp8266_machine_init(MachineState *machine)
         exit(EXIT_FAILURE);
     }
     object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
+    qdev_prop_set_bit(DEVICE(&s->sar), "allow-rom-clear",
+                       ESP8266_MACHINE(machine)->rom_zero_clear);
     if (flash) {
         qdev_prop_set_drive(DEVICE(&s->cache), "drive",
                             blk_by_legacy_dinfo(flash));
@@ -248,6 +256,16 @@ static void esp8266_machine_init(MachineState *machine)
     qemu_register_reset(esp8266_machine_reset, s);
 }
 
+static bool esp8266_get_rom_zero_clear(Object *obj, Error **errp)
+{
+    return ESP8266_MACHINE(obj)->rom_zero_clear;
+}
+
+static void esp8266_set_rom_zero_clear(Object *obj, bool value, Error **errp)
+{
+    ESP8266_MACHINE(obj)->rom_zero_clear = value;
+}
+
 static void esp8266_machine_class_init(ObjectClass *klass, void *data)
 {
     static const char *const valid_cpu_types[] = {
@@ -265,6 +283,11 @@ static void esp8266_machine_class_init(ObjectClass *klass, void *data)
     mc->no_floppy = true;
     mc->no_cdrom = true;
     mc->no_sdcard = true;
+    object_class_property_add_bool(klass, "rom-zero-clear",
+                                   esp8266_get_rom_zero_clear,
+                                   esp8266_set_rom_zero_clear);
+    object_class_property_set_description(klass, "rom-zero-clear",
+        "Experimental: admit only observed ROM zero writes at SAR control");
 }
 
 static const TypeInfo esp8266_types[] = {
