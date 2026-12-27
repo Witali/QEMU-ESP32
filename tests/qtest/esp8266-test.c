@@ -687,6 +687,24 @@ static void test_efuse_identity(void)
     }
 }
 
+static void test_phy_config(void)
+{
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
+
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0);
+    qtest_writel(s, 0x60009d74, 0xeab4d027);
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0xeab4d027);
+    qtest_writel(s, 0x60009d74, 0xe690a568);
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0xe690a568);
+    qtest_writel(s, 0x60009d74, 0xffffffff);
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0xe690a568);
+    qtest_writel(s, 0x60009d74, 0);
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0xe690a568);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, 0x60009d74), ==, 0);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -706,5 +724,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
     qtest_add_func("/esp8266/efuse/identity-reset-readonly",
                     test_efuse_identity);
+    qtest_add_func("/esp8266/phy/config-word-reset", test_phy_config);
     return g_test_run();
 }

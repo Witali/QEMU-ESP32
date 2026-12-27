@@ -40,6 +40,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->iomux));
     device_cold_reset(DEVICE(&s->gpio));
     device_cold_reset(DEVICE(&s->sar));
+    device_cold_reset(DEVICE(&s->phy_config));
     /* RTC status/store remains powered across this digital reset. */
     device_cold_reset(DEVICE(&s->spi_irq));
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
@@ -73,6 +74,8 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
     object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
     object_initialize_child(obj, "efuse", &s->efuse, TYPE_ESP8266_EFUSE);
+    object_initialize_child(obj, "phy-config", &s->phy_config,
+                            TYPE_ESP8266_PHY_CONFIG);
     object_initialize_child(obj, "spi-irq", &s->spi_irq, TYPE_OR_IRQ);
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
         g_autofree char *name = g_strdup_printf("spi%d", i);
@@ -118,6 +121,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
     qdev_realize(DEVICE(&s->efuse), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->efuse), 0, ESP8266_EFUSE_BASE);
+
+    qdev_realize(DEVICE(&s->phy_config), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 0, ESP8266_PHY_CONFIG_BASE);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
