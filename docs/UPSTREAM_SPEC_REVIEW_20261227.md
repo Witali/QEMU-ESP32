@@ -148,3 +148,13 @@ that write. The controller checks power-on, each RTC CPU-only reset and QMP
 system reset, with peer-mailbox isolation and natural QMP quit. The policy
 oracle is the upstream silicon observation, with the public-documentation
 limitation above. No emulator execution has yet qualified this test.
+
+C3 TRM v1.4 register 1.5 also specifies that only the low MPP bit is
+writable and the high bit follows it. Upstream's new write mask restricts
+reserved bits but still delegates MPP legalization to the generic core.
+New `tools/test_esp32c3_mstatus.py` tests all-ones/zero and each individual
+MPP bit, twice across system reset, using a synthetic RV32 ELF and natural
+HMP quit. This is a pending check of an apparent incomplete upstream fix;
+no runtime failure or corrective emulator change is asserted yet. This
+controller was added after Build02's source freeze and is independently
+versioned; the frozen emulator inputs remain unchanged.
