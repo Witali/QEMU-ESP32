@@ -1,0 +1,105 @@
+/*
+ * ESP8266 always-on reset status and software scratch registers.
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Register addresses/fields follow official RTOS SDK rtc_register.h,
+ * eagle_soc.h and reset_reason.c. Other RTC registers remain unmapped.
+ */
+
+#include "qemu/osdep.h"
+#include "hw/rtc/esp8266_rtc.h"
+#include "migration/vmstate.h"
+#include "qemu/log.h"
+#include "qemu/module.h"
+
+#define POWER_ON_RESET 1
+
+static uint64_t esp8266_rtc_state_read(void *opaque, hwaddr address,
+                                     unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    return address == 0 ? s->reset_cause : s->wakeup_cause << 8;
+}
+
+static void esp8266_rtc_state_write(void *opaque, hwaddr address,
+                                  uint64_t value, unsigned size)
+{
+    qemu_log_mask(LOG_GUEST_ERROR,
+                  "esp8266.rtc: write to reset/wakeup status\n");
+}
+
+static uint64_t esp8266_rtc_store_read(void *opaque, hwaddr address,
+                                     unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    return s->store[address / 4];
+}
+
+static void esp8266_rtc_store_write(void *opaque, hwaddr address,
+                                  uint64_t value, unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    s->store[address / 4] = value;
+}
+
+static const MemoryRegionOps esp8266_rtc_state_ops = {
+    .read = esp8266_rtc_state_read,
+    .write = esp8266_rtc_state_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_rtc_store_ops = {
+    .read = esp8266_rtc_store_read,
+    .write = esp8266_rtc_store_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static void esp8266_rtc_init(Object *obj)
+{
+    Esp8266RtcState *s = ESP8266_RTC(obj);
+
+    /* Power-on starts this domain. Digital resets do not restart it. */
+    s->reset_cause = POWER_ON_RESET;
+    memory_region_init_io(&s->state_mmio, obj, &esp8266_rtc_state_ops, s,
+                          "esp8266.rtc.status", 8);
+    memory_region_init_io(&s->store_mmio, obj, &esp8266_rtc_store_ops, s,
+                          "esp8266.rtc.store", sizeof(s->store));
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->state_mmio);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->store_mmio);
+}
+
+static const VMStateDescription esp8266_rtc_vmstate = {
+    .name = TYPE_ESP8266_RTC,
+    .unmigratable = true,
+};
+
+static void esp8266_rtc_class_init(ObjectClass *klass, void *data)
+{
+    DeviceClass *dc = DEVICE_CLASS(klass);
+
+    /* No digital-reset callback: retain the always-on status/store domain. */
+    dc->vmsd = &esp8266_rtc_vmstate;
+    dc->user_creatable = false;
+}
+
+static const TypeInfo esp8266_rtc_type = {
+    .name = TYPE_ESP8266_RTC,
+    .parent = TYPE_SYS_BUS_DEVICE,
+    .instance_size = sizeof(Esp8266RtcState),
+    .instance_init = esp8266_rtc_init,
+    .class_init = esp8266_rtc_class_init,
+};
+
+static void esp8266_rtc_register_types(void)
+{
+    type_register_static(&esp8266_rtc_type);
+}
+
+type_init(esp8266_rtc_register_types)

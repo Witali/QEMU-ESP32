@@ -384,6 +384,33 @@ static void test_gpio_interrupts(void)
     qtest_quit(s);
 }
 
+static void test_rtc_status_store(void)
+{
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = start();
+
+        g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+        g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0);
+        qtest_writel(s, 0x60000714, 0xffffffff);
+        qtest_writel(s, 0x60000718, 0xffffffff);
+        g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+        g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0);
+        for (int i = 0; i < 4; i++) {
+            g_assert_cmphex(qtest_readl(s, 0x60000730 + i * 4), ==, 0);
+            qtest_writel(s, 0x60000730 + i * 4, 0xa5b60000U | i);
+        }
+        for (int reset = 0; reset < 2; reset++) {
+            gpio_reset(s);
+            g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+            for (int i = 0; i < 4; i++) {
+                g_assert_cmphex(qtest_readl(s, 0x60000730 + i * 4), ==,
+                                0xa5b60000U | i);
+            }
+        }
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -394,5 +421,6 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/iomux/config-select-reset", test_iomux);
     qtest_add_func("/esp8266/gpio/pads-straps-reset", test_gpio_pads_straps);
     qtest_add_func("/esp8266/gpio/edge-level-interrupts", test_gpio_interrupts);
+    qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
     return g_test_run();
 }

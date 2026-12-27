@@ -35,6 +35,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
     device_cold_reset(DEVICE(&s->gpio));
+    /* RTC status/store remains powered across this digital reset. */
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         device_cold_reset(DEVICE(&s->uart[i]));
     }
@@ -60,6 +61,7 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "cache", &s->cache, TYPE_ESP8266_CACHE);
     object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
+    object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
     /* Model a board wired for flash boot, independently of ROM contents. */
     qdev_prop_set_uint32(DEVICE(&s->gpio), "initial-inputs",
                          (1U << 0) | (1U << 2));
@@ -88,6 +90,10 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     memory_region_init_rom(&s->rom, OBJECT(s), "esp8266.rom",
                            ESP8266_ROM_SIZE, &error_fatal);
     memory_region_add_subregion(memory, ESP8266_ROM_BASE, &s->rom);
+
+    qdev_realize(DEVICE(&s->rtc), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 0, ESP8266_RTC_STATE_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 1, ESP8266_RTC_STORE_BASE);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
