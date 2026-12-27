@@ -198,3 +198,26 @@ dependency files. This is a packaging failure, not an emulator regression.
 The [canonical negative receipt](validation/upstream-build02-20261227.json)
 preserves exact source, input/log/owner/receipt hashes and collection state.
 Old capsule/log/receipt remain immutable. No retry follows from that grant.
+
+Build03 preparation, not launched: new exact archive of
+`2540fcb91d50adb1deea970746067ea1f84a4656` includes the added C3 MPP test.
+All three dependency trees were copied directly from the retained local
+sources with exact directory exclusions; `build-aux/git-version-gen` is
+included. A read-only Git-ceiling probe verified that dependency version
+helpers cannot discover the owning repository. The build script sets that
+ceiling and uses `--with-pkgversion=esp-upstream-2540fcb91d` for unambiguous
+version output. No emulator implementation was changed after Build02.
+
+| Build03 pin | SHA-256 / value |
+| --- | --- |
+| Source archive | `18decdd6152ef4cc95db2a6b9ebdef264d40906b7a7b481954e53e1fde85cdd5` |
+| Input manifest, 11,729 files | `c0a8314e5e20e5522d1c8a8739a76bc22c316dfe4b89b0a1c622bec61f989c89` |
+| Build script | `89539d3ab3dcecfda94013de433f454988f75f71a20b674983616bb5246adbf3` |
+| Private Windows Job owner | `0a6d1a7a2bb8d79b4dcc21dc83199b8840736cd450484c631e91a43ce0a5534a` |
+
+Source export session 3526 collected exit zero. Proposed owner argv and
+configure/Ninja commands match Build02 with the task-local `upstream-build03`
+folder / `build03.sh`, Git ceiling and explicit package version above.
+Bounds remain 3,600 seconds, at most four compiler jobs and zero emulator
+launches. No installed/consumer runtime or dependency is overwritten. The
+consumed Build02 grant does not admit this separate proposal.
