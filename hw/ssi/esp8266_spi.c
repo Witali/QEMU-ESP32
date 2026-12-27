@@ -188,7 +188,8 @@ static bool esp8266_spi_user(Esp8266SpiState *s)
 
 static bool esp8266_spi_command(Esp8266SpiState *s, uint32_t command)
 {
-    uint8_t opcode, tx[2], rx[64];
+    uint8_t opcode, rx[64];
+    uint8_t tx[2] = { 0 };
     unsigned addr_len = 0, dummy = 0, tx_len = 0, rx_len = 0;
     uint32_t address = REG(s, ADDR) & 0xffffff;
     bool status = false;

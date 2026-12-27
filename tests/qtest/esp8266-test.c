@@ -464,7 +464,7 @@ static void check_spi_image_file(const char *filename, const uint8_t *image)
     g_assert_no_error(error);
     g_assert_cmpuint(size, ==, 2 * MIB);
     g_assert_cmpmem(contents, size, image, 2 * MIB);
-    g_unlink(filename);
+    unlink(filename);
 }
 
 static void test_spi_flash(void)

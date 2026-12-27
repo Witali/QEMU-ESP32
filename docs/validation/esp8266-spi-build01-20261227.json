@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-spi-build01",
+  "result": "NEGATIVE",
+  "manifestSHA256": "624cc4192018022de5a3257162d954f8cbcd39b1f2e54e15ae5c42bcbcd5f57f",
+  "receipt": {
+    "source": "3b399e7d6c99a93157942cbfe651c4f7d368f1ee",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-spi-build01\\worker.py"
+    ],
+    "pid": 23020,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 25,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "c9961f194bfffb913775b860195ee0da1e3d6e8906fc154e6b77139bbb99849c"
+    },
+    "logSHA256": "ddef37242083462a9a62b816ee79b29da104b03649d1233580919652c7b315f0",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "externalInputPins": 20166,
+  "commandCountAttempted": 4,
+  "commandCountCompleted": 3,
+  "compilerJobs": 1,
+  "compilerWarningCount": 4,
+  "diagnosis": "QEMU compile/link produced a candidate, but the aggregate batch failed Ctest compilation: g_unlink lacks its declaration. Use the existing test file unlink convention. GCC also warned about a possibly uninitialized two-byte special-command TX array on zero-length paths; explicitly initialize it. No guest ran and no SPI qualification is inferred."
+}
