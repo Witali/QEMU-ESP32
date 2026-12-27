@@ -4,6 +4,7 @@
 
 #include "hw/boards.h"
 #include "hw/char/esp8266_uart.h"
+#include "hw/misc/esp8266_cache.h"
 #include "hw/or-irq.h"
 #include "target/xtensa/cpu.h"
 
@@ -25,6 +26,7 @@ struct Esp8266SocState {
     XtensaCPU cpu;
     Clock *cpu_clk;
     Esp8266UartState uart[2];
+    Esp8266CacheState cache;
     OrIRQState uart_irq;
     MemoryRegion dram;
     MemoryRegion iram;

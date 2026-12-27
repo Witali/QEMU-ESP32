@@ -14,6 +14,7 @@
 #include "qemu/error-report.h"
 #include "qemu/module.h"
 #include "sysemu/qtest.h"
+#include "sysemu/blockdev.h"
 #include "sysemu/reset.h"
 #include "sysemu/sysemu.h"
 
@@ -31,6 +32,7 @@ static void esp8266_machine_reset(void *opaque)
 
     /* These children are not on an independently resetting peripheral bus. */
     device_cold_reset(DEVICE(&s->uart_irq));
+    device_cold_reset(DEVICE(&s->cache));
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         device_cold_reset(DEVICE(&s->uart[i]));
     }
@@ -53,6 +55,7 @@ static void esp8266_soc_init(Object *obj)
     clock_set_hz(s->cpu_clk, 80000000);
     qdev_connect_clock_in(DEVICE(&s->cpu), "clk-in", s->cpu_clk);
     object_initialize_child(obj, "uart-irq", &s->uart_irq, TYPE_OR_IRQ);
+    object_initialize_child(obj, "cache", &s->cache, TYPE_ESP8266_CACHE);
     for (int i = 0; i < ARRAY_SIZE(s->uart); i++) {
         g_autofree char *name = g_strdup_printf("uart%d", i);
 
@@ -76,6 +79,10 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     memory_region_init_rom(&s->rom, OBJECT(s), "esp8266.rom",
                            ESP8266_ROM_SIZE, &error_fatal);
     memory_region_add_subregion(memory, ESP8266_ROM_BASE, &s->rom);
+
+    qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);
 
     qdev_prop_set_uint16(DEVICE(&s->uart_irq), "num-lines", 2);
     qdev_realize(DEVICE(&s->uart_irq), NULL, &error_fatal);
@@ -115,6 +122,7 @@ static bool esp8266_executable_address(uint64_t address)
 static void esp8266_machine_init(MachineState *machine)
 {
     Esp8266SocState *s = &ESP8266_MACHINE(machine)->soc;
+    DriveInfo *flash = drive_get(IF_MTD, 0, 0);
 
     if (machine->ram_size != 0) {
         error_report("esp8266: SRAM size is fixed; do not specify -m");
@@ -131,6 +139,10 @@ static void esp8266_machine_init(MachineState *machine)
         exit(EXIT_FAILURE);
     }
     object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
+    if (flash) {
+        qdev_prop_set_drive(DEVICE(&s->cache), "drive",
+                            blk_by_legacy_dinfo(flash));
+    }
     qdev_realize(DEVICE(s), NULL, &error_fatal);
     esp8266_machine_reset(s);
 
