@@ -1,0 +1,406 @@
+{
+  "mainSourceAtDeployment": "326e3a523457abff9f632a70a656f72f11585606",
+  "upstream": "093b0c343e5457f16ead57d89cf2a75361cf3acf",
+  "modelSources": {
+    "xtensa": "97fd0505fa481ebbabfcee2df3d2b3e6069ffd8c",
+    "riscv32": "3ad918615282ad20f1999690a5227b636e990fe4"
+  },
+  "binarySHA256": {
+    "qemu-system-xtensa.exe": "046c15751633d1336e8d7599d22566bfbd09562f061d0753abbae58c0d183bd1",
+    "qemu-system-riscv32.exe": "c73fae968fb452c78a55fddd2057f675fb458123167d0310b87120037c4e3f8d"
+  },
+  "espDebug": false,
+  "packageVersion": "esp-upstream-97fd0505fa",
+  "backup": ".build/runtime-upgrade-20261227/previous",
+  "romSHA256": {
+    "esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442",
+    "esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+    "esp32c3-rom.bin": "0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99",
+    "esp32c5-rom.bin": "1b6ee22c8f9bd3a60f6a61522d240a26fa42f68ec903d4686e493c64d9b7d1cf",
+    "esp32c6-rom.bin": "91db14c2419391308b108bac0b15fe3442a9c411cdd7f3fb088767c9fbc4b713",
+    "esp32c61-rom.bin": "ba93108d967771826a8ba024da8c7002cf3c2c4346d600246b2fa882d95b30ec",
+    "esp32h2-rom.bin": "cb7117732b116ebfb33257f1c51333fd62a25ae73c6ab1040785d6c2516176b9",
+    "esp32h4-rom.bin": "f1ae77e87333c5b56f42dfef5fa77a3f6a554637c0746cb20377f7c3fc5801b2",
+    "esp32p4-rom.bin": "bc3adbf938e7bc24ccdbd0ab8e5a27ff2947ba3de25d230a15fe552fcbaa1f09",
+    "esp32s3_rev0_rom.bin": "b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913"
+  },
+  "oldFiles": {
+    "bin/.qemu-esp32-commit": "8a07ba7813bce38fa1c60ebcb002863c7f2a44725abb35f81f12cbd719db3b3e",
+    "bin/.qemu-esp32-sdspi.json": "ec0a9ea9aaddb2172fa30ee582298460c82efe0741c0154d7214ab97dc085072",
+    "bin/.qemu-esp32c3-commit": "66bc2e87ae9fc87746afd6757a5f582202dcd3ca940fa8e09554dae5e0036ca6",
+    "bin/.qemu-esp32c3-debug-logging": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b",
+    "bin/qemu-system-riscv32.exe": "a74f3324430b306618aa88a52649dbb93c32eac6d0b87926d335754346abbf0b",
+    "bin/qemu-system-xtensa-sdspi.exe": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "bin/qemu-system-xtensa.exe": "2d9df6b4d9b9717da0ecfb416bcff2d5ec0ac61692083df336f0f15a8dd21ecd",
+    "share/qemu/esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442",
+    "share/qemu/esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+    "share/qemu/esp32c3-rom.bin": "0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99"
+  },
+  "newFiles": {
+    "bin/.qemu-esp32-commit": "f09b564113d27c28244b3322d356ebbaa941173dc44603095f6cd866eb82417f",
+    "bin/.qemu-esp32-sdspi.json": "6e697cd3137a276901e1c6495cee5753a8ecca78b56b7a9ca29bf31a07057e1e",
+    "bin/.qemu-esp32c3-commit": "f09b564113d27c28244b3322d356ebbaa941173dc44603095f6cd866eb82417f",
+    "bin/.qemu-esp32c3-debug-logging": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+    "bin/.qemu-runtime.json": "025a303592438722784a1d1e17e02e0eed0e6df12a461877bffe8646b449c2e4",
+    "bin/qemu-system-riscv32.exe": "c73fae968fb452c78a55fddd2057f675fb458123167d0310b87120037c4e3f8d",
+    "bin/qemu-system-xtensa-sdspi.exe": "046c15751633d1336e8d7599d22566bfbd09562f061d0753abbae58c0d183bd1",
+    "bin/qemu-system-xtensa.exe": "046c15751633d1336e8d7599d22566bfbd09562f061d0753abbae58c0d183bd1",
+    "bin/qemu-bundle/qemu/share/esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442",
+    "bin/qemu-bundle/qemu/share/esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+    "bin/qemu-bundle/qemu/share/esp32c3-rom.bin": "0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99",
+    "bin/qemu-bundle/qemu/share/esp32c5-rom.bin": "1b6ee22c8f9bd3a60f6a61522d240a26fa42f68ec903d4686e493c64d9b7d1cf",
+    "bin/qemu-bundle/qemu/share/esp32c6-rom.bin": "91db14c2419391308b108bac0b15fe3442a9c411cdd7f3fb088767c9fbc4b713",
+    "bin/qemu-bundle/qemu/share/esp32c61-rom.bin": "ba93108d967771826a8ba024da8c7002cf3c2c4346d600246b2fa882d95b30ec",
+    "bin/qemu-bundle/qemu/share/esp32h2-rom.bin": "cb7117732b116ebfb33257f1c51333fd62a25ae73c6ab1040785d6c2516176b9",
+    "bin/qemu-bundle/qemu/share/esp32h4-rom.bin": "f1ae77e87333c5b56f42dfef5fa77a3f6a554637c0746cb20377f7c3fc5801b2",
+    "bin/qemu-bundle/qemu/share/esp32p4-rom.bin": "bc3adbf938e7bc24ccdbd0ab8e5a27ff2947ba3de25d230a15fe552fcbaa1f09",
+    "bin/qemu-bundle/qemu/share/esp32s3_rev0_rom.bin": "b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913",
+    "share/qemu/esp32-v3-rom-app.bin": "6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442",
+    "share/qemu/esp32-v3-rom.bin": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+    "share/qemu/esp32c3-rom.bin": "0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99",
+    "share/qemu/esp32c5-rom.bin": "1b6ee22c8f9bd3a60f6a61522d240a26fa42f68ec903d4686e493c64d9b7d1cf",
+    "share/qemu/esp32c6-rom.bin": "91db14c2419391308b108bac0b15fe3442a9c411cdd7f3fb088767c9fbc4b713",
+    "share/qemu/esp32c61-rom.bin": "ba93108d967771826a8ba024da8c7002cf3c2c4346d600246b2fa882d95b30ec",
+    "share/qemu/esp32h2-rom.bin": "cb7117732b116ebfb33257f1c51333fd62a25ae73c6ab1040785d6c2516176b9",
+    "share/qemu/esp32h4-rom.bin": "f1ae77e87333c5b56f42dfef5fa77a3f6a554637c0746cb20377f7c3fc5801b2",
+    "share/qemu/esp32p4-rom.bin": "bc3adbf938e7bc24ccdbd0ab8e5a27ff2947ba3de25d230a15fe552fcbaa1f09",
+    "share/qemu/esp32s3_rev0_rom.bin": "b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913"
+  },
+  "rollbackRehearsal": "exact old/new runtime files: PASS",
+  "unitTests": 6,
+  "installedModified": true,
+  "scope": "Explicit human-authorized local installed runtime promotion; source-only main push separately authorized.",
+  "canonicalRollback": ".build/runtime-upgrade-20261227/previous/rollback.ps1",
+  "secondBackup": ".build/runtime-upgrade-20261227/previous02",
+  "actualRootRollback": "PASS: first activation was restored to all 10 original hashes before second activation",
+  "acceptanceCases": [
+    {
+      "case": "xtensa-version",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe",
+        "--version"
+      ],
+      "pid": 19816,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "b7e155aa70e24dbed89e5d5f47da317f9e3e5751d497f7a51c02fe4032f0b5d3",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "riscv32-version",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-riscv32.exe",
+        "--version"
+      ],
+      "pid": 16476,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "b7e155aa70e24dbed89e5d5f47da317f9e3e5751d497f7a51c02fe4032f0b5d3",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "xtensa-sdspi-version",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa-sdspi.exe",
+        "--version"
+      ],
+      "pid": 23684,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "b7e155aa70e24dbed89e5d5f47da317f9e3e5751d497f7a51c02fe4032f0b5d3",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "xtensa-machines",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe",
+        "-machine",
+        "help"
+      ],
+      "pid": 22364,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "f4ce10a2440e36fc7a71926457e3c0b717f83cd4122dd1c7bceeb257dcb8bc95",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "xtensa-display",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe",
+        "-display",
+        "help"
+      ],
+      "pid": 14204,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "5b4ddbd4a60f6aa99ca0cc68e0902eabd5c548b3571788485a2e1c5dd8d80a47",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "riscv32-machines",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-riscv32.exe",
+        "-machine",
+        "help"
+      ],
+      "pid": 5312,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "a61e8cc4fed9bb3074bde3135e0bbcdabc023cc5aaa92bea90da843b67b960c2",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "riscv32-display",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-riscv32.exe",
+        "-display",
+        "help"
+      ],
+      "pid": 27432,
+      "exitCode": 0,
+      "timedOut": false,
+      "passed": true,
+      "stdoutSHA256": "5b4ddbd4a60f6aa99ca0cc68e0902eabd5c548b3571788485a2e1c5dd8d80a47",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "batch": "probes03"
+    },
+    {
+      "case": "xtensa-esp32-paused",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe",
+        "-M",
+        "esp32",
+        "-S",
+        "-display",
+        "none",
+        "-serial",
+        "none",
+        "-monitor",
+        "none",
+        "-qmp",
+        "tcp:127.0.0.1:64598,server=on,wait=off",
+        "-nic",
+        "none",
+        "-audiodev",
+        "none,id=installation"
+      ],
+      "pid": 16292,
+      "exitCode": 0,
+      "passed": true,
+      "qmpSHA256": "fd80d19d23fc0a12bb92432c5670eeac67a18c24ba8a5f18debe4bc52074a250",
+      "stderrSHA256": "60af42cd6becb93c09bfefdf8103d8f2938d3a515b599c7bea931199231fbf87",
+      "batch": "probes03"
+    },
+    {
+      "case": "xtensa-esp32s3-paused",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa.exe",
+        "-M",
+        "esp32s3",
+        "-S",
+        "-display",
+        "none",
+        "-serial",
+        "none",
+        "-monitor",
+        "none",
+        "-qmp",
+        "tcp:127.0.0.1:64600,server=on,wait=off",
+        "-nic",
+        "none",
+        "-audiodev",
+        "none,id=installation"
+      ],
+      "pid": 15860,
+      "exitCode": 0,
+      "passed": true,
+      "qmpSHA256": "c0c014b2645385ca407a17b665ae5b0a52c3dce5716e9b4b1766076d00223d89",
+      "stderrSHA256": "60af42cd6becb93c09bfefdf8103d8f2938d3a515b599c7bea931199231fbf87",
+      "batch": "probes03"
+    },
+    {
+      "case": "riscv32-esp32c3-paused",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-riscv32.exe",
+        "-M",
+        "esp32c3,audiodev=installation",
+        "-S",
+        "-display",
+        "none",
+        "-serial",
+        "none",
+        "-monitor",
+        "none",
+        "-qmp",
+        "tcp:127.0.0.1:56704,server=on,wait=off",
+        "-nic",
+        "none",
+        "-audiodev",
+        "none,id=installation"
+      ],
+      "pid": 11324,
+      "exitCode": 0,
+      "passed": true,
+      "qmpSHA256": "7cba9a5651af3115d8fb804f659da9c73eaddbaf15ce8d759aee248451cea374",
+      "stderrSHA256": "1da0271117cc25f5f8e1a58528c66e56386d457449c1ef51a339df4fa2f89b70",
+      "batch": "probes04"
+    },
+    {
+      "case": "xtensa-sdspi-esp32-paused",
+      "argv": [
+        "C:/Work/QEMU-ESP32/bin/qemu-system-xtensa-sdspi.exe",
+        "-M",
+        "esp32",
+        "-S",
+        "-display",
+        "none",
+        "-serial",
+        "none",
+        "-monitor",
+        "none",
+        "-qmp",
+        "tcp:127.0.0.1:56709,server=on,wait=off",
+        "-nic",
+        "none",
+        "-audiodev",
+        "none,id=installation"
+      ],
+      "pid": 29396,
+      "exitCode": 0,
+      "passed": true,
+      "qmpSHA256": "fe2671f521d3bb553802bd823d8d753005e3fd91d6ca7591d321141db0e8dd23",
+      "stderrSHA256": "60af42cd6becb93c09bfefdf8103d8f2938d3a515b599c7bea931199231fbf87",
+      "batch": "probes04"
+    }
+  ],
+  "batches": [
+    {
+      "batch": "probes",
+      "source": "326e3a523457abff9f632a70a656f72f11585606",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+        "--noprofile",
+        "--norc",
+        "/c/Work/QEMU-ESP32/.build/runtime-upgrade-20261227/probes/run.sh"
+      ],
+      "pid": 16992,
+      "timeoutSeconds": 180,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 30,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "ad68983162a8c459013b9be2471054dcdf4ae0a84e9f81e54bc29e7d83f5444a"
+      },
+      "logSHA256": "d09b398288f9f38eb85f50329467d5309bdcc65d8efcdd87e41ee750c80d2b10",
+      "ownerSHA256": "129493c0b0ea951e73218d6b540d584744b1eb14e2aee831855e715804023b5a",
+      "receiptSHA256": "9c13bec32d7ad84957d8954f6138c55f107c197f56872f456b3e459ec2dd8e0f"
+    },
+    {
+      "batch": "probes02",
+      "source": "326e3a523457abff9f632a70a656f72f11585606",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+        "--noprofile",
+        "--norc",
+        "/c/Work/QEMU-ESP32/.build/runtime-upgrade-20261227/probes02/run.sh"
+      ],
+      "pid": 28576,
+      "timeoutSeconds": 180,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 40,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "cee52bdc18ca599de90e8f31623975009a625723cc35f0fd19db2e185bb38aa7"
+      },
+      "logSHA256": "abb5881e4a780ec154369dea12682ead5f803c3b8ee93d1aad48098a0829c7f5",
+      "ownerSHA256": "5348b4729422b1dd414383fe44cbd1eb7bb784749c42d677aba528f57c658613",
+      "receiptSHA256": "aee2d9ef621e10990c28f7327d4a8821aaa6c590351a2f1e9283c520ea6c51b6"
+    },
+    {
+      "batch": "probes03",
+      "source": "326e3a523457abff9f632a70a656f72f11585606",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+        "--noprofile",
+        "--norc",
+        "/c/Work/QEMU-ESP32/.build/runtime-upgrade-20261227/probes03/run.sh"
+      ],
+      "pid": 23496,
+      "timeoutSeconds": 180,
+      "timedOut": false,
+      "exitCode": 1,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 40,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "d52bdd82c55bbaf6c357a26e9c1ac70de72fe801225c67f638667236fb6fc165"
+      },
+      "logSHA256": "dfa70a8b04a415fe5907af4be61a7fe628fa55e8c8f3d1a83556be9a3f83c4c8",
+      "ownerSHA256": "d3655d64147f9a7f851f7c2e241abb64518293699f70e99158af3528f151e2d0",
+      "receiptSHA256": "a56a3f3356975fe53b6403ae3e9eb294583345f486eb58d541a2955f3f6da9a7"
+    },
+    {
+      "batch": "probes04",
+      "source": "326e3a523457abff9f632a70a656f72f11585606",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+        "--noprofile",
+        "--norc",
+        "/c/Work/QEMU-ESP32/.build/runtime-upgrade-20261227/probes04/run.sh"
+      ],
+      "pid": 26896,
+      "timeoutSeconds": 60,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "inputPins": 30,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {
+        "worker-report.json": "0d7280e4714ce6a5d975af7a5e2861b8d4fab678ddbc00a4f83d34620823f91e"
+      },
+      "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ownerSHA256": "45e37794b931653de1dd84767bf90621d9bcf42470efcf56be0079b0f8b15dfd",
+      "receiptSHA256": "3c161d40424a58f66ca3a19b93d780886740a58743a27cebff5b115db1472c93"
+    }
+  ],
+  "diagnostics": {
+    "windowsBatchedStdioQmp": "Same JSON parser errors on old and new binaries; natural quit0. Retained, not attributed to new emulator source.",
+    "oldBackupRomSearch": "probes02 lacked explicit legacy ROM directory; corrected control in probes03.",
+    "c3AudioBinding": "probes03 created none backend but did not bind PCM. probes04 uses esp32c3,audiodev=installation."
+  },
+  "preservedConsumerPins": {
+    "fifoBinarySHA256": "b9ef6d5f506590611669804305565d7db882c36d1107f225119b3affd62586cf",
+    "c3Source": "6d8606eb86593b066d418c6c4cede317ca0722d0",
+    "c3WorktreeClean": true
+  },
+  "publication": {
+    "destination": "git@github.com:Witali/QEMU-ESP32.git",
+    "refs": [
+      "refs/heads/main"
+    ],
+    "remoteBefore": "675c876f85ba73e5bec93154ce0d013aa206b4bc",
+    "runtimeBackupAndCandidatesExcluded": true
+  },
+  "noPhysicalAccess": true,
+  "noToolInstallOrBuild": true
+}

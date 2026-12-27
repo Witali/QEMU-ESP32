@@ -1,5 +1,10 @@
 # Espressif upstream migration result, 27 December 2026
 
+Subsequent explicit user authorization promoted the qualified binaries into
+the local installation with complete backup and tested rollback; see the
+[installation record](QEMU_RUNTIME_INSTALLATION_20261227.md). The migration
+checkpoint below preserves its original scope and runtime identities.
+
 The complete pinned upstream history is integrated in the isolated topic
 branch and the required Windows source-migration validation is collected.
 Local main integration completed as `e57ec974ec836d7e3bb351c532f45c2c742cb838`; the main journal records the final transaction.
