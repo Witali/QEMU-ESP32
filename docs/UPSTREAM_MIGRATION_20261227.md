@@ -187,3 +187,14 @@ ninja -C build -j4 qemu-system-xtensa.exe qemu-system-riscv32.exe tests/qtest/es
 Source export session 88028 collected exit zero. No Build02 compiler process
 has started at this checkpoint. Launch awaits the coordinator's exact-batch
 acknowledgement; successful builds will not imply a regression pass.
+
+Build02 first negative collected: exact ACKed owner/session 98568 exited 1,
+bash PID 1132 exited 1, no timeout, natural final Job count zero. All 11,727
+input pins remained unchanged; no executable product exists. Meson failed
+before Ninja because the dependency export omitted
+`slirp-win32/build-aux/git-version-gen`. Comparison with the retained local
+dependencies found this one missing file and no differing files among 485
+dependency files. This is a packaging failure, not an emulator regression.
+The [canonical negative receipt](validation/upstream-build02-20261227.json)
+preserves exact source, input/log/owner/receipt hashes and collection state.
+Old capsule/log/receipt remain immutable. No retry follows from that grant.

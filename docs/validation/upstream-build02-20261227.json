@@ -1,0 +1,40 @@
+{
+  "source": "3846cbac928df5a7346d0e31ef16d28ab0f0bb99",
+  "pid": 1132,
+  "timeoutSeconds": 3600,
+  "timedOut": false,
+  "exitCode": 1,
+  "activeJobProcessesAtCollection": 0,
+  "inputPins": 11727,
+  "changedInputCount": 0,
+  "changedInputPaths": [],
+  "products": {},
+  "logSHA256": "7372138b29769fcbc8542d0d98b95d9eaaeb964613cf2e3798aa27ff88372b2b",
+  "ownerSHA256": "fb06c7855ea71132da4822bd91e71abc3c828930728f47b2c6a3b69bb1c21d19",
+  "kind": "compiler-only-first-negative",
+  "batch": "Build02",
+  "collectedSession": "98568",
+  "receiptSHA256": "45f4699b29a9c04098a27c6d3dcd722590306f704600a23a23422c0fbbaf1236",
+  "manifestSHA256": "052f5a5d6620c018c7e41dcfc20a6f31095744a1e46734aafc916c85694c1fee",
+  "diagnosis": "Source-export packaging omitted slirp-win32/build-aux/git-version-gen. Configure failed before Ninja; no emulator product or runtime result.",
+  "dependencyComparison": {
+    "dtc": {
+      "files": 311,
+      "missing": [],
+      "different": []
+    },
+    "keycodemapdb": {
+      "files": 20,
+      "missing": [],
+      "different": []
+    },
+    "slirp-win32": {
+      "files": 154,
+      "missing": [
+        "build-aux/git-version-gen"
+      ],
+      "different": []
+    }
+  },
+  "retryAuthorized": false
+}
