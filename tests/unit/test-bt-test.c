@@ -632,21 +632,141 @@ static void test_disconnect_and_mask(void)
     quiet(&s); /* Disabled flow control must ignore Host Completed Packets. */
 }
 
-int main(void)
+static void test_host_done_without_connection(void)
 {
-    static void (*const tests[])(void) = {
-        test_init_and_framing, test_discovery, test_boot_order_and_keys,
-        test_early_interrupt_and_protocol_rejection, test_association_negatives,
-        test_signaling_mtu, test_signaling_rejection_and_fragmentation,
-        test_configuration, test_credits_and_host_fragmentation,
-        test_queue_and_usage_bounds, test_reset_fault_and_isolation,
-        test_disconnect_and_mask,
-    };
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t buffer[] = { 128, 0, 0, 2, 0, 0, 0 }, one = 1;
+    const uint8_t done[] = { 1, 1, 0, 1, 0 };
+    unsigned no_connection_reply;
 
-    printf("1..%u\n", (unsigned)(sizeof(tests) / sizeof(tests[0])));
-    for (unsigned i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
-        tests[i]();
-        printf("ok %u\n", i + 1);
+    reset_init(&s, BT_TEST_CONFIRM);
+    simple_command(&s, 0x0c33, buffer, sizeof(buffer));
+    simple_command(&s, 0x0c31, &one, 1);
+    send_command(&s, 0x0c35, done, sizeof(done));
+    no_connection_reply = read_packet(&s, wire);
+    /* Core Vol4 E7.3.40: ignore if no connection or local loopback exists. */
+    CHECK(no_connection_reply == 0);
+    CHECK(s.command_ready && s.host_pending == 0);
+}
+
+static void test_host_buffer_ignored_synchronous_length(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t buffer[] = { 128, 0, 0x55, 2, 0, 0, 0 };
+    unsigned host_buffer_status;
+
+    reset_init(&s, BT_TEST_CONFIRM);
+    send_command(&s, 0x0c33, buffer, sizeof(buffer));
+    CHECK(expect_event(&s, 0x0e, wire) == 7 && rd16(wire + 4) == 0x0c33);
+    host_buffer_status = wire[6];
+    /* Core Vol4 E7.3.39: synchronous total0 makes its length irrelevant. */
+    CHECK(host_buffer_status == 0);
+    CHECK(s.host_buffer_set && s.host_mtu == 128 && s.host_buffers == 2);
+    quiet(&s);
+}
+
+static void test_get_report_current_state(void)
+{
+    BtTest s;
+    uint8_t wire[259];
+    const uint8_t keys[6] = { 4, 5 }, release[6] = { 0 };
+    const uint8_t get_report[] = { 0x41, 1 };
+    const uint8_t expected[] = { 0xa1, 1, 0x22, 0, 4, 5, 0, 0, 0, 0 };
+    const uint8_t released[] = { 0xa1, 1, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+    setup_keyboard(&s);
+    CHECK(bt_test_keys(&s, 0x22, keys));
+    CHECK(expect_acl(&s, 0x81, wire) == 19);
+    CHECK(!memcmp(wire + 9, expected, sizeof(expected)));
+    send_l2cap(&s, 0x40, get_report, sizeof(get_report));
+    CHECK(expect_acl(&s, 0x80, wire) == 19);
+    /* HID1.1.2 3.1.2.3: synchronous read must reflect the current report. */
+    CHECK(memcmp(wire + 9, expected, sizeof(expected)) == 0);
+    CHECK(bt_test_keys(&s, 0, release));
+    CHECK(expect_acl(&s, 0x81, wire) == 19);
+    send_l2cap(&s, 0x40, get_report, sizeof(get_report));
+    CHECK(expect_acl(&s, 0x80, wire) == 19);
+    CHECK(!memcmp(wire + 9, released, sizeof(released)));
+    quiet(&s);
+}
+
+static void test_partial_ack_disconnect_reconnect(void)
+{
+    BtTest s;
+    uint8_t wire[259], prefix[9];
+    const uint8_t boot = 0x70, keys[6] = { 4 };
+
+    setup_link(&s, BT_TEST_CONFIRM);
+    open_channel(&s, 0);
+    send_l2cap(&s, 0x40, &boot, 1);
+    CHECK(bt_test_read(&s, prefix, sizeof(prefix)) == 9 && !s.boot);
+    CHECK(bt_test_disconnect(&s));
+    CHECK(bt_test_read(&s, wire, 1) == 1 && wire[0] == 0 && !s.boot);
+    CHECK(expect_event(&s, 5, wire) == 7);
+    CHECK(!s.linked && !s.boot && !s.channel[0].peer && !s.channel[1].peer);
+    quiet(&s);
+    connect_link(&s);
+    authenticate(&s);
+    encrypt_link(&s);
+    CHECK(!s.boot && !bt_test_keys(&s, 0, keys));
+    open_channel(&s, 0);
+    connect_channel(&s, 1, 4);
+    select_boot(&s, 0);
+    open_channel(&s, 1);
+    CHECK(bt_test_keys(&s, 0, keys));
+    CHECK(expect_acl(&s, 0x81, wire) == 19);
+    quiet(&s);
+}
+
+int main(int argc, char **argv)
+{
+    static const struct {
+        const char *name;
+        void (*run)(void);
+    } tests[] = {
+        { "framing", test_init_and_framing },
+        { "discovery", test_discovery },
+        { "boot-keys", test_boot_order_and_keys },
+        { "boot-rejection", test_early_interrupt_and_protocol_rejection },
+        { "association", test_association_negatives },
+        { "signaling-mtu", test_signaling_mtu },
+        { "signaling-fragments", test_signaling_rejection_and_fragmentation },
+        { "configuration", test_configuration },
+        { "credits", test_credits_and_host_fragmentation },
+        { "queue-bounds", test_queue_and_usage_bounds },
+        { "reset", test_reset_fault_and_isolation },
+        { "disconnect-mask", test_disconnect_and_mask },
+        { "host-done-disconnected", test_host_done_without_connection },
+        { "host-buffer-ignored-sco", test_host_buffer_ignored_synchronous_length },
+        { "get-report-held", test_get_report_current_state },
+        { "boot-disconnect-pending", test_partial_ack_disconnect_reconnect },
+    };
+    unsigned first = 0, last = sizeof(tests) / sizeof(tests[0]);
+
+    for (int arg = 1; arg < argc; arg++) {
+        if (!strcmp(argv[arg], "--baseline")) {
+            last = 12;
+        } else if (!strncmp(argv[arg], "--case=", 7)) {
+            bool found = false;
+            for (unsigned i = 0; i < sizeof(tests) / sizeof(tests[0]); i++) {
+                if (!strcmp(argv[arg] + 7, tests[i].name)) {
+                    first = i;
+                    last = i + 1;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return 2;
+            }
+        }
+    }
+    printf("1..%u\n", last - first);
+    for (unsigned i = first; i < last; i++) {
+        tests[i].run();
+        printf("ok %u - %s\n", i - first + 1, tests[i].name);
     }
     printf("# checks=%lu context=%zu synthetic-only\n", checks, sizeof(BtTest));
     return 0;
