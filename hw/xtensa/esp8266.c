@@ -174,6 +174,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
     qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 1, ESP8266_SAR_I2C_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 2, ESP8266_SAR_CLOCK);
 
     qdev_realize(DEVICE(&s->efuse), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->efuse), 0, ESP8266_EFUSE_BASE);
@@ -293,6 +295,8 @@ static void esp8266_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
     qdev_prop_set_bit(DEVICE(&s->sar), "allow-rom-clear",
                        ESP8266_MACHINE(machine)->rom_zero_clear);
+    qdev_prop_set_bit(DEVICE(&s->sar), "clock-approx",
+                       ESP8266_MACHINE(machine)->rtc_power_approx);
     qdev_prop_set_bit(DEVICE(&s->cache), "flash-writable",
                        ESP8266_MACHINE(machine)->flash_writable);
     qdev_prop_set_bit(DEVICE(&s->rtc), "power-approx",

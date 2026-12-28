@@ -1,18 +1,147 @@
 /*
- * ESP8266 SAR-region ROM clear observation, not an analog peripheral model.
+ * ESP8266 SAR-region ROM observation and opt-in internal-I2C approximation.
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * The retained ROM's SelectSpiFunction writes zero to 0x60000d48. Public
  * headers do not define this register. Strict mode rejects all accesses;
  * an explicit experimental option admits only that observed write shape.
+ *
+ * ROM 0x40007268/0x400072d8 establishes the command packing and busy bit.
+ * The byte storage, zero reset values, independent hosts, 1 us completion,
+ * reset cancellation and 0x60000d40 profile latch are OUR APPROXIMATION, not
+ * verified silicon behavior. No PLL lock, RF calibration or analog signal
+ * is synthesized. See docs/ESP8266_ANALOG_I2C.md for the exact evidence.
  */
 
 #include "qemu/osdep.h"
 #include "hw/misc/esp8266_sar.h"
 #include "hw/qdev-properties.h"
 #include "migration/vmstate.h"
+#include "qemu/bitops.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
+
+#define I2C_WRITE BIT(24)
+#define I2C_BUSY BIT(25)
+#define I2C_TRANSFER_NS 1000
+
+static bool esp8266_analog_register(unsigned host, uint32_t command)
+{
+    unsigned block = command & 0xff;
+    unsigned reg = (command >> 8) & 0xff;
+
+    /* Only the block/register pairs reviewed in change_bbpll160_sleep. */
+    switch (host) {
+    case 0: /* ROM host_id 0. */
+        return block == 0x77 && (reg == 15 || reg == 24 || reg == 28);
+    case 1: /* ROM host_id 2. */
+        return block == 0x6a && reg == 8;
+    case 2: /* ROM host_id 4. */
+        return block == 0x67 && (reg == 1 || reg == 2 || reg == 4);
+    default:
+        return false;
+    }
+}
+
+static void esp8266_analog_complete(void *opaque)
+{
+    Esp8266AnalogHost *h = opaque;
+    unsigned reg = (h->command >> 8) & 0xff;
+
+    if (h->command & I2C_WRITE) {
+        h->registers[reg] = h->command >> 16;
+    } else {
+        h->command |= (uint32_t)h->registers[reg] << 16;
+    }
+    h->command &= ~I2C_BUSY;
+    if (h->sar->i2c_completions != UINT32_MAX) {
+        h->sar->i2c_completions++;
+    }
+    qemu_log_mask(LOG_UNIMP, "esp8266.sar: approximate I2C complete 0x%x\n",
+                  h->command);
+}
+
+static MemTxResult esp8266_analog_read(void *opaque, hwaddr address,
+                                     uint64_t *value, unsigned size,
+                                     MemTxAttrs attrs)
+{
+    Esp8266SarState *s = opaque;
+
+    *value = 0;
+    if (!s->clock_approx || address % 8 || address / 8 >= 3) {
+        return MEMTX_ERROR;
+    }
+    *value = s->hosts[address / 8].command;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_analog_write(void *opaque, hwaddr address,
+                                      uint64_t value, unsigned size,
+                                      MemTxAttrs attrs)
+{
+    Esp8266SarState *s = opaque;
+    Esp8266AnalogHost *h;
+
+    if (!s->clock_approx || address % 8 || address / 8 >= 3 ||
+        value & ~0x01ffffffU ||
+        (!(value & I2C_WRITE) && (value & 0x00ff0000U)) ||
+        !esp8266_analog_register(address / 8, value)) {
+        return MEMTX_ERROR;
+    }
+    h = &s->hosts[address / 8];
+    /* Our policy: no queuing or replacement while this host is busy. */
+    if (h->command & I2C_BUSY) {
+        return MEMTX_ERROR;
+    }
+    h->command = value | I2C_BUSY;
+    timer_mod_ns(h->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
+                           I2C_TRANSFER_NS);
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_analog_ops = {
+    .read_with_attrs = esp8266_analog_read,
+    .write_with_attrs = esp8266_analog_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static MemTxResult esp8266_sar_clock_read(void *opaque, hwaddr address,
+                                        uint64_t *value, unsigned size,
+                                        MemTxAttrs attrs)
+{
+    Esp8266SarState *s = opaque;
+
+    *value = 0;
+    if (!s->clock_approx) {
+        return MEMTX_ERROR;
+    }
+    *value = s->clock_profile;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_sar_clock_write(void *opaque, hwaddr address,
+                                         uint64_t value, unsigned size,
+                                         MemTxAttrs attrs)
+{
+    Esp8266SarState *s = opaque;
+
+    /* SDK selects 8 with (word & ~0x0c) | 8; no bit names known. */
+    if (!s->clock_approx || (value != 0 && value != 8)) {
+        return MEMTX_ERROR;
+    }
+    s->clock_profile = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_sar_clock_ops = {
+    .read_with_attrs = esp8266_sar_clock_read,
+    .write_with_attrs = esp8266_sar_clock_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_sar_read(void *opaque, hwaddr address,
                                   uint64_t *value, unsigned size,
@@ -49,7 +178,16 @@ static const MemoryRegionOps esp8266_sar_ops = {
 
 static void esp8266_sar_reset(DeviceState *dev)
 {
-    ESP8266_SAR(dev)->observed_clears = 0;
+    Esp8266SarState *s = ESP8266_SAR(dev);
+
+    s->observed_clears = 0;
+    s->clock_profile = 0;
+    s->i2c_completions = 0;
+    for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
+        timer_del(s->hosts[i].timer);
+        s->hosts[i].command = 0;
+        memset(s->hosts[i].registers, 0, sizeof(s->hosts[i].registers));
+    }
 }
 
 static void esp8266_sar_init(Object *obj)
@@ -59,13 +197,38 @@ static void esp8266_sar_init(Object *obj)
     memory_region_init_io(&s->mmio, obj, &esp8266_sar_ops, s,
                           TYPE_ESP8266_SAR, 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->mmio);
+    memory_region_init_io(&s->i2c_mmio, obj, &esp8266_analog_ops, s,
+                          "esp8266.internal-i2c", 0x14);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->i2c_mmio);
+    memory_region_init_io(&s->clock_mmio, obj, &esp8266_sar_clock_ops, s,
+                          "esp8266.sar-clock", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->clock_mmio);
+    for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
+        s->hosts[i].sar = s;
+        s->hosts[i].timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                        esp8266_analog_complete, &s->hosts[i]);
+    }
     object_property_add_uint32_ptr(obj, "observed-clears", &s->observed_clears,
                                    OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "clock-profile", &s->clock_profile,
+                                   OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "i2c-completions", &s->i2c_completions,
+                                   OBJ_PROP_FLAG_READ);
+}
+
+static void esp8266_sar_finalize(Object *obj)
+{
+    Esp8266SarState *s = ESP8266_SAR(obj);
+
+    for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
+        timer_free(s->hosts[i].timer);
+    }
 }
 
 static const Property esp8266_sar_properties[] = {
     DEFINE_PROP_BOOL("allow-rom-clear", Esp8266SarState,
                      allow_rom_clear, false),
+    DEFINE_PROP_BOOL("clock-approx", Esp8266SarState, clock_approx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 
@@ -89,6 +252,7 @@ static const TypeInfo esp8266_sar_type = {
     .parent = TYPE_SYS_BUS_DEVICE,
     .instance_size = sizeof(Esp8266SarState),
     .instance_init = esp8266_sar_init,
+    .instance_finalize = esp8266_sar_finalize,
     .class_init = esp8266_sar_class_init,
 };
 

@@ -32,6 +32,10 @@ REVIEWED = {
     "rtc_set_sleep_mode": "Reads RTC counter, programs wake alarm/control; full power/sleep is unimplemented.",
     "rtc_intr_handler": "Reads RTC causes at 0x60000728, W1C at 0x60000724, disables at 0x60000720.",
     "ets_rtc_int_register": "Disables RTC enables 0..2, installs ISR3, clears causes, unmasks CPU IRQ3.",
+    "rom_i2c_readReg": "Writes block/register to 0x60000d00+4*host_id, polls bit25, returns data bits23:16.",
+    "rom_i2c_writeReg": "Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25.",
+    "rom_i2c_readReg_Mask": "Calls table offset144, shifts by lsb and masks the inclusive field width.",
+    "rom_i2c_writeReg_Mask": "Reads via table offset144, preserves other bits and writes via offset152.",
 }
 
 PORTS = {
@@ -80,6 +84,10 @@ PORTS = {
     0x60000908: "Watchdog second interval exponent; nominal 2^n * 0.8 ms",
     0x60000914: "Watchdog feed; writing 0x73 restarts the first interval",
     0x60000d48: "SAR unknown register; only observed zero clear accepted by explicit experiment",
+    0x60000d00: "internal analog I2C host0 command/data, write bit24/busy bit25 (ROM-checked)",
+    0x60000d08: "internal analog I2C host2 command/data (ROM host address formula)",
+    0x60000d10: "internal analog I2C host4 command/data; BBPLL uses reviewed SDK byte pairs",
+    0x60000d40: "SDK clock profile RMW (word & ~0x0c)|8; physical fields unverified",
     0x60009d74: "PHY configuration word; only source-reviewed SDK helper values modeled",
 }
 
@@ -135,6 +143,17 @@ ACCESSES = {
     0x40002a5b: ("disable cause bits0..2", 0x60000720),
     0x40002a6d: ("read", 0x60000724),
     0x40002a76: ("acknowledge cause bits0..2", 0x60000724),
+}
+
+# Unlike the fixed RTC accesses, these depend on the caller's host_id in a3.
+I2C_ACCESSES = {
+    0x40007279: "write read-command to 0x60000d00 + 4*host_id",
+    0x4000727f: "read command/status at 0x60000d00 + 4*host_id; test busy bit25",
+    0x40007288: "poll command/status at 0x60000d00 + 4*host_id; test busy bit25",
+    0x40007293: "read completed data at 0x60000d00 + 4*host_id; extract bits23:16",
+    0x400072f5: "write command/data plus bit24 to 0x60000d00 + 4*host_id",
+    0x400072fb: "read command/status at 0x60000d00 + 4*host_id; test busy bit25",
+    0x40007304: "poll command/status at 0x60000d00 + 4*host_id; test busy bit25",
 }
 
 
@@ -225,7 +244,10 @@ def annotate(rom, symbol_text, listing):
             known_value = int(args[1], 0) & 0xffffffff
         elif opcode in ("mov", "mov.n") and len(args) == 2:
             known_value = registers.get(args[1])
-        if address in ACCESSES:
+        if address in I2C_ACCESSES:
+            reviewed_seen.add(address)
+            comment = "REVIEWED " + I2C_ACCESSES[address]
+        elif address in ACCESSES:
             reviewed_seen.add(address)
             action, target = ACCESSES[address]
             comment = f"REVIEWED {action} {target:#010x}: {PORTS[target]}"
@@ -259,8 +281,8 @@ def annotate(rom, symbol_text, listing):
         rows.append(line.rstrip())
     if covered != set(range(ROM_SIZE)):
         raise ValueError("Listing is incomplete; regenerate using objdump -d -z")
-    if reviewed_seen != set(ACCESSES):
-        raise ValueError("Listing lost a reviewed RTC instruction boundary")
+    if reviewed_seen != set(ACCESSES) | set(I2C_ACCESSES):
+        raise ValueError("Listing lost a reviewed RTC/I2C instruction boundary")
     return symbols, rows, annotations
 
 
@@ -310,7 +332,8 @@ def main():
               "symbolCount": len(symbols), "symbolsInRom": sum(
                   ROM_BASE <= a < ROM_BASE + ROM_SIZE for a, _ in symbols),
               "reviewedSymbolDescriptions": len(REVIEWED),
-              "reviewedAccesses": len(ACCESSES), "annotationCount": count,
+              "reviewedAccesses": len(ACCESSES) + len(I2C_ACCESSES),
+              "annotationCount": count,
               "romExecuted": False, "allFunctionsReviewed": False,
               "generatedFiles": {p.name: sha(p.read_bytes())
                                  for p in sorted(args.out.iterdir())}}

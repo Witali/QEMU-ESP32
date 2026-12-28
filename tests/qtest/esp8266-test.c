@@ -1715,6 +1715,140 @@ static void test_sar_observed_clear(void)
     }
 }
 
+#define ANALOG_WRITE (1U << 24)
+#define ANALOG_BUSY (1U << 25)
+#define ANALOG_NS 1000ULL /* Explicit model policy, not a measured bus rate. */
+#define ANALOG0 0x60000d00
+#define ANALOG2 0x60000d08
+#define ANALOG4 0x60000d10
+
+static QTestState *start_analog(void)
+{
+    return qtest_init("-machine esp8266,rtc-power-approx=on "
+                      "-serial null -serial null");
+}
+
+static void test_sar_clock_approx(void)
+{
+    QTestState *s = start();
+
+    qtest_writel(s, 0x60000d40, 8);
+    qtest_writel(s, ANALOG4, ANALOG_WRITE | 0x880167);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/sar", "clock-profile"), ==, 0);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==, 0);
+    qtest_quit(s);
+
+    s = start_analog();
+    g_assert_cmphex(qtest_readl(s, 0x60000d40), ==, 0);
+    qtest_writel(s, 0x60000d40, 8);
+    g_assert_cmphex(qtest_readl(s, 0x60000d40), ==, 8);
+    qtest_writel(s, 0x60000d40, 12);
+    qtest_writeb(s, 0x60000d40, 0);
+    g_assert_cmphex(qtest_readl(s, 0x60000d40), ==, 8);
+    /* Approximation does not implicitly admit the separate ROM-zero option. */
+    qtest_writel(s, 0x60000d48, 0);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"), ==, 0);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, 0x60000d40), ==, 0);
+    qtest_quit(s);
+}
+
+static uint32_t analog_read_byte(QTestState *s, uint32_t host, uint32_t select)
+{
+    qtest_writel(s, host, select);
+    g_assert_cmphex(qtest_readl(s, host), ==, select | ANALOG_BUSY);
+    qtest_clock_step(s, ANALOG_NS);
+    return (qtest_readl(s, host) >> 16) & 0xff;
+}
+
+static void test_sar_i2c_transfer(void)
+{
+    static const uint32_t pairs[][2] = {
+        { ANALOG0, 0x0f77 }, { ANALOG0, 0x1877 }, { ANALOG0, 0x1c77 },
+        { ANALOG2, 0x086a }, { ANALOG4, 0x0167 }, { ANALOG4, 0x0267 },
+        { ANALOG4, 0x0467 },
+    };
+    QTestState *s = start_analog();
+    uint32_t masked;
+
+    for (int i = 0; i < ARRAY_SIZE(pairs); i++) {
+        uint32_t data = 0xa0 + i;
+        uint32_t command = ANALOG_WRITE | (data << 16) | pairs[i][1];
+
+        g_assert_cmphex(analog_read_byte(s, pairs[i][0], pairs[i][1]), ==, 0);
+        qtest_writel(s, pairs[i][0], command);
+        qtest_clock_step(s, ANALOG_NS - 1);
+        g_assert_cmphex(qtest_readl(s, pairs[i][0]), ==, command | ANALOG_BUSY);
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, pairs[i][0]), ==, command);
+        g_assert_cmphex(analog_read_byte(s, pairs[i][0], pairs[i][1]),
+                        ==, data);
+    }
+    /* Actual ROM masked-write packing must preserve bits outside the field. */
+    masked = analog_read_byte(s, ANALOG4, 0x0467);
+    masked = (masked & ~0x1fU) | 19;
+    qtest_writel(s, ANALOG4, ANALOG_WRITE | (masked << 16) | 0x0467);
+    qtest_clock_step(s, ANALOG_NS);
+    g_assert_cmphex(analog_read_byte(s, ANALOG4, 0x0467), ==, 0xb3);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==,
+                     ARRAY_SIZE(pairs) * 3 + 3);
+    qtest_quit(s);
+}
+
+static void test_sar_i2c_reject(void)
+{
+    static const uint32_t invalid[] = {
+        ANALOG_WRITE | 0x550167 | ANALOG_BUSY, /* Busy is readonly. */
+        ANALOG_WRITE | 0x550167 | (1U << 31),
+        0x550167, /* Read command must not supply data. */
+        ANALOG_WRITE | 0x550166, /* Unknown block. */
+        ANALOG_WRITE | 0x550367, /* Unreviewed register. */
+    };
+    QTestState *s = start_analog();
+    uint32_t command = ANALOG_WRITE | 0x880167;
+
+    for (int i = 0; i < ARRAY_SIZE(invalid); i++) {
+        qtest_writel(s, ANALOG4, invalid[i]);
+        g_assert_cmphex(qtest_readl(s, ANALOG4), ==, 0);
+    }
+    qtest_writeb(s, ANALOG4, 0x67);
+    qtest_writew(s, ANALOG4, 0x0167);
+    qtest_writel(s, ANALOG4, command);
+    /* No busy replacement. */
+    qtest_writel(s, ANALOG4, ANALOG_WRITE | 0x990267);
+    qtest_writel(s, ANALOG4 - 4, command); /* Unreviewed host1/3 holes. */
+    qtest_writel(s, ANALOG0 + 4, command);
+    qtest_writel(s, ANALOG2, command); /* No cross-host block aliasing. */
+    qtest_clock_step(s, ANALOG_NS);
+    g_assert_cmphex(qtest_readl(s, ANALOG4), ==, command);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==, 1);
+    g_assert_cmphex(analog_read_byte(s, ANALOG4, 0x0167), ==, 0x88);
+    g_assert_cmphex(analog_read_byte(s, ANALOG4, 0x0267), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_sar_i2c_reset(void)
+{
+    QTestState *s = start_analog();
+
+    /* Independent-host completion is a declared policy, not bus arbitration. */
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x080f77);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    qtest_writel(s, ANALOG2, ANALOG_WRITE | 0x01086a);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    g_assert_cmphex(qtest_readl(s, ANALOG0) & ANALOG_BUSY, ==, 0);
+    g_assert_cmphex(qtest_readl(s, ANALOG2) & ANALOG_BUSY, ==, ANALOG_BUSY);
+    gpio_reset(s);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    g_assert_cmphex(qtest_readl(s, ANALOG0), ==, 0);
+    g_assert_cmphex(qtest_readl(s, ANALOG2), ==, 0);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==, 0);
+    g_assert_cmphex(analog_read_byte(s, ANALOG0, 0x0f77), ==, 0);
+    g_assert_cmphex(analog_read_byte(s, ANALOG2, 0x086a), ==, 0);
+    qtest_quit(s);
+}
+
 static void test_spi_read_modes(void)
 {
     static const uint32_t modes[] = {
@@ -1939,6 +2073,10 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/writable-user-frames", test_spi_writable_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
+    qtest_add_func("/esp8266/sar/clock-approx", test_sar_clock_approx);
+    qtest_add_func("/esp8266/sar/i2c-transfer", test_sar_i2c_transfer);
+    qtest_add_func("/esp8266/sar/i2c-reject", test_sar_i2c_reject);
+    qtest_add_func("/esp8266/sar/i2c-reset", test_sar_i2c_reset);
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
     qtest_add_func("/esp8266/spi/status-width-read-matrix",
                    test_spi_status_read_matrix);

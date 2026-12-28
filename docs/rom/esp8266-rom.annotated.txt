@@ -124,6 +124,10 @@
 ; 60000904: Watchdog first interval exponent; nominal 2^n * 0.8 ms
 ; 60000908: Watchdog second interval exponent; nominal 2^n * 0.8 ms
 ; 60000914: Watchdog feed; writing 0x73 restarts the first interval
+; 60000d00: internal analog I2C host0 command/data, write bit24/busy bit25 (ROM-checked)
+; 60000d08: internal analog I2C host2 command/data (ROM host address formula)
+; 60000d10: internal analog I2C host4 command/data; BBPLL uses reviewed SDK byte pairs
+; 60000d40: SDK clock profile RMW (word & ~0x0c)|8; physical fields unverified
 ; 60000d48: SAR unknown register; only observed zero clear accepted by explicit experiment
 ; 60000f00: UART1 FIFO data
 ; 60000f04: UART1 raw interrupt status
@@ -13130,7 +13134,7 @@
 40007267:	00          	.byte 00
 
 ; SYMBOL 40007268 rom_i2c_readReg
-; name-derived only: internal analog/RF helper; no radio compatibility claim: rom i2c readReg; body not reviewed
+; reviewed access subset: Writes block/register to 0x60000d00+4*host_id, polls bit25, returns data bits23:16.
 ; literal[0x40003f54]=0x60000a00
 40007268:	f33b81        	l32r	a8, 40003f54 <GetUartDevice+0x8>
 4000726b:	116480        	slli	a6, a4, 8
@@ -13138,22 +13142,26 @@
 40007271:	206260        	or	a6, a2, a6
 40007274:	278a      	add.n	a2, a7, a8
 40007276:	0020c0        	memw
+; REVIEWED write read-command to 0x60000d00 + 4*host_id
 40007279:	c06262        	s32i	a6, a2, 0x300
 4000727c:	0020c0        	memw
+; REVIEWED read command/status at 0x60000d00 + 4*host_id; test busy bit25
 4000727f:	c02252        	l32i	a5, a2, 0x300
 40007282:	0a7597        	bbci	a5, 25, 40007290 <rom_i2c_readReg+0x28>
 40007285:	0020c0        	memw
+; REVIEWED poll command/status at 0x60000d00 + 4*host_id; test busy bit25
 40007288:	c02272        	l32i	a7, a2, 0x300
 4000728b:	f03d      	nop.n
 4000728d:	f4f797        	bbsi	a7, 25, 40007285 <rom_i2c_readReg+0x1d>
 40007290:	0020c0        	memw
+; REVIEWED read completed data at 0x60000d00 + 4*host_id; extract bits23:16
 40007293:	c02222        	l32i	a2, a2, 0x300
 40007296:	752020        	extui	a2, a2, 16, 8
 40007299:	f00d      	ret.n
 4000729b:	00          	.byte 00
 
 ; SYMBOL 4000729c rom_i2c_readReg_Mask
-; name-derived only: internal analog/RF helper; no radio compatibility claim: rom i2c readReg Mask; body not reviewed
+; reviewed access subset: Calls table offset144, shifts by lsb and masks the inclusive field width.
 4000729c:	f0c112        	addi	a1, a1, -16
 4000729f:	2109      	s32i.n	a0, a1, 8
 ; literal[0x40006158]=0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
@@ -13183,7 +13191,7 @@
 400072d7:	00          	.byte 00
 
 ; SYMBOL 400072d8 rom_i2c_writeReg
-; name-derived only: internal analog/RF helper; no radio compatibility claim: rom i2c writeReg; body not reviewed
+; reviewed access subset: Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25.
 400072d8:	118500        	slli	a8, a5, 16
 400072db:	117480        	slli	a7, a4, 8
 ; literal[0x40003f54]=0x60000a00
@@ -13196,17 +13204,20 @@
 400072ed:	1183e0        	slli	a8, a3, 2
 400072f0:	289a      	add.n	a2, a8, a9
 400072f2:	0020c0        	memw
+; REVIEWED write command/data plus bit24 to 0x60000d00 + 4*host_id
 400072f5:	c06272        	s32i	a7, a2, 0x300
 400072f8:	0020c0        	memw
+; REVIEWED read command/status at 0x60000d00 + 4*host_id; test busy bit25
 400072fb:	c02262        	l32i	a6, a2, 0x300
 400072fe:	087697        	bbci	a6, 25, 4000730a <rom_i2c_writeReg+0x32>
 40007301:	0020c0        	memw
+; REVIEWED poll command/status at 0x60000d00 + 4*host_id; test busy bit25
 40007304:	c02292        	l32i	a9, a2, 0x300
 40007307:	f6f997        	bbsi	a9, 25, 40007301 <rom_i2c_writeReg+0x29>
 4000730a:	f00d      	ret.n
 
 ; SYMBOL 4000730c rom_i2c_writeReg_Mask
-; name-derived only: internal analog/RF helper; no radio compatibility claim: rom i2c writeReg Mask; body not reviewed
+; reviewed access subset: Reads via table offset144, preserves other bits and writes via offset152.
 4000730c:	e0c112        	addi	a1, a1, -32
 4000730f:	0159      	s32i.n	a5, a1, 0
 40007311:	1169      	s32i.n	a6, a1, 4

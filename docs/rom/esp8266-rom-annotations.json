@@ -5,13 +5,13 @@
   "romBytesVerified": 65536,
   "symbolCount": 350,
   "symbolsInRom": 343,
-  "reviewedSymbolDescriptions": 13,
-  "reviewedAccesses": 9,
-  "annotationCount": 1381,
+  "reviewedSymbolDescriptions": 17,
+  "reviewedAccesses": 16,
+  "annotationCount": 1388,
   "romExecuted": false,
   "allFunctionsReviewed": false,
   "generatedFiles": {
-    "esp8266-rom-functions.md": "ebbc75ea80bae97116ac9c1c3b77956b3b1872cf5c502073672347756576c9e2",
-    "esp8266-rom.annotated.txt": "365de95f529938c825a604a93fd5cc0ea751b25f1b7a6c4fdafd784839ca82bb"
+    "esp8266-rom-functions.md": "88fd04c5ae4f9fec7ca3e0361676c40a0e7991d433f15d54dbcc95992666e529",
+    "esp8266-rom.annotated.txt": "b1165a7e54e44b505c010e85a46e31930c9f60f876f8c1a42ed118ac5a760a6b"
   }
 }

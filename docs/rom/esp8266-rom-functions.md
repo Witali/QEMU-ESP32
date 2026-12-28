@@ -238,10 +238,10 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x40006f84` | `rom_chip_50_set_channel` | runtime/library helper or named data: rom chip 50 set channel; body not reviewed (name-derived only) |
 | `0x4000711c` | `rom_chip_v5_rx_init` | runtime/library helper or named data: rom chip v5 rx init; body not reviewed (name-derived only) |
 | `0x4000718c` | `rom_chip_v5_tx_init` | runtime/library helper or named data: rom chip v5 tx init; body not reviewed (name-derived only) |
-| `0x40007268` | `rom_i2c_readReg` | internal analog/RF helper; no radio compatibility claim: rom i2c readReg; body not reviewed (name-derived only) |
-| `0x4000729c` | `rom_i2c_readReg_Mask` | internal analog/RF helper; no radio compatibility claim: rom i2c readReg Mask; body not reviewed (name-derived only) |
-| `0x400072d8` | `rom_i2c_writeReg` | internal analog/RF helper; no radio compatibility claim: rom i2c writeReg; body not reviewed (name-derived only) |
-| `0x4000730c` | `rom_i2c_writeReg_Mask` | internal analog/RF helper; no radio compatibility claim: rom i2c writeReg Mask; body not reviewed (name-derived only) |
+| `0x40007268` | `rom_i2c_readReg` | Writes block/register to 0x60000d00+4*host_id, polls bit25, returns data bits23:16. (reviewed access subset) |
+| `0x4000729c` | `rom_i2c_readReg_Mask` | Calls table offset144, shifts by lsb and masks the inclusive field width. (reviewed access subset) |
+| `0x400072d8` | `rom_i2c_writeReg` | Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25. (reviewed access subset) |
+| `0x4000730c` | `rom_i2c_writeReg_Mask` | Reads via table offset144, preserves other bits and writes via offset152. (reviewed access subset) |
 | `0x4000737c` | `rom_pbus_debugmode` | runtime/library helper or named data: rom pbus debugmode; body not reviewed (name-derived only) |
 | `0x40007410` | `rom_pbus_enter_debugmode` | runtime/library helper or named data: rom pbus enter debugmode; body not reviewed (name-derived only) |
 | `0x40007448` | `rom_pbus_exit_debugmode` | runtime/library helper or named data: rom pbus exit debugmode; body not reviewed (name-derived only) |
