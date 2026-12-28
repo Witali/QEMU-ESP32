@@ -3,7 +3,31 @@
 Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
-## Current dependency checkpoint
+## Current source-only candidate
+
+The private [WDEV TSF0 timer candidate](ESP8266_WDEV_TIMER.md) now supplies
+the official counter/software timestamp/target controls, a real virtual-time
+comparator and the source-reviewed pending/W1C bit27 route to existing DPORT.
+The [exact SDK/ELF review](validation/esp8266-wdev-source-review01-20261228.json)
+ties the former first read to normal NMI-watchdog startup. Reset, half-write,
+one-shot and rebasing assumptions are explicitly labeled in the source.
+No shared Xtensa, DPORT, ESP32/C3/S3 model or installed runtime is changed;
+the new build line is conditional on existing CONFIG_XTENSA_ESP8266 only.
+
+Four new C cases are written without changing the previous 46 assertions.
+**The candidate is uncompiled and unrun.** The planned C total of 50 is not
+a passing result. Source/style review is complete with no code-style error;
+the remaining MAINTAINERS file-addition reminder is recorded and reviewed
+without assigning a new maintainer. Original SDK/ROM/tool inputs are unchanged.
+
+Root's physical Bluetooth keyboard window still holds new optional compiler/
+VM starts. After actual release, recheck the frozen inputs, fresh outputs and
+resources, then run one finite compiler capsule followed by all retained
+SPI/controller/TCG regressions and a separately frozen SDK04 trace using a
+new private writable flash output copy. Actual NMI entry, FIQ callback/W1C
+and RFI return, full greeting/countdown/guest restart and yoRadio remain open.
+
+## Latest collected checkpoint
 
 Qualified source `5a1cb285d2d7d8eb98b6f8497c7ce0091d927298` combines the
 private internal-analog-I2C transport and explicitly approximate prepared RTC

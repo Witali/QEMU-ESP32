@@ -52,6 +52,7 @@ static void esp8266_machine_reset(void *opaque)
 
     /* These children are not on an independently resetting peripheral bus. */
     device_cold_reset(DEVICE(&s->dport));
+    device_cold_reset(DEVICE(&s->wdev_timer));
     device_cold_reset(DEVICE(&s->uart_irq));
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
@@ -93,6 +94,8 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
     object_initialize_child(obj, "wdt", &s->wdt, TYPE_ESP8266_WDT);
+    object_initialize_child(obj, "wdev-timer", &s->wdev_timer,
+                            TYPE_ESP8266_WDEV_TIMER);
     qdev_init_gpio_in_named(DEVICE(obj), esp8266_watchdog_reset,
                             "watchdog-reset", 1);
     object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
@@ -134,6 +137,13 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
                        xtensa_get_extints(&s->cpu.env)[6]);
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->dport), 2,
                        xtensa_get_extints(&s->cpu.env)[7]);
+    qdev_realize(DEVICE(&s->wdev_timer), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdev_timer), 0, ESP8266_WDEV_COUNT);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdev_timer), 1, ESP8266_WDEV_EVENT);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdev_timer), 2, ESP8266_WDEV_TX_STATUS);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdev_timer), 3, ESP8266_WDEV_TSF_BASE);
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdev_timer), 0,
+        qdev_get_gpio_in_named(DEVICE(&s->dport), "wdev", 27));
     memory_region_init_ram(&s->dram, OBJECT(s), "esp8266.dram",
                            ESP8266_DRAM_SIZE, &error_fatal);
     memory_region_add_subregion(memory, ESP8266_DRAM_BASE, &s->dram);

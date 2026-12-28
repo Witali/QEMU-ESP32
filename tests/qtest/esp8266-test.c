@@ -1128,6 +1128,185 @@ static QTestState *start_dport(void)
     return s;
 }
 
+/* Independent addresses/fields from the frozen official SDK and FIQ body. */
+#define WDEV_COUNT 0x3ff20c00
+#define WDEV_PENDING 0x3ff20c20
+#define WDEV_ACK 0x3ff20c24
+#define WDEV_TSF_LOW 0x3ff21004
+#define WDEV_TSF_HIGH 0x3ff21008
+#define WDEV_CONF 0x3ff21014
+#define WDEV_SET_LOW 0x3ff21018
+#define WDEV_SET_HIGH 0x3ff2101c
+#define WDEV_TIMER_ENABLE 0x3ff21098
+#define WDEV_TARGET_LOW 0x3ff2109c
+#define WDEV_TARGET_HIGH 0x3ff210a0
+#define WDEV_RUN (1U << 31)
+#define WDEV_EVENT (1U << 27)
+#define WDEV_TICK_NS 1000ULL
+
+static void test_wdev_counter(void)
+{
+    QTestState *s = start_dport();
+
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 0);
+    qtest_clock_step(s, WDEV_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 0);
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_clock_step(s, 3 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 3);
+    qtest_writel(s, 0x3ff00014, 1); /* CPU160 does not speed the TSF clock. */
+    qtest_clock_step(s, WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 4);
+    qtest_writel(s, WDEV_CONF, 0);
+    qtest_clock_step(s, 20 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 4);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 25);
+    /* Reproduce SDK software-reset order, then test the 64-bit rollover. */
+    qtest_writel(s, WDEV_SET_LOW, 0);
+    qtest_writel(s, WDEV_SET_HIGH, 0);
+    qtest_writel(s, WDEV_SET_LOW, 0xfffffffe);
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_clock_step(s, 2 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_HIGH), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_SET_LOW), ==, 0xfffffffe);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_CONF), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_HIGH), ==, 0);
+    qtest_clock_step(s, ((1ULL << 32) + 7) * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 7);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_wdev_timer_irq(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_writel(s, WDEV_TARGET_LOW, 10);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 10 * WDEV_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, WDEV_EVENT);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, 0x3ff20c18, WDEV_EVENT);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, 0x3ff00000, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, 0x3ff00000, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, 0x3ff00000, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, WDEV_ACK, 1U << 26); /* Another cause cannot ack TSF0. */
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, WDEV_TIMER_ENABLE, 0); /* Disable is not an acknowledge. */
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, WDEV_ACK, WDEV_EVENT);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_clock_step(s, 100 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_writel(s, WDEV_SET_LOW, 0);
+    qtest_writel(s, WDEV_TARGET_LOW, 4);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 4 * WDEV_TICK_NS);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, WDEV_ACK, 0xffffffff);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_clock_step(s, 100 * WDEV_TICK_NS); /* One-shot, no ack replay. */
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    gpio_reset(s);
+    qtest_writel(s, 0x3ff00000, 1);
+    qtest_writel(s, 0x3ff20c18, WDEV_EVENT);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_quit(s);
+}
+
+static void test_wdev_timer_reprogram(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_writel(s, WDEV_TARGET_LOW, 10);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 4 * WDEV_TICK_NS);
+    qtest_writel(s, WDEV_TARGET_LOW, 20);
+    qtest_clock_step(s, 6 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_clock_step(s, 10 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, WDEV_EVENT);
+    qtest_writel(s, WDEV_ACK, WDEV_EVENT);
+    qtest_writel(s, WDEV_TIMER_ENABLE, 0);
+    qtest_writel(s, WDEV_SET_LOW, 0);
+    qtest_writel(s, WDEV_TARGET_LOW, 10);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 5 * WDEV_TICK_NS);
+    qtest_writel(s, WDEV_CONF, 0);
+    qtest_clock_step(s, 20 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_clock_step(s, 5 * WDEV_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, WDEV_EVENT);
+    qtest_writel(s, WDEV_ACK, WDEV_EVENT);
+    qtest_writel(s, WDEV_TARGET_LOW, 30);
+    qtest_writel(s, WDEV_TIMER_ENABLE, 0);
+    qtest_clock_step(s, 40 * WDEV_TICK_NS); /* No stale cancelled expiry. */
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    /* Past 64-bit target waits for wrap. */
+    qtest_writel(s, WDEV_TARGET_LOW, 1);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 1000 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    gpio_reset(s);
+    qtest_clock_step(s, 1000 * WDEV_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_wdev_timer_wrap_access(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_writel(s, WDEV_SET_LOW, 0xfffffffe);
+    qtest_writel(s, WDEV_SET_HIGH, 0);
+    qtest_writel(s, WDEV_TARGET_LOW, 1);
+    qtest_writel(s, WDEV_TARGET_HIGH, 1);
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    qtest_clock_step(s, 3 * WDEV_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_HIGH), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, WDEV_EVENT);
+    qtest_writel(s, WDEV_CONF, WDEV_RUN | 8);
+    qtest_writeb(s, WDEV_CONF, 0);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN | 1);
+    qtest_writew(s, WDEV_TIMER_ENABLE, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_CONF), ==, WDEV_RUN);
+    g_assert_cmphex(qtest_readl(s, WDEV_TIMER_ENABLE), ==, WDEV_RUN);
+    qtest_writel(s, WDEV_PENDING, 0);
+    qtest_writeb(s, WDEV_ACK, 0xff);
+    g_assert_cmphex(qtest_readl(s, WDEV_PENDING), ==, WDEV_EVENT);
+    qtest_writel(s, WDEV_TSF_LOW, 0xffffffff); /* Readonly counter. */
+    qtest_writel(s, WDEV_COUNT, 0xffffffff);
+    qtest_writel(s, 0x3ff20c84, 0xffffffff); /* No transmit engine. */
+    qtest_writel(s, 0x3ff21000, 0); /* Nearby holes remain unsupported. */
+    g_assert_cmphex(qtest_readl(s, 0x3ff20c84), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 3);
+    qtest_quit(s);
+}
+
 static void test_rtc_gpio16(void)
 {
     static const uint32_t invalid[] = { 2, 0x20, 0x40, 0xffffffff };
@@ -2162,6 +2341,11 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/prepared-reprogram",
                    test_rtc_prepared_reprogram);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
+    qtest_add_func("/esp8266/wdev/counter-clock-reset", test_wdev_counter);
+    qtest_add_func("/esp8266/wdev/timer-nmi-gates", test_wdev_timer_irq);
+    qtest_add_func("/esp8266/wdev/timer-reprogram", test_wdev_timer_reprogram);
+    qtest_add_func("/esp8266/wdev/timer-wrap-access",
+                   test_wdev_timer_wrap_access);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
     qtest_add_func("/esp8266/wdt/feed-gate-deadlines", test_wdt_feed_gate);
