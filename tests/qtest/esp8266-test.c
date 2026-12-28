@@ -6,6 +6,10 @@
 
 #define UART0 0x60000000
 #define UART1 0x60000f00
+/* Independent address oracle from ROM rtc_intr_handler/ets_rtc_int_register. */
+#define RTC_INT_ENABLE 0x60000720
+#define RTC_INT_CLEAR 0x60000724
+#define RTC_INT_STATUS 0x60000728
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -465,6 +469,59 @@ static void test_rtc_ram(void)
         qtest_writel(s, 0x60000730, 0xdeadbeef);
         g_assert_cmphex(qtest_readl(s, 0x60001104), ==, 0x10203040);
         g_assert_cmphex(qtest_readl(s, 0x60001200), ==, 0x82660080);
+        qtest_quit(s);
+    }
+}
+
+static void test_rtc_interrupts(void)
+{
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = qtest_init("-machine esp8266 "
+                                  "-serial null -serial null");
+
+        qtest_irq_intercept_out_named(s, "/machine/soc/rtc", "sysbus-irq");
+        g_assert_cmphex(qtest_readl(s, RTC_INT_ENABLE), ==, 0);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        /* Independent causes latch even while their CPU output is masked. */
+        qtest_set_irq_in(s, "/machine/soc/rtc", "event", 0, 1);
+        qtest_set_irq_in(s, "/machine/soc/rtc", "event", 2, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 5);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_writel(s, RTC_INT_ENABLE, 1);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_writel(s, RTC_INT_CLEAR, 0);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_writel(s, RTC_INT_CLEAR, 1);
+        g_assert_false(qtest_get_irq(s, 0));
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_CLEAR), ==, 0);
+        qtest_writel(s, RTC_INT_ENABLE, 4);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_writel(s, RTC_INT_ENABLE, 8); /* Unknown enables are rejected. */
+        g_assert_cmphex(qtest_readl(s, RTC_INT_ENABLE), ==, 4);
+        qtest_writel(s, RTC_INT_STATUS, 0); /* Status is read-only. */
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
+        qtest_writel(s, RTC_INT_STATUS + 4, 0xffffffff);
+        /* No partial-word acknowledgement. */
+        qtest_writeb(s, RTC_INT_CLEAR, 4);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_ENABLE), ==, 4);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
+        g_assert_true(qtest_get_irq(s, 0));
+        /* Reproduce the stock SDK's all-causes acknowledgement. */
+        qtest_writel(s, RTC_INT_CLEAR, 0xffffffff);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        qtest_set_irq_in(s, "/machine/soc/rtc", "event", 2, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        qtest_set_irq_in(s, "/machine/soc/rtc", "event", 2, 0);
+        qtest_set_irq_in(s, "/machine/soc/rtc", "event", 2, 1);
+        g_assert_true(qtest_get_irq(s, 0));
+        qtest_writel(s, RTC_INT_ENABLE, 0);
+        g_assert_false(qtest_get_irq(s, 0));
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
         qtest_quit(s);
     }
 }
@@ -1028,6 +1085,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/status-store-reset", test_rtc_status_store);
     qtest_add_func("/esp8266/rtc/control-subset", test_rtc_control_subset);
     qtest_add_func("/esp8266/rtc/ram-retention", test_rtc_ram);
+    qtest_add_func("/esp8266/rtc/interrupt-bindings-retention",
+                   test_rtc_interrupts);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);

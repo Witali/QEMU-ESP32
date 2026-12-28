@@ -52,6 +52,8 @@ static void esp8266_machine_reset(void *opaque)
     }
     xtensa_select_static_vectors(&s->cpu.env, 1);
     cpu_reset(CPU(&s->cpu));
+    /* Re-drive the retained RTC IRQ after resetting the digital CPU domain. */
+    device_cold_reset(DEVICE(&s->rtc));
     if (s->direct_boot) {
         s->cpu.env.pc = s->entry;
     }
@@ -128,6 +130,10 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 1, ESP8266_RTC_STORE_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 2, ESP8266_RTC_CONTROL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 3, ESP8266_RTC_RAM_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 4, ESP8266_RTC_INT_ENABLE);
+    /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
+                       xtensa_get_extints(&s->cpu.env)[3]);
 
     qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);

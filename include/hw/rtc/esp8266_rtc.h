@@ -13,6 +13,19 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_RAM_BASE 0x60001000
 #define ESP8266_RTC_RAM_SIZE 0x400
 
+/*
+ * Corrected RTC interrupt bindings: some community headers swap ENABLE and
+ * STATUS at 0x20/0x28. The retained ROM's ets_rtc_int_register (0x40002a40)
+ * disables bits0..2 at 0x20; rtc_intr_handler (0x400029ec) reads 0x28 and
+ * acknowledges those bits at 0x24. Its base literal at 0x4000115c is
+ * 0x60000600, with instruction offsets 0x120/0x124/0x128 respectively.
+ * Keep these source-verified addresses; do not copy the reversed labels.
+ */
+#define ESP8266_RTC_INT_ENABLE 0x60000720
+#define ESP8266_RTC_INT_CLEAR  0x60000724
+#define ESP8266_RTC_INT_STATUS 0x60000728
+#define ESP8266_RTC_INT_MASK 0x7
+
 struct Esp8266RtcState {
     SysBusDevice parent_obj;
     MemoryRegion state_mmio;
@@ -24,6 +37,11 @@ struct Esp8266RtcState {
     uint32_t control;
     MemoryRegion ram_mmio;
     uint32_t ram[ESP8266_RTC_RAM_SIZE / sizeof(uint32_t)];
+    MemoryRegion interrupt_mmio;
+    qemu_irq irq;
+    uint32_t interrupt_enable;
+    uint32_t interrupt_pending;
+    uint32_t event_levels;
 };
 
 #endif
