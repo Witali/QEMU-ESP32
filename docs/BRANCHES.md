@@ -1,5 +1,19 @@
 # Branch catalog
 
+28 December 2026 ESP8266 integration checkout: created the source-only branch
+`codex/esp8266-integration` at exact main base
+`01e54b88f8f4c03fdb582cc9e496a9d50be49112`, ordinary same-volume worktree
+`.worktree/esp8266-integration`, after committed/effective ignore and absence
+checks. The owner relays the human's request to integrate and push after
+testing. Last qualified input is `d3c7c03f31` (implementation `bdc47132ca`);
+the uncompiled timestamp candidate remains excluded. The
+[integration plan](ESP8266_INTEGRATION_PLAN_20261228.md) requires current-main
+API review, fresh ESP8266 and ESP32/C3/S3 regressions, unchanged installed/
+consumer pins and exact outgoing-content/history privacy review before any
+main implementation merge/push. No source import, build, guest or publication
+has occurred in this checkout. Snapshot: 34 local branches, 30 tracking refs,
+22 worktrees; no fetch/server refresh.
+
 28 December 2026 further Full host observation: the exact star-table correction
 compiles successfully. Its first Original native executes 5,434 complete
 updates, then fails the legacy additional cold-read predicate; the actual
@@ -443,6 +457,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active experimental SDK bring-up, original base `e6f1dbf7f4`, local evidence tip `d3c7c03f31`. Qualified private WDEV/UART implementation `bdc47132ca` has owner-collected 51 C/252 SPI/17 cases plus NMI/W1C/RFI3. Trace31 prints first Hello World; the separate countdown/restart cycle is negative on timing tolerance and DPORT `0x3ff00018`, with no second greeting. Opt-in RTC/I2C approximations, strict defaults and shared-model protection remain explicit. Full NVS/restart/yoRadio and silicon equivalence remain open. Separately authorized physical research belongs to its owner; no main/runtime promotion. |
+| `codex/esp8266-integration` | New source-only integration lane at main base `01e54b88f8`, compliant worktree `.worktree/esp8266-integration`. Qualified input `d3c7c03f31`; uncompiled timestamp candidate excluded. Chip author owns adaptation/test preparation; main owns catalog, independent scope/result review and final authorized merge/outgoing audit/push. Current-main NOR/UART and shared build APIs must be reviewed with ESP8266 plus ESP32/C3/S3 regressions. No source import, workload, main implementation merge or installed/consumer promotion yet. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
