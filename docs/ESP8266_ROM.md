@@ -102,6 +102,15 @@ static candidates, not proof that the instruction is on an executed path.
 Linear decoding also includes embedded pools, strings and data. Complete
 byte coverage must not be confused with complete code/behavior analysis.
 
+The [RTC/watchdog comment refresh](validation/esp8266-rom-annotations-wdt-20261227.json)
+ties model-status labels to qualified emulator source `1954369c136c`: the
+RTC counter/timed-comparator subset and SDK mode0 watchdog are now present.
+Offsets `0x60000740/744` still have no established power-domain contract and
+remain unmapped. This refresh revalidates all 65,536 bytes against the same
+original complete listing without executing ROM, invoking objdump or changing
+any instructions. It does not expand the set of reviewed ROM functions or
+claim full sleep/radio behavior.
+
 The corrected source header and listing both document:
 
 | Address | Meaning confirmed by the retained ROM |

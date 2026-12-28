@@ -100,11 +100,11 @@
 ; 6000062c: FRC2 interrupt acknowledgement
 ; 60000630: FRC2 alarm value
 ; 60000700: RTC control; bit31 used for software reset, not implemented yet
-; 60000704: RTC counter wake alarm; sleep is unimplemented
-; 60000708: RTC control/reset helper latch; only bit21 currently modeled
+; 60000704: RTC absolute wake alarm; timed-comparator subset modeled
+; 60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled
 ; 60000714: RTC hardware reset cause
 ; 60000718: RTC wakeup cause fields
-; 6000071c: RTC counter; not implemented yet
+; 6000071c: RTC 32-bit counter on an independent virtual reference clock
 ; 60000720: CORRECTED RTC interrupt ENABLE (ROM base+0x120)
 ; 60000724: RTC interrupt CLEAR, W1C (ROM base+0x124)
 ; 60000728: CORRECTED RTC interrupt STATUS (ROM base+0x128)
@@ -112,14 +112,16 @@
 ; 60000734: RTC retained scratch1
 ; 60000738: RTC retained scratch2
 ; 6000073c: RTC retained scratch3
+; 60000740: RTC analog/sleep configuration; behavior unresolved, unmapped
+; 60000744: RTC analog/sleep configuration; behavior unresolved, unmapped
 ; 60000768: RTC GPIO16 output register; not implemented yet
 ; 60000774: RTC GPIO16 output-enable register; not implemented yet
 ; 6000078c: RTC GPIO16 input register; not implemented yet
 ; 60000800: IOMUX configuration; includes flash clock selection
-; 60000900: Watchdog control; later SDK panic/restart dependency, unimplemented
-; 60000904: Watchdog timeout/configuration register1; unimplemented
-; 60000908: Watchdog timeout/configuration register2; unimplemented
-; 60000914: Watchdog feed register; unimplemented
+; 60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets
+; 60000904: Watchdog first interval exponent; nominal 2^n * 0.8 ms
+; 60000908: Watchdog second interval exponent; nominal 2^n * 0.8 ms
+; 60000914: Watchdog feed; writing 0x73 restarts the first interval
 ; 60000d48: SAR unknown register; only observed zero clear accepted by explicit experiment
 ; 60000f00: UART1 FIFO data
 ; 60000f04: UART1 raw interrupt status
@@ -4365,28 +4367,28 @@
 40002667:	00          	.byte 00
 
 ; SYMBOL 40002668 rtc_set_sleep_mode
-; reviewed access subset: Reads RTC counter, programs wake alarm/control; sleep is unimplemented.
+; reviewed access subset: Reads RTC counter, programs wake alarm/control; full power/sleep is unimplemented.
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40002668:	fabd61        	l32r	a6, 4000115c <main+0x170>
 4000266b:	0020c0        	memw
 ; literal[0x40002664]=0x000186a0
 4000266e:	fffd71        	l32r	a7, 40002664 <software_reset+0x18>
-; STATIC CANDIDATE address 0x6000071c: RTC counter; not implemented yet; path not proven
+; STATIC CANDIDATE address 0x6000071c: RTC 32-bit counter on an independent virtual reference clock; path not proven
 40002671:	472682        	l32i	a8, a6, 0x11c
 40002674:	827370        	mull	a7, a3, a7
 40002677:	778a      	add.n	a7, a7, a8
 40002679:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000704: RTC counter wake alarm; sleep is unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000704: RTC absolute wake alarm; timed-comparator subset modeled; path not proven
 4000267c:	416672        	s32i	a7, a6, 0x104
 4000267f:	0020c0        	memw
 ; STATIC CANDIDATE address 0x60000718: RTC wakeup cause fields; path not proven
 40002682:	466642        	s32i	a4, a6, 0x118
 40002685:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000708: RTC control/reset helper latch; only bit21 currently modeled; path not proven
+; STATIC CANDIDATE address 0x60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled; path not proven
 40002688:	422652        	l32i	a5, a6, 0x108
 4000268b:	205520        	or	a5, a5, a2
 4000268e:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000708: RTC control/reset helper latch; only bit21 currently modeled; path not proven
+; STATIC CANDIDATE address 0x60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled; path not proven
 40002691:	426652        	s32i	a5, a6, 0x108
 40002694:	f00d      	ret.n
 40002696:	640000        	extui	a0, a0, 0, 7
@@ -5539,11 +5541,11 @@
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40002fca:	f86401        	l32r	a0, 4000115c <main+0x170>
 40002fcd:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40002fd0:	c02052        	l32i	a5, a0, 0x300
 40002fd3:	105560        	and	a5, a5, a6
 40002fd6:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40002fd9:	c06052        	s32i	a5, a0, 0x300
 40002fdc:	4c0b      	addi.n	a4, a12, -1
 40002fde:	0ba416        	beqz	a4, 4000309c <ets_wdt_enable+0xfc>
@@ -5568,7 +5570,7 @@
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40003010:	f853a1        	l32r	a10, 4000115c <main+0x170>
 40003013:	202ee0        	or	a2, a14, a14
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40003016:	c06a92        	s32i	a9, a10, 0x300
 40003019:	ffef85        	call0	40002f14 <ets_get_cpu_frequency+0x8>
 ; literal[0x40002f30]=0x3fffc708: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
@@ -5576,10 +5578,10 @@
 4000301f:	0020c0        	memw
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40003022:	f84e01        	l32r	a0, 4000115c <main+0x170>
-; STATIC CANDIDATE address 0x60000904: Watchdog timeout/configuration register1; unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000904: Watchdog first interval exponent; nominal 2^n * 0.8 ms; path not proven
 40003025:	c16022        	s32i	a2, a0, 0x304
 40003028:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000908: Watchdog timeout/configuration register2; unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000908: Watchdog second interval exponent; nominal 2^n * 0.8 ms; path not proven
 4000302b:	c26022        	s32i	a2, a0, 0x308
 4000302e:	b82c66        	bnei	a12, 2, 40002fea <ets_wdt_enable+0x4a>
 40003031:	00a122        	movi	a2, 0x100
@@ -5588,12 +5590,12 @@
 4000303a:	0020c0        	memw
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 4000303d:	f847e1        	l32r	a14, 4000115c <main+0x170>
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40003040:	c02ed2        	l32i	a13, a14, 0x300
 40003043:	20dd00        	or	a13, a13, a0
 40003046:	0020c0        	memw
 40003049:	0108      	l32i.n	a0, a1, 0
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 4000304b:	c06ed2        	s32i	a13, a14, 0x300
 ; literal[0x40002f30]=0x3fffc708: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
 4000304e:	ffb8b1        	l32r	a11, 40002f30 <ets_get_cpu_frequency+0x24>
@@ -5616,11 +5618,11 @@
 40003073:	0020c0        	memw
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40003076:	f83901        	l32r	a0, 4000115c <main+0x170>
-; STATIC CANDIDATE address 0x60000904: Watchdog timeout/configuration register1; unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000904: Watchdog first interval exponent; nominal 2^n * 0.8 ms; path not proven
 40003079:	c16022        	s32i	a2, a0, 0x304
 4000307c:	180c      	movi.n	a8, 1
 4000307e:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40003081:	c02072        	l32i	a7, a0, 0x300
 40003084:	207780        	or	a7, a7, a8
 40003087:	0020c0        	memw
@@ -5628,7 +5630,7 @@
 4000308c:	31e8      	l32i.n	a14, a1, 12
 ; STATIC CANDIDATE address 0x3fffc708: DRAM (includes ROM/SDK system data); not MMIO; path not proven
 4000308e:	03c9      	s32i.n	a12, a3, 0
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40003090:	c06072        	s32i	a7, a0, 0x300
 40003093:	11c8      	l32i.n	a12, a1, 4
 40003095:	0108      	l32i.n	a0, a1, 0
@@ -5650,7 +5652,7 @@
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 400030b9:	f828e1        	l32r	a14, 4000115c <main+0x170>
 400030bc:	c43c      	movi.n	a4, 60
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 400030be:	c06e42        	s32i	a4, a14, 0x300
 400030c1:	ffe505        	call0	40002f14 <ets_get_cpu_frequency+0x8>
 400030c4:	0020c0        	memw
@@ -5686,15 +5688,15 @@
 ; STATIC CANDIDATE address 0x3fffc708: DRAM (includes ROM/SDK system data); not MMIO; path not proven
 400030ff:	02c8      	l32i.n	a12, a2, 0
 40003101:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 40003104:	c02452        	l32i	a5, a4, 0x300
 40003107:	105560        	and	a5, a5, a6
 4000310a:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 4000310d:	c06452        	s32i	a5, a4, 0x300
 40003110:	73a032        	movi	a3, 115
 40003113:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000914: Watchdog feed register; unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000914: Watchdog feed; writing 0x73 restarts the first interval; path not proven
 40003116:	c56432        	s32i	a3, a4, 0x314
 40003119:	000c      	movi.n	a0, 0
 ; STATIC CANDIDATE address 0x3fffc708: DRAM (includes ROM/SDK system data); not MMIO; path not proven
@@ -5746,13 +5748,13 @@
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40003179:	f7f821        	l32r	a2, 4000115c <main+0x170>
 4000317c:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 4000317f:	c02202        	l32i	a0, a2, 0x300
 40003182:	100030        	and	a0, a0, a3
 40003185:	0020c0        	memw
 ; literal[0x40002f98]=0x40002f88: mask ROM address/literal; not MMIO (reference, not proof of an MMIO access)
 40003188:	ff8431        	l32r	a3, 40002f98 <ets_wdt_get_mode+0x64>
-; STATIC CANDIDATE address 0x60000900: Watchdog control; later SDK panic/restart dependency, unimplemented; path not proven
+; STATIC CANDIDATE address 0x60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets; path not proven
 4000318b:	c06202        	s32i	a0, a2, 0x300
 4000318e:	00a042        	movi	a4, 0
 40003191:	820c      	movi.n	a2, 8

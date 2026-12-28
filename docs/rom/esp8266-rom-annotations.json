@@ -11,7 +11,7 @@
   "romExecuted": false,
   "allFunctionsReviewed": false,
   "generatedFiles": {
-    "esp8266-rom-functions.md": "2ed330f7d6c9cf5c1201fbad14e194e10a0d18685cbe4ffb72bc1c778a8e3b37",
-    "esp8266-rom.annotated.txt": "f32e32a7356d26e4e8b87235d122328fe10cdc7ed7c917ea3bc158af364390f9"
+    "esp8266-rom-functions.md": "ebbc75ea80bae97116ac9c1c3b77956b3b1872cf5c502073672347756576c9e2",
+    "esp8266-rom.annotated.txt": "8533d9b41e1e46526d80be1d2b8bdc76eee4547f0f41a58e4496ad9449becd26"
   }
 }

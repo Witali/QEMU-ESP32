@@ -76,7 +76,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x40002578` | `ets_external_printf` | ROM event/timer/console, RTC or sleep helper: ets external printf; body not reviewed (name-derived only) |
 | `0x400025e0` | `rtc_get_reset_reason` | Reads RTC reset/wakeup state and the control bit21 latch. (reviewed access subset) |
 | `0x4000264c` | `software_reset` | runtime/library helper or named data: software reset; body not reviewed (name-derived only) |
-| `0x40002668` | `rtc_set_sleep_mode` | Reads RTC counter, programs wake alarm/control; sleep is unimplemented. (reviewed access subset) |
+| `0x40002668` | `rtc_set_sleep_mode` | Reads RTC counter, programs wake alarm/control; full power/sleep is unimplemented. (reviewed access subset) |
 | `0x4000269c` | `dtm_params_init` | ROM event/timer/console, RTC or sleep helper: dtm params init; body not reviewed (name-derived only) |
 | `0x400026c8` | `dtm_set_intr_mask` | ROM event/timer/console, RTC or sleep helper: dtm set intr mask; body not reviewed (name-derived only) |
 | `0x400026d0` | `dtm_get_intr_mask` | ROM event/timer/console, RTC or sleep helper: dtm get intr mask; body not reviewed (name-derived only) |
