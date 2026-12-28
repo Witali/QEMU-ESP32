@@ -5,9 +5,10 @@ main and push after testing. Primary main implementation is unchanged. The
 first unpublished import was retained locally after its ancestry review found
 private physical-run fingerprints in documentation. The clean integration
 branch returned to its pinned main base and now has the sanitized single-parent
-projection `2ed030225d880f0ab5f786474ce50ce027170920`. Its fresh isolated build
-is independently collected positive; functional compatibility remains pending.
-No publication or installed-runtime replacement follows from this plan.
+projection `2ed030225d880f0ab5f786474ce50ce027170920`, retained with qualification
+tip `6aaf495f0de9ef9e877892a1e983abb144b291a3`. Main has merged that tested
+source at `c1ec30311d34acf81bbbbb07c59931d0c9dc3fdc`; publication still needs its
+exact outgoing-history/server-ref audit. Installed runtimes are not replaced.
 
 ## Exact sources and checkout
 
@@ -119,9 +120,24 @@ controllers and a 600-second private owner. It uses one of the shared four
 guest slots, quiet process-local backends and no compiler/device access. The
 graph covers 52 ESP8266 C tests, the 252-transfer SPI matrix, seventeen
 startup/controller cases and NMI, plus existing ESP32/C3/S3 qtest, MMIO,
-UART/clock/reset and guest-written dual-vCPU remaps. Only this exact functional
-family is admitted; outcomes and the separate unchanged-SDK cycle remain
-unaccepted. No main implementation merge or publication follows from a build.
+UART/clock/reset and guest-written dual-vCPU remaps. Main independently
+collects all fourteen real zero child terminals and unchanged inputs positive:
+TAP populations 52/14/22/1/16 have no skips; MMIO has 274 checks, C3 has twelve
+read cases with 476 checks plus five invalid-input cases and two reset phases,
+and S3 has 64 guest-written remaps on two vCPU threads. Natural Job0 and all
+declared closure/input guards pass.
+
+The separate unchanged stock-SDK witness is independently collected negative:
+one greeting and complete 10..0 countdown, but all eleven delay brackets fail
+the original one-second plus/minus 30 ms criterion; observed bounds are
+1,038,521..1,097,151 microseconds. Normal application reset is unconfirmed,
+with first invalid DPORT read `0x3ff00018` at `0x401049e9`. Controller/owner
+return one honestly; guest QMP quit/exit0/EOF and Job0 pass without timeout or
+cleanup, and only the disposable NVS sector changes. The human explicitly
+retains the timing mismatch as technical debt for later correction. The tested
+limited model may be integrated/published; full Hello World and yoRadio remain
+open. No unchanged witness rerun, tolerance relaxation or runtime promotion is
+needed for that source-integration decision.
 
 Freeze the exact integrated source, selected configuration, tool/dependency
 closure and fresh outputs before any workload admission. No old build/cache or
