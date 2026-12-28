@@ -64,6 +64,14 @@ a new execution grant or a claim of full physical Bluetooth compatibility.
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
 | Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
 
+Deferred full-game precondition from the firmware owner's source audit:
+immutable `fdf1de5e39` legacy `pm_qemu_{engine,audio,fx}_audit.c` files retain
+required calls inside `assert`. These files were not selected by the nine
+BLE guests and acquire no NDEBUG or whole-game qualification here. Before a
+later selected audit, explicitly project and pin the existing always-on
+`pm_test_check.h` correction through the source/port layer; preserve frozen
+firmware and qualify that separate selection.
+
 The source-sequence notes below retain intermediate checkpoints. Their
 pending-stage statements are superseded by the collected baseline above.
 
