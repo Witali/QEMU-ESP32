@@ -1,5 +1,5 @@
 {
-  "status": "in progress; corrected provider and genuine old-Strict diagnostic SDK compiled; final functional and firmware acceptance pending",
+  "status": "71 functional invocations passed; genuine old-Strict guest03 CONNECTING deadline retained; firmware acceptance pending",
   "implementation": "1b38e18a3d9d24d18148da1b1223a77969d92806",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
@@ -53,13 +53,10 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
-    "Qualify the exact Build05 product with the separately prepared 71 functional invocations",
-    "Run linked units, real UART2/QMP HIDS and unchanged keyboard/profile proofs",
-    "Run final-product ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",
-    "Collect a clearly limited initial old-port normal-ROM/MTD diagnostic witness, without claiming repaired firmware or final negative admission",
-    "Consume firmware owner's actual corrected immutable source and qualify full admission/input/disconnect/reset/reconnect cases",
-    "Compare protected runtimes and close source/product/evidence identities",
-    "Implement separately named deterministic virtual-air scenarios only after baseline milestones"
+    "Diagnose Guest03 CONNECTING deadline and incomplete natural guest/console closure before a fresh distinct case",
+    "Review and freeze actual repaired firmware source, new helper/header and explicit policy; qualify genuine admission/input/disconnect/reset/reconnect",
+    "Recheck protected runtimes after subsequent jobs and close complete source/product/evidence identities",
+    "Implement separately named deterministic virtual-air scenarios after baseline milestones"
   ],
   "installedOrConsumerPromotion": false,
   "mainImplementationMerge": false,
@@ -246,5 +243,170 @@
     "Application SECURITY 5 is not HCI status 0x05; the original physical rejection's underlying code remains unknown",
     "SMP first pairing, real link-layer encryption, RF, RPA and identity resolution are not qualified"
   ],
-  "policyBoundary": "Future named Compatible firmware is a separate immutable source/configuration handoff; frozen SDK03 remains old d44 Strict with unchanged expectations"
+  "policyBoundary": "Future named Compatible firmware is a separate immutable source/configuration handoff; frozen SDK03 remains old d44 Strict with unchanged expectations",
+  "functionalQualification": {
+    "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+    "testSource": "64fba48582a07175f992c1345269b67f58b08adf",
+    "invocations": 71,
+    "families": {
+      "backend01": {
+        "cases": 6,
+        "passed": true,
+        "manifestSHA256": "f73d6a683134bda399c6edf4548c16fc35048658f5300bf36af50938fff5dadf",
+        "receiptSHA256": "66f404acfad841ccaba4b1388e1a2a19b97ac8aa238835622d8dec2a37077189",
+        "reportSHA256": "de5a4699ac2a64820241c32e7e1ddf88ec017921d3340ca6b2f5e1a2eaf9041b",
+        "logSHA256": "3ad17f7391d2b25e3e8c29cbd584ad4d8a64b89b733b73ccf414622de451ff07",
+        "naturalJobZero": true,
+        "rows": [
+          "test-bt-test",
+          "test-bt-profiles",
+          "test-bt-hids",
+          "keyboard-uart2-qmp",
+          "profiles-uart2-qmp",
+          "hids-uart2-qmp"
+        ]
+      },
+      "smoke01": {
+        "cases": 46,
+        "passed": true,
+        "manifestSHA256": "863971aaed66abbf0ebf6bfb7277d664c4346257cc8a82fb985c990f1433463b",
+        "receiptSHA256": "45bdd5f248e5bdc192e2e909b011e797725720fec563b9b3b8fe119c0c4fe4ea",
+        "reportSHA256": "64f554b3ca5c1e29fd74a5d23205e8c20e13ac092e35caa3366b5f127be3e3c7",
+        "logSHA256": "7828f784f3e6790d05b1b9f743860717ac11479b3d6c68112036b0128a39145f",
+        "naturalJobZero": true,
+        "rows": [
+          "xtensa/version",
+          "xtensa/inventory",
+          "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "/xtensa.exe/esp/intmatrix/esp32/status",
+          "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "/xtensa.exe/esp/timg/esp32s3",
+          "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "riscv32/version",
+          "riscv32/inventory",
+          "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "/riscv32.exe/esp/timg/esp32c3",
+          "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "c3-mstatus",
+          "classic-cpenable",
+          "s3-iommu-mttcg",
+          "clic-lines",
+          "riscv-isa",
+          "riscv-isa-noicount"
+        ]
+      },
+      "core01": {
+        "cases": 9,
+        "passed": true,
+        "manifestSHA256": "c2c87dace4a078f480d5180c03e302296b0b9add2dc65987d1af276fab9cd3f3",
+        "receiptSHA256": "5f5141b496573376268e047201c588af3393842ce2e8c7775af69fff73e23494",
+        "reportSHA256": "3d1be00d1d5550255208a70f1601e3f46f8562a81cc734e7a491bd03e08e457d",
+        "logSHA256": "1f48e5af161b54232fdb4bd7768cf7b016abaa9139c93a2d0ae6fba2a4554ed4",
+        "naturalJobZero": true,
+        "rows": [
+          "clock",
+          "uart",
+          "uart-tail",
+          "keyboard-uart",
+          "idf6",
+          "spi-delay0",
+          "spi-delay25",
+          "sdspi",
+          "modular-classic"
+        ]
+      },
+      "io01": {
+        "cases": 10,
+        "passed": true,
+        "manifestSHA256": "34ab6c11549bdbc70ff21e0c4870bcdf56515a38f8b4f45eb6303e7f3ac205ac",
+        "receiptSHA256": "2af48bda7aaab4c20a978ba256201d85a24731568fd379a1772dec07dd21aba6",
+        "reportSHA256": "f7f10d446c4831ecad762182e09efb34fea04c056c75b552eafb0d2752faf63e",
+        "logSHA256": "a8577d5474b5e51d540dea29c9074e65bf8ae498cc80ab7be656aac2818a427a",
+        "naturalJobZero": true,
+        "rows": [
+          "i2s-reset",
+          "i2s-dac-timeline",
+          "dac-pcm",
+          "dac-timeline",
+          "panel",
+          "pcf8574",
+          "pcf8575",
+          "test_small_tv_network.py",
+          "test_esp_services.py",
+          "slirp-hostfwd-migration"
+        ]
+      }
+    },
+    "mainUnionPinsRehashed": 65512,
+    "changedPins": 0,
+    "scope": "Linked units and UART2/QMP fixtures plus existing ESP32/ESP32-C3/ESP32-S3 and peripheral functional regressions; no timing or RF acceptance"
+  },
+  "guest01": {
+    "status": "never run; superseded during preparation"
+  },
+  "guest02": {
+    "status": "never run; superseded during preparation"
+  },
+  "guest03": {
+    "passed": false,
+    "manifestSHA256": "d3977a73aea136c49c5de321edf9b5cb60fa6fa4f7d1ef89dc1a85328061d6ca",
+    "receiptSHA256": "a4caa9f38a4978b7052cd5fb789611ca92b06b6380cc4681f0120386d0b4825b",
+    "reportSHA256": "15835533b60057d941cbed09f729869603d2ec453c17195712a28f749094ec15",
+    "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+    "ownerNaturalJobZero": true,
+    "guestNaturalExit": false,
+    "consoleActualEof": false,
+    "verifiedMonitor": true,
+    "failure": "Guest receipt deadline",
+    "model": "synthetic-v3 scenario=confirm resets=4 commands=20 acl=0 reports=0 errors=0 linked=1 authenticated=0 encrypted=0 boot=0 fault=0 event_queue=0 acl_queue=0 host_pending=0",
+    "classification": "Actual normal-ROM boot, real NimBLE READY and discovery/select; CONNECTING deadline before input, owned guest cleanup required. No security rejection or emulator cause established.",
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-guest03",
+    "firmwareSource": "9cdc626469850aaedfa34a3710f7d1f1b40dca57",
+    "firmwarePolicy": "old d44 Strict",
+    "testSource": "64fba48582a07175f992c1345269b67f58b08adf",
+    "actualQemuTerminalRecorded": false,
+    "preciseCauseEstablished": false
+  },
+  "protectedAfterFunctional": {
+    "installedFiles": 28,
+    "snapshotCount": 2,
+    "fifo": true,
+    "c3SourceAndClean": true,
+    "unchanged": true
+  },
+  "firmwareDependency": {
+    "ownerReportedSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "sourceAndNativeOnly": true,
+    "targetOrGuestQualified": false,
+    "scope": "Named Strict/Compatible policy and identity-bound pending-open/lifecycle helper; exact external-HCI export and effective named policy require independent review"
+  }
 }

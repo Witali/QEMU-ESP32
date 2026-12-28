@@ -47,13 +47,13 @@ execution grant or a claim that the entire chain already passes.
 | --- | --- |
 | HIDS source and native wire controls | Native07 passed at `1b38e18a3d`: keyboard 18, profiles 15, HIDS 8 in both strict modes, plus actual QEMU/Windows-header syntax. Both demonstrated protocol gaps have retained old-source controls and focused confirmations. |
 | Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
-| Windows QEMU provider | Build05 compiled six products at corrected `1b38e18a3d`; main rehashed all 15125 inputs and products, natural Job 0. The 71-invocation final runtime selection remains pending. Build03's namespace failure and limited Build04 stay preserved. |
+| Windows QEMU provider | Build05 compiled six products at corrected `1b38e18a3d`; 71 functional invocations passed (backend 6, smoke 46, core 9, IO 10). Genuine firmware acceptance remains separate. Build03's namespace failure and limited Build04 stay preserved. |
 | Genuine SDK configuration and transport | SDK03 compiled real controller-disabled NimBLE/UART2; main rehashed all 50349 inputs/seven products and unchanged SDK inventory, natural Job 0. SDK01's failure is preserved and SDK02 never ran. SDK03 retains the old Strict pending-open defect; final negative acceptance requires the firmware owner's actual repair. |
-| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Pending on the exact SDK image and final provider. A stopped qtest is insufficient. |
+| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest03 boots the real SDK03 host on Build05, reaches READY and discovers/selects its peer, then times out in CONNECTING/error 0 before HID input. Verified monitor, incomplete natural exit/console EOF and owned cleanup are preserved. No emulator/security cause established; not a guest PASS. |
 | Synthetic pre-provisioned security admission | Real store lookup/re-encryption and matching/missing/wrong/auth0/keysize15 guest cases pending; real firmware SC/MITM/auth/encrypted/keysize16 checks remain unchanged. |
 | First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
-| Input, release, reset, disconnect and backpressure | Native HIDS controls passed; actual UART2/QMP and real firmware decoder/latch witnesses pending. |
-| Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions pending. |
+| Input, release, reset, disconnect and backpressure | Native and actual UART2/QMP HIDS controls passed. Genuine firmware decoder/latch, reset and reconnect acceptance remain open after Guest03. |
+| Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions passed in the 71-invocation selection. Main rehashed 65512 union inputs and verified installed/consumer protections unchanged. |
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
 | Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
 
@@ -63,6 +63,9 @@ option. SDK03 is immutable old-d44 Strict: its authenticated/encrypted/16-byte
 admission expectations and negative controls remain unchanged. Consume and
 review any later policy implementation separately; do not reinterpret old
 Strict outcomes or alter the model to mask a firmware lifecycle defect.
+The owner-reported source/native lifecycle checkpoint `73f363fc77` is now
+available for a separate exact helper/header/configuration export review;
+target and guest qualification are not implied by that source milestone.
 
 ## Follow-on: named deterministic virtual air
 

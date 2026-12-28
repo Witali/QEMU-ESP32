@@ -1,11 +1,13 @@
 # Branch catalog
 
-BLE source/proof milestone: Native07 at `1b38e18a3d` independently passes
-QEMU/Windows syntax and 18 keyboard/15 prior-profile/8 HIDS groups per mode;
-all 18829 pins and six products were rehashed. Build04 is a retained compiled
-limited baseline, with the demonstrated auth-failure gap corrected only in
-the next provider. SDK03 is a known-old-port diagnostic, while genuine final
-negative admission awaits a separate firmware repair. The
+BLE qualification milestone: corrected Build05 at `1b38e18a3d` passed all 71
+functional invocations, including native-linked/UART2 HIDS and old fixtures,
+ESP32/C3/S3 and peripheral regressions. Genuine old-Strict SDK03 boots and
+discovers/selects the peer, but Guest03 times out in CONNECTING before input;
+natural guest/console closure was incomplete and owned cleanup is retained.
+Main rehashed 65512 union pins and verified installed/consumer protections
+unchanged. The owner's new source/native lifecycle repair is a separate
+unqualified target/guest dependency. The
 [qualification record](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md)
 preserves first negatives and never-run capsules; no main/runtime promotion.
 

@@ -1,7 +1,7 @@
 # BLE keyboard qualification progress
 
-Status: corrected HIDS/Rand native and QEMU/Windows syntax proof passed.
-Final provider and genuine firmware acceptance remain open. The current
+Status: corrected HIDS/Rand native and 71 functional invocations passed.
+Genuine firmware acceptance remains open after the first diagnostic failure. The current
 native-positive implementation is
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
@@ -23,7 +23,13 @@ gap prevents final acceptance. Build05 compiled all six products from the
 corrected implementation. Main independently rehashed its 15125 inputs and
 six products, checked terminal 0 and natural final Job 0. The Xtensa product
 is `94efacfbcbba3b187c04bd9597151a69c4e7854a341b24390a98650e5d9d8abd`;
-the separate 71-invocation functional selection is prepared, not yet passed.
+its separate 71-invocation functional selection passed: six linked-unit and
+UART2/QMP invocations, 46 model/ISA/reset invocations, nine core/peripheral
+controllers and ten IO controllers. This includes ESP32, ESP32-C3 and ESP32-S3
+regressions. The old Classic proof retains 90 packets/23 reports; the new
+HIDS wire proof covers 58 packets/four reports and a rejected-encryption
+case with zero reports. These are synthetic functional results, not RF or
+physical timing measurements.
 
 SDK01 preserves the unused controller-only header compile failure, with all
 50349 producer before/after pins unchanged and natural closure. SDK02 never
@@ -31,12 +37,26 @@ ran. SDK03 compiled the real controller-disabled NimBLE/UART2 diagnostic:
 main independently rehashed all 50349 inputs and seven products, verified
 the unchanged complete SDK inventory and natural final Job 0. Its 301136-byte
 application is `1f70549e718b45c2eec9d79b4b8487e470284b472cc5323866743d03f59486d6`.
-This is a compile-only known-old-port artifact for a limited initial genuine
-host/input witness. It is not a repaired security port or guest PASS.
+This is a known-old-port artifact, not a repaired security port.
 The firmware owner's review at PowerManga `851630db6d` contains no runtime
 fix: failed pending-open completion and shared-semaphore ordering require
 a separate identity-bound repair. Application SECURITY 5 is distinct from
 HCI status 0x05; no original physical rejection code is inferred.
+
+Guest03 actually used ordinary ROM/raw MTD and the corrected Build05.
+Official offline image merging matched the prepared 4-MiB layout with blank
+NVS. Genuine NimBLE reached READY, discovered and selected the synthetic
+peer, then remained CONNECTING/error 0 until the receipt deadline, before
+HID input. No security rejection or emulator cause is established. Monitor
+identity was verified; natural guest exit and actual console EOF were false,
+so owned cleanup was required. The outer owner closed with Job 0 and unchanged
+inputs. The exact QEMU child terminal was not persisted. Preserve this
+negative and its collection limitation; Guest01/02 never ran.
+
+Main independently rehashed the 65512 union inputs across the functional and
+diagnostic packets, checked all declared result hashes and confirmed all 28
+installed files, both rollback snapshots, FIFO runtime and clean C3 source
+still match the protection baseline.
 
 The [aggregate record](validation/bt-ble-keyboard-qualification-20261227.json)
 binds sources, manifests, receipts and logs. The
@@ -48,9 +68,12 @@ The immutable SDK03 policy is Strict. The human's later Compatible policy
 choice belongs to a separate firmware source/configuration handoff; it does
 not change the expectations of these frozen Strict cases.
 
-Next: collect actual UART2/model/ESP32/C3/S3 regressions on Build05, collect
-the limited ordinary-ROM diagnostic, then consume the
-firmware owner's actual repaired source for full admission/reset/reconnect.
+The firmware owner has since reported source/native checkpoint `73f363fc77`,
+with a dedicated lifecycle helper/header and named policies. It is not yet a
+target/guest-qualified handoff and does not replace Guest03 retrospectively.
+
+Next: diagnose the initial guest and collection boundary, then review a
+separate exact repaired-source export for full admission/reset/reconnect.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.
