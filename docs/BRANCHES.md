@@ -1,5 +1,16 @@
 # Branch catalog
 
+28 December 2026 new source-only full-game BLE lane: created
+`codex/ble-game-qemu` at exact qualified dependency
+`99433f487f51acf94c5b86b36ad443d5ba2760e5`, ordinary C: worktree
+`.worktree/ble-game-qemu`, after committed/effective ignore checks. The
+[source plan](BT_BLE_FULL_GAME_SOURCE_PLAN_20261228.md) preserves the closed
+minimal-host baseline and requires an explicit current full-game/settings/
+resource/SD/UART projection before any compiler or guest. The firmware owner
+retains SDK/current-image/COM authority; no new workload, integration,
+installation or publication follows. Local snapshot: 33 branches, 30 tracking
+refs, 21 worktrees; no fetch or server refresh.
+
 28 December 2026 final bounded BLE snapshot: corrected Build07 at
 `5bbe63e7b5` passes the 71 accepted model/peripheral selections, including
 ESP32/C3/S3, across 72 attempts with the original cleanup-oracle negative
@@ -315,6 +326,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/ble-game-qemu` | Active source-only full-game/menu BLE integration preparation at `99433f487f`, compliant worktree `.worktree/ble-game-qemu`. Retains qualified provider/minimal-host baseline; current UI source/settings/resource/SD and explicit UART2 projection require proof and a fresh bounded proposal. No new compiler/VM, installed promotion, physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
