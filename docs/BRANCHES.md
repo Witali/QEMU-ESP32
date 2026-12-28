@@ -1,5 +1,21 @@
 # Branch catalog
 
+27 December 2026 BLE-only resumption: the human explicitly resumed roadmap
+`7379bd043e` to implement/test a virtual LE keyboard and an actual ordinary
+ROM/MTD firmware guest, preserving installed/consumer QEMU. Created clean
+`codex/ble-keyboard-qemu` at qualified profile dependency
+`d6ba7293aaf068bcefbc821200d52b88f5c09290`, in ordinary same-volume worktree
+`.worktree/ble-keyboard-qemu` after committed/effective root-ignore checks.
+The dedicated model lane is sole implementation/build/guest launcher; main
+owns catalog, independent review and final evidence. The
+[resumed plan](BT_BLE_KEYBOARD_PLAN_20261227.md) requires an explicit real
+NimBLE external-HCI UART2 configuration and preserved security/library paths,
+HIDS/report-map/reference/notification coverage and ESP32/C3/S3 regressions.
+New jobs need their own exact finite proposals; no old grant is inherited.
+Unresolved Classic SDP and unrelated ESP8266/RAM/ASM/performance work remain
+paused. No new runtime promotion, main implementation merge, push or device
+authority. Snapshot: 32 local branches, 30 tracking refs, 20 worktrees; no fetch.
+
 27 December 2026 final paused-owner snapshot: server metadata independently
 confirms `origin/codex/esp-hid-host-qemu` at
 `556fefb4255a94ea4ff82ee5ec2644b816a10cae` and the saved ESP8266 topic at
@@ -250,6 +266,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/ble-keyboard-qemu` | Active isolated BLE/HIDS keyboard implementation and ordinary-ROM/MTD real-NimBLE guest qualification, base `d6ba7293aa`, compliant worktree. Explicit source-bound UART2 H4, preserved host security and old profiles/defaults; new finite proposals, no installed/consumer promotion or physical/radio claim. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
