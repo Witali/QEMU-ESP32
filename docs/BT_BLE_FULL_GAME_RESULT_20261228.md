@@ -69,9 +69,31 @@ request, matching `DEFAULT | INTERNAL` capabilities6144, free and largest
 block after return and before existing console output. It registers no
 allocator callback, allocates no memory itself and emits no pointers/payloads.
 Per-heap locks and other tasks make this an after-return, racing, non-atomic
-snapshot. Thirteen pure reversal/privacy/epoch controls pass; no compiler or
-numeric observation is claimed by source preparation. A fresh guarded SDK and
-diagnostic case still require exact review and an available resource window.
+snapshot. Thirteen pure reversal/privacy/epoch controls pass.
+
+The fresh observer SDK is now independently collected positive: all 51,415
+inputs, the complete 31,837-file SDK inventory and eight actual products match.
+The actual 1,010 compile operands include the two capture/output consumers and
+the sole projected failure-site operand; all 92 original generated engine
+files remain byte-identical. The linked target still has 22 matching complete
+shot definitions, 64-byte slots, signed two-byte curve index, four-byte pointers,
+five Float32 fields and the active four-byte alignment compiler guard.
+
+Both allocated DRAM and IRAM section addresses/sizes and the 4,096/6,016-byte
+BLE/audio stacks exactly match the prior Compact16 application. The observer
+adds 224 application bytes in Flash, reaching 3,921,104 bytes with 207,664 bytes
+of factory space remaining. No compiler/owner timeout or forced cleanup occurs;
+SDK and owner terminate zero with natural Job0. This footprint comparison does
+not measure runtime heap or make the after-return snapshot atomic.
+
+One product-bound numerical observation has passed independent preflight with
+66,569 immutable inputs, pristine blank NVS and the unchanged SD/provider. It
+is admitted under the shared four-guest ceiling with a single HIDS Enter and
+the same finite owner/controller bounds. It requires the real post-Enter
+25,600-byte request, matching capabilities, numeric free/largest values and
+the exact allocation/shot-init/stop identities. Its expected controller exit
+is one; only diagnostic collection may pass. Game, repair and final-acceptance
+flags stay false. No numerical runtime result is claimed at this checkpoint.
 
 Ready SharedMapped palette source is separately identified by
 `7b2b72f0eef52e4f465f0572d67e86f81bfa296d` plus ready605 composition

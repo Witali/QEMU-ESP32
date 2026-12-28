@@ -1,5 +1,13 @@
 # Branch catalog
 
+28 December 2026 heap observation: main independently collects source
+`45cab7398e` SDK positive (51,415 unchanged inputs, eight products, complete SDK,
+1,010 actual operands, 92 unchanged engine files and preserved Compact16 ABI).
+Allocated DRAM/IRAM sections and BLE/audio stacks are identical to the prior
+image; application grows 224 Flash bytes. One separately reviewed 66,569-input
+numeric observation is admitted, without claiming runtime values or game/
+repair acceptance. See the [current result](BT_BLE_FULL_GAME_RESULT_20261228.md).
+
 28 December 2026 ESP8266 history hygiene: the first unpublished import's
 ancestry contains private physical-run fingerprints. Main preserved it on
 local-only `codex/esp8266-integration-private-history` and returned the verified
