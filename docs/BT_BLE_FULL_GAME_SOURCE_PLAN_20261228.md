@@ -1,16 +1,20 @@
 # Full-game BLE QEMU source preparation
 
-Status: explicitly resumed **source-only** preparation after the collected
+Status: explicit next-stage preparation after the collected
 [minimal-host baseline](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md).
-No new compiler, SDK mutation, VM, device, installation or publication is
-released by this plan. The existing provider and nine-case baseline stay frozen.
+Source/image checkpoint `e7afc3f0a48961ad9eb15d9836a0d1c75a0502ed` is reviewed.
+The owner has subsequently authorized one conditional SDK build and one initial
+guest under the limits below; exact source/capsule review is still required.
+No workload is released by this document. The provider and nine-case baseline
+stay frozen; installation, publication and physical actions remain excluded.
 
 ## Sources and ownership
 
 - QEMU branch `codex/ble-game-qemu`, ordinary same-volume worktree
   `.worktree/ble-game-qemu`, exact base
   `99433f487f51acf94c5b86b36ad443d5ba2760e5`. The model lane owns source/export/
-  controller preparation; main owns independent review and catalog.
+  controller preparation and is the sole launcher; main owns independent
+  source/resource review, result consolidation and catalog.
 - Retained provider implementation `5bbe63e7b576296ce420e7f15223beaab8ed19fb`
   and qualified Build07 products are dependencies, not installed replacements.
 - Firmware owner proposes UI runtime `9d9fbbd4edb6d8e10b1c56a99030b1828df0273a`,
@@ -100,12 +104,21 @@ explicit 115200 without RTS/CTS.
 ## Minimal next integration case
 
 Freeze a fresh project export, exact resources/settings, SDK/tool inputs and
-source reversals first. A later separately reviewed finite proposal should boot
+source reversals first. The newly authorized SDK proposal has at most two top
+jobs/one nested job, no bytecode, SDK-child timeout 600 seconds, controller 900
+seconds and private assigned owner 960 seconds. Require effective configuration,
+selected/excluded source operands, original-input guards, real products and
+partition fit; retain the first negative without an implicit retry.
+
+After actual positive collection, one separately reviewed initial guest may boot
 ordinary ROM/raw MTD with required virtual SD and full selected resources,
 show the actual pregame BLE menu, consume its complete generation-bound list,
 select/connect the one synthetic peer, then observe real secure handoff and
 BLE-driven menu/game input with bounded aggregate/pixel evidence. Preserve
 actual child terminal, console EOF, reader joins and before/after inputs.
+This extension does not release broader runs, provider/vendor/security changes
+or physical actions. A changed scope or unresolved source/capacity issue needs
+its concrete diagnosis and proposal, preserving the original result.
 
 Still open: exact diagnostic project/component/config and hook implementation,
 resource-reference relocation/consumption proof, effective compiler operands,

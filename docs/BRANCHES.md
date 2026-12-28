@@ -1,5 +1,14 @@
 # Branch catalog
 
+28 December 2026 full-game scope extension: the firmware owner relayed explicit
+authorization for one fresh external-HCI SDK build after exact independent
+source/config/store/SD/capsule review, then one ordinary-ROM menu-to-engine BLE
+input guest after collected products, partition fit and unchanged pins. The
+sole model lane launches; main reviews and consolidates. SDK limits are
+top 2/nested 1, child 600/controller 900/owner 960 seconds. No case is released
+by this catalog entry; first negatives, provider/installed protection and all
+physical/security boundaries remain in force. No branch/ref changes or fetch.
+
 28 December 2026 new source-only full-game BLE lane: created
 `codex/ble-game-qemu` at exact qualified dependency
 `99433f487f51acf94c5b86b36ad443d5ba2760e5`, ordinary C: worktree
@@ -326,7 +335,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active source-only full-game/menu BLE integration preparation at `99433f487f`, compliant worktree `.worktree/ble-game-qemu`. Retains qualified provider/minimal-host baseline; current UI source/settings/resource/SD and explicit UART2 projection require proof and a fresh bounded proposal. No new compiler/VM, installed promotion, physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active bounded full-game/menu BLE integration lane, compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`. Source/image checkpoint `e7afc3f0a4` verifies 29 source files, 14 resource inputs and the fresh current-pack FAT16 seed. One new SDK build and one initial normal-ROM guest are conditionally authorized only after exact source/capsule and collected-product reviews. Qualified provider/minimal-host baseline and installed consumers stay frozen; no physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
