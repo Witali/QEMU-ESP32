@@ -94,6 +94,20 @@ cancel/resume/past targets; and low-word rollover with malformed accesses.
 The planned C total is 50, not a collected result. Preserve the previous
 46-case evidence and all old SDK images/cases.
 
+The [prepared Build01 capsule](validation/esp8266-wdev-build01-prepared-20261228.json)
+is frozen at source `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`: five sequential
+board/WDEV/qtest compile/link commands, one compiler, 300 seconds and no VM.
+Its 44 local / 20,790 external pins were unchanged and output directories
+were empty at preparation. This is not a build result or launch grant.
+
+The [prepared synthetic NMI fixture](validation/esp8266-wdev-nmi-prepare01-20261228.json)
+uses the established test tools and no vendor code. Native LX106 decoding
+confirms WAITI15 and RFI3 while an analysis-only ELF wrapper preserves every
+loadable byte. Its runtime checker requires vector entry with INTENABLE0,
+saved INTLEVEL15, TSF0 pending/W1C, the correct EPC3 return and restored PS.
+Generation and decoding passed; **the fixture has not executed and runtime
+passed remains false**. Actual SDK FIQ handling remains a separate gate.
+
 After root releases the physical window: freeze an exact source/owner/argv/
 input/resource capsule for one compiler at a time, then qualify the candidate
 with all retained controller/SPI/TCG cases. Follow with a separate unchanged

@@ -20,6 +20,17 @@ a passing result. Source/style review is complete with no code-style error;
 the remaining MAINTAINERS file-addition reminder is recorded and reviewed
 without assigning a new maintainer. Original SDK/ROM/tool inputs are unchanged.
 
+[Build01 is prepared, never launched](validation/esp8266-wdev-build01-prepared-20261228.json)
+at exact implementation `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`; its manifest
+SHA256 is `f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b`.
+Preserve the frozen case; do not recreate it or infer a launch grant from its
+presence. Recheck pins, fresh outputs and current resources only after root's
+actual physical-window closure. A separate [vendor-free NMI/RFI3 fixture](validation/esp8266-wdev-nmi-prepare01-20261228.json)
+is generated and statically decoded, but never executed; runtime passed=false.
+After the build/retained regressions, freeze that guest separately before the
+unchanged SDK trace. The new source/fixture commits remain local until tests
+allow the requested publication; the published qualified tip is `b70ded2934`.
+
 Root's physical Bluetooth keyboard window still holds new optional compiler/
 VM starts. After actual release, recheck the frozen inputs, fresh outputs and
 resources, then run one finite compiler capsule followed by all retained
