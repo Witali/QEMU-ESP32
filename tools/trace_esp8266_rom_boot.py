@@ -10,6 +10,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import re
+import shutil
 import socket
 import sys
 import time
@@ -27,7 +28,7 @@ def registers(stream):
 
 
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
-          rtc_power_approx=False):
+          rtc_power_approx=False, flash_writable=False):
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -38,9 +39,19 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         machine = "esp8266,rom-zero-clear=on" if rom_zero_clear else "esp8266"
         if rtc_power_approx:
             machine += ",rtc-power-approx=on"
+        guest_flash = flash
+        drive_mode = "readonly=on,"
+        if flash_writable:
+            machine += ",flash-writable=on"
+            # Write only to this new result copy, never to the supplied input.
+            guest_flash = out / "guest-flash.bin"
+            shutil.copyfile(flash, guest_flash)
+            drive_mode = ""
+            result["guestFlashBeforeSHA256"] = digest(guest_flash)
         argv = [str(qemu), "-name", name, "-machine", machine,
                 "-bios", str(rom), "-drive",
-                "if=mtd,format=raw,readonly=on,file=" + flash.as_posix(),
+                "if=mtd,format=raw," + drive_mode +
+                "file=" + guest_flash.as_posix(),
                 "-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on",
                 "-S", "-nic", "none", "-display", "none", "-monitor", "none",
                 "-chardev", "file,id=uart0,path=" + uart.as_posix(),
@@ -100,6 +111,14 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             result.update(exitCode=vm.proc.returncode, qmpQuit=quit_ok,
                           eof=vm.eof.is_set(), controllerErrors=len(vm.errors))
         need(quit_ok and not vm.errors and vm.eof.is_set(), "Guest collection")
+    if flash_writable:
+        result["guestFlashAfterSHA256"] = digest(guest_flash)
+        before, after = flash.read_bytes(), guest_flash.read_bytes()
+        need(len(before) == len(after), "Guest changed flash image length")
+        result["flashChangedSectors"] = [
+            offset for offset in range(0, len(before), 4096)
+            if before[offset:offset + 4096] != after[offset:offset + 4096]
+        ]
     result.update(uartBytes=uart.stat().st_size, uartSHA256=digest(uart),
                   mmioLogBytes=log.stat().st_size, mmioLogSHA256=digest(log))
     text = log.read_text(errors="replace")
@@ -122,6 +141,8 @@ def main():
                         help="Explicit experimental SAR zero-write subset")
     parser.add_argument("--rtc-power-approx", action="store_true",
                         help="Our unverified RTC power-profile approximation")
+    parser.add_argument("--flash-writable", action="store_true",
+                        help="Allow writes only to a new output flash copy")
     args = parser.parse_args()
     if not 0 < args.seconds <= 2:
         parser.error("--seconds must be greater than zero and at most two")
@@ -132,13 +153,14 @@ def main():
               "logStopThresholdBytes": 4 * 1024 * 1024,
               "experimentalRomZeroClear": args.rom_zero_clear,
               "experimentalRtcPowerApprox": args.rtc_power_approx,
+              "privateWritableFlash": args.flash_writable,
               "scope": "Offline ROM startup; no radio/physical devices"}
     try:
         need(args.rom.stat().st_size == 65536, "ROM must be exactly 64 KiB")
         result.update(romSHA256=digest(args.rom), flashSHA256=digest(args.flash))
         trace(args.qemu.resolve(), args.rom.resolve(), args.flash.resolve(),
               out, args.seconds, result, args.rom_zero_clear,
-              args.rtc_power_approx)
+              args.rtc_power_approx, args.flash_writable)
     finally:
         (out / "report.json").write_text(json.dumps(result, indent=2) + "\n",
                                          encoding="utf-8")
