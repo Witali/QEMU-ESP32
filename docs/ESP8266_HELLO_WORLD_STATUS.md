@@ -1,7 +1,7 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
 Snapshot: 28 December 2026, emulator source
-`c79c8faa8f0057274220430aa202921d2ccb9552`, collected Trace22 with
+`70609b9402a026da096b42c2c921d9c563abff23`, collected Trace23 with
 explicit `rom-zero-clear=on,rtc-power-approx=on` experiments.
 Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
 the Hello World example and SDK04 flash image are unchanged.
@@ -14,8 +14,9 @@ the Hello World example and SDK04 flash image are unchanged.
 | RTC counter and timed wake comparator | Component tests passed, including virtual-time boundaries, wrap and reset retention. |
 | RTC GPIO16 manual profile | Component tests passed for pad selection, output/input/enable and digital/watchdog retention; actual SDK initialization remains behind the power fault. |
 | RTC 0x740/744 approximate profiles | Explicit opt-in policies passed component tests; actual SDK preparation writes now pass. This is our interpretation, not verified analog hardware. |
-| RTC clock restoration | Approximate timing passed component tests; actual SDK reached the comparator at 1606 and clock ready at 1906, a 300-tick interval, then resumed its reset helper. |
-| Complete RTC/PHY clock initialization | **Current first fault with the approximation:** write 4 to `0x60000718`, PC `0x4022824b`, `sleep_reset_analog_rtcreg_8266`. GPIO wake and remaining power/pad fields are incomplete. |
+| GPIO wake source | GPIO0..15 bit10 and low/high modes route actual logical pad levels to RTC source4; component tests cover masks, IRQ/cause, arbitration and recovery. SDK selected it but did not exercise a pad event. |
+| RTC reset profiles and restoration | Known approximate analog/pad reset profiles passed component tests; actual SDK traversed the helper and two recoveries of 300 and 556 RTC ticks. No physical PLL/RF timing claim. |
+| Complete RTC/PHY clock initialization | **Current first fault with the approximation:** read `0x60000d40`, PC `0x40229616`, `rtc_init_clk` +0x2a. SAR/internal-I2C clock control and following PLL path remain incomplete. |
 | Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
 | Required NVS initialization and backup-MAC storage | Writable foundation is present; the actual SDK NVS path remains unvisited behind the RTC fault. |
 | Legacy watchdog timer/IRQ8/reset | Component foundation passed: two timed stages, feeding, DPORT gate, actual LX106 handler/RFE, QEMU action policy and retained RTC cause/storage. |
@@ -25,18 +26,19 @@ the Hello World example and SDK04 flash image are unchanged.
 | Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
 
 This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Thirty-five passing C tests are regression evidence,
-not a claim that thirty-five units of the complete SDK task are finished.
+gates varies greatly. Thirty-nine passing C tests are regression evidence,
+not a claim that thirty-nine units of the complete SDK task are finished.
 
 ## Current RTC approximation and remaining boundary
 
 The human has subsequently authorized an explicitly labeled approximation.
 The opt-in `rtc-power-approx` model adds profile behavior for 0x740/744
-while retaining the strict default. Its current 35 C tests, retained
+while retaining the strict default. Its current 39 C tests, retained
 252-transfer SPI matrix and seventeen controller cases passed. Trace21 passed
 preparation and first faulted at 0x60000700. Trace22 adds the clock-profile
 approximation and executes the real SDK comparator/restore/poll sequence.
-It stops at the subsequent GPIO wake selection, before NVS or the greeting.
+Trace23 passes GPIO selection and the known reset-tail profiles, then first
+stops at the SAR clock read in `rtc_init_clk`, before NVS or the greeting.
 Physical PLL time remains unqualified. The earlier strict Trace20 remains
 historical evidence below.
 See the [model policy](ESP8266_RTC_REGISTER_RESEARCH.md#next-usable-evidence).
@@ -143,7 +145,7 @@ python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace20
 
 Actual historical checks identify the changing first fault correctly:
 Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17..20 `0x60000740`, and
-Trace21 `0x60000700` and Trace22 `0x60000718` with the approximation explicitly
+Trace21 `0x60000700`, Trace22 `0x60000718` and Trace23 `0x60000d40` with the approximation explicitly
 enabled. Each newly
 collected stock trace should update this checklist and save another report.
 

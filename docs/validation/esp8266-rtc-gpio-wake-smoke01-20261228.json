@@ -1,0 +1,420 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rtc-gpio-wake-smoke01",
+  "manifestSHA256": "a2047fb9dfbb44dd6dd33f4f400ceb9a2d2dbeae0ec1ff2a0639f3308f496783",
+  "receipt": {
+    "source": "70609b9402a026da096b42c2c921d9c563abff23",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-gpio-wake-smoke01\\worker.py"
+    ],
+    "pid": 10824,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 15,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "f3426d8550f70a0b6c22ad588d57e9c39c0662423b7eded418934bc13fcf4ec9",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "preflight": {
+    "case": "esp8266-rtc-gpio-wake-smoke01",
+    "source": "70609b9402a026da096b42c2c921d9c563abff23",
+    "manifestSHA256": "a2047fb9dfbb44dd6dd33f4f400ceb9a2d2dbeae0ec1ff2a0639f3308f496783",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06",
+    "workerSHA256": "5943d7ce56675f08dcc5939b426d5d3577509bc2911693125cfdcb5ce06033e3",
+    "inputPins": 15,
+    "toolPins": 1,
+    "timeoutSeconds": 150,
+    "maxConcurrentVms": 1,
+    "compilerJobs": 0,
+    "outputsFresh": true
+  },
+  "qemuCodeSource": "70609b9402a026da096b42c2c921d9c563abff23",
+  "result": "PASS",
+  "controller": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 27472,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "wdt-tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/tools/test_esp8266_wdt.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/wdt-result"
+        ],
+        "expectedExit": 0,
+        "pid": 17424,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "flash-tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/tools/test_esp8266_flash_writable.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/flash-result"
+        ],
+        "expectedExit": 0,
+        "pid": 1784,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/tools/test_esp8266_bringup.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/tcg-result"
+        ],
+        "expectedExit": 0,
+        "pid": 20072,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "rom-tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/tools/test_esp8266_rom_boot.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/rom-result"
+        ],
+        "expectedExit": 0,
+        "pid": 18600,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "no-kernel",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none"
+        ],
+        "expectedExit": 1,
+        "pid": 29268,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-elf",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/malformed.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 28984,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-entry",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/outside-entry.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 16676,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "wrong-cpu",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf",
+          "-cpu",
+          "esp32"
+        ],
+        "expectedExit": 1,
+        "pid": 12560,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-bios-size",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/malformed.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 14460,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "external-ram",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-m",
+          "1M"
+        ],
+        "expectedExit": 1,
+        "pid": 17848,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "short-flash",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf",
+          "-drive",
+          "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/short-flash.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 7512,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "writable-flash",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf",
+          "-drive",
+          "if=mtd,format=raw,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/readonly-required.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 19780,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "mixed-boot-inputs",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic-rom.bin",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 19968,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "oversized-rom",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/oversized-rom.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 22332,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "write-no-image",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266,flash-writable=on",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 11752,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "write-readonly-image",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266,flash-writable=on",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/synthetic.elf",
+          "-drive",
+          "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rtc-gpio-wake-smoke01/inputs/fixtures/readonly-required.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 19020,
+        "exitCode": 1,
+        "passed": true
+      }
+    ]
+  },
+  "cQtestCount": 39,
+  "spiReadMatrixTransfers": 252,
+  "compilerJobs": 0,
+  "newChecks": [
+    "GPIO bit10 and active-low/high level aggregation",
+    "GPIO status/ack cannot fake a pad wake",
+    "RTC source selection, masked pending cause and held level at a new request",
+    "GPIO wins and cancels later timer deadline",
+    "Latched GPIO source survives pad reset/deassertion during recovery",
+    "Cancellation suppresses stale clock-ready event",
+    "Known analog/pad profile subsets and rejected holes/values/partial writes",
+    "Cold isolation and digital retention",
+    "Sampled byte-count approximation adds 256 RTC ticks"
+  ],
+  "scope": "Documented logical GPIO fields plus explicitly declared RTC cause/analog/timing policies; not physical low-power qualification."
+}

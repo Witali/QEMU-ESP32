@@ -5,6 +5,30 @@ stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current dependency checkpoint
 
+Latest source `70609b9402a026da096b42c2c921d9c563abff23` adds the documented
+GPIO0..15 low/high wake source and known approximate RTC reset-tail profiles.
+[Build01](validation/esp8266-rtc-gpio-wake-build01-20261228.json) passed six
+sequential direct commands with one compiler and no warnings.
+[Smoke01](validation/esp8266-rtc-gpio-wake-smoke01-20261228.json) passed all
+39 C tests, 252 retained SPI reads and seventeen controller cases. GPIO
+level/mask/cause/arbitration, retained recovery and sampled analog profiles
+are covered. All pins stayed unchanged, every Job closed naturally without
+cleanup and no actor remains. Physical low-power/RF behavior is not claimed.
+
+[Trace23](validation/esp8266-rom-trace23-20261228.json) traverses the known
+RTC reset helper, GPIO wake selection and two timed recoveries: 1613 to 1913
+(300 ticks), then 2913 to 3469 (556 ticks). GPIO pad events remain component
+tests; the actual SDK only selected that source. The next first fault is a
+read at 0x60000d40, PC 0x40229616, `rtc_init_clk` +0x2a. The exact linked helper
+then computes `(word & ~0x0c) | 8` and calls `change_bbpll160_sleep`. Review
+that SAR/internal-I2C clock control and its subsequent accesses next, preserve
+the strict default and explicit approximation boundaries, and qualify another
+finite isolated candidate. NVS/first greeting/countdown/application restart,
+yoRadio and other-model integration remain open. Do not prepare a writable
+SDK case until its actual storage dependency is reached; preserve SDK04.
+
+## Earlier RTC approximation checkpoints
+
 Latest source `c79c8faa8f0057274220430aa202921d2ccb9552` extends the same
 explicit approximation to known 0x700/70c/710 profiles, sampled restoration
 timing and the observed zero 0x7a8 profile. [Build01](validation/esp8266-rtc-clock-approx-build01-20261228.json)

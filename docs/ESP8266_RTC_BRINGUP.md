@@ -1,5 +1,13 @@
 # ESP8266 RTC startup register contract
 
+Latest source `70609b9402a0`: [39 C tests and retained regressions](validation/esp8266-rtc-gpio-wake-smoke01-20261228.json)
+passed for actual logical GPIO wake routing and the explicit known analog/pad
+profile approximation. [Trace23](validation/esp8266-rom-trace23-20261228.json)
+executes the reset helper, selects GPIO wake and completes two recoveries
+of 300/556 RTC ticks, then first reads unsupported 0x60000d40 at PC 0x40229616
+in `rtc_init_clk`. Actual pad events remain component evidence, and physical
+analog/PLL timing and the complete SDK application remain unqualified.
+
 Latest 28 December checkpoint: source `c79c8faa8f00` and
 [Trace22](validation/esp8266-rom-trace22-20261228.json) execute the SDK's timed
 RTC wake with the explicit approximation. Comparator 1606 is followed by
@@ -45,21 +53,21 @@ If the timed request completes, the straight-line tail performs these writes:
 | `0x60000708` | `0` | Cancel timer request; supported. |
 | `0x6000070c` | `0x000640c8` | Approximate two 12-bit wait counts in RTC ticks, sampled per request; not silicon timing. |
 | `0x60000710` | `0xf0000000` | Known profile/readback only; no PLL/CPU frequency effect claimed. |
-| `0x60000718` | `4` | GPIO wake selection; current timed-wake subset supports timer8 only. |
+| `0x60000718` | `4` | GPIO source selection implemented from actual low/high pad levels; cause/arbitration are model policies. |
 | `0x60000720` | `0` | Corrected interrupt-enable word; supported. |
 | `0x60000740/744` | `0` | Explicit approximate power profiles; silicon effects still unspecified. |
-| `0x60000748` | `0x20302020` | Unspecified configuration; unmapped. |
-| `0x6000074c` | `0x20500000` | Unspecified configuration; unmapped. |
-| `0x60000758` | `0` | Unspecified configuration; unmapped. |
-| `0x6000075c/760` | `7` | Unspecified configuration; unmapped. |
-| `0x60000764` | `0` | Unspecified configuration; unmapped. |
+| `0x60000748` | `0x20302020` | Approximate sampled byte counts; physical fields unknown. |
+| `0x6000074c` | `0x20500000` | Approximate sampled byte counts; pair adds 256 RTC ticks by our policy. |
+| `0x60000758` | `0` | Approximate zero profile only. |
+| `0x6000075c/760` | `7` | Known 0/7 profile/readback subset; no RF effect claim. |
+| `0x60000764` | `0` | Approximate zero profile only. |
 | `0x60000768/774` | `0` | Documented GPIO16 output/enable; component-qualified. |
-| `0x60000780` | `0` | Unspecified configuration; rejected. |
+| `0x60000780` | `0` | Approximate zero profile only; other values rejected. |
 | `0x60000790` | `0` | Documented GPIO16 manual-control configuration; component-qualified. |
-| `0x60000794/798/79c` | `0` | Other RTC pad words; contract missing. |
+| `0x60000794/798/79c` | `0` | Approximate zero pad profile only; physical routing unknown. |
 | `0x600007a0` | `0` | Documented GPIO16 pad configuration; component-qualified. |
-| `0x600007a8` | `0` | Observed zero profile admitted only in the approximation; GPIO wake unsupported. |
-| `0x600007ac/7b0/7b4` | `0` | Other unspecified configuration words; unmapped. |
+| `0x600007a8` | `0` | Observed zero RTC-pad profile only; digital GPIO wake is a separate source. |
+| `0x600007ac/7b0/7b4` | `0` | Approximate zero profiles only; no physical pad effect claim. |
 
 These rows are gates of different complexity, not a completion percentage
 or a patch-count estimate. Zero writes alone do not establish field effects,

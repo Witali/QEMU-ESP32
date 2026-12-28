@@ -84,7 +84,7 @@ ENABLE/CLEAR/STATUS binding remains authoritative for the current model.
 
 ## Next usable evidence
 
-The next candidate connects the documented GPIO0..15 wake-enable bit10 and
+Source `70609b9402a0` connects the documented GPIO0..15 wake-enable bit10 and
 low/high level modes 4/5 to a private RTC wake input. The RTC accepts the
 official GPIO/timer selections 4/8. First eligible source wins; status bit0
 and a cause encoded like the enable are declared model policies. CPU halt/deep-sleep
@@ -100,6 +100,16 @@ restoration counts, adding their sampled sums to the real recovery timer
 when a nonzero 0x700 profile is selected. Their normal pair adds 256 RTC ticks.
 The other words are retained/zero-only profile subsets without a physical
 RF/pad effect claim. None supplies a forced-ready value or patches the SDK.
+
+[The GPIO/source audit](validation/esp8266-rtc-gpio-wake-source-review01-20261228.json)
+binds the official headers, `esp_sleep.c` level checks and exact reset-tail
+literals. [Build01](validation/esp8266-rtc-gpio-wake-build01-20261228.json) and
+[Smoke01](validation/esp8266-rtc-gpio-wake-smoke01-20261228.json) passed 39 C
+tests and all retained SPI/controller cases. [Trace23](validation/esp8266-rom-trace23-20261228.json)
+traverses those profiles and two actual SDK timed recoveries of 300/556 ticks,
+then first faults at SAR/internal-I2C clock control 0x60000d40, PC 0x40229616.
+The linked `rtc_init_clk` helper reads that word, clears bits3:2, sets 8 and
+calls `change_bbpll160_sleep`; physical field meaning remains unestablished.
 
 The human subsequently authorized implementing our approximate interpretation,
 with an explicit source comment that it is not verified hardware behavior.
