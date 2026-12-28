@@ -480,11 +480,37 @@
   "sdk05": {
     "source": "83e21e9ccb823109b348d528f3451704faeab156",
     "manifestSHA256": "593283d999b47746ff3d2406792a75d3cff1bca8a9af8b6ad739ba7f5887cb8f",
-    "status": "admitted and running; result pending",
+    "status": "compiler terminal0; effective log configuration guard negative",
     "guestBytesIdenticalSDK04": true,
     "absoluteProposalArgv": true,
     "launcherSHA256": "21cd190e069ff66f84532c4b7de1dcfde4cddcdf49abbc83321092a68a3da611",
     "policy": "Strict",
-    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0"
+    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "classification": "Numeric non-prompt LOG_MAXIMUM_LEVEL did not select the INFO Kconfig choice; no guest acceptance",
+    "ownerReceiptSHA256": "5c8af32744cb71124a44fb5580336b29df90f0a7d5c4c24bc77efe768a62656c",
+    "resultSHA256": "726711d7b01fff330a74907b8e6c5731466e9c1e73f7e23380722726bf78d28c",
+    "logSHA256": "3e43ad0a9dd9d66709a23e07f0fdbb658a6477f14ad141f95cec437e95e18b37",
+    "producerBeforeAfterPinsCompleteAndUnchanged": true,
+    "sdkInventoryEqual": true,
+    "naturalJobZero": true
+  },
+  "sdk06": {
+    "source": "dccf108b692cc869cf475f63802706c2cfdc4322",
+    "manifestSHA256": "464bdd7224910295ba4a711b6f0ff68aaba3c1d62f1eeb0731f7e0ac67c5d306",
+    "status": "admitted, result pending",
+    "policy": "Strict",
+    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "compiledSourceDelta": "Explicit INFO Kconfig choice only",
+    "configurationGuardBeforeApplicationBuild": true,
+    "mainReview": "Exact50351-entry dependency map compared to reviewed05; four changed pin hashes rehashed. Redundant complete rescan cancelled read-only, not claimed complete. Producer full before/after pins remain mandatory."
+  },
+  "build06": {
+    "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+    "manifestSHA256": "184337484bcad29e1842fd84edd7c468d4a0164f1be01df81c71a251a1ca3519",
+    "sourceArchiveSHA256": "3501de4f9f4a02331cdf0796368d7fee9178c1e33ac6ae6de7b5a46d1bbadd3c",
+    "status": "admitted and running; result pending",
+    "mainPinsRehashed": 15125,
+    "archiveReproducedFromGit": true,
+    "installedPromotion": false
   }
 }

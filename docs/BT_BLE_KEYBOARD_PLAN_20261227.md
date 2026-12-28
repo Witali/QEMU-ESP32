@@ -62,8 +62,10 @@ remote-version exchange; Native09 passes the focused HIDS-only correction at
 `ee17c37c9f` (18/15/9 groups per mode). A new provider and repeated final-product
 regressions are required; the 71 positives above remain bound to Build05.
 SDK04's relative-path launcher negative is retained without a compiler result;
-SDK05 is the separately admitted identical-byte Strict compilation, with
-absolute proposal argv and explicit child/EOF collection. No new guest PASS.
+SDK05 compiled but failed the actual log-choice guard. SDK06 selects INFO via
+its Kconfig choice and checks it before the application build, preserving all
+other Strict source/policy bytes. Build06 and SDK06 have separate exact finite
+admissions; no new guest PASS or installed-runtime change follows.
 
 The firmware owner's later human-selected Compatible policy is a separate,
 explicitly named source/configuration dependency, with Strict retained as an

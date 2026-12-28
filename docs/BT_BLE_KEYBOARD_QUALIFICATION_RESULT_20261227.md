@@ -86,10 +86,16 @@ are Vol 4 E 7.1.23, 7.7.12, 4.4 and 6.27. Guest03 did not record its actual
 opcode, so this source finding does not prove its sole runtime cause.
 
 SDK04 retains a separate pre-controller launcher-path negative, with no
-configure/compiler result and all 50351 inputs unchanged. Fresh SDK05 uses
-identical guest bytes and the reviewed absolute proposal argv; its compile
-is running, not yet accepted. The reset-aware query/child/EOF controller is
-separately pinned; no consumed artifact is modified.
+configure/compiler result and all 50351 inputs unchanged. SDK05's corrected
+launcher completed compilation, but its effective-configuration guard failed:
+the numeric non-prompt log maximum did not select INFO. Its complete producer
+before/after pins and SDK inventory are unchanged, natural Job 0. SDK06
+selects the actual INFO Kconfig choice and verifies it before the application
+build; the Strict compiled-source delta is limited to that diagnostic choice.
+Main reviewed the exact dependency-map delta and changed bytes; the producer
+still must rehash all inputs before and after. No SDK06 result is inferred.
+The reset-aware query/child/EOF controller is separately pinned; no consumed
+artifact is modified. Build06 is now compiling the exact Native09 source.
 
 Next: build and qualify the Native09 provider, then collect the exact
 repaired-source guest for admission/input/disconnect/reset/reconnect.
