@@ -3,8 +3,11 @@
 #include "qemu/osdep.h"
 #include "chardev/char.h"
 #include "chardev/bt-test.h"
+#include "crypto/random.h"
 #include "qapi/error.h"
 #include "qemu/module.h"
+#include "qemu/option.h"
+#include "qemu/cutils.h"
 #include "migration/blocker.h"
 #include "sysemu/replay.h"
 #include "sysemu/reset.h"
@@ -88,6 +91,32 @@ static char *bt_chr_scenario_get(Object *obj, Error **errp)
     return g_strdup(bt_test_scenario_name(CHARDEV_BT_TEST(obj)->model.scenario));
 }
 
+static char *bt_chr_profile_get(Object *obj, Error **errp)
+{
+    return g_strdup(bt_test_profile_info(CHARDEV_BT_TEST(obj)->model.profile)->name);
+}
+
+static void bt_chr_profile_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+
+    for (unsigned i = 0; i < BT_TEST_PROFILES; i++) {
+        if (!strcmp(value, bt_test_profile_info(i)->name)) {
+            if (!bt_test_set_profile(&s->model, i)) {
+                error_setg(errp, "Reset and drain the fixture before changing profile");
+            }
+            return;
+        }
+    }
+    error_setg(errp, "Unknown synthetic device profile");
+}
+
+static char *bt_chr_capabilities_get(Object *obj, Error **errp)
+{
+    return g_strdup(bt_test_profile_info(
+        CHARDEV_BT_TEST(obj)->model.profile)->capabilities);
+}
+
 static void bt_chr_scenario_set(Object *obj, const char *value, Error **errp)
 {
     BtTestChardev *s = CHARDEV_BT_TEST(obj);
@@ -137,7 +166,77 @@ static void bt_chr_keys_set(Object *obj, const char *value, Error **errp)
         keys[i] = (high << 4) | low;
     }
     if (!bt_test_keys(&s->model, keys[0], keys + 1)) {
+        if (s->model.profile == BT_TEST_BLE_KEYBOARD) {
+            error_setg(errp, "Synthetic HIDS report rejected: require encrypted fixture, selected CCCD, active protocol, queue space and valid usages");
+            return;
+        }
         error_setg(errp, "Synthetic report rejected: require Boot channels, queue space and valid usages");
+        return;
+    }
+    bt_chr_flush(CHARDEV(obj));
+}
+
+static bool bt_chr_hex(const char *value, uint8_t *data,
+                       unsigned maximum, unsigned *length)
+{
+    size_t chars = strlen(value);
+    unsigned n = chars ? (chars + 1) / 3 : 0;
+
+    if (n > maximum || (chars && chars != 3u * n - 1u)) {
+        return false;
+    }
+    for (unsigned i = 0; i < n; i++) {
+        int high = hex_digit(value[3 * i]);
+        int low = hex_digit(value[3 * i + 1]);
+        if (high < 0 || low < 0 || (i + 1 < n && value[3 * i + 2] != ' ')) {
+            return false;
+        }
+        data[i] = (high << 4) | low;
+    }
+    *length = n;
+    return true;
+}
+
+static void bt_chr_mouse_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+    uint8_t data[3];
+    unsigned n;
+
+    if (!bt_chr_hex(value, data, 3, &n) || n != 3 ||
+        !bt_test_mouse(&s->model, data[0],
+                       data[1] < 128 ? data[1] : (int)data[1] - 256,
+                       data[2] < 128 ? data[2] : (int)data[2] - 256)) {
+        error_setg(errp, "Synthetic mouse rejected: use buttons0..7 and signed X/Y -127..127 with Boot channels and queue space");
+        return;
+    }
+    bt_chr_flush(CHARDEV(obj));
+}
+
+static void bt_chr_sensor_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+    const char *end;
+    int battery, temperature;
+
+    if (qemu_strtoi(value, &end, 10, &battery) || battery < 0 || *end != ' ' ||
+        qemu_strtoi(end + 1, &end, 10, &temperature) || *end ||
+        !bt_test_sensor(&s->model, battery, temperature)) {
+        error_setg(errp, "Synthetic sensor rejected: use battery percent and temperature in0.01C, with sensor profile and queue space");
+        return;
+    }
+    bt_chr_flush(CHARDEV(obj));
+}
+
+static void bt_chr_data_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+    uint8_t data[BT_TEST_DATA_MAX];
+    unsigned n;
+
+    if (!bt_chr_hex(value, data, sizeof(data), &n) ||
+        !bt_test_data(&s->model, data, n)) {
+        error_setg(errp, "Synthetic data rejected: use at most20 hexadecimal bytes, with data profile and queue space");
         return;
     }
     bt_chr_flush(CHARDEV(obj));
@@ -149,10 +248,12 @@ static char *bt_chr_status_get(Object *obj, Error **errp)
 
     /* No addresses, reports, passkeys, session material or environment values. */
     return g_strdup_printf(
-        "synthetic-v1 scenario=%s resets=%" PRIu64
+        "%s scenario=%s resets=%" PRIu64
         " commands=%" PRIu64 " acl=%" PRIu64 " reports=%" PRIu64
         " errors=%" PRIu64 " linked=%u authenticated=%u encrypted=%u boot=%u"
         " fault=%u event_queue=%u acl_queue=%u host_pending=%u",
+        s->profile == BT_TEST_KEYBOARD ? "synthetic-v1" :
+        s->profile == BT_TEST_BLE_KEYBOARD ? "synthetic-v3" : "synthetic-v2",
         bt_test_scenario_name(s->scenario), s->resets, s->commands,
         s->acl_packets, s->reports, s->errors, s->linked, s->authenticated,
         s->encrypted, s->boot, s->fault, s->events.count, s->acl.count,
@@ -163,11 +264,20 @@ static void bt_chr_open(Chardev *chr, ChardevBackend *backend,
                         bool *be_opened, Error **errp)
 {
     BtTestChardev *s = CHARDEV_BT_TEST(chr);
-    ChardevCommon *common = backend ? backend->u.null.data : NULL;
+    ChardevBtTest *opts = backend ? backend->u.bt_test.data : NULL;
+    ChardevCommon *common = opts ? qapi_ChardevBtTest_base(opts) : NULL;
 
     if ((common && common->logfile) || replay_mode != REPLAY_MODE_NONE) {
         error_setg(errp, "Synthetic Bluetooth test backend does not support logging or replay");
         return;
+    }
+    if (opts && opts->profile) {
+        Error *local_err = NULL;
+        bt_chr_profile_set(OBJECT(chr), opts->profile, &local_err);
+        if (local_err) {
+            error_propagate(errp, local_err);
+            return;
+        }
     }
     error_setg(&s->migration_blocker,
                "Synthetic Bluetooth test session cannot be migrated or snapshotted");
@@ -179,9 +289,33 @@ static void bt_chr_open(Chardev *chr, ChardevBackend *backend,
     *be_opened = true;
 }
 
+static void bt_chr_parse(QemuOpts *opts, ChardevBackend *backend, Error **errp)
+{
+    ChardevBtTest *fixture = g_new0(ChardevBtTest, 1);
+
+    backend->type = CHARDEV_BACKEND_KIND_BT_TEST;
+    backend->u.bt_test.data = fixture;
+    qemu_chr_parse_common(opts, qapi_ChardevBtTest_base(fixture));
+    fixture->profile = g_strdup(qemu_opt_get(opts, "profile"));
+}
+
+static bool bt_chr_entropy(void *opaque, uint8_t bytes[8])
+{
+    Error *error = NULL;
+    int result;
+
+    (void)opaque;
+    result = qcrypto_random_bytes(bytes, 8, &error);
+    error_free(error);
+    return result == 0;
+}
+
 static void bt_chr_init(Object *obj)
 {
-    bt_test_init(&CHARDEV_BT_TEST(obj)->model);
+    BtTest *model = &CHARDEV_BT_TEST(obj)->model;
+
+    bt_test_init(model);
+    bt_test_bind_entropy(model, bt_chr_entropy, NULL);
 }
 
 static void bt_chr_finalize(Object *obj)
@@ -200,11 +334,19 @@ static void bt_chr_class_init(ObjectClass *oc, void *data)
     ChardevClass *cc = CHARDEV_CLASS(oc);
 
     cc->open = bt_chr_open;
+    cc->parse = bt_chr_parse;
     cc->chr_write = bt_chr_write;
     cc->chr_accept_input = bt_chr_flush;
     object_class_property_add_str(oc, "x-synthetic-scenario",
                                   bt_chr_scenario_get, bt_chr_scenario_set);
     object_class_property_add_str(oc, "x-synthetic-keys", NULL, bt_chr_keys_set);
+    object_class_property_add_str(oc, "x-synthetic-profile",
+                                  bt_chr_profile_get, bt_chr_profile_set);
+    object_class_property_add_str(oc, "x-synthetic-capabilities",
+                                  bt_chr_capabilities_get, NULL);
+    object_class_property_add_str(oc, "x-synthetic-mouse", NULL, bt_chr_mouse_set);
+    object_class_property_add_str(oc, "x-synthetic-sensor", NULL, bt_chr_sensor_set);
+    object_class_property_add_str(oc, "x-synthetic-data", NULL, bt_chr_data_set);
     object_class_property_add_str(oc, "x-synthetic-status", bt_chr_status_get, NULL);
     object_class_property_add_bool(oc, "x-synthetic-reset", NULL, bt_chr_reset_set);
     object_class_property_add_bool(oc, "x-synthetic-disconnect", NULL,

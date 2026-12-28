@@ -1,0 +1,70 @@
+{
+  "scope": "Unwired post-malloc-return numeric observation reference; source inspection only",
+  "basis": "75c1a49b40f6cf2d877a8a7a04cbf0da48733d70",
+  "sdk": "ESP-IDF v6.1.1 installed source inventory",
+  "sourcePins": [
+    {
+      "path": "components/esp_libc/src/heap.c",
+      "sha256": "6071b8c2b4fe82fb840d149783d362dcaf37685215c233fb69e0f82eef18c1b2",
+      "contract": "malloc delegates to heap_caps_malloc_default"
+    },
+    {
+      "path": "components/heap/heap_caps.c",
+      "sha256": "6576a54104902164e726a0a6149e01cbbbe1aa1c5a388125bc77cb587ff911b4",
+      "contract": "External-allocation-disabled malloc uses DEFAULT|INTERNAL; get_info aggregates matching heaps"
+    },
+    {
+      "path": "components/heap/include/esp_heap_caps.h",
+      "sha256": "926eb9eada9d675c0302b34e2ed6c4977a9267963dca39e50550ee90efadad97",
+      "contract": "Capability definitions and public heap-info API"
+    },
+    {
+      "path": "components/heap/multi_heap.c",
+      "sha256": "2647ff6bb7284a70c94491d003acbc3cd821c02a9f7d49d643aaf7241ac5f74b",
+      "contract": "Heap-info implementation walks each pool under its normal internal lock"
+    },
+    {
+      "path": "docs/en/api-reference/system/mem_alloc.rst",
+      "sha256": "cd79c74f6992e44b9f059e1f46ad19674d2226ad09e29ba06b44ed31b4f1d1b3",
+      "contract": "Pinned local documentation; capability and contiguous-allocation limitations"
+    }
+  ],
+  "retainedRecipe": {
+    "spiram": false,
+    "heapHooks": false,
+    "abortOnAllocationFailure": false,
+    "heapPoisoning": false,
+    "heapTracing": false,
+    "applicationEnablesExternalMalloc": false,
+    "mallocCapabilityMask": 6144,
+    "mallocCapabilities": [
+      "MALLOC_CAP_DEFAULT",
+      "MALLOC_CAP_INTERNAL"
+    ]
+  },
+  "intendedSite": "Ordinary application task after a genuine nonzero malloc returned NULL, before existing error logging",
+  "sdkPerHeapLocksAfterAllocatorReturn": true,
+  "atomicAtFailure": false,
+  "otherTasksMayChangeHeapBetweenObservations": true,
+  "outputFields": [
+    "requested_bytes",
+    "capabilities",
+    "free_bytes_after_return",
+    "largest_block_after_return"
+  ],
+  "registersCallback": false,
+  "prints": false,
+  "allocates": false,
+  "wiredIntoProjectOrExporter": false,
+  "compiled": false,
+  "executed": false,
+  "runtimeHeapMeasured": false,
+  "productionRepairOwner": "PowerManga main",
+  "physicalWindowCleared": false,
+  "installedRuntimeChanged": false,
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

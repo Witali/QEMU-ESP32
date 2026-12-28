@@ -1,0 +1,236 @@
+{
+  "scope": "source and resource hashes only; no configure/compiler/SDK/VM execution",
+  "dependencyBase": "99433f487f51acf94c5b86b36ad443d5ba2760e5",
+  "sourceCommit": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "runtimeCommit": "9d9fbbd4edb6d8e10b1c56a99030b1828df0273a",
+  "installedSourceBase": "fdf1de5e394df60f8323868c817f115116d3748c",
+  "sourcePins": {
+    "COPYING": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "CMakeLists.txt": "ee0d4cca11c7eabc33ce4eba6a116dc9539479e14bde7090adfbf9ed0c33a292",
+    "main/CMakeLists.txt": "f110b51e91e5ba527464201a889d93344c7663d8dffe05758a37646e50dd8634",
+    "main/Kconfig.projbuild": "62f239ce75a066d06d53755a6bb447179e8f9f43e0191ff700a7a2ba613436bc",
+    "apps/powermanga-hybrid/app_main_engine.c": "363f417b8231d4da0693f792cc957f41d45e136372e0402f70a9d079cadc3074",
+    "profiles/powermanga-hybrid/profile.cmake": "88e509f16441c749274ec997a63a819a7f1fd83de191da79f578f4c68aea586c",
+    "profiles/powermanga-hybrid/bluetooth_keyboard.cmake": "c710bac12edf7a7a27e05fe0e9dd1de0caa5c06afa0b1f5b00fb01c829b3997c",
+    "profiles/powermanga-hybrid/partitions.unified-4m.csv": "f4df5f4e822d941b5f67349040bb9a1b9f50a0f70dc3a5f1e2b9d47469a9b93d",
+    "components/pm_bt_keyboard/CMakeLists.txt": "b81e7e1e39ddd41c0a25e26b1c6261fe3b7f81a6488589b6b747f38c6e3d173c",
+    "components/pm_bt_keyboard/controller/pm_ble_game.c": "b56a968c16bab0f5aa51518b3ce448d82742591c710d8597e20fd8a94aba657b",
+    "components/pm_bt_keyboard/include/pm_ble_game.h": "b30b8baadee7e11792aebcd80483c9ac329f6fae2b38fff0f53151dd24713980",
+    "components/pm_bt_keyboard/include/keyboard_uart.h": "ab34c1abdfe959e7012cd8f9a721d41ea7c2f408896bcbfbdffc788d74e9946c",
+    "components/pm_bt_keyboard/protocol/keyboard_uart.c": "f40683938fd944ce6d8b0beee6a3feadd0b0b7a0208faf36bce130f95cce8be3",
+    "games/powermanga/hybrid/pm_game_bluetooth.c": "3fd329289f6bc4fea8830d5c6306ab33d33d303cbc604fe20f3cc6da60478bdc",
+    "games/powermanga/hybrid/pm_game_bluetooth.h": "10e86c10f7e83f21f63c689294f0a41d74c9c6d58765ff54b83f3505fc25ccc8",
+    "games/powermanga/hybrid/pm_sd_maintenance.c": "ef65b95cb3307f6ca209d999cbf1b54dc4510992eae4fdeb35ec6ec6b5b93577",
+    "games/powermanga/hybrid/pm_qemu_storage.c": "74f8a984eedca9d67f0824308d5e87c43fe022626fdbaba018cad960a86deb1a",
+    "games/powermanga/hybrid/pm_qemu_engine_audit.c": "cd40113c16c792211f8e6403fe6c6fdfcf7681ea8a3c8ef1bf83829be82da411",
+    "games/powermanga/hybrid/pm_qemu_audio_audit.c": "67970d850f338295754045d2a1dba2c815a1a1eaa601de93b61bf7abb1bb645d",
+    "games/powermanga/hybrid/pm_qemu_fx_audit.c": "33565f5a4fd9c1a6e0b31a698daec093995f605c4b7d34ef2e627eb520a11fbd",
+    "tools/build_firmware.ps1": "991d0c4fe9cf3989e5291543089475f155a679eeffda1b3c72869c270983d333",
+    "tools/prepare_game_keyboard.py": "3e09ba278a3cb3cfb9fa3d79d0bde88ba408dfeaf59babee50bdddff061efce5",
+    "tools/prepare_ble_hid.py": "78b9cd010fe18508e0b1a6fe4d2ec4e0930e8cd642512056b5d23644fab547dc",
+    "tools/ble_hid_lifecycle.c": "52e63f85789528ea841abcd81dc925181aefdbfa6cd2f4997d933bcc3e1d6278",
+    "configs/input/game-keyboard.cmake": "8ccbf89d3f894dbf0919ea03aed9fc37e1241ef6af106bc1e53ff91b2b99bc8c",
+    "configs/qemu.defaults": "07034f59aaa5f4be9f5194cbbc5c7094eebfba5481a55845847a362e67a6fa78",
+    "configs/qemu-sdspi.defaults": "ed554e4e387448f273a80f7d21e049af2d15be569438af83ba08854160a4f07f",
+    "configs/diagnostics/unified-flash.defaults": "98a8ceb88a9904323ae21ff7e632bda9aefcb21dd4cc5201d1ed6264a865448c",
+    "configs/diagnostics/sd-maintenance.defaults": "0f4722c22ed77d4d5fb87dea2c5ebbf9279795e2c77a4a118f4801df44608527"
+  },
+  "selectedSourceFiles": 29,
+  "sourceRuntimeCodeEqual": true,
+  "resources": [
+    {
+      "file": "effects.pmfx",
+      "bytes": 181472
+    },
+    {
+      "file": "original-physical.pmpk",
+      "bytes": 8104900
+    },
+    {
+      "file": "graphics.pmpk",
+      "bytes": 2466904
+    },
+    {
+      "file": "menu_order_keystrokes.bin",
+      "bytes": 20480
+    },
+    {
+      "file": "required.pgr",
+      "bytes": 70578
+    },
+    {
+      "file": "repair-flash-index.bin",
+      "bytes": 320
+    },
+    {
+      "file": "sprite-metadata.bin",
+      "bytes": 219646
+    },
+    {
+      "file": "sp63-size-hints.bin",
+      "bytes": 26698
+    },
+    {
+      "file": "selective-lz4.sp63",
+      "bytes": 2445439
+    },
+    {
+      "file": "CODEC_JOIN.json",
+      "bytes": 410
+    },
+    {
+      "file": "cohort.json",
+      "bytes": 280896
+    },
+    {
+      "file": "HOT_VIEWS.json",
+      "bytes": 2930
+    },
+    {
+      "file": "pm_hot_frame_views_data.inc",
+      "bytes": 85185
+    },
+    {
+      "file": "pools.bin",
+      "bytes": 190608
+    }
+  ],
+  "resourceBytes": 14096466,
+  "privateDescriptorExported": false,
+  "operationalPathsExported": false,
+  "sourceProjection": {
+    "rootGeneratorExactReversal": true,
+    "sourcePhaseLineNumbers": {
+      "consoleStart": 603,
+      "bleOwnerStart": 609,
+      "bleMenuWait": 610,
+      "sdMaintenance": 616,
+      "storageOpen": 618,
+      "engineBoot": 646,
+      "audioStart": 647,
+      "armAfterLoading": 666,
+      "engineReady": 668,
+      "gameKeyboardPoll": 777
+    },
+    "pmbtDispatchBeforeAscii": true,
+    "phaseOrderOnlyNotRuntimeProof": true
+  },
+  "menu": {
+    "capacity": 16,
+    "page": 8,
+    "generationBound": true,
+    "firstScopePeers": 1
+  },
+  "partitions": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset": 36864,
+      "size": 24576
+    },
+    {
+      "name": "phy_init",
+      "type": "data",
+      "subtype": "phy",
+      "offset": 61440,
+      "size": 4096
+    },
+    {
+      "name": "factory",
+      "type": "app",
+      "subtype": "factory",
+      "offset": 65536,
+      "size": 4128768
+    }
+  ],
+  "newImageOrAppCapacityQualified": false,
+  "proposedConfiguration": {
+    "separatelyNamedDiagnostic": true,
+    "CONFIG_PM_QEMU": false,
+    "controllerDisabled": true,
+    "uart2H4Baud": 115200,
+    "uart2FlowControl": false,
+    "consoleBaud": 460800,
+    "romConsoleBaud": 115200,
+    "policy": "Compatible",
+    "fieldBuffer": false,
+    "fullSoundSelectionPreserved": true
+  },
+  "gatesOpen": [
+    "root review of diagnostic startup/config/store/receipt projection",
+    "exact disposable native-SDSPI FAT image and content/geometry contract",
+    "compiled effective configuration/source operands/new app partition capacity",
+    "separate finite SDK and ordinary-ROM full-game witness proposals"
+  ],
+  "auditRule": "Preferred PM_QEMU=n must prove legacy QEMU audit operands absent; selecting them requires pinned always-on check projection",
+  "buildsStarted": 0,
+  "guestsStarted": 0,
+  "sdkModified": false,
+  "physicalSourceModified": false,
+  "selectedInputCopies": {
+    "-EffectsBank": [
+      {
+        "file": "effects.pmfx"
+      }
+    ],
+    "-MetadataResourcePack": [
+      {
+        "file": "original-physical.pmpk"
+      }
+    ],
+    "-RequiredInputDirectory": [
+      {
+        "file": "graphics.pmpk"
+      },
+      {
+        "file": "menu_order_keystrokes.bin"
+      },
+      {
+        "file": "required.pgr"
+      }
+    ],
+    "-JpfSidecarDirectory": [
+      {
+        "file": "repair-flash-index.bin"
+      },
+      {
+        "file": "sprite-metadata.bin"
+      }
+    ],
+    "-SpriteSizeHints": [
+      {
+        "file": "sp63-size-hints.bin"
+      }
+    ],
+    "-HybridSpritesFile": [
+      {
+        "file": "selective-lz4.sp63"
+      }
+    ],
+    "-HotFrameViewsDirectory": [
+      {
+        "file": "CODEC_JOIN.json"
+      },
+      {
+        "file": "cohort.json"
+      },
+      {
+        "file": "HOT_VIEWS.json"
+      },
+      {
+        "file": "pm_hot_frame_views_data.inc"
+      },
+      {
+        "file": "pools.bin"
+      }
+    ]
+  },
+  "resourceBytesUnchanged": true,
+  "metadataRelocationOrFutureBuildabilityClaimed": false,
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

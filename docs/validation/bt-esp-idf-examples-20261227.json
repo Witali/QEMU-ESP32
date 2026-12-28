@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "date": "2026-12-27",
+  "sdkVersionLabel": "6.1.1",
+  "sdkIdentity": "Installed version-labelled bundle, file-level hashes; containing application Git commit is not SDK identity.",
+  "scope": "Read-only source audit; no vendor code copied, SDK compile, guest, flash or radio result.",
+  "officialTag": "https://github.com/espressif/esp-idf/tree/v6.1.1",
+  "filesSHA256": {
+    "examples/bluetooth/esp_hid_host/README.md": "d1f55956a047f7a0d725165c5c7029bc1f1a9c8168be94ff531f3096f3fd3e88",
+    "examples/bluetooth/esp_hid_host/sdkconfig.defaults": "ac1dbfa1c95d8a0912235d6b5c782e33b2ed01400a1c1dbdf074bd24c12e0bae",
+    "examples/bluetooth/esp_hid_host/main/esp_hid_host_main.c": "a9ffc7744b24343e178ccb1734bf88e0f36e5ca14d22c09302ae08b3942a7835",
+    "examples/bluetooth/esp_hid_host/main/esp_hid_gap.c": "c97db33a630be5e7c5f65fefcd33abcf51269353a66b97f4dcadb12032d14ce7",
+    "examples/bluetooth/esp_hid_host/main/Kconfig.projbuild": "d52db5501165dde125fe32dda64f212f52eda85d87731c2668e60ed56e306da5",
+    "components/esp_hid/src/bt_hidh.c": "327c806e17b79c2763d2b30f9fbafd607b0c1b618c9f2444987da5559fe92843",
+    "components/esp_hid/src/esp_hidh.c": "169b12cabb820d96f5166880675afd5a87429be1539b07ba3fc73697c08de74b",
+    "components/bt/host/nimble/Kconfig.in": "ca665471f9ebc76b4b1cbcc6878b1ff4eae45fcc3473a72339f6459ce412632b",
+    "examples/bluetooth/nimble/blecent/README.md": "8c5bd17d7490a7af194e47069edd7ce90ebaacbf8e440aa0d8771b6cf2f956b0",
+    "examples/bluetooth/nimble/blecent/main/main.c": "66ad4fb887ad43473de339c0317d1aa338afbc9d65137ac2c36a805bb7e44a4f",
+    "examples/bluetooth/esp_hid_device/main/esp_hid_device_main.c": "1e9655566dea07788b6b60318da9a4e5ea84cb24c1399e80a46c84651c811fa7"
+  },
+  "observed": {
+    "hidHostExample": true,
+    "defaultDualBluedroid": true,
+    "vendorControllerInit": true,
+    "classicDescriptorReportProtocol": true,
+    "keyboardBootId": 1,
+    "keyboardBootUsbBytes": 8,
+    "mouseBootId": 2,
+    "mouseBootUsbBytes": 3,
+    "nimbleExternalUartOption": true
+  },
+  "sdkFilesUnchanged": true,
+  "rawAddressesOrInputCopied": false,
+  "unmodifiedHidHostPositive": "not-run; transport and profile capabilities are missing",
+  "plan": "docs/BT_ESP_IDF_EXAMPLE_TESTS.md"
+}

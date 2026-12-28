@@ -1,0 +1,449 @@
+{
+  "scope": "synthetic model and existing ESP32/C3/S3 workflows; no installed runtime replacement",
+  "implementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "actualInvocations": 72,
+  "acceptedLogicalSelections": 71,
+  "families": [
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "testSource": "486a4f1d67bf4514a36431e83027d45809703f55",
+      "actualOwnerExit": 1,
+      "inputPins": 15142,
+      "inputsUnchanged": true,
+      "naturalJobZero": true,
+      "acceptedCases": [
+        {
+          "case": "test-bt-test",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "test-bt-profiles",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "test-bt-hids",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "keyboard-uart2-qmp",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "profiles-uart2-qmp",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "testSource": "b579fda225d5fbed6a79a79a13a25f043724fb60",
+      "actualOwnerExit": 0,
+      "inputPins": 15141,
+      "inputsUnchanged": true,
+      "naturalJobZero": true,
+      "acceptedCases": [
+        {
+          "case": "hids-uart2-qmp",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "testSource": "486a4f1d67bf4514a36431e83027d45809703f55",
+      "actualOwnerExit": 0,
+      "inputPins": 15142,
+      "inputsUnchanged": true,
+      "naturalJobZero": true,
+      "acceptedCases": [
+        {
+          "case": "xtensa/version",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "xtensa/inventory",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/eof",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/psram",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/gdma/esp32s3/reach",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/status",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32/system-reset",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/status",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/intmatrix/esp32s3/system-reset",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/machine/esp32s3/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/spi1/esp32s3/psram-not-selected-by-default",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/psram/esp32s3/address-wraps",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/timg/esp32s3",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32/rx-reset",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/xtensa.exe/esp/uart/esp32s3/rx-reset",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "riscv32/version",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "riscv32/inventory",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/clock/esp32c3/bt-registers",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/gd25q-phases",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/spi1/esp32c3/w25q-phases",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/eof",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/bus-error",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/gdma/esp32c3/reset-start",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/sha/esp32c3/sha224-context",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/intmatrix/esp32c3/raw-status",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c6/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c61/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c3/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h2/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c5/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32h4/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32c2/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/machine/esp32p4/qtest-init",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/deadline",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/late-target",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/systimer/esp32c3/period-rearm",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/timg/esp32c3",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/rx-reset",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "/riscv32.exe/esp/uart/esp32c3/overflow",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "c3-mstatus",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "classic-cpenable",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "s3-iommu-mttcg",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "clic-lines",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "riscv-isa",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "riscv-isa-noicount",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "testSource": "486a4f1d67bf4514a36431e83027d45809703f55",
+      "actualOwnerExit": 0,
+      "inputPins": 15142,
+      "inputsUnchanged": true,
+      "naturalJobZero": true,
+      "acceptedCases": [
+        {
+          "case": "clock",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "uart",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": null
+        },
+        {
+          "case": "uart-tail",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": null
+        },
+        {
+          "case": "keyboard-uart",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "idf6",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "spi-delay0",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "spi-delay25",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": "MMIO_REGRESSIONS_COMPLETED"
+        },
+        {
+          "case": "sdspi",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "modular-classic",
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "testSource": "486a4f1d67bf4514a36431e83027d45809703f55",
+      "actualOwnerExit": 0,
+      "inputPins": 15142,
+      "inputsUnchanged": true,
+      "naturalJobZero": true,
+      "acceptedCases": [
+        {
+          "case": "i2s-reset",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "i2s-dac-timeline",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "dac-pcm",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "dac-timeline",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "panel",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "pcf8574",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "pcf8575",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        },
+        {
+          "case": "test_small_tv_network.py",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "test_esp_services.py",
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "slirp-hostfwd-migration",
+          "exitCode": 0,
+          "passed": true,
+          "controllerPassed": true
+        }
+      ]
+    }
+  ],
+  "retainedControllerNegative": {
+    "case": "[local run identity omitted]",
+    "controller": "hids-uart2-qmp",
+    "reason": "flow subcase reset cleared link before inherited live-link cleanup",
+    "correction": "b579fda225d5fbed6a79a79a13a25f043724fb60",
+    "replacementCase": "[local run identity omitted]",
+    "modelChanged": false
+  },
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scope": "source-only privacy classifier and post-Enter epoch controls; no compiler or VM",
+  "sourceControls": 24,
+  "immutableOriginalModules": 47,
+  "absolutePathsAndFormatArgumentsRetained": false,
+  "unknownPanicDataRetained": false,
+  "afterFirstEnterEpochBound": true,
+  "bootErrorsExcluded": true,
+  "completeLinesOnly": true,
+  "actualAnonymousPipeRxTx": true,
+  "actualEofAndJoin": true,
+  "canaryOmitted": true,
+  "sdkModified": false,
+  "providerChanged": false,
+  "guestStarted": false,
+  "functionalAcceptance": false,
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

@@ -6,7 +6,10 @@ algorithm or cryptography. Its public synthetic authenticated/encrypted/key-size
 events exercise host admission decisions; they establish no cryptographic or
 radio interoperability. There is no BLE, generic HID descriptor parser, NKRO,
 SDP server, persistent bond database, virtual-cable implementation or real
-keyboard capture. HID_CONTROL operations, including Virtual Cable Unplug,
+keyboard capture in the default keyboard profile. The separate
+[device-profile foundation](BT_DEVICE_PROFILES.md) documents explicit optional
+mouse and LE fixtures; it preserves this synthetic-v1 keyboard contract.
+HID_CONTROL operations, including Virtual Cable Unplug,
 are outside this diagnostic subset and are silently ignored. The profile's
 virtual-cable teardown transaction is not simulated as an ACL disconnect.
 

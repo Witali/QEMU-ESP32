@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 /*
- * Explicitly synthetic Classic Boot-keyboard controller fixture.
+ * Explicitly synthetic H4 controller and selectable device fixtures.
  * Core v6.0 Vol 4 A/E (H4/HCI), Vol 3 A (Basic L2CAP), HID 1.1.2.
  * This file intentionally uses only ISO C, for independent bounded tests.
  */
 #ifndef BT_TEST_STANDALONE
 #include "qemu/osdep.h"
 #endif
-#include "chardev/bt-test.h"
+#include "chardev/bt-test-internal.h"
 #include <string.h>
 
 enum {
@@ -24,7 +24,6 @@ enum {
 };
 
 /* Public, fixed test identity and numeric challenge; never copied from a host. */
-static const uint8_t peer_address[6] = { 1, 0, 0, 0, 0, 2 };
 static const char *const scenarios[] = {
     "confirm", "passkey", "reject-connection", "reject-auth",
     "unauthenticated", "reject-encryption", "short-key", "reject-boot",
@@ -131,6 +130,30 @@ static void status_event(BtTest *s, uint16_t opcode, uint8_t status)
     event(s, 0x0f, data, sizeof(data), ACT_COMMAND);
 }
 
+void bt_test_complete(BtTest *s, uint16_t opcode, uint8_t status,
+                      const uint8_t *data, unsigned length)
+{
+    complete(s, opcode, status, data, length, true);
+}
+
+void bt_test_status(BtTest *s, uint16_t opcode, uint8_t status)
+{
+    status_event(s, opcode, status);
+}
+
+void bt_test_meta(BtTest *s, const uint8_t *data, unsigned length)
+{
+    if (length && data[0] && data[0] <= 64 &&
+        (s->le.event_mask & (UINT64_C(1) << (data[0] - 1)))) {
+        event(s, 0x3e, data, length, 0);
+    }
+}
+
+void bt_test_event(BtTest *s, uint8_t code, const uint8_t *data, unsigned length)
+{
+    event(s, code, data, length, 0);
+}
+
 void bt_test_init(BtTest *s)
 {
     memset(s, 0, sizeof(*s));
@@ -138,21 +161,33 @@ void bt_test_init(BtTest *s)
     s->host_mtu = BT_TEST_ACL_MTU;
     s->identifier = 1;
     s->event_mask = UINT64_C(0x00001fffffffffff);
+    bt_test_le_defaults(s);
 }
 
 void bt_test_reset(BtTest *s)
 {
     BtTestScenario scenario = s->scenario;
+    BtTestProfile profile = s->profile;
     uint64_t commands = s->commands, acl_packets = s->acl_packets;
     uint64_t reports = s->reports, errors = s->errors, resets = s->resets;
+    BtTestEntropy entropy = s->entropy;
+    void *entropy_opaque = s->entropy_opaque;
 
     bt_test_init(s);
     s->scenario = scenario;
+    s->profile = profile;
     s->commands = commands;
     s->acl_packets = acl_packets;
     s->reports = reports;
     s->errors = errors;
     s->resets = resets + 1;
+    bt_test_bind_entropy(s, entropy, entropy_opaque);
+}
+
+void bt_test_bind_entropy(BtTest *s, BtTestEntropy entropy, void *opaque)
+{
+    s->entropy = entropy;
+    s->entropy_opaque = opaque;
 }
 
 const char *bt_test_scenario_name(BtTestScenario scenario)
@@ -163,6 +198,9 @@ const char *bt_test_scenario_name(BtTestScenario scenario)
 bool bt_test_set_scenario(BtTest *s, BtTestScenario scenario)
 {
     if ((unsigned)scenario >= BT_TEST_SCENARIOS || s->linked ||
+        (bt_test_profile_info(s->profile)->le &&
+         scenario != BT_TEST_CONFIRM && scenario != BT_TEST_REJECT_CONNECTION &&
+         !(s->profile == BT_TEST_BLE_KEYBOARD && scenario == BT_TEST_REJECT_ENCRYPTION)) ||
         s->input_used || s->events.count || s->acl.count || s->output.length) {
         return false;
     }
@@ -213,6 +251,11 @@ static void signal_out(BtTest *s, uint8_t code, uint8_t id,
     l2cap_out(s, 1, packet, length + 4, 0);
 }
 
+void bt_test_sdu(BtTest *s, uint16_t cid, const uint8_t *data, unsigned length)
+{
+    l2cap_out(s, cid, data, length, 0);
+}
+
 static void reject(BtTest *s, uint8_t id, unsigned reason,
                    uint16_t local, uint16_t remote)
 {
@@ -230,6 +273,12 @@ static void link_clear(BtTest *s)
     s->association = s->boot_attempts = 0;
     s->l2cap_used = s->l2cap_wanted = 0;
     s->host_pending = 0;
+    s->mouse_buttons = 0;
+    s->le.cccd = 0;
+    memset(s->le.hid_cccd, 0, sizeof(s->le.hid_cccd));
+    s->le.protocol = 1;
+    s->le.leds = 0;
+    s->le.suspended = false;
     memset(s->l2cap, 0, sizeof(s->l2cap));
     memset(s->keyboard, 0, sizeof(s->keyboard));
     memset(s->channel, 0, sizeof(s->channel));
@@ -248,8 +297,22 @@ bool bt_test_disconnect(BtTest *s)
     return !s->fault;
 }
 
+void bt_test_auth_failure(BtTest *s)
+{
+    const uint8_t data[] = { 0, BT_TEST_HANDLE, 0, 5 };
+
+    if (!s->linked || s->fault) {
+        return;
+    }
+    /* Core Vol4 E7.8.24: authentication failure terminates the link even
+     * when the ordinary Disconnection Complete event is masked. */
+    link_clear(s);
+    event(s, 5, data, sizeof(data), 0);
+}
+
 static void association_finish(BtTest *s, bool accepted)
 {
+    const uint8_t *peer_address = bt_test_profile_info(s->profile)->address;
     uint8_t pairing[7] = { 0 }, key[23] = { 0 };
     uint8_t auth[] = { 0, BT_TEST_HANDLE, 0 };
 
@@ -315,11 +378,14 @@ static void host_done(BtTest *s, const uint8_t *p, unsigned length)
 
 static void command(BtTest *s, const uint8_t *packet)
 {
+    const BtTestProfileInfo *profile = bt_test_profile_info(s->profile);
+    const uint8_t *peer_address = profile->address;
     uint16_t opcode = get16(packet + 1);
     const uint8_t *p = packet + 4;
     unsigned length = packet[3];
     uint8_t result[64] = { 0 };
     int expected;
+    bool le_command = false;
 
     s->commands++;
     if (s->fault) {
@@ -338,8 +404,28 @@ static void command(BtTest *s, const uint8_t *packet)
     }
     s->command_ready = false;
     expected = command_length(opcode);
+    if (profile->le) {
+        switch (opcode) {
+        case H_RESET: case H_MASK: case H_BUFFER: case H_FLOW:
+        case H_HOST_BUFFER: case H_DISCONNECT:
+            break;
+        default:
+            expected = bt_test_le_command_length(s, opcode);
+            le_command = expected >= 0;
+            break;
+        }
+    }
     if (expected < 0 || length != (unsigned)expected) {
+        if (s->profile == BT_TEST_BLE_KEYBOARD &&
+            (opcode == 0x2019 || opcode == 0x041d)) {
+            status_event(s, opcode, 0x12);
+            return;
+        }
         complete(s, opcode, expected < 0 ? 1 : 0x12, NULL, 0, true);
+        return;
+    }
+    if (le_command) {
+        bt_test_le_command(s, opcode, p);
         return;
     }
     switch (opcode) {
@@ -395,7 +481,9 @@ static void command(BtTest *s, const uint8_t *packet)
         break;
     case H_HOST_BUFFER:
         /* Core 7.3.39: ignore synchronous length when its packet total is0. */
-        if (s->flow_control || !get16(p) || !get16(p + 3) || get16(p + 5)) {
+        /* HIDS accepts either setup order, but never discards live credits. */
+        if ((s->profile == BT_TEST_BLE_KEYBOARD ? s->host_pending != 0 :
+             s->flow_control) || !get16(p) || !get16(p + 3) || get16(p + 5)) {
             complete(s, opcode, 0x12, NULL, 0, true);
             return;
         }
@@ -405,7 +493,9 @@ static void command(BtTest *s, const uint8_t *packet)
         s->host_buffer_set = true;
         break;
     case H_FLOW:
-        if (p[0] > 1 || s->linked || (p[0] && !s->host_buffer_set)) {
+        if (p[0] > 1 || s->linked ||
+            (p[0] && !s->host_buffer_set &&
+             s->profile != BT_TEST_BLE_KEYBOARD)) {
             complete(s, opcode, 0x12, NULL, 0, true);
             return;
         }
@@ -414,7 +504,8 @@ static void command(BtTest *s, const uint8_t *packet)
     case H_INQUIRY: {
         uint8_t found[255] = { 0 };
         const uint8_t done = 0;
-        const char name[] = "QEMU Synthetic Boot Keyboard";
+        const char *name = profile->device_name;
+        unsigned name_length = strlen(name);
 
         if (!p[3] || p[3] > 0x30 || p[0] != 0x33 || p[1] != 0x8b || p[2] != 0x9e) {
             status_event(s, opcode, 0x12);
@@ -424,15 +515,16 @@ static void command(BtTest *s, const uint8_t *packet)
         found[0] = 1;
         memcpy(found + 1, peer_address, 6);
         found[7] = 1;
-        found[s->inquiry_mode == 0 ? 10 : 9] = 0x40;
+        found[s->inquiry_mode == 0 ? 10 : 9] =
+            s->profile == BT_TEST_MOUSE ? 0x80 : 0x40;
         found[s->inquiry_mode == 0 ? 11 : 10] = 0x05;
         if (s->inquiry_mode != 0) {
             found[14] = (uint8_t)-30;
         }
         if (s->inquiry_mode == 2) {
-            found[15] = sizeof(name);
+            found[15] = name_length + 1;
             found[16] = 9;
-            memcpy(found + 17, name, sizeof(name) - 1);
+            memcpy(found + 17, name, name_length);
         }
         event(s, s->inquiry_mode == 2 ? 0x2f : s->inquiry_mode == 1 ? 0x22 : 2,
               found, s->inquiry_mode == 2 ? 255 : 15, 0);
@@ -755,6 +847,20 @@ static void l2cap_in(BtTest *s)
     const uint8_t *p = s->l2cap + 4;
     uint8_t reply = 3; /* ERR_UNSUPPORTED_REQUEST. */
 
+    if (bt_test_profile_info(s->profile)->le) {
+        if (cid == 4) {
+            bt_test_att(s, p, n);
+        } else if (cid == 6 && s->profile == BT_TEST_BLE_KEYBOARD && n == 7 && p[0] == 1) {
+            /* A missing fixture bond cannot turn into simulated pairing. */
+            const uint8_t unsupported[] = { 5, 5 }; /* Pairing Failed / Not Supported. */
+            bt_test_sdu(s, 6, unsupported, sizeof(unsupported));
+        } else {
+            /* No LE CoC or SMP implementation; never emulate cryptography. */
+            s->errors++;
+        }
+        return;
+    }
+
     if (cid == 1) {
         signaling(s, p, n);
         return;
@@ -785,10 +891,16 @@ static void l2cap_in(BtTest *s)
     } else if (n == 1 && p[0] == 0x60) {
         const uint8_t protocol[] = { 0xa0, s->boot ? 0 : 1 };
         l2cap_out(s, s->channel[0].peer, protocol, sizeof(protocol), 0);
-    } else if (n == 2 && p[0] == 0x41 && p[1] == 1 && s->boot) {
+    } else if (n == 2 && p[0] == 0x41 && p[1] == 1 && s->boot &&
+               s->profile == BT_TEST_KEYBOARD) {
         uint8_t report[10] = { 0xa1, 1 };
         /* HID3.1.2.3: instantaneous state, without consuming queued input. */
         memcpy(report + 2, s->keyboard, sizeof(s->keyboard));
+        l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
+    } else if (n == 2 && p[0] == 0x41 && p[1] == 2 && s->boot &&
+               s->profile == BT_TEST_MOUSE) {
+        /* Relative motion is an event; GET_REPORT reads held buttons only. */
+        const uint8_t report[] = { 0xa1, 2, s->mouse_buttons, 0, 0 };
         l2cap_out(s, s->channel[0].peer, report, sizeof(report), 0);
     } else {
         l2cap_out(s, s->channel[0].peer, &reply, 1, 0);
@@ -809,7 +921,8 @@ static void acl_in(BtTest *s, const uint8_t *p, unsigned n)
     s->acl_packets++;
     s->controller_pending = true;
     event(s, 0x13, completed, sizeof(completed), ACT_CONTROLLER);
-    if (boundary == 0 || boundary == 2) {
+    if (boundary == 0 || (boundary == 2 &&
+                         !bt_test_profile_info(s->profile)->le)) {
         if (length < 4) {
             s->errors++;
             return;
@@ -887,7 +1000,9 @@ static bool next_output(BtTest *s)
         pop(&s->events);
         return true;
     }
-    if (!s->acl.count || (s->flow_control && s->host_pending == s->host_buffers)) {
+    if (!s->acl.count || (s->flow_control &&
+        ((s->profile == BT_TEST_BLE_KEYBOARD && !s->host_buffer_set) ||
+         s->host_pending == s->host_buffers))) {
         return false;
     }
     p = &s->acl.packet[s->acl.head];
@@ -957,7 +1072,12 @@ bool bt_test_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6])
 {
     uint8_t report[10] = { 0xa1, 1, modifiers, 0 };
 
-    if (s->fault || !s->encrypted || !s->authenticated || !s->boot ||
+    if (s->profile == BT_TEST_BLE_KEYBOARD) {
+        return bt_test_hids_keys(s, modifiers, usages);
+    }
+
+    if (s->profile != BT_TEST_KEYBOARD || s->fault || !s->encrypted ||
+        !s->authenticated || !s->boot ||
         !channel_open(&s->channel[0]) || !channel_open(&s->channel[1]) ||
         s->acl.count == BT_TEST_QUEUE) {
         return false;
@@ -978,6 +1098,25 @@ bool bt_test_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6])
         return false;
     }
     memcpy(s->keyboard, report + 2, sizeof(s->keyboard));
+    s->reports++;
+    return true;
+}
+
+bool bt_test_mouse(BtTest *s, unsigned buttons, int dx, int dy)
+{
+    const uint8_t report[] = { 0xa1, 2, buttons, dx, dy };
+
+    if (s->profile != BT_TEST_MOUSE || buttons > 7 || dx < -127 || dx > 127 ||
+        dy < -127 || dy > 127 || s->fault || !s->encrypted ||
+        !s->authenticated || !s->boot || !channel_open(&s->channel[0]) ||
+        !channel_open(&s->channel[1]) || s->acl.count == BT_TEST_QUEUE) {
+        return false;
+    }
+    l2cap_out(s, s->channel[1].peer, report, sizeof(report), 0);
+    if (s->fault) {
+        return false;
+    }
+    s->mouse_buttons = buttons;
     s->reports++;
     return true;
 }

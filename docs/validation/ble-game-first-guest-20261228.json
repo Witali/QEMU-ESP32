@@ -1,0 +1,80 @@
+{
+  "scope": "first full-game normal-ROM witness; retained functional negative, not game input acceptance",
+  "providerSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "firmwareSource": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "guestProjectionSource": "f443d5f1a106d602aae744763de0e87e4705f7e2",
+  "testSource": "a1b0494c107548d17aeab1fdec95b9bf30bf15da",
+  "passed": false,
+  "fullGameInputAccepted": false,
+  "positivePrefix": [
+    "generic-full-table-list",
+    "real-menu-secure-engine-handoff"
+  ],
+  "displaySnapshots": {
+    "bluetooth-menu": {
+      "bytes": 272655
+    },
+    "engine-handoff": {
+      "bytes": 272655
+    }
+  },
+  "lastCompleteEngineObservation": {
+    "v": 1,
+    "ready": 1,
+    "query": 37,
+    "polls": 7,
+    "active": 0,
+    "active_polls": 0,
+    "press": 0,
+    "release": 0,
+    "text_events": 0,
+    "ticks": 0,
+    "movie": 1,
+    "menu": 0,
+    "section": 0,
+    "ship_x": -128,
+    "ship_y": -112
+  },
+  "failedStage": "hids-enter-transition",
+  "failureKind": "RuntimeError",
+  "sourceLine": 104,
+  "failureClassification": "observation deadline; not the preceding process-alive check",
+  "spontaneousQemuExitObserved": false,
+  "enterCausalityProven": false,
+  "rootCauseEstablished": false,
+  "appStopPath": "candidate from observed disconnect and unchanged engine false-return cleanup; not yet a demonstrated engine cause",
+  "finalModel": "synthetic-v3 scenario=confirm resets=4 commands=27 acl=30 reports=1 errors=0 linked=0 authenticated=0 encrypted=0 boot=0 fault=0 event_queue=0 acl_queue=0 host_pending=0",
+  "actualChildTerminal": 0,
+  "qmpQuitSucceeded": true,
+  "consoleEof": true,
+  "readerJoined": true,
+  "forcedCleanup": false,
+  "ownerExit": 1,
+  "ownerTimedOut": false,
+  "finalJobProcesses": 0,
+  "inputPins": 66548,
+  "changedInputs": 0,
+  "sdkInventoryBefore": {
+    "expected": 31837,
+    "actual": 31837,
+    "equal": true
+  },
+  "sdkInventoryAfter": {
+    "expected": 31837,
+    "actual": 31837,
+    "equal": true
+  },
+  "immutableSeedsUnchanged": true,
+  "installedRuntimeReplaced": false,
+  "sdkModified": false,
+  "providerChanged": false,
+  "physicalOperation": false,
+  "firstPairingProven": false,
+  "radioOrCipherProven": false,
+  "nextGate": "separately reviewed source-site identity observation after first Enter; not an unchanged functional retry",
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

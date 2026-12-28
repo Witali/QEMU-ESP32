@@ -1,0 +1,32 @@
+{
+  "scope": "source-only deterministic FAT16 packaging; no game/SDK/VM result",
+  "sourceCommit": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "helperPins": {
+    "qemu/sd_image.py": "dfced4187a3e4ff3b35d383b3292993c2eefd412b9bb036745474df1ead67301",
+    "tools/build_original_resources.py": "b37e14647e5c516ce1ae06dc965c91738d46c9318e4bbcafdd01da129ef2e3e3"
+  },
+  "sourcePackSHA256": "436a722be6f8de0418fdbd8c0a03414cce03776d2cae50be8fc8ef06e2baa6c5",
+  "sourcePackBytes": 8104900,
+  "resources": 142,
+  "imageBytes": 33554432,
+  "imageSHA256": "424bfe5ae8c5dc2f1d0531d406f81ed6bd3f29d255c4cbee1d38fd88925a5c1e",
+  "filesystem": "FAT16/VFAT",
+  "rootFile": "sd-assets-compressed.pmpk",
+  "partitionStartSector": 2048,
+  "sectorBytes": 512,
+  "sectorsPerCluster": 2,
+  "strictExtractionByteEqual": true,
+  "inputsUnchanged": true,
+  "resourceReencoding": false,
+  "oldCardUsed": false,
+  "initialDirectoryGameOnly": true,
+  "futureSaveWritesRequireDisposableCopy": true,
+  "compilerOrSdkStarted": false,
+  "guestsStarted": 0,
+  "deviceActions": 0,
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

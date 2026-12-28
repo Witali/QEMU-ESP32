@@ -1,0 +1,20 @@
+{
+  "scope": "AST-isolated game-input oracle source controls only",
+  "firmwareSource": "df470c231c08dde29f78b3e00c85edd16de85251",
+  "compiledGuestProjectionUnchanged": "1f7cfb33a350a31a1fbf328090aae5a52b120558",
+  "normalInputPath": ["intro Enter/release", "default Play Enter/release only if needed", "Right and release in actual gameplay"],
+  "requiredState": {"ready": 1, "movie": 0, "menu": 0, "section": 0},
+  "actualShipXIncreaseRequired": true,
+  "newEngineTickRequired": true,
+  "freshReleasedInputRequired": true,
+  "notificationCounts": [4, 6],
+  "diagnosticStopMutuallyExclusive": true,
+  "sourcePredicateControls": 8,
+  "allControlsPassed": true,
+  "menuOrCountersAloneAccepted": false,
+  "firmwareOrSdkChanged": false,
+  "guestStarted": false,
+  "gameplayProven": false,
+  "productionComparisonCollected": false,
+  "installedRuntimeChanged": false
+}

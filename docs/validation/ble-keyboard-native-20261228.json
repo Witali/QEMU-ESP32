@@ -1,0 +1,913 @@
+{
+  "scope": "native and QEMU-header syntax only; no guest/radio/cryptographic qualification",
+  "implementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "records": [
+    {
+      "case": "[local run identity omitted]",
+      "source": "15fbf7fb034687586dbce25abc4ca8bf938b0f58",
+      "inputPins": 3361,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        5
+      ],
+      "rows": [
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-find-filter",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-find-filter",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+      "inputPins": 3361,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        6
+      ],
+      "rows": [
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "03818b0d5a6359f5482257c893b2fe80333257eb",
+      "inputPins": 18819,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        7
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "28f433af1a1f8f4471e66567bc1014f821624f7b",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        7
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-auth-disconnect",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-auth-disconnect",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        8
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "f135f46022bdce2ee2ca8af00ad7e7873a2f3d9f",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        8
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-remote-version",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-remote-version",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        9
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "0dfb7edb2e2b501a2829848392a49199040a97cb",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        9
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-flow-enable-first",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ordinary-buffer-flow-active",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-flow-enable-first",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        },
+        {
+          "case": "ndebug-buffer-flow-active",
+          "exitCode": 1,
+          "expectedExit": 1,
+          "matched": true
+        }
+      ]
+    },
+    {
+      "case": "[local run identity omitted]",
+      "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+      "inputPins": 18829,
+      "unchanged": true,
+      "naturalJobZero": true,
+      "expectedGroups": [
+        18,
+        15,
+        10
+      ],
+      "rows": [
+        {
+          "case": "qemu-osdep-hids-syntax",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ordinary-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-test",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-profiles",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids-compile",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        },
+        {
+          "case": "ndebug-test-bt-hids",
+          "exitCode": 0,
+          "expectedExit": 0,
+          "matched": true
+        }
+      ]
+    }
+  ],
+  "finalPerMode": {
+    "keyboard": {
+      "groups": 18,
+      "checks": 14401
+    },
+    "profiles": {
+      "groups": 15,
+      "checks": 5551
+    },
+    "hids": {
+      "groups": 10,
+      "checks": 3756
+    },
+    "contextBytes": 9936
+  },
+  "neverRun": [
+    "[local run identity omitted]",
+    "[local run identity omitted]"
+  ],
+  "retainedNegative": {
+    "case": "[local run identity omitted]",
+    "source": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+    "diagnostic": "new unit helper send conflicts with the QEMU Windows socket macro",
+    "correctedBy": "03818b0d5a6359f5482257c893b2fe80333257eb",
+    "noRuntimeResult": true
+  },
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

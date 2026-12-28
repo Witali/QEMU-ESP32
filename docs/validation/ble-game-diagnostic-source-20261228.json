@@ -1,0 +1,41 @@
+{
+  "scope": "pure source/export/generator closure; no configure/compiler/SDK/VM",
+  "sourceCommit": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "sourceMapSHA256": "3369aea818c58d8a3f77e9c3a7063513b0b45f747b5479b3574a9979975ba620",
+  "immutableFilesChecked": 1044,
+  "projectedFiles": 6,
+  "addedSourceFiles": 5,
+  "realBleAppSHA256": "1862cccb9ba2eb5d05229bfa661be9a12acdd492dab2ce03bfeb2af4254c51fc",
+  "diagnosticAppSHA256": "199da55d47458ec62b022958118cf3742aeba69896976909425a181a368122be",
+  "appProjectorSHA256": "dbc75917e309fc30aacc518bddea8a4a534a9d8fefd78ca474b4c17fbaff9c68",
+  "hotPackage": {
+    "variant": "hot-lz4-99-v1",
+    "frames": 605,
+    "poolBytes": 190608,
+    "targetTotalDataBytes": 209968
+  },
+  "music": {
+    "existingTracks": 3,
+    "coldPackSHA256": "436a722be6f8de0418fdbd8c0a03414cce03776d2cae50be8fc8ef06e2baa6c5",
+    "originalManifestSHA256": "0ff65e15870903a67e057fde0d13621297732cfd5b1d0e96f2d27e124f2b2c4a",
+    "encodingPerformed": false,
+    "generatedHeaderSHA256": "10ab34acc9ab72ca95ab40d75e29a5b5cbea3ec6e0686a8c0c64efd23d31c6f0"
+  },
+  "engineGeneratedFiles": 90,
+  "metadataLookupReuse": true,
+  "extraAuthorityPins": {
+    "assets/original-audio/manifest.json": "0ff65e15870903a67e057fde0d13621297732cfd5b1d0e96f2d27e124f2b2c4a",
+    "assets/original-audio/music_congratulations.qoa": "c32d3e4bd3a4d599cb0028e3bce0ccc7ff5a9cb06694888e4f892e356d856f32",
+    "assets/original-audio/music_game.qoa": "4b70ecc09588ded5f333cd7164af0cac25d808ce1ee69b1a50b797df44c0a0a4",
+    "assets/original-audio/music_menu.qoa": "d6149e282962ac818d51304be9085a517973862203764ae95dbc711625371a20",
+    "profiles/powermanga-hybrid/sp63-codec-variants.json": "658e80bbd32af7896d0fb1843851b569a4f0da5faf1bc463ca96c7b4cd769e1f",
+    "vendor/POWERMANGA_UPSTREAM.json": "ecfa2698c2ab2ae65edb46ee8bab6f14c5ea03bb8fb6610bd3289f56be68e67d",
+    "vendor/powermanga/sounds/music_congratulations.zik": "6ab86d03f8e614f655e0202c3e0ff8c029add79dea9755f34841583f5127de97",
+    "vendor/powermanga/sounds/music_game.zik": "fa664042370e94c06382cead129f2295b87ded8e751bcf1d4d84a6c79cb54140",
+    "vendor/powermanga/sounds/music_menu.zik": "f2d9131ac303f37052ecce23ef0c135be4e0978f9643474b173baea897d4a79f"
+  },
+  "sourceReversalChecked": true,
+  "compiled": false,
+  "guestStarted": false,
+  "sdkModified": false
+}

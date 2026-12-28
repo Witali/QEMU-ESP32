@@ -1,0 +1,31 @@
+{
+  "scope": "Offline source and existing-ELF allocation budget; no compiler, native correctness test, VM or target execution",
+  "sourceCheckpoint": "2c4c78074c6014432f7e56003f93dc9e0df63405",
+  "guestProjectionSource": "f443d5f1a106d602aae744763de0e87e4705f7e2",
+  "immutableFirmwareSource": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "abi": "Xtensa32",
+  "spriteBytes": 36,
+  "shotStructBytes": 72,
+  "maxShots": 400,
+  "actualPayloadRequestBytes": 28800,
+  "allocatorOverheadIncluded": false,
+  "selectedHeaderSHA256": "b472ca90e01ec62b555925731733c78c298cfa18af3fc7e672ba1cf818e973e8",
+  "selectedShotsCompilerOperands": 1,
+  "maxShotsCompilerOverrides": 0,
+  "alreadyCompactedImageReference": true,
+  "runtimeFreeHeapMeasured": false,
+  "runtimeLargestBlockMeasured": false,
+  "fragmentationEstablished": false,
+  "productionRepairOwner": "PowerManga main",
+  "fullSoundPreserved": true,
+  "currentSecurityPolicyPreserved": true,
+  "physicalWindowCleared": false,
+  "newWorkloadStarted": false,
+  "installedRuntimeChanged": false,
+  "officialContract": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/mem_alloc.html",
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

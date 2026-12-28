@@ -1,0 +1,72 @@
+{
+  "scope": "Pure generated-source comparison, not target/runtime equivalence",
+  "sourceCommit": "df470c231c08dde29f78b3e00c85edd16de85251",
+  "originalEqualsRetainedGeneration": true,
+  "retainedReferenceUnchanged": true,
+  "modes": {
+    "Original": {
+      "expectedXtensa32ShotBytes": 72,
+      "headerSHA256": "b472ca90e01ec62b555925731733c78c298cfa18af3fc7e672ba1cf818e973e8",
+      "manifestSHA256": "c9c598f8bcfa8279544db95098c4268fff45a7d06742039b52d2bb8f48dd7d74",
+      "generatedFiles": 92,
+      "inputFilesChecked": 1086,
+      "sourceInputsUnchanged": true,
+      "targetAbiMeasured": false
+    },
+    "Bitfields": {
+      "expectedXtensa32ShotBytes": 68,
+      "headerSHA256": "d6c12e3b3abb9edd0c389aa6a2ceafdc2abb64bc1f1c8dcaa066cb6543ee21f5",
+      "manifestSHA256": "dc387c63c89e96da77b7c01019fa13ae18401ef471a01ac8ad1dee6b48b5a826",
+      "generatedFiles": 92,
+      "inputFilesChecked": 1086,
+      "sourceInputsUnchanged": true,
+      "targetAbiMeasured": false,
+      "changedGeneratedFiles": [
+        "manifest.json",
+        "shots.h"
+      ]
+    },
+    "Compact16": {
+      "expectedXtensa32ShotBytes": 64,
+      "headerSHA256": "4d16aac9638277fb2527fe25dca3c9b617791826ab981ac2dcf8192bc021bdab",
+      "manifestSHA256": "b47e927bd976b0cfe9e939267798b4d8f07b3f02c82b42606d1c168f1a63a0bb",
+      "generatedFiles": 92,
+      "inputFilesChecked": 1086,
+      "sourceInputsUnchanged": true,
+      "targetAbiMeasured": false,
+      "changedGeneratedFiles": [
+        "manifest.json",
+        "shots.h"
+      ]
+    }
+  },
+  "sourceGeneratorOnly": true,
+  "resourcesReencoded": false,
+  "compiled": false,
+  "configured": false,
+  "guestStarted": false,
+  "targetAbiMeasured": false,
+  "productionHandlerEquivalenceProven": false,
+  "gameplayPixelEquivalenceProven": false,
+  "sourceNameAuthority": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "immutableOriginalSourcesPerMode": 1081,
+  "sourceMapSHA256": {
+    "Original": "a12959ecb620d38ef4b6bf6b3e80aeb956f2fcb2f6e8dae218d16b58086f25d7",
+    "Bitfields": "500124beeabe2bdd9bbec41e7c71f8f9094a47382fbfe7918137503edde79c65",
+    "Compact16": "168fec119a9a777784b4fa03ccb1411736704ad455968989ab182db832c74153"
+  },
+  "selectedResourcesUnchanged": 14,
+  "sdSeedUnchanged": true,
+  "sourceInputsChangedExisting": [
+    "CMakeLists.txt",
+    "profiles/powermanga-hybrid/profile.cmake",
+    "tools/build_firmware.ps1",
+    "tools/flash_unified_board.py",
+    "tools/prepare_original_engine.py"
+  ],
+  "sourceInputsAdded": [
+    "tools/shot_storage.py",
+    "tools/shot_storage_selection.py"
+  ],
+  "installedRuntimeChanged": false
+}

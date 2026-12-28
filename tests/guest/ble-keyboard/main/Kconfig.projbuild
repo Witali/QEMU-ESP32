@@ -1,0 +1,8 @@
+menu "Synthetic external-HCI keyboard diagnostic"
+    config PM_BLE_FIXTURE_COMPATIBLE
+        bool "Explicit Compatible diagnostic policy"
+        default n
+        help
+            Select the firmware's named encrypted/bonded Compatible policy.
+            Strict remains the default. This never changes the physical project.
+endmenu

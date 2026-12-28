@@ -1,0 +1,84 @@
+{
+  "scope": "Expected-negative post-Enter source identity observation; full-game acceptance remains false",
+  "providerSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "firmwareSource": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "guestProjectionSource": "f443d5f1a106d602aae744763de0e87e4705f7e2",
+  "testSource": "772b0e804ecfbf087eecf7c83356aab06a7052b2",
+  "diagnosticObservationPassed": true,
+  "diagnosticComplete": true,
+  "functionalGuestPass": false,
+  "expectedControllerExit": 1,
+  "actualControllerExit": 1,
+  "evidenceEpoch": "after-first-enter-only",
+  "afterEnterErrorIdentities": [
+    {
+      "file": "tools.c",
+      "line": 147,
+      "function": "memory_allocation"
+    },
+    {
+      "file": "shots.c",
+      "line": 92,
+      "function": "shots_once_init"
+    }
+  ],
+  "afterEnterEngineStopped": true,
+  "immediateFailure": "malloc returned NULL for the shots_once_init shot buffer; initializer returned FALSE",
+  "generatedSourceProof": [
+    {
+      "file": "tools.c",
+      "line": 147,
+      "function": "memory_allocation",
+      "sha256": "0b33cb314b2b2d98293e36bfd5231451748ba38afde976dc3f75e9e9b5adb8e2",
+      "branch": "addr == NULL after malloc(memsize)",
+      "matchesPriorPureSource": true
+    },
+    {
+      "file": "shots.c",
+      "line": 92,
+      "function": "shots_once_init",
+      "sha256": "c525dfface9e8ba8b0930fdea25cafad3dea5dd500b012d709348d2baddb78ce",
+      "branch": "shots == NULL after MAX_OF_SHOTS * sizeof(shot_struct)",
+      "matchesPriorPureSource": true
+    }
+  ],
+  "freeHeapAndFragmentationMeasured": false,
+  "allocationRequestSizeMeasured": false,
+  "enterCausalityProven": false,
+  "modelFaultInferred": false,
+  "actualChildTerminal": 0,
+  "qmpQuitSucceeded": true,
+  "consoleEof": true,
+  "readerJoined": true,
+  "forcedCleanup": false,
+  "ownerExit": 0,
+  "ownerTimedOut": false,
+  "finalJobProcesses": 0,
+  "inputPins": 66548,
+  "changedInputs": 0,
+  "sdkInventoryBefore": {
+    "expected": 31837,
+    "actual": 31837,
+    "equal": true
+  },
+  "sdkInventoryAfter": {
+    "expected": 31837,
+    "actual": 31837,
+    "equal": true
+  },
+  "immutableSeedsUnchanged": true,
+  "finalModel": "synthetic-v3 scenario=confirm resets=4 commands=27 acl=30 reports=1 errors=0 linked=0 authenticated=0 encrypted=0 boot=0 fault=0 event_queue=0 acl_queue=0 host_pending=0",
+  "sdkModified": false,
+  "providerChanged": false,
+  "installedRuntimeReplaced": false,
+  "physicalOperation": false,
+  "firstPairingProven": false,
+  "radioOrCipherProven": false,
+  "newExecutionStatus": "HOLD for root physical BLE keyboard priority; all owned workloads collected",
+  "resumeStep": "Coordinate a source-bound memory-budget measurement with firmware/QEMU main before any new finite workload; do not raise RAM or weaken features/security to hide failure",
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "scope": "Source/reader validation using an existing Original ELF only",
+  "sourceBasis": "e0efdf85243840344591232e3052996762af3b4f",
+  "inspectorSHA256": "0e91ed833523cf460c846c3bac0bb1bd285fe4c0d9bac1738bdbc1455dccae3c",
+  "existingHeaderSHA256": "b472ca90e01ec62b555925731733c78c298cfa18af3fc7e672ba1cf818e973e8",
+  "existingMode": "Original",
+  "existingShotBytes": 72,
+  "existingPointerBytes": 4,
+  "existingCurveIndexBytes": 4,
+  "existingCurveIndexSigned": true,
+  "existingFloatBytes": 4,
+  "matchingTypeDefinitions": 5,
+  "consumers": [
+    "extra_gun.c",
+    "guardians.c",
+    "satellite_protections.c",
+    "shots.c",
+    "spaceship.c"
+  ],
+  "exactHeaderBinding": true,
+  "incorrectCompact16HeaderModeRejected": true,
+  "alignmentMeasuredByDwarf": false,
+  "futureCandidateAlignmentRequiresActiveCompileGuard": true,
+  "newTargetAbiMeasured": false,
+  "allConsumerFreshBuildProvenByReaderAlone": false,
+  "productionHandlerEquivalenceProven": false,
+  "gameplayPixelEquivalenceProven": false,
+  "newCompilerOrSdkLaunched": false,
+  "targetExecuted": false,
+  "guestStarted": false,
+  "installedRuntimeChanged": false,
+  "endianness": "little",
+  "floatFieldsChecked": [
+    "angle",
+    "velocity",
+    "spr.xcoord",
+    "spr.ycoord",
+    "spr.speed"
+  ],
+  "skippedDeclarationOnlyTypesInExistingElf": 0,
+  "declarationOnlyMetadataControlSkipped": true,
+  "incompleteNonDeclarationMetadataControlRejected": true,
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}

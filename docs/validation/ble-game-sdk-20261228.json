@@ -1,0 +1,136 @@
+{
+  "scope": "compile and effective source/config/partition checks only; no full-game runtime acceptance",
+  "guestProjectionSource": "f443d5f1a106d602aae744763de0e87e4705f7e2",
+  "firmwareSource": "46d29306db6e813d2f7faadc73a61279c5829666",
+  "providerSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "cases": [
+    {
+      "case": "[local run identity omitted]",
+      "status": "withdrawn never run",
+      "reason": "source-preparation cache default transcription"
+    },
+    {
+      "case": "[local run identity omitted]",
+      "status": "retained precompiler oracle negative",
+      "sdkExit": 1,
+      "ownerExit": 1,
+      "inputPins": 51397,
+      "changedInputs": 0,
+      "naturalJobZero": true,
+      "expectedMainStack": 8192,
+      "effectivePreservedWorkerRecipeStack": 6144,
+      "applicationCompilerReached": false,
+      "additionalReadOnlyFinding": "CMakeCache regex admitted newlines; line-bounded parser verified against all configured operands"
+    },
+    {
+      "case": "[local run identity omitted]",
+      "status": "pass",
+      "sdkExit": 0,
+      "ownerExit": 0,
+      "inputPins": 51397,
+      "changedInputs": 0,
+      "afterComplete": true,
+      "sdkInventoryUnchanged": true,
+      "sdkInventoryFiles": 31837,
+      "naturalJoin": true,
+      "finalJobProcesses": 0,
+      "timedOut": false
+    }
+  ],
+  "configuration": {
+    "required": {
+      "CONFIG_IDF_TARGET": "\"esp32\"",
+      "CONFIG_PM_FULL_ENGINE": "y",
+      "CONFIG_PM_ORIGINAL_RESOURCES": "y",
+      "CONFIG_PM_LINKED_HOT_ASSETS": "y",
+      "CONFIG_PM_AUDIO_WORKER": "y",
+      "CONFIG_PM_EFFECTS_PREDICTIVE": "y",
+      "CONFIG_PM_SD_MAINTENANCE": "y",
+      "CONFIG_ESP_MAIN_TASK_STACK_SIZE": "6144",
+      "CONFIG_ESPTOOLPY_FLASHSIZE_4MB": "y",
+      "CONFIG_BT_ENABLED": "y",
+      "CONFIG_BT_CONTROLLER_DISABLED": "y",
+      "CONFIG_BT_NIMBLE_ENABLED": "y",
+      "CONFIG_BT_NIMBLE_TRANSPORT_UART": "y",
+      "CONFIG_BT_NIMBLE_TRANSPORT_UART_PORT": "2",
+      "CONFIG_BT_NIMBLE_HCI_UART_BAUDRATE": "115200",
+      "CONFIG_BT_NIMBLE_HCI_UART_FLOW_CTRL": "0",
+      "CONFIG_BT_NIMBLE_UART_TX_PIN": "17",
+      "CONFIG_BT_NIMBLE_UART_RX_PIN": "16",
+      "CONFIG_BT_NIMBLE_HID_SERVICE": "y",
+      "CONFIG_BT_NIMBLE_NVS_PERSIST": "y",
+      "CONFIG_BT_NIMBLE_SECURITY_ENABLE": "y",
+      "CONFIG_BT_NIMBLE_SM_SC": "y",
+      "CONFIG_BT_NIMBLE_SM_SC_ONLY": "0",
+      "CONFIG_BT_NIMBLE_SM_LVL": "2",
+      "CONFIG_BT_NIMBLE_SM_LEGACY": "y",
+      "CONFIG_BT_NIMBLE_HS_PVCY": "y",
+      "CONFIG_BT_NIMBLE_LOG_LEVEL_NONE": "y",
+      "CONFIG_ESP_CONSOLE_UART_NUM": "0",
+      "CONFIG_ESP_CONSOLE_UART_BAUDRATE": "460800",
+      "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME": "\"profiles/powermanga-hybrid/partitions.unified-4m.csv\""
+    },
+    "compiledSourceRows": 1008,
+    "legacyAuditsExcluded": true,
+    "metadataEntries": 32,
+    "fieldBuffer": false,
+    "flashMenuCopy": false
+  },
+  "partitionEntries": [
+    [
+      1,
+      2,
+      36864,
+      24576
+    ],
+    [
+      1,
+      1,
+      61440,
+      4096
+    ],
+    [
+      0,
+      0,
+      65536,
+      4128768
+    ]
+  ],
+  "applicationSpareBytes": 207904,
+  "products": {
+    "powermanga_ble_game_uart2_diag.bin": {
+      "bytes": 3920864
+    },
+    "powermanga_ble_game_uart2_diag.elf": {
+      "bytes": 12687988
+    },
+    "powermanga_ble_game_uart2_diag.map": {
+      "bytes": 9808295
+    },
+    "sdkconfig": {
+      "bytes": 92920
+    },
+    "flasher_args.json": {
+      "bytes": 979
+    },
+    "compile_commands.json": {
+      "bytes": 11524214
+    },
+    "bootloader/bootloader.bin": {
+      "bytes": 25936
+    },
+    "partition_table/partition-table.bin": {
+      "bytes": 3072
+    }
+  },
+  "sdkModified": false,
+  "installedRuntimeReplaced": false,
+  "physicalOperation": false,
+  "guestStarted": false,
+  "sourceOnlyController": "a1b0494c107548d17aeab1fdec95b9bf30bf15da",
+  "publicationProjection": {
+    "privateExecutionIdentities": "omitted; complete evidence retained locally",
+    "numericFactsAndNegativeClassificationsPreserved": true,
+    "publicSourceResourceRomProvenanceRetained": true
+  }
+}
