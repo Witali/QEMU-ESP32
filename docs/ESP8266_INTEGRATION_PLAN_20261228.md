@@ -1,5 +1,12 @@
 # ESP8266 integration preparation
 
+The human paused further ESP8266 diagnosis on 28 December 2026 after the
+published integration/policy stage. The docs-only checkpoint at `1153151c51`
+retains confirmed source facts and untested delay hypotheses. The proposed
+sleep comparison is withdrawn and never run. No new experiment or correction
+is admitted without explicit human resumption; see
+[the pause/resume note](ESP8266_DELAY_DIAGNOSIS.md).
+
 The ESP8266 owner relays the human's instruction to integrate the model into
 main and push after testing. Primary main implementation is unchanged. The
 first unpublished import was retained locally after its ancestry review found
