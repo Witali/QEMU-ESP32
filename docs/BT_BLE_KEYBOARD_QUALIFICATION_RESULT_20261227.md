@@ -1,8 +1,9 @@
 # BLE keyboard qualification progress
 
-Status: corrected HIDS/Rand native and 71 functional invocations passed.
-Genuine firmware acceptance remains open after the first diagnostic failure. The current
-native-positive implementation is
+Status: Native09 remote-version confirmation passed. The 71 functional
+positives remain bound to the earlier Build05. Genuine firmware acceptance
+remains open after the first diagnostic failure. That earlier native-positive
+implementation is
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
 
@@ -69,11 +70,29 @@ choice belongs to a separate firmware source/configuration handoff; it does
 not change the expectations of these frozen Strict cases.
 
 The firmware owner has since reported source/native checkpoint `73f363fc77`,
-with a dedicated lifecycle helper/header and named policies. It is not yet a
-target/guest-qualified handoff and does not replace Guest03 retrospectively.
+with a dedicated lifecycle helper/header and named policies, then physical
+target qualification. Its QEMU guest remains unqualified and it does not
+replace Guest03 retrospectively.
 
-Next: diagnose the initial guest and collection boundary, then review a
-separate exact repaired-source export for full admission/reset/reconnect.
+Independent pinned SDK review found a concrete controller boundary: central
+remote-features completion requests remote-version information before it
+dispatches application CONNECT. Native08 reproduces the earlier model's
+unsupported-command response in both modes. Native09 confirms the focused
+HIDS-only correction at `ee17c37c9ff8dd31f300aa1dab935745810733ec`: syntax,
+six strict compiles and 18/15/9 groups per mode, with 3350 HIDS guards.
+Main rehashed all pins and six products for both packets. The relevant
+[Core sections](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html)
+are Vol 4 E 7.1.23, 7.7.12, 4.4 and 6.27. Guest03 did not record its actual
+opcode, so this source finding does not prove its sole runtime cause.
+
+SDK04 retains a separate pre-controller launcher-path negative, with no
+configure/compiler result and all 50351 inputs unchanged. Fresh SDK05 uses
+identical guest bytes and the reviewed absolute proposal argv; its compile
+is running, not yet accepted. The reset-aware query/child/EOF controller is
+separately pinned; no consumed artifact is modified.
+
+Next: build and qualify the Native09 provider, then collect the exact
+repaired-source guest for admission/input/disconnect/reset/reconnect.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.

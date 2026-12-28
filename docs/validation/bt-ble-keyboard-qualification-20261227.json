@@ -1,6 +1,6 @@
 {
-  "status": "71 functional invocations passed; genuine old-Strict guest03 CONNECTING deadline retained; firmware acceptance pending",
-  "implementation": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+  "status": "Native09 remote-version confirmation passed; 71 functional positives remain bound to earlier Build05; new provider and real guest acceptance pending",
+  "implementation": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
   "protectedBeforeSHA256": "3877ea808364b650955ac41e19df830c8f94bd909f487e10368916619919bccc",
@@ -53,9 +53,10 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
-    "Diagnose Guest03 CONNECTING deadline and incomplete natural guest/console closure before a fresh distinct case",
-    "Review and freeze actual repaired firmware source, new helper/header and explicit policy; qualify genuine admission/input/disconnect/reset/reconnect",
-    "Recheck protected runtimes after subsequent jobs and close complete source/product/evidence identities",
+    "Build exact Native09-positive provider and rerun final-product UART2/model/ESP32/C3/S3 regressions",
+    "Collect the separately compiled repaired-source Strict diagnostic on the new provider, retaining old Guest03 and explicit child/EOF ownership metadata",
+    "Qualify genuine admission/input/disconnect/reset/reconnect and separately named policy expectations",
+    "Recheck protected runtimes after subsequent jobs",
     "Implement separately named deterministic virtual-air scenarios after baseline milestones"
   ],
   "installedOrConsumerPromotion": false,
@@ -394,7 +395,10 @@
     "firmwarePolicy": "old d44 Strict",
     "testSource": "64fba48582a07175f992c1345269b67f58b08adf",
     "actualQemuTerminalRecorded": false,
-    "preciseCauseEstablished": false
+    "preciseCauseEstablished": false,
+    "consoleSHA256": "daf2b9b7c376e1304d1fb1f6bf3b836a2751bc0499fabd7f429b6810f62f78da",
+    "phaseErrorRows": 145,
+    "allErrorCodesZero": true
   },
   "protectedAfterFunctional": {
     "installedFiles": 28,
@@ -405,8 +409,82 @@
   },
   "firmwareDependency": {
     "ownerReportedSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
-    "sourceAndNativeOnly": true,
-    "targetOrGuestQualified": false,
-    "scope": "Named Strict/Compatible policy and identity-bound pending-open/lifecycle helper; exact external-HCI export and effective named policy require independent review"
+    "ownerReportedPhysicalTargetQualified": true,
+    "qemuGuestQualified": false,
+    "scope": "Exact lifecycle helper/header/generator and explicit Strict diagnostic reviewed; future physical key-distribution update remains a distinct handoff"
+  },
+  "native08": {
+    "source": "f135f46022bdce2ee2ca8af00ad7e7873a2f3d9f",
+    "manifestSHA256": "853fa9583a3642912b10ed0370238584aaab0af58cbf26b4dadfeddee5e78ef5",
+    "receiptSHA256": "a2399fec015bcabb4c00a4d23c8d09b009220ad291815ae7ebeb38b2f9da38b6",
+    "logSHA256": "38095dcc98bc24f5ea4bf466051d5228f809e16303fa87ed0b8d5f90b5227685",
+    "casesSHA256": "bd1b858bde574c61c7108a42c54ed18abf04392b4df93936e7fccb0fa9f0043c",
+    "rows": 15,
+    "syntaxChecks": 1,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "expectedFailures": 2,
+    "productsRehashed": 6,
+    "pins": 18829,
+    "allMatched": true,
+    "naturalJobZero": true
+  },
+  "native09": {
+    "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+    "manifestSHA256": "7218f4d09b94c96756b3c98fe833f2f75eafd066c985bf83bb611106f0251c4e",
+    "receiptSHA256": "09498504733c69c1ba1bb35e1abdcf7a04df797bc42bfc547a5b46ff16360f8c",
+    "logSHA256": "e8d031d2a38a186f966865c8e3429294491a6b0abbd79c002e49fd4d5b6b3d11",
+    "casesSHA256": "24d857c54af1c50c6103ae27ca44615ad9e3fd8e534ec6297854c18a5647a641",
+    "rows": 13,
+    "syntaxChecks": 1,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "expectedFailures": 0,
+    "productsRehashed": 6,
+    "pins": 18829,
+    "allMatched": true,
+    "naturalJobZero": true,
+    "groupsPerMode": {
+      "keyboard": 18,
+      "priorProfiles": 15,
+      "hids": 9
+    },
+    "hidsGuardsPerMode": 3350,
+    "hostContextBytes": 9936
+  },
+  "remoteVersionBoundary": {
+    "sdkPath": "components/bt/host/nimble/nimble/nimble/host/src/ble_gap.c",
+    "sourceFinding": "Central remote-features completion requests remote version; its completion gates application CONNECT. Earlier provider lacks the command.",
+    "observedGuestOpcodeCaptured": false,
+    "normativeSections": [
+      "Core Vol4 E 7.1.23",
+      "7.7.12",
+      "4.4",
+      "6.27"
+    ],
+    "normativeURL": "https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html",
+    "oldSourceProof": "Native08",
+    "correctedConfirmation": "Native09",
+    "scope": "HIDS only; old four profiles preserve unsupported command behavior"
+  },
+  "sdk04": {
+    "source": "83e21e9ccb823109b348d528f3451704faeab156",
+    "manifestSHA256": "5e3116f8cd777ee9fa51888c44e8352a7f8dee25f5c4fde8a6f68507c2df1e36",
+    "ownerReceiptSHA256": "c88dc641cae9b63b73206497837a9f0f12d68bcd87a1ae2f64fc4d0332f03e2a",
+    "afterCheckSHA256": "9d68595f9705de820d9b45856fb4fc82981643406a58d038a938829a65160377",
+    "classification": "Launcher inherited relative plan/release paths into changed cwd; no controller/configure/compiler/result",
+    "inputPinsAfterUnchanged": 50351,
+    "sdkInventoryEqual": true,
+    "naturalJobZero": true
+  },
+  "sdk05": {
+    "source": "83e21e9ccb823109b348d528f3451704faeab156",
+    "manifestSHA256": "593283d999b47746ff3d2406792a75d3cff1bca8a9af8b6ad739ba7f5887cb8f",
+    "status": "admitted and running; result pending",
+    "guestBytesIdenticalSDK04": true,
+    "absoluteProposalArgv": true,
+    "launcherSHA256": "21cd190e069ff66f84532c4b7de1dcfde4cddcdf49abbc83321092a68a3da611",
+    "policy": "Strict",
+    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0"
   }
 }

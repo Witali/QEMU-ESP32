@@ -57,15 +57,24 @@ execution grant or a claim that the entire chain already passes.
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
 | Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
 
+Subsequent source-bound connection preflight: Native08 reproduced unsupported
+remote-version exchange; Native09 passes the focused HIDS-only correction at
+`ee17c37c9f` (18/15/9 groups per mode). A new provider and repeated final-product
+regressions are required; the 71 positives above remain bound to Build05.
+SDK04's relative-path launcher negative is retained without a compiler result;
+SDK05 is the separately admitted identical-byte Strict compilation, with
+absolute proposal argv and explicit child/EOF collection. No new guest PASS.
+
 The firmware owner's later human-selected Compatible policy is a separate,
 explicitly named source/configuration dependency, with Strict retained as an
 option. SDK03 is immutable old-d44 Strict: its authenticated/encrypted/16-byte
 admission expectations and negative controls remain unchanged. Consume and
 review any later policy implementation separately; do not reinterpret old
 Strict outcomes or alter the model to mask a firmware lifecycle defect.
-The owner-reported source/native lifecycle checkpoint `73f363fc77` is now
-available for a separate exact helper/header/configuration export review;
-target and guest qualification are not implied by that source milestone.
+The owner-reported lifecycle checkpoint `73f363fc77` also passed its physical
+target gate. Its exact helper/header/generator and Strict diagnostic export
+are reviewed for SDK05; QEMU guest qualification remains open. Later physical
+key-distribution changes require a distinct immutable handoff.
 
 ## Follow-on: named deterministic virtual air
 
