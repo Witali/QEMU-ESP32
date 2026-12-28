@@ -279,3 +279,9 @@ actual invocations: the first new flow test incorrectly requested live-link
 cleanup after reset. Its original negative is retained; a one-line controller
 oracle correction and fresh HIDS-only follow-up pass without rebuilding or
 changing the model. Installed and consumer runtimes were not replaced.
+
+## Main integration (2026-12-28)
+
+The sanitized source snapshot passed a fresh Windows build of both target systems, the three native Bluetooth suites and the ESP QTest driver. The [numeric integration result](validation/bluetooth-main-integration-20261228.json) records 71 accepted logical selections across 72 regression attempts and one ordinary-ROM/raw-MTD genuine NimBLE Strict matching-fixture guest. The guest covers HIDS input, held-input clearing, reset, persistent-store reconnect and input/release after reconnect. Accepted cases passed their input guards and natural process/EOF collection. The initial temporary-socket launch failure and its missing post-cleanup driver terminal remain recorded separately; only unfinished tests were run after shortening the temporary path.
+
+This qualifies the declared synthetic host-admission scope on Windows. Full-game memory sufficiency, first pairing, SMP, cipher and radio interoperability remain separate. No installed runtime was replaced.

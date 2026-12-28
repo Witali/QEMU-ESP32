@@ -1,0 +1,94 @@
+{
+  "scope": "Windows integration of opt-in synthetic Bluetooth profiles and BLE HIDS",
+  "sourceCommit": "feed54414ce5e8d19703691de3a0df3fa4f12965",
+  "platform": "Windows AMD64",
+  "sourceSnapshotContainsPrivateTopicAncestry": false,
+  "build": {
+    "passed": true,
+    "targets": [
+      "xtensa-softmmu",
+      "riscv32-softmmu"
+    ],
+    "products": 6,
+    "inputGuards": 15395,
+    "inputsUnchanged": true,
+    "naturalJobZero": true,
+    "regularFileAliases": 4,
+    "unusedLinuxNamespacesOmitted": 3,
+    "linuxBuildQualified": false
+  },
+  "regressionFamilies": [
+    {
+      "family": "backend",
+      "acceptedLogicalSelections": 6,
+      "actualInvocations": 6,
+      "passed": true,
+      "inputGuards": 15409,
+      "inputsUnchanged": true,
+      "naturalJobZero": true
+    },
+    {
+      "family": "smoke",
+      "acceptedLogicalSelections": 46,
+      "actualInvocations": 47,
+      "passed": true,
+      "inputGuards": 15416,
+      "inputsUnchanged": true,
+      "naturalJobZero": true
+    },
+    {
+      "family": "core",
+      "acceptedLogicalSelections": 9,
+      "actualInvocations": 9,
+      "passed": true,
+      "inputGuards": 15409,
+      "inputsUnchanged": true,
+      "naturalJobZero": true
+    },
+    {
+      "family": "io",
+      "acceptedLogicalSelections": 10,
+      "actualInvocations": 10,
+      "passed": true,
+      "inputGuards": 15409,
+      "inputsUnchanged": true,
+      "naturalJobZero": true
+    }
+  ],
+  "totalRegressionInvocations": 72,
+  "acceptedLogicalSelections": 71,
+  "retainedLaunchNegative": {
+    "socketPathBytes": 109,
+    "requiredPathBytesLessThan": 108,
+    "parentDeadlineSeconds": 20,
+    "driverForcedCleanup": true,
+    "postCleanupDriverTerminalRecorded": false,
+    "cause": "QEMU rejected an overlong temporary UNIX socket path before the UART test",
+    "correction": "Fresh short task-local temporary namespace; only unfinished tests executed"
+  },
+  "hostAdmissionGuest": {
+    "passed": true,
+    "firmwareSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+    "normalRomRawMtd": true,
+    "securityPolicy": "Strict",
+    "publicSyntheticFixture": 0,
+    "genuineNimbleHost": true,
+    "descriptorDrivenHidsInput": true,
+    "heldInputClearedByRemoteDisconnect": true,
+    "resetAndStoreReconnect": true,
+    "reconnectedInputAndRelease": true,
+    "localDisconnect": true,
+    "actualChildExit": 0,
+    "actualPipeEof": true,
+    "readerJoined": true,
+    "forcedCleanup": false,
+    "inputGuards": 65767,
+    "inputsUnchanged": true,
+    "sdkInventoryUnchanged": true,
+    "naturalJobZero": true
+  },
+  "fullGameMemoryQualified": false,
+  "firstPairSmpCipherOrRadioQualified": false,
+  "installedRuntimeReplaced": false,
+  "publicationProjection": "Private execution identities omitted; complete evidence retained locally"
+}
