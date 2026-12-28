@@ -10,6 +10,9 @@
 #define RTC_INT_ENABLE 0x60000720
 #define RTC_INT_CLEAR 0x60000724
 #define RTC_INT_STATUS 0x60000728
+#define RTC_ALARM 0x60000704
+#define RTC_COUNTER 0x6000071c
+#define RTC_TICK_NS 5750ULL
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -524,6 +527,111 @@ static void test_rtc_interrupts(void)
         g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 4);
         qtest_quit(s);
     }
+}
+
+static QTestState *start_rtc(void)
+{
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/rtc", "sysbus-irq");
+    return s;
+}
+
+static void test_rtc_counter(void)
+{
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = start_rtc();
+
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 0);
+        g_assert_cmphex(qom_uint(s, "/machine/soc/rtc/rtc-clock",
+                                 "qtest-clock-period"), ==,
+                        RTC_TICK_NS << 32);
+        qtest_clock_step(s, RTC_TICK_NS - 1);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 0);
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 1);
+        qtest_clock_step(s, RTC_TICK_NS * 10);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 11);
+        qtest_writel(s, 0x3ff00014, 1); /* CPU160MHz cannot speed the RTC. */
+        qtest_clock_step(s, RTC_TICK_NS);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 12);
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 12);
+        qtest_clock_step(s, RTC_TICK_NS);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 13);
+        qtest_writel(s, RTC_COUNTER, 0xffffffff); /* Counter is readonly. */
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 13);
+        qtest_writel(s, RTC_ALARM, 0xffffffff);
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, RTC_ALARM), ==, 0xffffffff);
+        /* Advance virtual time only, to one nanosecond before 32-bit wrap. */
+        qtest_clock_step(s, ((1ULL << 32) - 13) * RTC_TICK_NS - 1);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 0xffffffff);
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 0);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        g_assert_false(qtest_get_irq(s, 0)); /* Alarm was never armed. */
+        qtest_quit(s);
+    }
+}
+
+static void test_rtc_alarm(void)
+{
+    QTestState *s = start_rtc();
+    uint32_t now;
+
+    /* Actual SDK pm_set_sleep_cycles writes an absolute counter target. */
+    qtest_writel(s, RTC_ALARM, 1000);
+    qtest_clock_step(s, 10 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_writel(s, 0x60000718, 8); /* Official RTC_TIMER_TRIG_EN. */
+    qtest_writel(s, 0x60000708, (1U << 20) | (1U << 21));
+    qtest_writel(s, 0x3ff00014, 1);
+    qtest_clock_step(s, 990 * RTC_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 999);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_COUNTER), ==, 1000);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 1U << 21);
+    g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0x808);
+    g_assert_false(qtest_get_irq(s, 0)); /* Event latched while masked. */
+    qtest_writel(s, RTC_INT_ENABLE, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    g_assert_false(qtest_get_irq(s, 0));
+    /* A digital reset neither restarts RTC time nor cancels a live alarm. */
+    qtest_writel(s, RTC_ALARM, 1010);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, 10 * RTC_TICK_NS - 1);
+    gpio_reset(s);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, RTC_INT_CLEAR, 0xffffffff);
+    /* Cancelling a request prevents a later stale callback. */
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now + 20);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, RTC_TICK_NS);
+    qtest_writel(s, 0x60000708, 0);
+    qtest_clock_step(s, 30 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    /* Unsupported GPIO wake cannot modify the timer selection. */
+    qtest_writel(s, 0x60000718, 4);
+    g_assert_cmphex(qtest_readl(s, 0x60000718) & 0x3f, ==, 8);
+    /* Reprogramming a live request replaces its absolute deadline. */
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now + 10);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, 5 * RTC_TICK_NS);
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now + 30);
+    qtest_clock_step(s, 30 * RTC_TICK_NS - 1);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_quit(s);
 }
 
 static QTestState *start_dport(void)
@@ -1087,6 +1195,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/ram-retention", test_rtc_ram);
     qtest_add_func("/esp8266/rtc/interrupt-bindings-retention",
                    test_rtc_interrupts);
+    qtest_add_func("/esp8266/rtc/counter-clock-wrap-reset", test_rtc_counter);
+    qtest_add_func("/esp8266/rtc/timed-alarm", test_rtc_alarm);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);

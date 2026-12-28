@@ -3,6 +3,8 @@
 #define HW_RTC_ESP8266_RTC_H
 
 #include "hw/sysbus.h"
+#include "hw/clock.h"
+#include "qemu/timer.h"
 
 #define TYPE_ESP8266_RTC "esp8266.rtc"
 OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
@@ -12,6 +14,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_CONTROL_BASE 0x60000708
 #define ESP8266_RTC_RAM_BASE 0x60001000
 #define ESP8266_RTC_RAM_SIZE 0x400
+#define ESP8266_RTC_ALARM 0x60000704
+#define ESP8266_RTC_COUNTER 0x6000071c
 
 /*
  * Corrected RTC interrupt bindings: some community headers swap ENABLE and
@@ -42,6 +46,13 @@ struct Esp8266RtcState {
     uint32_t interrupt_enable;
     uint32_t interrupt_pending;
     uint32_t event_levels;
+    MemoryRegion alarm_mmio;
+    MemoryRegion counter_mmio;
+    Clock *rtc_clock;
+    QEMUTimer *alarm_timer;
+    int64_t counter_origin_ns;
+    uint32_t alarm;
+    uint32_t wakeup_enable;
 };
 
 #endif

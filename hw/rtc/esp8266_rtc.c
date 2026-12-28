@@ -4,13 +4,14 @@
  *
  * Register addresses/fields follow official RTOS SDK rtc_register.h,
  * eagle_soc.h and reset_reason.c. Interrupt bindings follow the retained
- * ROM; see the correction note in esp8266_rtc.h. Sleep/analog registers
- * remain unmapped; no sleep or radio-ready events are synthesized.
+ * ROM; see the correction note in esp8266_rtc.h. The RTC timer request is
+ * timed on QEMU_CLOCK_VIRTUAL. Analog/power domains remain unimplemented.
  */
 
 #include "qemu/osdep.h"
 #include "hw/rtc/esp8266_rtc.h"
 #include "hw/irq.h"
+#include "hw/qdev-clock.h"
 #include "migration/vmstate.h"
 #include "qemu/bitops.h"
 #include "qemu/log.h"
@@ -19,10 +20,79 @@
 #define POWER_ON_RESET 1
 /* The retained ROM reset-reason helper reads/modifies/clears this bit. */
 #define ROM_CONTROL_FIELD BIT(21)
+#define SLEEP_REQUEST BIT(20)
+#define TIMER_WAKE_ENABLE BIT(3)
+#define TIMER_WAKE_INTERRUPT BIT(0)
+#define WAKE_CAUSE_MASK (0x3f << 8)
 
 static void esp8266_rtc_update_irq(Esp8266RtcState *s)
 {
     qemu_set_irq(s->irq, !!(s->interrupt_pending & s->interrupt_enable));
+}
+
+static uint64_t esp8266_rtc_ticks(Esp8266RtcState *s)
+{
+    int64_t elapsed = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) -
+                      s->counter_origin_ns;
+
+    return clock_ns_to_ticks(s->rtc_clock, elapsed);
+}
+
+static void esp8266_rtc_schedule_alarm(Esp8266RtcState *s)
+{
+    uint64_t ticks = esp8266_rtc_ticks(s);
+    uint32_t delta = s->alarm - (uint32_t)ticks;
+
+    timer_del(s->alarm_timer);
+    if ((s->control & SLEEP_REQUEST) &&
+        (s->wakeup_enable & TIMER_WAKE_ENABLE)) {
+        uint64_t elapsed = clock_ticks_to_ns(s->rtc_clock, ticks + delta);
+
+        /* Equality comparator: a past value waits for the 32-bit wrap. */
+        elapsed = MIN(elapsed, INT64_MAX - s->counter_origin_ns);
+        timer_mod(s->alarm_timer, s->counter_origin_ns + elapsed);
+    }
+}
+
+static void esp8266_rtc_alarm_expire(void *opaque)
+{
+    Esp8266RtcState *s = opaque;
+
+    s->control &= ~SLEEP_REQUEST;
+    s->wakeup_cause = TIMER_WAKE_ENABLE;
+    s->interrupt_pending |= TIMER_WAKE_INTERRUPT;
+    esp8266_rtc_update_irq(s);
+}
+
+static uint64_t esp8266_rtc_counter_read(void *opaque, hwaddr address,
+                                       unsigned size)
+{
+    return (uint32_t)esp8266_rtc_ticks(opaque);
+}
+
+static MemTxResult esp8266_rtc_counter_write(void *opaque, hwaddr address,
+                                            uint64_t value, unsigned size,
+                                            MemTxAttrs attrs)
+{
+    qemu_log_mask(LOG_GUEST_ERROR, "esp8266.rtc: write to readonly counter\n");
+    return MEMTX_ERROR;
+}
+
+static uint64_t esp8266_rtc_alarm_read(void *opaque, hwaddr address,
+                                     unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    return s->alarm;
+}
+
+static void esp8266_rtc_alarm_write(void *opaque, hwaddr address,
+                                  uint64_t value, unsigned size)
+{
+    Esp8266RtcState *s = opaque;
+
+    s->alarm = value;
+    esp8266_rtc_schedule_alarm(s);
 }
 
 static void esp8266_rtc_event(void *opaque, int n, int level)
@@ -98,12 +168,14 @@ static MemTxResult esp8266_rtc_control_write(void *opaque, hwaddr address,
 {
     Esp8266RtcState *s = opaque;
 
-    /* Reject sleep/unknown requests rather than acknowledging their effects. */
-    if (value & ~ROM_CONTROL_FIELD) {
+    if ((value & ~(ROM_CONTROL_FIELD | SLEEP_REQUEST)) ||
+        ((value & SLEEP_REQUEST) &&
+         !(s->wakeup_enable & TIMER_WAKE_ENABLE))) {
         qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported control write\n");
         return MEMTX_ERROR;
     }
     s->control = value;
+    esp8266_rtc_schedule_alarm(s);
     return MEMTX_OK;
 }
 
@@ -112,14 +184,24 @@ static uint64_t esp8266_rtc_state_read(void *opaque, hwaddr address,
 {
     Esp8266RtcState *s = opaque;
 
-    return address == 0 ? s->reset_cause : s->wakeup_cause << 8;
+    return address == 0 ? s->reset_cause :
+           (s->wakeup_cause << 8) | s->wakeup_enable;
 }
 
-static void esp8266_rtc_state_write(void *opaque, hwaddr address,
-                                  uint64_t value, unsigned size)
+static MemTxResult esp8266_rtc_state_write(void *opaque, hwaddr address,
+                                          uint64_t value, unsigned size,
+                                          MemTxAttrs attrs)
 {
-    qemu_log_mask(LOG_GUEST_ERROR,
-                  "esp8266.rtc: write to reset/wakeup status\n");
+    Esp8266RtcState *s = opaque;
+
+    if (!address || (value & ~(WAKE_CAUSE_MASK | TIMER_WAKE_ENABLE))) {
+        qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported wakeup fields\n");
+        return MEMTX_ERROR;
+    }
+    /* Status bits are readonly; the SDK preserves them in a masked update. */
+    s->wakeup_enable = value & TIMER_WAKE_ENABLE;
+    esp8266_rtc_schedule_alarm(s);
+    return MEMTX_OK;
 }
 
 static uint64_t esp8266_rtc_store_read(void *opaque, hwaddr address,
@@ -173,7 +255,23 @@ static const MemoryRegionOps esp8266_rtc_interrupt_ops = {
 
 static const MemoryRegionOps esp8266_rtc_state_ops = {
     .read = esp8266_rtc_state_read,
-    .write = esp8266_rtc_state_write,
+    .write_with_attrs = esp8266_rtc_state_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_rtc_counter_ops = {
+    .read = esp8266_rtc_counter_read,
+    .write_with_attrs = esp8266_rtc_counter_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_rtc_alarm_ops = {
+    .read = esp8266_rtc_alarm_read,
+    .write = esp8266_rtc_alarm_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
     .valid = { .min_access_size = 4, .max_access_size = 4 },
     .impl = { .min_access_size = 4, .max_access_size = 4 },
@@ -199,6 +297,12 @@ static void esp8266_rtc_init(Object *obj)
 {
     Esp8266RtcState *s = ESP8266_RTC(obj);
 
+    /* Deterministic reference oscillator, not a silicon frequency guarantee. */
+    s->rtc_clock = qdev_init_clock_out(DEVICE(obj), "rtc-clock");
+    clock_set_ns(s->rtc_clock, 5750);
+    s->counter_origin_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+    s->alarm_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                   esp8266_rtc_alarm_expire, s);
     /* Power-on starts this domain. Digital resets do not restart it. */
     s->reset_cause = POWER_ON_RESET;
     memory_region_init_io(&s->state_mmio, obj, &esp8266_rtc_state_ops, s,
@@ -221,6 +325,17 @@ static void esp8266_rtc_init(Object *obj)
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->interrupt_mmio);
     sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
     qdev_init_gpio_in_named(DEVICE(obj), esp8266_rtc_event, "event", 3);
+    memory_region_init_io(&s->alarm_mmio, obj, &esp8266_rtc_alarm_ops, s,
+                          "esp8266.rtc.alarm", 4);
+    memory_region_init_io(&s->counter_mmio, obj, &esp8266_rtc_counter_ops, s,
+                          "esp8266.rtc.counter", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->alarm_mmio);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->counter_mmio);
+}
+
+static void esp8266_rtc_finalize(Object *obj)
+{
+    timer_free(ESP8266_RTC(obj)->alarm_timer);
 }
 
 static void esp8266_rtc_reset(DeviceState *dev)
@@ -248,6 +363,7 @@ static const TypeInfo esp8266_rtc_type = {
     .parent = TYPE_SYS_BUS_DEVICE,
     .instance_size = sizeof(Esp8266RtcState),
     .instance_init = esp8266_rtc_init,
+    .instance_finalize = esp8266_rtc_finalize,
     .class_init = esp8266_rtc_class_init,
 };
 

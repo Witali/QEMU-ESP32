@@ -131,6 +131,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 2, ESP8266_RTC_CONTROL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 3, ESP8266_RTC_RAM_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 4, ESP8266_RTC_INT_ENABLE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 5, ESP8266_RTC_ALARM);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 6, ESP8266_RTC_COUNTER);
     /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
                        xtensa_get_extints(&s->cpu.env)[3]);
