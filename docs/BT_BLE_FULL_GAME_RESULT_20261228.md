@@ -137,8 +137,20 @@ float/halfword/boolean layout cannot simply be placed in memory that only
 guarantees 32-bit accesses. No runtime heap budget or production repair is
 claimed by that plan.
 
-All further compiler/native/VM starts are
-on hold during the owner's physical BLE diagnostic window. Source-only
+The unwired numeric observation reference at
+`4a6b6ff03afcee6bcbb9fc9bde4ace26035fc49d` has a separate source/API review.
+It uses the retained allocator's matching `DEFAULT | INTERNAL` capabilities,
+caller-owned numeric storage and no logging, registration or allocation.
+It is uncompiled and measures nothing by itself; its values would be
+non-atomic observations after allocator return.
+
+Dedicated firmware RAM/layout research now owns candidate shot/sprite changes.
+The firmware root separately prepares a minimal physical BLE keyboard display
+test without game data and retains device authority. No reduced-layout ABI or
+allocation repair is qualified by this QEMU baseline.
+
+All further compiler/native/VM starts remain on hold for the physical BLE
+priority; closing an observer does not itself clear that hold. Source-only
 allocation/lifetime review may continue. Resume requires the owner's immutable
 repair handoff, exact export/configuration review and a fresh finite case;
 the original failures remain preserved.

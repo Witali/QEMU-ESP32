@@ -12,6 +12,11 @@ unchanged installed consumers and the physical-test hold. A genuine firmware
 repair and a fresh reviewed case are required before continuing input tests.
 The subsequent source-only repair contract is clean at `75c1a49b40`; it
 preserves 400 shots/full sound/security and has no new workload or repair pass.
+Reference `4a6b6ff03a` is unwired/uncompiled. Dedicated firmware layout research
+now owns candidate memory changes; firmware root prioritizes a separate minimal
+physical keyboard display. Full-game QEMU starts remain held pending an exact
+repair handoff and explicit physical-window clearance; no candidate ABI passes
+from source estimates or a closed observer alone.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
