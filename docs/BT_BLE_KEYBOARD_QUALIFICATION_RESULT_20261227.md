@@ -92,10 +92,9 @@ the numeric non-prompt log maximum did not select INFO. Its complete producer
 before/after pins and SDK inventory are unchanged, natural Job 0. SDK06
 selects the actual INFO Kconfig choice and verifies it before the application
 build; the Strict compiled-source delta is limited to that diagnostic choice.
-Main reviewed the exact dependency-map delta and changed bytes; the producer
-still must rehash all inputs before and after. No SDK06 result is inferred.
-The reset-aware query/child/EOF controller is separately pinned; no consumed
-artifact is modified. SDK06 subsequently passed all required configuration,
+Main reviewed the exact dependency-map delta and changed bytes. The
+reset-aware query/child/EOF controller is separately pinned; no consumed
+artifact is modified. SDK06 passed all required configuration,
 symbol, compiler-definition and partition guards. Main verified its seven
 products, 70 critical pins and complete SDK inventory; the producer's full
 50351 before/after checks are unchanged with natural Job 0.
@@ -125,13 +124,33 @@ successful stored-key state and the same header assertion before input,
 with all 65497 producer pins unchanged and natural final Job 0. This pair
 shows no resolving difference; it does not attribute a fast-receive defect.
 
-Next: review a separately frozen payload-free assertion-stop observation of
-actual H4 type/header lengths and pool counters, then qualify real input,
-disconnect, reset/reconnect and policy-specific store cases. No blind pool
-increase, disabled assert or vendor/security workaround is selected. The
-current Compatible `fdf1de5e394df60f8323868c817f115116d3748c` firmware export
-is a separate source preparation with its own policy-specific expectations;
-Strict outcomes and the single-peer scope remain unchanged.
+Debug02 completed the numeric assertion-stop observation on the same image:
+ACL packet type 2, four-byte header, declared payload 10, allocation absent,
+ACL pool free 0 of 24. Command, regular-event and discardable-event pools
+remain available. This establishes ACL allocation exhaustion at that point;
+it does not identify a leak or oversized event. QEMU and GDB exited 0 after
+owned quit without forced cleanup, GDB EOF and both reader joins are true.
+Console reset 10054/EOF false still makes the diagnostic case fail despite
+the useful completed observation. All 65621 producer pins and SDK/GDB
+inventories are unchanged, final Job 0; no firmware/input PASS is inferred.
+Debug01 was withdrawn before execution to bind the ESP32 debugger core.
+
+Independent source review finds a concrete setup-order mismatch: the real
+SDK enables controller-to-host flow before declaring host buffers; the
+model rejects that order. SDK startup then omits its ACL-return callback,
+and its enabled flow-control free hook returns without releasing blocks.
+The [Core setup rules](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html)
+permit either setup order. Old-source wire controls and a focused HIDS
+correction are next; the guest did not capture the startup status/callback,
+so this source chain is not yet a demonstrated complete runtime cause.
+No blind pool increase, disabled assert or vendor/security workaround is
+selected. Input, disconnect, reset/reconnect and store gates remain open.
+
+The current Compatible `fdf1de5e394df60f8323868c817f115116d3748c` export has
+separate compiler-only SDK07 admission, with its own policy/configuration
+guards and no collected result yet. Strict outcomes and the single-peer
+scope remain unchanged. The old inconsistent SC/keysize15 negative is not
+a valid Compatible lower-keysize positive.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.

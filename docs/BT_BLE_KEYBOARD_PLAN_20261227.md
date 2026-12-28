@@ -4,8 +4,8 @@ Status: **resumed for BLE only** by a new explicit human implementation/test
 request. The original plan-only checkpoint is `7379bd043e50f38684e7cb533dc35c1fd8405e3d`.
 Implement and test an opt-in virtual BLE keyboard, including an actual ordinary
 ROM/MTD firmware guest, while preserving installed/consumer QEMU. New jobs need
-their own finite source/pin/argv and resource assessment. Unrelated paused
-Classic SDP, ESP8266, RAM/ASM and game-performance work remains paused.
+their own finite source/pin/argv and resource assessment. This scope excludes
+unrelated Classic SDP, ESP8266, RAM/ASM and game-performance work.
 PowerManga main retains all physical/COM ownership. No push is requested.
 
 ## Resumed execution and ownership
@@ -20,16 +20,16 @@ transport seam and resource compatibility. No duplicated workload.
 
 - [x] Read live instructions/catalog, qualified profile source and paused
   checkpoints; acknowledge new authorization and preserve unrelated work.
-- [ ] Freeze actual current NimBLE/internal-controller versus named external
+- [x] Freeze actual current NimBLE/internal-controller versus named external
   UART2 H4 firmware configuration with its owner; record SDK/library/source pins.
 - [x] Implement bounded opt-in HIDS and independent wire/security negatives,
   preserving the existing four profiles and unsupported/default paths.
-- [ ] Add and qualify standard HCI LE Rand for this profile using QEMU's
+- [x] Add and qualify standard HCI LE Rand for this profile using QEMU's
   established entropy API. The pinned SDK forces privacy on ESP32; a guest
   config flag cannot remove that startup dependency. Preserve real SDK
   defaults, error reporting and all old profiles' unsupported paths.
-- [ ] Collect strict native proof and a newly admitted candidate build.
-- [ ] Exercise actual UART2/QMP BLE keyboard behavior and meaningful existing
+- [x] Collect strict native proof and a newly admitted candidate build.
+- [x] Exercise actual UART2/QMP BLE keyboard behavior and meaningful existing
   ESP32/ESP32-C3/ESP32-S3/default/profile regressions on exact products.
 - [ ] Collect a separately frozen actual firmware ordinary-ROM/MTD boot and
   input/disconnect/reset witness using the real host/library/application seam.
@@ -48,11 +48,11 @@ execution grant or a claim that the entire chain already passes.
 | HIDS source and native wire controls | Native09 passed at `ee17c37c9f`: keyboard 18, profiles 15, HIDS 9 in both strict modes, plus actual QEMU/Windows-header syntax. Demonstrated protocol gaps retain old-source controls and focused confirmations. |
 | Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
 | Windows QEMU provider | Build06 compiled six products at `ee17c37c9f`; fresh runtime02 passes all 71 invocations (backend 6, smoke 46, core 9, IO 10). Genuine firmware acceptance remains separate. Prior sources, proofs and first failures stay preserved. |
-| Genuine SDK configuration and transport | SDK03 compiled real controller-disabled NimBLE/UART2; main rehashed all 50349 inputs/seven products and unchanged SDK inventory, natural Job 0. SDK01's failure is preserved and SDK02 never ran. SDK03 retains the old Strict pending-open defect; final negative acceptance requires the firmware owner's actual repair. |
-| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest04/05 use SDK06 and Build06, receive CONNECT status 0 and successful real-host stored-key metadata, then assert at H4 header reception before input. Guest03's earlier timeout remains separate. No whole-guest PASS or allocator/framing cause established. |
+| Genuine SDK configuration and transport | SDK06 compiled the real controller-disabled NimBLE/UART2 guest from repaired firmware `73f363fc77`, with actual Strict/security/privacy/UART/log-choice/compiler-definition guards. Main verified seven products, 70 critical pins and complete SDK inventory; producer full 50351 before/after pins are unchanged, natural Job 0. SDK03 and its old pending-open limitation remain historical evidence. |
+| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest04/05 use SDK06 and Build06, receive CONNECT status 0 and successful real-host stored-key metadata, then assert at H4 header reception before input. Debug02 observes ACL allocation failure with all 24 ACL blocks unavailable; source setup-order/free-hook investigation continues. Guest03's earlier timeout remains separate. No whole-guest PASS. |
 | Synthetic pre-provisioned security admission | Matching Strict fixture reaches encrypted/authenticated/bonded/keysize16 state. This does not qualify actual input, first pairing, cipher/RF, or the unrun missing/wrong/auth0/keysize15 guest negatives. Current Compatible source requires separate expectations. |
 | First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
-| Input, release, reset, disconnect and backpressure | Native and actual UART2/QMP HIDS controls passed. Genuine firmware decoder/latch, reset and reconnect acceptance remain open after Guest03. |
+| Input, release, reset, disconnect and backpressure | Native and actual UART2/QMP HIDS controls passed. Genuine firmware decoder/latch, reset and reconnect acceptance remain open after Guest04/05. |
 | Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions passed in the 71-invocation selection. Main rehashed 65512 union inputs and verified installed/consumer protections unchanged. |
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
 | Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
@@ -69,8 +69,12 @@ admissions. SDK06 compiled with all guards positive, but Guest04 reaches only
 CONNECT plus real-host encrypted/authenticated/bonded state for its public
 Strict fixture, then asserts in H4 header reception before input. Guest05's
 default `fast-rx=off` comparison reproduces that scoped outcome on identical
-artifacts. Actual header/pool evidence remains pending; no fast-receive or
-allocator/framing cause, input or whole-guest PASS is claimed.
+artifacts. Debug02 now establishes ACL allocation exhaustion at header
+reception, with regular event pools available. The diagnostic case remains
+negative because console EOF is false. Independent source review identifies
+the SDK/model flow-setup order mismatch and a missing ACL-return callback
+on early startup failure; old-source wire proof precedes any correction.
+No fast-receive defect, full causal chain, input or whole-guest PASS is claimed.
 No installed-runtime change follows.
 
 The firmware owner's later human-selected Compatible policy is a separate,
