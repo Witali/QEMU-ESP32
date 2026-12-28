@@ -14,6 +14,7 @@
 #include "hw/or-irq.h"
 #include "hw/rtc/esp8266_rtc.h"
 #include "hw/ssi/esp8266_spi.h"
+#include "hw/watchdog/esp8266_wdt.h"
 #include "target/xtensa/cpu.h"
 
 #define TYPE_ESP8266_SOC "xtensa.esp8266"
@@ -39,6 +40,7 @@ struct Esp8266SocState {
     Esp8266IomuxState iomux;
     Esp8266GpioState gpio;
     Esp8266RtcState rtc;
+    Esp8266WdtState wdt;
     Esp8266SarState sar;
     Esp8266EfuseState efuse;
     Esp8266PhyConfigState phy_config;

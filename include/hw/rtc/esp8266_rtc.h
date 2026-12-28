@@ -30,6 +30,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_INT_STATUS 0x60000728
 #define ESP8266_RTC_INT_MASK 0x7
 
+void esp8266_rtc_watchdog_reset(Esp8266RtcState *s);
+
 struct Esp8266RtcState {
     SysBusDevice parent_obj;
     MemoryRegion state_mmio;

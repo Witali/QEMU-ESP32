@@ -42,6 +42,8 @@
 #define SPI_SLAVE 0x30
 #define SPI_DONE (1U << 4)
 #define SPI_ENABLE (1U << 9)
+#define WDT 0x60000900
+#define WDT_UNIT_NS 800000ULL /* Official SDK: 2^n * 0.8 ms. */
 
 static QTestState *start(void)
 {
@@ -731,6 +733,99 @@ static void test_dport_clock(void)
     qtest_quit(s);
 }
 
+static void test_wdt_feed_gate(void)
+{
+    QTestState *s = start_dport();
+
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
+    qtest_writel(s, WDT + 4, 0);
+    qtest_writel(s, WDT + 8, 1);
+    qtest_writel(s, WDT, 0x39); /* SDK mode0, reset length7, enable. */
+    qtest_writel(s, WDT + 0x14, 0x73);
+    qtest_writel(s, WDT + 4, 5); /* Live period changes are unqualified. */
+    qtest_writel(s, WDT + 8, 16);
+    qtest_writel(s, WDT, 0x3b); /* Unknown response mode cannot mutate state. */
+    qtest_writel(s, WDT, 0x79);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0x39);
+    g_assert_cmphex(qtest_readl(s, WDT + 4), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDT + 8), ==, 1);
+    qtest_clock_step(s, WDT_UNIT_NS - 1);
+    qtest_writel(s, 0x3ff00014, 1); /* CPU160MHz does not speed the WDT. */
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, 1);
+    g_assert_false(qtest_get_irq(s, 1)); /* Source fired while gate was off. */
+    qtest_writel(s, 0x3ff00004, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_writel(s, WDT + 0x14, 0x72);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_writel(s, WDT + 0x14, 0x73);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, WDT_UNIT_NS - 1);
+    qtest_writel(s, WDT, 0x39); /* Same EN value is not a feed. */
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_clock_step(s, WDT_UNIT_NS); /* Feed during the second interval. */
+    qtest_writel(s, WDT + 0x14, 0x73);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_writel(s, WDT, 0x38);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    g_assert_false(qtest_get_irq(s, 1));
+    /* SDK04 parameter15 must not overflow or depend on CPU frequency. */
+    qtest_writel(s, WDT + 4, 15);
+    qtest_writel(s, WDT + 8, 11);
+    qtest_writel(s, WDT, 0x39);
+    qtest_clock_step(s, (1ULL << 15) * WDT_UNIT_NS - 1);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_writel(s, WDT, 0x38);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, (1ULL << 11) * WDT_UNIT_NS);
+    qtest_quit(s);
+}
+
+static void test_wdt_reset_retention(void)
+{
+    QTestState *s = start_dport();
+
+    /* Standard QEMU watchdog policy must be honored without a false cause. */
+    qtest_qmp_assert_success(s, "{'execute':'watchdog-set-action',"
+                              "'arguments':{'action':'none'}}");
+    qtest_writel(s, WDT + 4, 1);
+    qtest_writel(s, WDT + 8, 0);
+    qtest_writel(s, WDT, 0x39);
+    qtest_clock_step(s, 3 * WDT_UNIT_NS);
+    qtest_qmp_eventwait(s, "WATCHDOG");
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0x39);
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+    qtest_writel(s, WDT, 0x38);
+    qtest_qmp_assert_success(s, "{'execute':'watchdog-set-action',"
+                              "'arguments':{'action':'reset'}}");
+    qtest_writel(s, 0x60000730, 0x12345678);
+    qtest_writel(s, 0x3ff00004, 1);
+    qtest_writel(s, WDT, 0x39);
+    qtest_clock_step(s, 2 * WDT_UNIT_NS);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_clock_step(s, WDT_UNIT_NS - 1);
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+    qtest_clock_step(s, 1);
+    qtest_qmp_eventwait(s, "WATCHDOG");
+    qtest_qmp_eventwait(s, "RESET");
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 4);
+    g_assert_cmphex(qtest_readl(s, 0x60000730), ==, 0x12345678);
+    g_assert_cmpuint(qtest_readl(s, RTC_COUNTER), >, 0);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDT + 4), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDT + 8), ==, 0);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00004), ==, 0);
+    g_assert_false(qtest_get_irq(s, 1));
+    gpio_reset(s); /* Software/digital reset retains the hardware cause. */
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 4);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
+    qtest_quit(s);
+}
+
 static QTestState *start_spi_image_mode(char **filename, uint8_t **image,
                                        bool writable)
 {
@@ -1355,6 +1450,9 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
+    qtest_add_func("/esp8266/wdt/feed-gate-deadlines", test_wdt_feed_gate);
+    qtest_add_func("/esp8266/wdt/reset-retention-policy",
+                   test_wdt_reset_retention);
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
     qtest_add_func("/esp8266/spi/writable-dedicated-cache",

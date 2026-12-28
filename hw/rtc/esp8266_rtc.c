@@ -18,12 +18,19 @@
 #include "qemu/module.h"
 
 #define POWER_ON_RESET 1
+#define WATCHDOG_RESET 4
 /* The retained ROM reset-reason helper reads/modifies/clears this bit. */
 #define ROM_CONTROL_FIELD BIT(21)
 #define SLEEP_REQUEST BIT(20)
 #define TIMER_WAKE_ENABLE BIT(3)
 #define TIMER_WAKE_INTERRUPT BIT(0)
 #define WAKE_CAUSE_MASK (0x3f << 8)
+
+void esp8266_rtc_watchdog_reset(Esp8266RtcState *s)
+{
+    /* Official OWDT_RESET hardware cause; preserve other retained state. */
+    s->reset_cause = WATCHDOG_RESET;
+}
 
 static void esp8266_rtc_update_irq(Esp8266RtcState *s)
 {

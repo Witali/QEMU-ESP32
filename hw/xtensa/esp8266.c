@@ -21,6 +21,7 @@
 #include "sysemu/block-backend.h"
 #include "sysemu/reset.h"
 #include "sysemu/sysemu.h"
+#include "sysemu/watchdog.h"
 
 #define TYPE_ESP8266_MACHINE MACHINE_TYPE_NAME("esp8266")
 OBJECT_DECLARE_SIMPLE_TYPE(Esp8266MachineState, ESP8266_MACHINE)
@@ -31,6 +32,18 @@ struct Esp8266MachineState {
     bool rom_zero_clear;
     bool flash_writable;
 };
+
+static void esp8266_watchdog_reset(void *opaque, int n, int level)
+{
+    Esp8266SocState *s = opaque;
+
+    if (level) {
+        if (get_watchdog_action() == WATCHDOG_ACTION_RESET) {
+            esp8266_rtc_watchdog_reset(&s->rtc);
+        }
+        watchdog_perform_action();
+    }
+}
 
 static void esp8266_machine_reset(void *opaque)
 {
@@ -44,6 +57,7 @@ static void esp8266_machine_reset(void *opaque)
     device_cold_reset(DEVICE(&s->gpio));
     device_cold_reset(DEVICE(&s->sar));
     device_cold_reset(DEVICE(&s->phy_config));
+    device_cold_reset(DEVICE(&s->wdt));
     /* RTC status/store/RAM remains powered across this digital reset. */
     device_cold_reset(DEVICE(&s->spi_irq));
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
@@ -77,6 +91,9 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "iomux", &s->iomux, TYPE_ESP8266_IOMUX);
     object_initialize_child(obj, "gpio", &s->gpio, TYPE_ESP8266_GPIO);
     object_initialize_child(obj, "rtc", &s->rtc, TYPE_ESP8266_RTC);
+    object_initialize_child(obj, "wdt", &s->wdt, TYPE_ESP8266_WDT);
+    qdev_init_gpio_in_named(DEVICE(obj), esp8266_watchdog_reset,
+                            "watchdog-reset", 1);
     object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
     object_initialize_child(obj, "efuse", &s->efuse, TYPE_ESP8266_EFUSE);
     object_initialize_child(obj, "phy-config", &s->phy_config,
@@ -138,6 +155,13 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
                        xtensa_get_extints(&s->cpu.env)[3]);
+
+    qdev_realize(DEVICE(&s->wdt), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdt), 0, ESP8266_WDT_BASE);
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdt), 0,
+                       qdev_get_gpio_in_named(DEVICE(&s->dport), "edge", 0));
+    sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdt), 1,
+                       qdev_get_gpio_in_named(dev, "watchdog-reset", 0));
 
     qdev_realize(DEVICE(&s->sar), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->sar), 0, ESP8266_SAR_ROM_CLEAR);
