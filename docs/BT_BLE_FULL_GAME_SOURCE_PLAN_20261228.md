@@ -16,12 +16,19 @@ released by this plan. The existing provider and nine-case baseline stay frozen.
 - Firmware owner proposes UI runtime `9d9fbbd4edb6d8e10b1c56a99030b1828df0273a`,
   documentation/source tip `46d29306db6e813d2f7faadc73a61279c5829666`, on the
   immutable installed-source ancestor `fdf1de5e394df60f8323868c817f115116d3748c`.
-  Native UI checks are collected; its separate hardware SDK build has no
-  collected outcome in this source handoff. Do not equate these artifacts.
+  Native UI checks and the owner's separate internal-controller hardware SDK
+  build are collected. That hardware image is not the unbuilt external-HCI
+  diagnostic image.
 - SDK/tool authority remains the owner's pinned ESP-IDF 6.1.1 contract.
   Main independently verified all 14 provided encoded resource inputs
   (14096466 bytes). The private descriptor, operational paths, historical
   logs and private proofs are excluded from tracked exports. Preserve licenses.
+
+Main also independently compared 29 selected Git blobs at both firmware
+commits with the ignored export. The retained pure BLE generator passes its
+exact reversal; regenerated app bytes match SHA256
+`1862cccb9ba2eb5d05229bfa661be9a12acdd492dab2ce03bfeb2af4254c51fc`.
+These are source facts, not a compiler or runtime outcome.
 
 ## Required production selections
 
@@ -41,14 +48,20 @@ explicit 115200 without RTS/CTS.
 
 1. **Named reversible external-controller projection.** The existing build
    wrapper, fixed-game profile and BLE component reject QEMU/internal-controller
-   mismatches. Preserve their production defaults. Review a separate diagnostic
-   selection and prove reversal of the host-startup/header and configuration
-   seams. Keep genuine NimBLE, persistence, policy and HOGP/decoder paths.
+   mismatches. The reviewed source route is a separately named diagnostic with
+   `CONFIG_PM_QEMU=n` and controller-disabled UART2. Preserve production defaults
+   and prove reversal of the host-startup/header and configuration seams. Keep
+   genuine NimBLE, persistence, policy and HOGP/decoder paths. Project component
+   selection must be explicit; an extra same-name component directory alone
+   does not replace the existing project component.
 2. **Actual selected entrypoint.** Trace `prepare_game_keyboard.py` and generated
    app/profile sources, not the raw `app_main_engine.c` name. PMBT boot-menu wait
    owns UART0 synchronously; its handoff precedes the original three-second
-   SD-maintenance/storage stage. The controller must stop management traffic
-   through that stage and resume only at a proved game-ready boundary.
+   SD-maintenance/storage stage. Independent generation confirms BLE wait at
+   lines 609–610, maintenance/storage at 616–618, engine/audio at 646–647,
+   input-edge clearing/engine-ready at 666–668 and game polling at 777. The
+   controller must stop management traffic through loading and resume only at
+   an observed game-ready boundary.
 3. **Generic menu API.** Use `pm_ble_game_menu_page` and generation-bound select,
    with `@BT STATUS/LIST/SCAN/SELECT n/CONNECT n/DISCONNECT`, complete LIST/END
    generation and one-based IDs. The legacy four-entry `state.peers` projection
@@ -58,17 +71,30 @@ explicit 115200 without RTS/CTS.
    through the qualified UART2 HIDS provider; derive current display/viewport
    geometry and genuine game-state observables from the selected source.
 5. **SD is a real dependency.** UnifiedFlash hot assets do not remove
-   `pm_sdcard_mount`/`fopen` or full-audio data requirements. A frozen virtual
-   FAT geometry/file layout and exact existing encoded-pack mapping are still
-   needed. No physical-card read or SD-independent boot is assumed.
+   `pm_sdcard_mount`/`fopen` or full-audio data requirements. A fresh 32 MiB
+   FAT16/VFAT seed was materialized with the unchanged source helper/import;
+   main independently checked both Git inputs and strict extraction of its
+   sole `sd-assets-compressed.pmpk`. All 8,104,900 bytes equal the selected cold
+   pack (142 game resources), without re-encoding. Image SHA256:
+   `424bfe5ae8c5dc2f1d0531d406f81ed6bd3f29d255c4cbee1d38fd88925a5c1e`.
+   The older public card contains a different pack and is excluded. Native
+   mounting keeps formatting disabled. Future saves under
+   `/sd/powermanga-save` require a disposable copy/overlay; the sole-file strict
+   reader checks the pristine seed, not a card after expected save creation.
 6. **Selected audit sources only.** `CONFIG_PM_QEMU` also adds the legacy ASCII
    keyboard and engine audit. If this route selects the frozen assert-side-effect
-   audits, explicitly project the existing always-on `pm_test_check.h` correction.
-   A named hardware-like route with `CONFIG_PM_QEMU=n` is an option for source
-   assessment, not a claim that its board/SD paths already work in QEMU.
+   audits, explicitly project the existing always-on `pm_test_check.h` correction
+   from owner commit `f2092482223ff7b772f775dc8a614eeec062c81e`. The chosen
+   `CONFIG_PM_QEMU=n` route must prove those audit/ASCII operands absent. Native
+   ST7789/SPI2, SD/SPI3 and DAC/I2S interface alignment is source evidence;
+   full-game board/peripheral execution still needs a real guest.
 7. **Explicit public-store fixture.** Bind any synthetic matching prebond setup
    through reviewed genuine SDK store APIs in the diagnostic projection, with
    fresh private images and no real-bond extraction, erase or fake callbacks.
+   The owner has accepted a named host-safe peer-store hook before automatic
+   scan and bounded engine-thread aggregate receipts for source preparation.
+   Exact hook code/reversal remains to be reviewed; preserve genuine return
+   handling, encrypted/bonded admission and no unexpected existing records.
    First pairing/SMP/RF remain separate from this host-admission witness.
 
 ## Minimal next integration case
@@ -81,7 +107,9 @@ select/connect the one synthetic peer, then observe real secure handoff and
 BLE-driven menu/game input with bounded aggregate/pixel evidence. Preserve
 actual child terminal, console EOF, reader joins and before/after inputs.
 
-Still open: final diagnostic build-route choice, selected entrypoint/SD and
-resource-image proof, public-store setup seam, concrete game-ready/input
-observables and a frozen build/guest capsule. The firmware owner retains all
-COM/device/current-image authority. No source checkpoint starts a workload.
+Still open: exact diagnostic project/component/config and hook implementation,
+resource-reference relocation/consumption proof, effective compiler operands,
+RAM/stack/new app capacity and flasher layout, then a frozen build/guest capsule.
+The minimal guest case must observe actual menu/engine transitions and
+BLE-driven press/release or movement after loading. The firmware owner retains
+all COM/device/current-image authority. No source checkpoint starts a workload.
