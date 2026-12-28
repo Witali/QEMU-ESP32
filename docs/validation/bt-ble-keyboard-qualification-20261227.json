@@ -53,6 +53,7 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
+    "Standard HCI LE Rand through established QEMU entropy, with fresh native/provider proof; the exact SDK forces ESP32 privacy",
     "Exact candidate build and linked unit tests",
     "Real UART2/QMP HIDS and existing keyboard/profile proofs",
     "ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",

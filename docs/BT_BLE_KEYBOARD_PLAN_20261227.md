@@ -10,7 +10,7 @@ PowerManga main retains all physical/COM ownership. No push is requested.
 
 ## Resumed execution and ownership
 
-The proposed isolated branch is `codex/ble-keyboard-qemu` at exact qualified
+The created isolated branch is `codex/ble-keyboard-qemu` at exact qualified
 profile dependency `d6ba7293aaf068bcefbc821200d52b88f5c09290`, worktree
 `.worktree/ble-keyboard-qemu`. It excludes the unresolved Classic SDP changes.
 The dedicated QEMU model lane owns implementation and is the sole test/build/
@@ -22,8 +22,12 @@ transport seam and resource compatibility. No duplicated workload.
   checkpoints; acknowledge new authorization and preserve unrelated work.
 - [ ] Freeze actual current NimBLE/internal-controller versus named external
   UART2 H4 firmware configuration with its owner; record SDK/library/source pins.
-- [ ] Implement bounded opt-in HIDS and independent wire/security negatives,
+- [x] Implement bounded opt-in HIDS and independent wire/security negatives,
   preserving the existing four profiles and unsupported/default paths.
+- [ ] Add and qualify standard HCI LE Rand for this profile using QEMU's
+  established entropy API. The pinned SDK forces privacy on ESP32; a guest
+  config flag cannot remove that startup dependency. Preserve real SDK
+  defaults, error reporting and all old profiles' unsupported paths.
 - [ ] Collect strict native proof and a newly admitted candidate build.
 - [ ] Exercise actual UART2/QMP BLE keyboard behavior and meaningful existing
   ESP32/ESP32-C3/ESP32-S3/default/profile regressions on exact products.

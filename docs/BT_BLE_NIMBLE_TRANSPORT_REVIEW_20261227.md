@@ -65,3 +65,24 @@ wrong fixture and rejected encryption controls. It does not complete first
 pairing, SMP, cryptographic or radio interoperability. The exact configuration,
 source dependencies, HIDS implementation, normal-ROM/MTD guest and existing
 ESP32/ESP32-C3/ESP32-S3 regressions remain pending.
+
+## Resolved ESP32 privacy and entropy boundary
+
+The same pinned `esp_nimble_cfg.h` unconditionally sets both
+`MYNEWT_VAL_BLE_HS_PVCY` and `MYNEWT_VAL_BLE_HOST_BASED_PRIVACY` to 1 for
+ESP32. Setting `CONFIG_BT_NIMBLE_HS_PVCY=n` alone therefore does not disable
+this path. The real startup privacy helper requests HCI LE Rand when a fresh
+store has no local IRK. This is a source-identified missing controller
+capability, not an observed firmware runtime failure.
+
+The firmware owner selected standard LE Rand backed by the existing
+`qcrypto_random_bytes` interface, with a separately frozen qualification.
+The current gcrypt build uses `GCRY_STRONG_RANDOM`; crypto initialization
+precedes chardev creation. Native tests may inject an explicit deterministic
+provider to verify framing/error/reset behavior; production must use the
+established API and report failure without a successful constant fallback.
+See the [Libgcrypt random subsystem documentation](https://www.gnupg.org/documentation/manuals/gcrypt/Random_002dNumber-Subsystem-Architecture.html).
+No library/algorithm/global crypto setting, vendor HAL or host patch is
+required. No Windows entropy-quality measurement or first-pair result is
+inferred. The ineffective config proposal and local-IRK alternative remain
+uncompiled source-only checkpoints; the frozen HIDS build is unchanged.
