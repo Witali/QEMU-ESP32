@@ -1,5 +1,23 @@
 # Branch catalog
 
+28 December 2026 ESP8266 owner-collected milestone: local topic and tracking
+ref now both resolve to `d3c7c03f31e90e764a37a8db614bfa59139c661f`.
+Qualified implementation `bdc47132ca` adds private WDEV TSF0 and UART byte
+access; the owner reports 51 C tests, 252 SPI transfers, 17 controller cases
+and an actual masked NMI/W1C/RFI3 fixture positive. Shared model semantics stay
+unchanged. Unmodified SDK Trace31 reaches the first Hello World. Its separate
+cycle case remains negative: countdown 10..0 and restart text appear, but
+guest intervals exceed the fixed tolerance; a first DPORT read fault at
+`0x3ff00018` precedes watchdog reboot/second application loading without a
+second greeting. Output-only NVS sector `0x9000` changes; complete NVS,
+application restart, timing and yoRadio acceptance remain open. RTC/I2C
+approximations retain their declared opt-in limits. The owner reports an exact
+outgoing audit and server topic verification with server main unchanged;
+this catalog independently reads local refs only, without fetch/server query.
+The owner has begun separately authorized physical diagnostics; no main
+device action, implementation integration or installed/consumer promotion
+follows. Snapshot: 33 local branches, 30 tracking refs, 21 worktrees.
+
 28 December 2026 source-bound keyboard review: the qualified provider remains
 `5bbe63e7b5` / retained baseline `99433f487f`. The
 [implementation review](BT_BLE_KEYBOARD_MODEL_REVIEW_20261228.md) traces HIDS,
@@ -407,13 +425,13 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane; optional execution held again for physical priority after native02 closure. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, source exporter `3fb33fd9e6`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 fails the 28,800-byte shot buffer. At firmware source `df470c231c`, three mode exports pass source review; native02 host fixtures pass but target spawn fails before PID, collector invalid/no ABI. After clearance and production canonical/render/PCM/range gates, one fresh SDK may prove its selected ABI before guest review. Preserve 400/full sound/security and qualified provider/baseline/installed consumers. No physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE comparison lane; physical host hold has ended. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, exporter `3fb33fd9e6`. Original SDK03 passes; its guest retains the 28,800-byte shot-allocation failure. Firmware `df470c231c` Compact16 SDK now independently passes real 64-byte ABI/all-consumer compilation, saving 3,200 payload bytes for 400 shots. Result tip `22dffbaacc`; native02's lost target-spawn error/invalid collection is preserved. Actual current Full revision03 stops at the first compiler's omitted star include; research owns a fresh exact materialization case. A stronger HIDS Play/ship-movement guest remains gated on actual production equivalence and exact review. Full sound/security/Float32/provider/installed consumers preserved; no physical authority, runtime merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
-| `codex/esp8266-bringup` | Active experimental SDK bring-up, original base `e6f1dbf7f4`, with optional starts held for physical priority. Private opt-in I2C/prepared-RTC source `5a1cb285d2` preserves strict defaults; owner reports latest 46 C tests/252 SPI reads/17 cases passed. Clean evidence tip `b70ded2934` binds Trace29's eleven SDK I2C operations, prepared recovery, private-copy NVS-sector-only change and next first read fault `0x3ff21014`/zero greetings. Full NVS/Hello World/yoRadio, silicon/PLL equivalence and existing-model integration remain open. No main/runtime promotion. |
+| `codex/esp8266-bringup` | Active experimental SDK bring-up, original base `e6f1dbf7f4`, local evidence tip `d3c7c03f31`. Qualified private WDEV/UART implementation `bdc47132ca` has owner-collected 51 C/252 SPI/17 cases plus NMI/W1C/RFI3. Trace31 prints first Hello World; the separate countdown/restart cycle is negative on timing tolerance and DPORT `0x3ff00018`, with no second greeting. Opt-in RTC/I2C approximations, strict defaults and shared-model protection remain explicit. Full NVS/restart/yoRadio and silicon equivalence remain open. Separately authorized physical research belongs to its owner; no main/runtime promotion. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
@@ -448,7 +466,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
 | `origin/codex/esp-hid-host-qemu` | Published pause/resume checkpoint, independently server-verified on 2026-12-27 at `556fefb4255a94ea4ff82ee5ec2644b816a10cae`. Native baseline/expected-negative proof only; unresolved Boot semantics and unrun SDK/guest/full-model qualification. |
 | `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
-| `origin/codex/esp8266-bringup` | Owner-verified server publication at `b70ded2934455e73b59f52902e282d7e0108eb09` on 2026-12-28, independently matched by this local tracking-ref read. Contains the private opt-in I2C/prepared-RTC implementation and retained negative/Trace29 evidence; no fetch or independent server query by this catalog update. First WDEV read `0x3ff21014` remains before a greeting; full NVS and timing/SAR/ROM provenance limits are explicit. No complete application or main integration claim. |
+| `origin/codex/esp8266-bringup` | Owner-verified server publication at `d3c7c03f31e90e764a37a8db614bfa59139c661f` on 2026-12-28, independently matched by local tracking-ref read. Includes private WDEV/UART results, first Hello World and the retained negative countdown/restart cycle. Earlier approximation and provenance limits remain explicit. No fetch/server query by this catalog update, complete application acceptance, main integration or runtime promotion. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
