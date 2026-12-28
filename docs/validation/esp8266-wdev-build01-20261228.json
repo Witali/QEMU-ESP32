@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-wdev-build01",
+  "manifestSHA256": "f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b",
+  "receipt": {
+    "source": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\worker.py"
+    ],
+    "pid": 27080,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 44,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "55744594a3eefee5a743f4cf3104c3bbaf1d3e7c3e53fe136ccdfdc4ac722fa2",
+      "esp8266-test.exe": "dd76f09040617e661b4acc81752498633a080f2aff158d3eefef99a807babebe"
+    },
+    "logSHA256": "74a92c0350c3b7af06958a5ae6d28f685502215ad91c4bf833911278d34186e6",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+    "manifestSHA256": "f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "d0f6a3176a632802f28eff1149c15e96eb84c32fcbb68e04ade5b13d055df5f3",
+    "localPins": 44,
+    "externalPins": 20790,
+    "freeRamGiB": 30.02,
+    "freeDiskGiB": 173.68,
+    "maxSeconds": 300,
+    "maxCompilers": 1,
+    "maxCommands": 5,
+    "newVmCount": 0,
+    "freshOutputs": true,
+    "changedPins": 0,
+    "launched": false,
+    "physicalWindowHold": true
+  },
+  "qemuCodeSource": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+  "otherChipIntegrationQualified": false,
+  "consumerOrPhysicalAction": false,
+  "result": "PASS",
+  "compilerJobs": 1,
+  "commandCount": 5,
+  "compilerWarnings": 0,
+  "actualStages": [
+    "compile-board",
+    "compile-wdev",
+    "link-qemu",
+    "compile-qtest",
+    "link-qtest"
+  ],
+  "externalInputPins": 20790,
+  "launchPreflight": {
+    "source": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+    "currentHead": "1bc9b94d5d32454236e0ee94f95b4759471ea232",
+    "manifestSHA256": "f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b",
+    "sourcePins": 44,
+    "externalPins": 20790,
+    "changedInputCount": 0,
+    "outputsFresh": true,
+    "freeRamGiB": 29.93,
+    "freeDiskGiB": 173.65,
+    "maxCompilerJobs": 1,
+    "timeoutSeconds": 300,
+    "maxCommands": 5,
+    "newVmCount": 0,
+    "physicalWindowClosureSource": {
+      "ownerThread": "01a237b0-ca9f-78a0-b471-dd054ef5a528",
+      "recipientThread": "01a2b777-dc8e-7ed3-9d94-ce18894b1824",
+      "readThroughAuthorizedCoordination": true,
+      "ownerDeclaredPhysicalWindowClosed": true,
+      "ownerReportedCollectedAndSerialClosed": true,
+      "hostWorkRequiresExactFiniteReviews": true,
+      "physicalAuthorityTransferred": false
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-analog-i2c-build01",
+  "manifestSHA256": "4755b8660555385c4a10286099bbe7cfd18a9fb8531002751e9029add5b3cfa0",
+  "receipt": {
+    "source": "22786a5a4b9cca2e99792fd927a13851aa9895f8",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-analog-i2c-build01\\worker.py"
+    ],
+    "pid": 27184,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 40,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "20d1ad13db12e749ca661e9e212fca2efbe6c959a29de7115ec981c0b6fe8386",
+      "esp8266-test.exe": "eb4f64b2f45c27dcd5b9bda049b07ad812fce3382d4154fa6efe4eb7894243cd"
+    },
+    "logSHA256": "0eb20ded20b6d8a6588731d7791d95f0b9ba26cf8356da928f8fd29de55e73a8",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "22786a5a4b9cca2e99792fd927a13851aa9895f8",
+    "manifestSHA256": "4755b8660555385c4a10286099bbe7cfd18a9fb8531002751e9029add5b3cfa0",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "7f8fbd9a7894738bfab053a4fd3f0d88aa488e81af163ba0a657b23d6d588ec0",
+    "localPins": 40,
+    "externalPins": 20788,
+    "freeRamGiB": 30.82,
+    "freeDiskGiB": 174.73,
+    "maxSeconds": 300,
+    "maxCompilers": 1,
+    "maxCommands": 5,
+    "newVmCount": 0,
+    "freshOutputs": true,
+    "changedPins": 0
+  },
+  "qemuCodeSource": "22786a5a4b9cca2e99792fd927a13851aa9895f8",
+  "result": "PASS",
+  "externalInputPins": 20788,
+  "compilerJobs": 1,
+  "commandCount": 5,
+  "compilerWarningCount": 0,
+  "actualStages": [
+    "compile-board",
+    "compile-sar",
+    "link-qemu",
+    "compile-qtest",
+    "link-qtest"
+  ]
+}

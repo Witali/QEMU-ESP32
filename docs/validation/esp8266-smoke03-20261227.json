@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-smoke03",
+  "receipt": {
+    "source": "8b78beb79bd52f090d5e88a999c20c9506e04a33",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-smoke03\\worker.py"
+    ],
+    "pid": 9620,
+    "timeoutSeconds": 120,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "4ad88342f6bf99d938d2159bd8cddca90c51b0d2a4339bc3fb232f4b992dac7d",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "receiptSHA256": "06c1b882beb09d37a2751b6b534fbf7fe0121e1196a5029f8cf9ab377120b307",
+  "manifestSHA256": "bd9a9c2b02fe814c437ee742aad12463451356a3a37e0665607c57b49a65689a",
+  "externalInputFiles": 0,
+  "passed": true,
+  "cases": [
+    {
+      "name": "qtest",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "tcg",
+      "passed": true,
+      "exitCode": 0
+    },
+    {
+      "name": "no-kernel",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "bad-elf",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "bad-entry",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "wrong-cpu",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "unsupported-bios",
+      "passed": true,
+      "exitCode": 1
+    },
+    {
+      "name": "external-ram",
+      "passed": true,
+      "exitCode": 1
+    }
+  ]
+}

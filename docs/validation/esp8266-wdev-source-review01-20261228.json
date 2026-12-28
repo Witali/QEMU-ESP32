@@ -1,0 +1,167 @@
+{
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "pins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\eagle_soc.h": "570ea273ae4d209591822cb876627ebb746cc7a0f6ba1f5e6ddd93218b7dcc02",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\source\\task_wdt.c": "7961dbe8db1e35ef10b4258a02fea7f2e48d85f23101bd7347fa77179dd66d31",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\driver\\pwm.c": "c7a5aab760957bf6cc2fdbb63b718503a29a8ff4ccc86eeb088abe3bd68643b5",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\driver\\ir_tx.c": "5fa2663c45237c927c6755a286e84611e4d7bac23ba9a1964ead53c49152ea42",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\freertos\\port\\esp8266\\xtensa_vectors.S": "06a2952513565e2b5edf5dffc03c1852aec3610aa3e0df675f38884a2b712791",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\config\\sdkconfig.h": "b184115b2bb54ffaad3f422a4aab8e4c1117e74b313a8ac916b541956794dd39",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\source\\startup.c": "2af2e8f1142857915d72fca0afe440b6f99136b901f2d3df5170197aad60d2bb"
+  },
+  "pinsUnchanged": true,
+  "commands": [
+    {
+      "name": "wDev_MacTimSetFunc",
+      "address": "0x40102b4c",
+      "size": 26,
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x40102b4c",
+        "--stop-address=0x40102b66",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 11200,
+      "exitCode": 0,
+      "stdoutSHA256": "bd170c8c0ecafdbb46f7f9568dfff5a08b7fdbccb4e690a9e0324aa0878b9d18",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wDev_ProcessFiq",
+      "address": "0x40102c38",
+      "size": 4586,
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x40102c38",
+        "--stop-address=0x40103e22",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 27092,
+      "exitCode": 0,
+      "stdoutSHA256": "709e958e6e6cfe59bead2592decb6498bc6f1dec560bfbe10b673d2f439d4331",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "nmi_set_wd_time",
+      "address": "0x40100254",
+      "size": 73,
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x40100254",
+        "--stop-address=0x4010029d",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 22184,
+      "exitCode": 0,
+      "stdoutSHA256": "52eadcb97f6ff9feb15350c71a558376830f2e8ae2ca2d967122639e6c2d084f",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "nmi_check_wd",
+      "address": "0x401002a0",
+      "size": 68,
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x401002a0",
+        "--stop-address=0x401002e4",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 10636,
+      "exitCode": 0,
+      "stdoutSHA256": "fd9a9f105153e1747d13ff5ea8e80a4a2d370bfd874758e10465eaf9724b50bd",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "missingFunctions": [
+    "wDev_MacTimArm",
+    "wDev_MacTimDisarm"
+  ],
+  "compilerOrVmLaunched": false,
+  "physicalAccess": false,
+  "date": "2026-12-28",
+  "scope": "Exact unchanged SDK04 timer/NMI helpers, official headers and literal bindings. Source-only; no compiler/VM/physical action.",
+  "literalWords": {
+    "0x40102b44": "0x3ff21014",
+    "0x40100098": "0x80000000",
+    "0x40102b48": "0x3ffea380",
+    "0x40102b68": "0x3ff20c20",
+    "0x40102b6c": "0x3ff20c84",
+    "0x40100148": "0x3ff20c18",
+    "0x40100144": "0x3ff00000",
+    "0x40102b70": "0x3ff20c24",
+    "0x4010014c": "0x8000000",
+    "0x4010024c": "0xf7ffffff",
+    "0x40100080": "0x3ff21098",
+    "0x40100084": "0x7fffffff",
+    "0x40100088": "0x3ff21018",
+    "0x4010008c": "0x3ff2101c",
+    "0x40100090": "0x3ff2109c",
+    "0x40100094": "0x3ff210a0"
+  },
+  "sdkNmiWdtEnabled": true,
+  "styles": {
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/perl.exe",
+      "scripts/checkpatch.pl",
+      "--no-tree",
+      "--no-signoff",
+      "-"
+    ],
+    "exitCode": 0,
+    "patchSHA256": "b6749b022be9b32fced291160d83e4ab72a1f8a22d92f0b330b309fcc4d716c6",
+    "stdoutSHA256": "e7efcb75856acff1c03fd34d2bd7f71471a6b97f2796e5df108b3fffc25ff52f",
+    "compilerOrVmLaunched": false,
+    "warningCount": 1,
+    "remainingWarning": "Reviewed file-addition MAINTAINERS reminder; no new maintainer or ownership claim is made."
+  },
+  "firstStyleReview": {
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/perl.exe",
+      "scripts/checkpatch.pl",
+      "--no-tree",
+      "--no-signoff",
+      "-"
+    ],
+    "exitCode": 0,
+    "patchSHA256": "ae821ce387e5d9e2976586a068f9c41b6e2f4eaefd0956185395d716f1cf74dc",
+    "stdoutSHA256": "ca312b83b0d7198db76bae639e8204374356cb78cc66764a2598084fbe015daa",
+    "compilerOrVmLaunched": false
+  },
+  "newCandidateCompiled": false,
+  "newCandidateExecuted": false,
+  "previousQualifiedSource": "5a1cb285d2d7d8eb98b6f8497c7ce0091d927298",
+  "plannedCtests": 50,
+  "previousCollectedCtests": 46,
+  "oldAssertionsChanged": false,
+  "compatibilityReview": "Only ESP8266 state/board/tests plus one Meson line guarded by existing CONFIG_XTENSA_ESP8266. Existing DPORT and other-model/shared CPU code unchanged. Full existing-model integration gate remains open.",
+  "borrowedCode": false,
+  "cryptoOrRadioChange": false,
+  "webReview": [
+    {
+      "url": "https://github.com/espressif/ESP8266_RTOS_SDK/issues/1001",
+      "result": "Official issue corroborates PWM use of NMI gate and TSF0 event mask, not a full register specification."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/pfalcon/esp8266-re-wiki-mirror/master/WDev_ProcessFiq_%28IoT_RTOS_SDK_0.9.9%29.mw",
+      "result": "Older SDK notes corroborate bit27; this candidate uses the exact SDK04 instructions instead."
+    },
+    {
+      "url": "https://github.com/openshwprojects/BekenEmulator",
+      "result": "Independent emulator README claims MAC timers; implementation reads failed, no behavior or revision verified; no code imported."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openshwprojects/BekenEmulator/main/LICENSE",
+      "result": "Repository declares GPL3; no implementation code used."
+    }
+  ]
+}

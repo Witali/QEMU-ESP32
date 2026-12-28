@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-hello03",
+  "receipt": {
+    "source": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-python\\Scripts\\python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello03\\build_worker.py"
+    ],
+    "pid": 10480,
+    "timeoutSeconds": 900,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "inputPins": 4646,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "df4b921bc618132492434f51395170da0bbf793d79b060bc18b2f9aee5510d8a",
+    "ownerSHA256": "46e5d08bcfcb3b4175ad44a68a7d6701a7aca48e9fe55bf50c5baf5787a38121"
+  },
+  "receiptSHA256": "4631b200d7093a8a85404b811bd8bdfbc07a235810273c5325506212c8078a0d",
+  "launchEnvironment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "scope": "this launcher and inherited children only",
+    "python_argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      ".build/sdk-hello03/owner.py"
+    ],
+    "free_memory_kib": 33392500,
+    "disk_free_bytes": 46697472000
+  },
+  "diagnosis": "The SDK CMake function rejected a raw Windows backslash path in SDKCONFIG. Normalize CMake paths in the next isolated launcher; no SDK application or emulator behavior changed.",
+  "sdkBooted": false,
+  "guestStarted": false
+}

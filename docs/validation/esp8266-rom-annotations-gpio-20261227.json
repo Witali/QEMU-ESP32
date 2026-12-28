@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rom-annotated07",
+  "result": "PASS_BYTE_VALIDATION_COMMENT_REFRESH",
+  "qemuModelSource": "79adac8c62449f4d904fe195da06140bc2eff24d",
+  "generatorSHA256": "e89ed170ce79099f00da277dd7a7426309de41a51c91836d082f1c85b6e016b9",
+  "generation": {
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "symbolsSHA256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+    "inputListingSHA256": "b5300e8e06490c6d616a37fefead834bec077ec47e8d4f091a68553abfa366a0",
+    "romBytesVerified": 65536,
+    "symbolCount": 350,
+    "symbolsInRom": 343,
+    "reviewedSymbolDescriptions": 13,
+    "reviewedAccesses": 9,
+    "annotationCount": 1381,
+    "romExecuted": false,
+    "allFunctionsReviewed": false,
+    "generatedFiles": {
+      "esp8266-rom-functions.md": "ebbc75ea80bae97116ac9c1c3b77956b3b1872cf5c502073672347756576c9e2",
+      "esp8266-rom.annotated.txt": "365de95f529938c825a604a93fd5cc0ea751b25f1b7a6c4fdafd784839ca82bb"
+    }
+  },
+  "scope": "GPIO16 manual-profile port labels refreshed; original ROM/table/listing and decoder unchanged. Unknown power740/744 remains explicit.",
+  "instructionAndDataRowsUnchanged": true,
+  "inputPinsUnchanged": true,
+  "romExecuted": false,
+  "compilerJobs": 0,
+  "newObjdumpInvocations": 0
+}

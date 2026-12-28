@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rtc-build02",
+  "manifestSHA256": "236678cd9ce6ff8ec86b562c4bdb202b5530b1f3e87efebe3707fecac17a81ec",
+  "receipt": {
+    "source": "c404bf9500ea5298f770f4fe0042df4490b38a93",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-build02\\worker.py"
+    ],
+    "pid": 15956,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 20,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "f9ec4a347712aef3b3e44b11bc56b9c853080725a10e73aa6e8554d18d23f4e5",
+      "esp8266-test.exe": "46df09d72525539706b85f6bb415c823079f4361789f27deb4e338c10eb1b521"
+    },
+    "logSHA256": "295ba97e73779e759f44b780ec9750b4d002bc0f1da6fbac5956cb5d1616e982",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "result": "PASS",
+  "externalInputPins": 20138,
+  "commandCount": 5,
+  "compilerJobs": 1,
+  "compilerWarningCount": 0
+}

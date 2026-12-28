@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-cache-build03",
+  "result": "PASS",
+  "manifestSHA256": "2a15b1564b896231ef922ccd6c70426b2cc0d8727b9e504d6263927b68a1c7e6",
+  "receipt": {
+    "source": "6306a0167a6aa1613b635307d23cee001f0bb2c8",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-build03\\worker.py"
+    ],
+    "pid": 3692,
+    "timeoutSeconds": 180,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 4,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "a08fbee53fe23c8666268a0b1fc350df8f38c84f6055ca91c01a8c6eaad79fcb"
+    },
+    "logSHA256": "e85b1251fb54e16f42d5225549875a839ee899e163eab50c2729ca4b38c830dc",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "receiptSHA256": "1d2f04e432909eaf6a824b9ecb6b6b8a35304712e1a283360cbe8e809918b888",
+  "externalInputPins": 20030,
+  "compilerJobs": 1,
+  "commandCount": 2,
+  "qtestReuse": {
+    "path": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-build02\\source\\build\\esp8266-test.exe",
+    "sha256": "fb2f7069a52d4aa2498f14ba53dec0a1ed7ac99da7e703872594d184b8666ae2",
+    "sourceUnchangedSince": "dc402b6e0b4edbf1f219426b5fdf66745496157a"
+  },
+  "compilerWarningCount": 0,
+  "scope": "Only corrected cache TU and QEMU relink; old immutable board/other objects retained."
+}

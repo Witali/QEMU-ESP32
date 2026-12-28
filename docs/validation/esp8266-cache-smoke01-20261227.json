@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-cache-smoke01",
+  "result": "NEGATIVE_TEST_LAUNCH",
+  "source": "7b50e3b385fd343e907070a8db02451b48cb59c5",
+  "receipt": {
+    "source": "7b50e3b385fd343e907070a8db02451b48cb59c5",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-smoke01\\worker.py"
+    ],
+    "pid": 23088,
+    "timeoutSeconds": 120,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 10,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "426f9a0d14715600d97d92d4caef9812849250a6842d24e50a46e671d8e8aa53",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-cache-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 19680,
+        "timedOut": true
+      }
+    ],
+    "failure": "RuntimeError: qtest timed out"
+  },
+  "qtestStdoutSHA256": "5ed69ec9ca1bdc28ee28dc17a42442f6e2eb2962a473beed41e168fa3a23e85b",
+  "qtestStderrSHA256": "5b6c61174a493170a84259ec873f40d7f42807fd8a4b9b53b38fd550d2e7e64c",
+  "diagnosis": "Original three C qtests passed. New cache case passed g_shell_quote single quotes to native Windows argv, so QEMU treated the leading quote as part of the file protocol and rejected the image path. C driver was killed after its 35-second child timeout; no later controller case ran. Owner naturally collected zero remaining Job processes, no cleanup required. Cache MMIO was not qualified by this case.",
+  "nextChange": "Use a double-quoted complete drive argument for Windows/POSIX argv handling; retain the image and all negative logs.",
+  "sdkBootPassed": false
+}

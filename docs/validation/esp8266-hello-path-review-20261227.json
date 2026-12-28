@@ -1,0 +1,413 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-hello-path-review",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sourcePins": {
+    "sdk/components/esp8266/source/startup.c": "2af2e8f1142857915d72fca0afe440b6f99136b901f2d3df5170197aad60d2bb",
+    "sdk/components/esp8266/source/system_api.c": "7b4c7e2bd0fe370754d247f46a35c8bb653d0c241659b7d284843cf860546867",
+    "sdk/components/esp8266/source/phy_init.c": "13ce8131b68096620164fe357d63be174dc00c6b1b7ad04a1ad045bb799486ef",
+    "project/main/hello_world_main.c": "5ec0aa9eb78ab417298b713b122bd9578fb987f3e072f27da1b73eb716063b61",
+    "build/config/sdkconfig.h": "b184115b2bb54ffaad3f422a4aab8e4c1117e74b313a8ac916b541956794dd39"
+  },
+  "observedQemuSource": "e9488f20021f94f8d99bf24e71ff1257d7fe2153",
+  "progress": {
+    "case": "esp8266-rom-trace17",
+    "qemuSource": "e9488f20021f94f8d99bf24e71ff1257d7fe2153",
+    "qemuSHA256": "d15b89ee5846e0736d28e218fb1f67d5925b4e1fb3467798b2f43cf7b1906cac",
+    "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "traceReportSHA256": "fc8ad200f0166ef6b252e918df2d257af443844139c94b28cbb7c0e7f781d28c",
+    "ownerReceiptSHA256": "30fc2643798de78d981d4cf222031ee517f2a382e4483350f086c39fe24378c6",
+    "observedMilestones": {
+      "romExecutionStarted": true,
+      "secondStageBootloader": true,
+      "partitionTable": true,
+      "allFiveApplicationSegments": true,
+      "applicationLoaded": true,
+      "softwareIrq7Delivered": true,
+      "firstHelloWorld": false,
+      "completeCountdownSequence": false,
+      "restartText": false,
+      "secondHelloWorld": false
+    },
+    "notObservedMilestones": [
+      "firstHelloWorld",
+      "completeCountdownSequence",
+      "restartText",
+      "secondHelloWorld"
+    ],
+    "applicationSegmentIds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "greetingCount": 0,
+    "countdownValues": [],
+    "firstUnsupportedMmio": {
+      "operation": "write",
+      "address": "0x60000740"
+    },
+    "delayTimingVerified": false,
+    "guestResetVerified": false,
+    "isAcceptanceTest": false,
+    "percentageEstimated": false,
+    "newVmOrCompilerLaunched": false
+  },
+  "functionOrderBeforeAppMain": [
+    "esp_phy_init_clk",
+    "base_gpio_init",
+    "esp_mac_init",
+    "esp_reset_reason_init",
+    "esp_task_wdt_init",
+    "esp_pthread_init",
+    "app_main"
+  ],
+  "currentFunction": "esp_phy_init_clk -> rtc_init -> sleep_reset_analog_rtcreg_8266 -> sleep_opt_bb_on_8266",
+  "config": {
+    "cpuFrequencyMHz": 80,
+    "resetReason": true,
+    "taskWatchdog": true,
+    "watchdogTimeoutSeconds": 15,
+    "fastBoot": false
+  },
+  "knownRemainingImplementationGroups": [
+    "RTC/analog clock initialization and power-configuration contract",
+    "SPI NOR program/erase and coherent cache for required NVS backup-MAC writes",
+    "Watchdog and remaining startup interfaces before app_main"
+  ],
+  "nvs": {
+    "offset": "0x9000",
+    "bytes": 24576,
+    "nonErasedBytes": 0,
+    "requiredCall": "esp_mac_init -> nvs_flash_init/load_backup_mac_data -> store_backup_mac_data -> nvs_open READWRITE/nvs_set_blob/nvs_commit",
+    "currentFrontend": "readonly program/erase rejection; writable workflow not implemented"
+  },
+  "readOnlyReview01": {
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+    },
+    "commands": [
+      {
+        "function": "user_init_entry",
+        "address": "0x40210934",
+        "size": 123,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40210934",
+          "--stop-address=0x402109af",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "base_gpio_init",
+        "address": "0x40218be0",
+        "size": 39,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40218be0",
+          "--stop-address=0x40218c07",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "esp_mac_init",
+        "address": "0x40210d64",
+        "size": 99,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40210d64",
+          "--stop-address=0x40210dc7",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      }
+    ],
+    "missingSymbols": [],
+    "literalWords": {
+      "0x40210010": "0x40231f40",
+      "0x40210014": "0x40231f50",
+      "0x40210018": "0x4022b498",
+      "0x4021001c": "0x4022b5d4",
+      "0x40210020": "0x4022b4b0",
+      "0x40210024": "0x4022b520",
+      "0x40210028": "0x4022b53c",
+      "0x40218bd8": "0x60000834",
+      "0x40218bdc": "0x60000838",
+      "0x402100ac": "0x4022b720",
+      "0x40210074": "0x4022b610",
+      "0x402100b0": "0x4022b734"
+    },
+    "compilerJobs": 0,
+    "guestCount": 0,
+    "changedPins": []
+  },
+  "review01PostprocessingNegative": "Parent exit1 while resolving a linear-decoded non-loadable literal0x401d2dec after three successful child commands. No compiler/guest; later symbols were not launched.",
+  "readOnlyReview02": {
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+    },
+    "commands": [
+      {
+        "function": "esp_reset_reason_init",
+        "address": "0x40211170",
+        "size": 20,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40211170",
+          "--stop-address=0x40211184",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "esp_task_wdt_init",
+        "address": "0x40210e50",
+        "size": 174,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40210e50",
+          "--stop-address=0x40210efe",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "esp_pthread_init",
+        "address": "0x40213cb8",
+        "size": 60,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40213cb8",
+          "--stop-address=0x40213cf4",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "app_main",
+        "address": "0x40214108",
+        "size": 108,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40214108",
+          "--stop-address=0x40214174",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "esp_restart",
+        "address": "0x402189e0",
+        "size": 200,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x402189e0",
+          "--stop-address=0x40218aa8",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      }
+    ],
+    "missingSymbols": [],
+    "literalWords": {
+      "0x402100d8": "0x60000900",
+      "0x402100dc": "0x40210e38",
+      "0x402100e0": "0x3ff00004",
+      "0x402100e4": "0x60000904",
+      "0x402100e8": "0x60000908",
+      "0x402100ec": "0x60000914",
+      "0x402100f0": "0x401002a0",
+      "0x402100f8": "0x40102b4c",
+      "0x402100f4": "0xf4240",
+      "0x402100fc": "0x40100254",
+      "0x40210308": "0x40213c3c",
+      "0x4021030c": "0x3ffe8db8",
+      "0x40210310": "0x3ffe8dbc",
+      "0x40210348": "0x4022c730",
+      "0x4021034c": "0x4022c740",
+      "0x40210350": "0x4022c770",
+      "0x40210344": "0x4022c724",
+      "0x40210340": "0x4022c718",
+      "0x40210354": "0x4022c788",
+      "0x40210358": "0x4022c798",
+      "0x4021035c": "0x4022c7b8",
+      "0x402189b0": "0x3ffe835c",
+      "0x402189b4": "0x60000804",
+      "0x402189d0": "0x401049e0",
+      "0x402189b8": "0x3ff00018",
+      "0x40210544": "0x7a120",
+      "0x402189bc": "0xffff00ff",
+      "0x402189d4": "0x40100980",
+      "0x402189c0": "0x3ff00028",
+      "0x402189c8": "0xfe000000",
+      "0x402189c4": "0x60000710",
+      "0x402189d8": "0x4010424c",
+      "0x402189cc": "0x40000080",
+      "0x402189dc": "0x40100f28"
+    },
+    "unmappedLiteralCandidates": [],
+    "compilerJobs": 0,
+    "guestCount": 0,
+    "changedPins": []
+  },
+  "acceptanceStillRequired": [
+    "Actual first greeting, chip/flash information",
+    "All countdown values10..0 with real vTaskDelay scheduling and verified virtual timing",
+    "Guest esp_restart through its actual RF/clock/reset path followed by second greeting"
+  ],
+  "percentageEstimated": false,
+  "newVmOrCompilerLaunchedByReporter": false,
+  "reporterSHA256": "d2baba8a154c3933820a71d3bac74fe48e81268568c68248b1b823ecd3e1b6cf",
+  "reporterHistoricalChecks": {
+    "esp8266-rom-trace13": {
+      "case": "esp8266-rom-trace13",
+      "qemuSource": "8f5668e2693d8f0d12ba032b6936f4c4e2900ba2",
+      "qemuSHA256": "6f211f433641bc86812a731465b3e0543395d420b26ba3a1cf1cd94aea24a55d",
+      "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+      "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+      "traceReportSHA256": "0d7a62df27ff05c5fd360be9c370b28a653226f2fb2f80cc6ac3040f3a0870fc",
+      "ownerReceiptSHA256": "b95c458124e6a199e864d1bbbff11ab9c437258c9c026e5ef1218b88719eae8d",
+      "observedMilestones": {
+        "romExecutionStarted": true,
+        "secondStageBootloader": true,
+        "partitionTable": true,
+        "allFiveApplicationSegments": true,
+        "applicationLoaded": true,
+        "softwareIrq7Delivered": false,
+        "firstHelloWorld": false,
+        "completeCountdownSequence": false,
+        "restartText": false,
+        "secondHelloWorld": false
+      },
+      "notObservedMilestones": [
+        "softwareIrq7Delivered",
+        "firstHelloWorld",
+        "completeCountdownSequence",
+        "restartText",
+        "secondHelloWorld"
+      ],
+      "applicationSegmentIds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "greetingCount": 0,
+      "countdownValues": [],
+      "firstUnsupportedMmio": {
+        "operation": "read",
+        "address": "0x3ff00000"
+      },
+      "delayTimingVerified": false,
+      "guestResetVerified": false,
+      "isAcceptanceTest": false,
+      "percentageEstimated": false,
+      "newVmOrCompilerLaunched": false
+    },
+    "esp8266-rom-trace15": {
+      "case": "esp8266-rom-trace15",
+      "qemuSource": "b92ed96f6d82f46f89a0245d0d55a7d667a130d7",
+      "qemuSHA256": "8b1237c33319232df8989a188517b31079476a046abaf2378a221da85aed7745",
+      "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+      "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+      "traceReportSHA256": "b62b0ade2b0a63758dbbe36ee6cc7c5bf41482177fdcbd194046356e8cee81af",
+      "ownerReceiptSHA256": "43b00580a4d387c0c0afcb69a601c7b8703a07aab85c30a8fa57af2b6ae5f0e2",
+      "observedMilestones": {
+        "romExecutionStarted": true,
+        "secondStageBootloader": true,
+        "partitionTable": true,
+        "allFiveApplicationSegments": true,
+        "applicationLoaded": true,
+        "softwareIrq7Delivered": true,
+        "firstHelloWorld": false,
+        "completeCountdownSequence": false,
+        "restartText": false,
+        "secondHelloWorld": false
+      },
+      "notObservedMilestones": [
+        "firstHelloWorld",
+        "completeCountdownSequence",
+        "restartText",
+        "secondHelloWorld"
+      ],
+      "applicationSegmentIds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "greetingCount": 0,
+      "countdownValues": [],
+      "firstUnsupportedMmio": {
+        "operation": "write",
+        "address": "0x60000724"
+      },
+      "delayTimingVerified": false,
+      "guestResetVerified": false,
+      "isAcceptanceTest": false,
+      "percentageEstimated": false,
+      "newVmOrCompilerLaunched": false
+    },
+    "esp8266-rom-trace17": {
+      "case": "esp8266-rom-trace17",
+      "qemuSource": "e9488f20021f94f8d99bf24e71ff1257d7fe2153",
+      "qemuSHA256": "d15b89ee5846e0736d28e218fb1f67d5925b4e1fb3467798b2f43cf7b1906cac",
+      "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+      "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+      "traceReportSHA256": "fc8ad200f0166ef6b252e918df2d257af443844139c94b28cbb7c0e7f781d28c",
+      "ownerReceiptSHA256": "30fc2643798de78d981d4cf222031ee517f2a382e4483350f086c39fe24378c6",
+      "observedMilestones": {
+        "romExecutionStarted": true,
+        "secondStageBootloader": true,
+        "partitionTable": true,
+        "allFiveApplicationSegments": true,
+        "applicationLoaded": true,
+        "softwareIrq7Delivered": true,
+        "firstHelloWorld": false,
+        "completeCountdownSequence": false,
+        "restartText": false,
+        "secondHelloWorld": false
+      },
+      "notObservedMilestones": [
+        "firstHelloWorld",
+        "completeCountdownSequence",
+        "restartText",
+        "secondHelloWorld"
+      ],
+      "applicationSegmentIds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "greetingCount": 0,
+      "countdownValues": [],
+      "firstUnsupportedMmio": {
+        "operation": "write",
+        "address": "0x60000740"
+      },
+      "delayTimingVerified": false,
+      "guestResetVerified": false,
+      "isAcceptanceTest": false,
+      "percentageEstimated": false,
+      "newVmOrCompilerLaunched": false
+    }
+  }
+}

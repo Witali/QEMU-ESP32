@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-27",
+  "status": "PAUSED_BY_DIRECT_HUMAN_PRIORITY",
+  "implementationSource": "b92ed96f6d82f46f89a0245d0d55a7d667a130d7",
+  "implementationCompiled": false,
+  "newDportTestsExecuted": false,
+  "helloWorldPassed": false,
+  "latestQualifiedSource": "8f5668e2693d8f0d12ba032b6936f4c4e2900ba2",
+  "latestQualifiedCTestCount": 20,
+  "latestQualifiedSpiTransfers": 252,
+  "latestQualifiedControllerCases": 13,
+  "trace14": {
+    "manifestSHA256": "83ccbca731036dc3c6bd460043bafe7e9ccc5cdb3d267559de087c4e5148163b",
+    "receipt": {
+      "source": "b8fc75a641d4e9f1e09a93329cc03668674ed7ae",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+        "-B",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-trace14\\worker.py"
+      ],
+      "pid": 16760,
+      "timeoutSeconds": 45,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "cleanupRequired": false,
+      "finalJobProcessesAfterCleanup": 0,
+      "inputPins": 8,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {},
+      "logSHA256": "e702c7e6b59690409eb6081c38003f293a1c557505d3d4b2c0028f26e128e767",
+      "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+    },
+    "firstExceptionLines": [
+      "xtensa_cpu_do_interrupt(11) pc = 40100998, a0 = 4010037c, ps = 00000032, ccount = 00036cdf",
+      "xtensa_cpu_do_interrupt(11) pc = 40213654, a0 = 4021364c, ps = 00000033, ccount = 00036cdf"
+    ],
+    "sourceReview": {
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-addr2line.exe",
+        "-f",
+        "-e",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf",
+        "0x40100998",
+        "0x4010037c",
+        "0x40213654"
+      ],
+      "exitCode": 0,
+      "timeoutSeconds": 10,
+      "pins": {
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-addr2line.exe": "f3430e229a6a0f8c47148420046f5bb9b2a72bb40aba6379ebed146137a2bfda",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+      },
+      "changedPins": false,
+      "stdout": "vPortETSIntrLock\nC:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello04/source/sdk/components/freertos/port/esp8266/port.c:298\nptr2memblk_size\nC:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello04/source/sdk/components/heap/port/esp8266/include/priv/esp_heap_caps_priv.h:134\npanicHandler\nC:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/sdk-hello04/source/sdk/components/freertos/port/esp8266/panic.c:160 (discriminator 1)\n",
+      "stderr": ""
+    }
+  },
+  "preparedBuildOnly": {
+    "path": ".build/esp8266-dport-build01",
+    "manifestSHA256": "96ce0515bf93dff00a73bcd353b5f98c21d1bb894238ff54adbb71123db34465",
+    "commandsSHA256": "252045d2cfcc0200eb9b66af599e9fce5d545d95127615169d66eb49338accd7",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandCount": 5,
+    "compilerJobs": 1,
+    "timeoutSeconds": 300,
+    "localPins": 41,
+    "externalPins": 20593,
+    "buildLogExists": false,
+    "receiptExists": false,
+    "outputDirectoryEmpty": true
+  },
+  "workloadClosure": "Preparation exec session98860 returned0 naturally. No compiler or new guest was launched. Trace14 worker16760 returned0 with unchanged pins, no timeout/cleanup and natural final Job0. No actor remains.",
+  "nextResumeStep": "After explicit resume and resource/pin/fresh-output recheck, notify the exact prepared DPORT compiler case before launch; then qualify23 C tests/all13 controller cases and a new SDK trace. Actual handler delivery, ordinary Hello World/countdown/restart and existing-model integration regressions remain due."
+}

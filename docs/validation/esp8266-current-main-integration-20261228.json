@@ -1,0 +1,162 @@
+{
+  "schema": "esp8266-current-main-integration-qualification-v1",
+  "snapshotScope": "Collected before main integration/publication; status flags describe that checkpoint",
+  "source": "2ed030225d880f0ab5f786474ce50ce027170920",
+  "base": "01e54b88f8f4c03fdb582cc9e496a9d50be49112",
+  "selectedCode": "80403e46796f4c331092dec2934a4bf1e3cc2bdd",
+  "build": {
+    "schema": "esp8266-current-main-build-v1",
+    "source": "2ed030225d880f0ab5f786474ce50ce027170920",
+    "base": "01e54b88f8f4c03fdb582cc9e496a9d50be49112",
+    "result": "PASS",
+    "scope": "Fresh offline integration candidate build; functional regressions and SDK cycle are separate gates",
+    "targets": [
+      "qemu-system-xtensa.exe",
+      "qemu-system-riscv32.exe",
+      "tests/qtest/esp/esp-qtest.exe",
+      "tests/qtest/esp8266-test.exe",
+      "tests/qtest/esp32-intmatrix-test.exe",
+      "tests/unit/test-esp32-timing.exe"
+    ],
+    "productsSHA256": {
+      "qemu-system-xtensa.exe": "544ecd7f06c589c31e980556300d3932057da4d98f773d8a1d990ff86aacf575",
+      "qemu-system-riscv32.exe": "09d56dff55ff5f1b1031dc98a83f40584fbf0fb4ac87fb5683176c409f50ab9b",
+      "tests/qtest/esp/esp-qtest.exe": "729d72fc2134b6c42f1e94cd5dac5d90ca9897cd45a0e140453e17aca83f060d",
+      "tests/qtest/esp8266-test.exe": "76b8d4675cd4a219f0186daa71fda80f417196ff62d0625d7188e83b3c1f62fc",
+      "tests/qtest/esp32-intmatrix-test.exe": "53c93cfe99e28d895db7dc29af421b19022433140dc220654867f90d7aef6dd7",
+      "tests/unit/test-esp32-timing.exe": "897d38cdc7079332f76ca6d5803bb9d8693008bcf34027c78fad7ff7e92ad840"
+    },
+    "compilerJobsLimit": 4,
+    "workerLimitSeconds": 3600,
+    "elapsedSeconds": 582.127,
+    "exitCode": 0,
+    "timedOut": false,
+    "forcedCleanup": false,
+    "finalJobProcesses": 0,
+    "localInputs": 12075,
+    "externalInputs": 19738,
+    "changedInputs": 0,
+    "namespaceEntriesGuarded": 7,
+    "rawGitBlobsVerified": 11491,
+    "newVmCount": 0,
+    "mainIntegrated": false,
+    "published": false,
+    "installedRuntimeChanged": false,
+    "fullSdkHelloAccepted": false
+  },
+  "compatibility": {
+    "source": "2ed030225d880f0ab5f786474ce50ce027170920",
+    "result": "PASS",
+    "topLevelControllers": 14,
+    "esp8266ControllerCases": 17,
+    "esp8266SpiMatrixTransfers": 252,
+    "spiCoverageAuthority": "Passed pinned C matrix: seven modes by six offsets by six lengths",
+    "tap": {
+      "esp8266": {
+        "tests": 52,
+        "skipped": 0
+      },
+      "existingXtensa": {
+        "tests": 14,
+        "skipped": 0
+      },
+      "existingRiscv32": {
+        "tests": 22,
+        "skipped": 0
+      },
+      "esp32Intmatrix": {
+        "tests": 1,
+        "skipped": 0
+      },
+      "esp32TimingUnit": {
+        "tests": 16,
+        "skipped": 0
+      }
+    },
+    "esp32MmioChecks": 274,
+    "esp32UartModes": [
+      "default",
+      "off",
+      "on"
+    ],
+    "esp32UartDefaultEqualsOff": true,
+    "esp32ClockResetControls": true,
+    "esp32CpenableReset": true,
+    "esp32I2sReset": true,
+    "esp32c3FlashCases": 17,
+    "esp32c3FlashOperations": 476,
+    "esp32c3MstatusResetPhases": 2,
+    "esp32s3GuestMmuRemaps": 64,
+    "esp32s3DistinctVcpuThreads": 2,
+    "esp8266NmiExecuted": true,
+    "forcedCleanup": false,
+    "finalJobProcesses": 0,
+    "changedInputs": 0,
+    "fullSdkHelloAccepted": false,
+    "installedRuntimeChanged": false
+  },
+  "stockSdkCycle": {
+    "diagnosticCollected": true,
+    "sdkHelloCyclePassed": false,
+    "greetingCount": 1,
+    "countdownSequenceComplete": true,
+    "delayTimingVerified": false,
+    "guestApplicationResetVerified": false,
+    "guestCodePatched": false,
+    "hostResetInjected": false,
+    "qmpQuit": true,
+    "exitCode": 0,
+    "stopReason": "declared-run-bound",
+    "status": "NEGATIVE",
+    "fullSdkHelloAccepted": false,
+    "controllerExitCode": 1,
+    "finalJobProcesses": 0,
+    "changedInputs": 0,
+    "forcedCleanup": false,
+    "expectedDelayUs": 1000000,
+    "toleranceUs": 30000,
+    "delayIntervalsObserved": 11,
+    "delayIntervalsPassed": 0,
+    "observedLowerUsMin": 1038521,
+    "observedUpperUsMax": 1097151,
+    "firstInvalidReadAddress": "0x3ff00018",
+    "firstInvalidReadBytes": 4,
+    "firstInvalidReadPc": "0x401049e9",
+    "romExecutionStarted": true
+  },
+  "sharedContractReview": {
+    "protectedSourceScopesUnchanged": [
+      "target",
+      "hw/riscv",
+      "hw/dma",
+      "hw/block/m25p80.c",
+      "hw/char/esp32_uart.c",
+      "hw/char/esp32c3_uart.c",
+      "hw/xtensa/esp32.c",
+      "hw/xtensa/esp32s3.c"
+    ],
+    "buildWiring": "Model-conditional Kconfig/Meson/qtest additions",
+    "reusedInfrastructure": [
+      "existing LX106/TCG",
+      "QOM/sysbus/reset/clock",
+      "CharBackend",
+      "SSI/NOR/block",
+      "existing OR IRQ"
+    ]
+  },
+  "defaults": {
+    "rtcPowerApprox": false,
+    "romZeroClear": false,
+    "flashWritable": false,
+    "uartTraceTimestamps": false
+  },
+  "limits": [
+    "Experimental documented RTC/analog policies require explicit opt-in",
+    "No complete silicon/PLL/radio or Wi-Fi binary-controller qualification",
+    "No yoRadio execution or installed/consumer-runtime replacement",
+    "Physical ROM/Hello World summaries are separate from emulator acceptance"
+  ],
+  "rawPhysicalDataIncluded": false,
+  "mainIntegrated": false,
+  "published": false
+}

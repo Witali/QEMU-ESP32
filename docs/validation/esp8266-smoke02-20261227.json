@@ -1,0 +1,42 @@
+{
+  "source": "b4be3b127fbaf4c94f1cbf8a17be55d6fb028706",
+  "argv": [
+    "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+    "-B",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-smoke02\\worker.py"
+  ],
+  "pid": 22228,
+  "timeoutSeconds": 120,
+  "timedOut": false,
+  "exitCode": 1,
+  "activeJobProcessesAtCollection": 0,
+  "cleanupRequired": false,
+  "finalJobProcessesAfterCleanup": 0,
+  "inputPins": 8,
+  "changedInputCount": 0,
+  "changedInputPaths": [],
+  "products": {},
+  "logSHA256": "408a4d7c246503d9cb5109e22ef33778e1085cd8f342db6eb1e0e7dd6e14ae2b",
+  "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06",
+  "date": "2026-12-27",
+  "case": "esp8266-smoke02",
+  "receiptSHA256": "bd694220593dd9ceb91140e2b795f4badb3b64bf9172a7ef0fe63ba9bc574a5b",
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-smoke02/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 10712,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "diagnosis": "ESP8266 UART SysBus device was realized with a null bus; initialization failed before test execution.",
+  "sdkOrFirmwareFailure": false
+}

@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-28",
+  "scope": "Synthetic fixture generation plus read-only LX106 decoding; no compiler, VM or device.",
+  "preparedReport": {
+    "passed": false,
+    "prepared": true,
+    "executed": false,
+    "sdkBootPassed": false,
+    "prepareOnly": true,
+    "inputSHA256": {
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\tools\\test_esp8266_wdev.py": "5e8348ef3860c19f7895d574c7d51094732e1d60d35d2792f92329d15fcf7c20",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-nmi-prepare01\\wdev-nmi.elf": "eba9ff9576858e32332a124014d0f6a4e2bce6f3397113e1aa6a13a7ce781213",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\tools\\test_esp32_clock_stall.py": "5d947c3083432a66bad50c517bcb6e474500206e8a7349d5d02f90cafda6eb5e",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\tools\\test_esp32_idf6_compat.py": "e38a61d7a96f11680b80080cea13cd44d50b848806a9dc1ee1d27ef1caeac707",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\tools\\test_esp8266_bringup.py": "d8a6d568620f106be26ba5840307f9db191e1edbeaa31988681d93b83610e7b6"
+    },
+    "expectedResumePC": 1074790740,
+    "inputPinsUnchanged": true
+  },
+  "pins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-nmi-prepare01\\wdev-nmi.elf": "eba9ff9576858e32332a124014d0f6a4e2bce6f3397113e1aa6a13a7ce781213",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-nmi-disasm01\\analysis-only.elf": "bdc6e561a0ccc78ac008945397ea267701186f82da42659268c9134f8b678f36",
+    "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\tools\\test_esp8266_wdev.py": "5e8348ef3860c19f7895d574c7d51094732e1d60d35d2792f92329d15fcf7c20",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\target\\xtensa\\core-lx106\\xtensa-modules.c.inc": "b5df05c0b04c03d663fa0dafa03c7dbe6191942bae93bc76b569825579d2e426",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\target\\xtensa\\core-lx106\\core-isa.h": "d4aa939ab0a50351bf31cc9948993bd1e285fd4c9bbb28920aea1b57a5ed371c"
+  },
+  "pinsUnchanged": true,
+  "commands": [
+    {
+      "name": "main",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x40100100",
+        "--stop-address=0x401001c0",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-nmi-disasm01\\analysis-only.elf"
+      ],
+      "pid": 5620,
+      "exitCode": 0,
+      "stdoutSHA256": "80bb24d7310380d63ff035723165b31d19729782f9dade32b79dbb025743f82f"
+    },
+    {
+      "name": "handler",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-z",
+        "--start-address=0x40100420",
+        "--stop-address=0x40100490",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-nmi-disasm01\\analysis-only.elf"
+      ],
+      "pid": 8896,
+      "exitCode": 0,
+      "stdoutSHA256": "26929610e06d42a054806c6524cd5ab95c8678fd6d2041f4bb4257cd8e438f8e"
+    }
+  ],
+  "analysisContainerOnly": true,
+  "loadableSegmentBytesUnchanged": true,
+  "decodedWaiti": 15,
+  "decodedRfi": 3,
+  "expectedNmiVectorOffset": "0x20",
+  "fixtureExecuted": false,
+  "runtimePassed": false,
+  "sdkAcceptance": false
+}

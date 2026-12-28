@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-cache-flush-build01",
+  "manifestSHA256": "62a23923b8560ea11a93fd161bc15d9033e9d965363dd89052a48e88bfa085f5",
+  "receipt": {
+    "source": "67d6527a13e1be33685d6eeee3099e48616b99d3",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-flush-build01\\worker.py"
+    ],
+    "pid": 19464,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 38,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "66647d20d378e7b123d1d97e15112fb390265a9773012a7337bba99585abb750",
+      "esp8266-test.exe": "7a50dcaddf08cf00876c66b6c8cd0732ad06c2b2354df71e2dade5cc2c9f8485"
+    },
+    "logSHA256": "bd0e64441ed6fbf5e31ffaf5cc6463f782672ffb3859099552c3f4f44fb99693",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "result": "PASS",
+  "externalInputPins": 20413,
+  "commandCount": 4,
+  "compilerJobs": 1,
+  "compilerWarningCount": 0
+}

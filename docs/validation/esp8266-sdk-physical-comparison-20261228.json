@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-28",
+  "samePublicSdkImageSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+  "sameCommonMaskRom": true,
+  "physical": {
+    "greetings": 2,
+    "countdownComplete": true,
+    "roundedDelaySeconds": [
+      0.99,
+      1.001
+    ],
+    "guestApplicationRestartObserved": true
+  },
+  "qemu": {
+    "observedSource": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+    "profile": "fixed icount shift3,sleep=on; read-only polling observer",
+    "greetings": 1,
+    "countdownComplete": true,
+    "delayTimingPassed": false,
+    "applicationRestartAccepted": false,
+    "firstFaultAddress": "0x3ff00018",
+    "firstFaultPc": "0x401049e9",
+    "firstFaultFunction": "clockgate_watchdog"
+  },
+  "limits": "The physical result uses host UART reception; QEMU used bracketed WDEV virtual time. NVS preparation differs. No pin/cycle/cold-boot equivalence is claimed. Full QEMU HelloWorld and yoRadio remain open.",
+  "nextChecks": [
+    "Use default-off accepted-line virtual timestamp diagnostics, avoiding polling interference.",
+    "Review fixed icount host-sleep versus deterministic no-sleep without changing clocks or the frozen tolerance.",
+    "Derive/test the private DPORT watchdog/reset contract."
+  ],
+  "privateDataIncluded": false
+}

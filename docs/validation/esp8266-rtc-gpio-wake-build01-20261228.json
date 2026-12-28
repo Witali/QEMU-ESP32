@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rtc-gpio-wake-build01",
+  "manifestSHA256": "2cbde6585a8c78126d3d326a81cb5b4183d32f6e010e2620e1afc4c151a9183e",
+  "receipt": {
+    "source": "70609b9402a026da096b42c2c921d9c563abff23",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-gpio-wake-build01\\worker.py"
+    ],
+    "pid": 7748,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 39,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "92985977ed22c007c6c1a6e0742c49f801188f3e67dbcc7d6daeb6b18199cf17",
+      "esp8266-test.exe": "d399ae8934c1c9ffb3e2552fbf779d27f8058c0a98bc24118fb1825352720953"
+    },
+    "logSHA256": "cefb1efa63611630187867f565bde2d390e4c5647500c8f16ea9308e7c462db2",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "70609b9402a026da096b42c2c921d9c563abff23",
+    "manifestSHA256": "2cbde6585a8c78126d3d326a81cb5b4183d32f6e010e2620e1afc4c151a9183e",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "6ef59e991f0040e3b655a6c2027ae62190de69557e077182a4509afecbdf7648",
+    "localPins": 39,
+    "externalPins": 20786,
+    "availableRamGiB": 31.05,
+    "freeDiskGiB": 175.19,
+    "outputsFresh": true,
+    "commandCount": 6,
+    "compilerJobs": 1,
+    "timeoutSeconds": 300,
+    "newVmCount": 0
+  },
+  "qemuCodeSource": "70609b9402a026da096b42c2c921d9c563abff23",
+  "result": "PASS",
+  "externalInputPins": 20786,
+  "compilerJobs": 1,
+  "commandCount": 6,
+  "compilerWarningCount": 0,
+  "actualStages": [
+    "compile-board",
+    "compile-rtc",
+    "compile-gpio",
+    "link-qemu",
+    "compile-qtest",
+    "link-qtest"
+  ]
+}

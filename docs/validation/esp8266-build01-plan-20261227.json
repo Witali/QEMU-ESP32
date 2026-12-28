@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-27",
+  "state": "prepared-not-launched",
+  "source": "b4be3b127fbaf4c94f1cbf8a17be55d6fb028706",
+  "taskBranch": "codex/esp8266-bringup",
+  "taskWorktree": ".worktree/esp8266-bringup",
+  "capsule": ".build/esp8266-build01",
+  "preparationSession": 36611,
+  "preparationExitCode": 0,
+  "inputFiles": 11480,
+  "dependencyFiles": 485,
+  "dependenciesOrigin": "immutable local upstream-build07 copies",
+  "archiveSHA256": "3e996183aa0c2bde5ea4a1cf8275552ea0f2eb8fc97a5c2d953246ddf23ecd4a",
+  "manifestSHA256": "4fa9095461424939dc362be98b4cf163c9eeacf631c5817bca4bac9863cf7270",
+  "scriptSHA256": "bd80be60a0b4ca42cd34058190c6636d1161fcf1abd2ee11f379472b1de7604a",
+  "ownerSHA256": "4911f64ab774507e038b5d4153790f96b2b12f7007e3ebdbe2e5387e07bde180",
+  "ownerArgv": [
+    "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+    "-B",
+    "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-build01/owner.py"
+  ],
+  "workerArgv": [
+    "C:/Work/HLV-codec/local_tools/msys2/msys64/usr/bin/bash.exe",
+    "--noprofile",
+    "--norc",
+    "/c/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-build01/build01.sh"
+  ],
+  "configure": "./configure --with-pkgversion=esp8266-b4be3b127f --disable-download --enable-fdt=internal --target-list=xtensa-softmmu --enable-gcrypt --enable-pixman --enable-sdl --enable-slirp --enable-stack-protector --disable-gtk --disable-tools --disable-docs --disable-plugins --disable-werror --static --without-default-features -Desp_debug=false",
+  "ninja": [
+    "ninja",
+    "-k0",
+    "-C",
+    "build",
+    "-j4",
+    "qemu-system-xtensa.exe",
+    "tests/qtest/esp8266-test.exe"
+  ],
+  "timeoutSeconds": 3600,
+  "compilerJobs": 4,
+  "newVmCount": 0,
+  "ownership": "hidden, suspended before private kill-on-close Windows Job assignment",
+  "inputCheck": "all source and copied dependency hashes before and after",
+  "collection": "natural exit code, final active Job count zero, exact product and log hashes",
+  "resourceSnapshot": {
+    "freeMemoryKiB": 34826224,
+    "totalMemoryKiB": 50247036,
+    "diskFreeBytes": 52106407936,
+    "activeCompilerOrQemuObserved": false
+  },
+  "compilerStarted": false,
+  "guestStarted": false,
+  "installedRuntimeChanged": false,
+  "coordination": "Exact frozen proposal sent through the QEMU main owner; compatibility return pending."
+}

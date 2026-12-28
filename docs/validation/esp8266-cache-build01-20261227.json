@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-cache-build01",
+  "buildResult": "PASS_WITH_WARNING",
+  "source": "7b50e3b385fd343e907070a8db02451b48cb59c5",
+  "manifestSHA256": "3b609744ba8af02b17c606f6a18ba091d9c5522ba903fd6dd196a46247ea2f0e",
+  "commandsSHA256": "8e177a94fb79a34dff946140fe659ced203fa2e6664e7ae00966a31bd233350c",
+  "guardedExternalInputCount": 20011,
+  "receipt": {
+    "source": "7b50e3b385fd343e907070a8db02451b48cb59c5",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-build01\\worker.py"
+    ],
+    "pid": 29220,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 11,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "75095f74b9426509b3fe3e533a04b226d89385a9fdf8991bc1e61781892748ba",
+      "esp8266-test.exe": "f963f76633e2aecaa9e53b0d3127ed28365a012bc58a10c133a537c826e5a77c"
+    },
+    "logSHA256": "0192d65593719ff2cf23c496b2a789e090d67ad52b5954df43a5263c49e55d21",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "receiptSHA256": "f7df6c194b98dbc28053a00df31bc62a3e9c24eeeb2e0d0b829f2e21253ecfbc",
+  "warning": "The diagnostic expression promoted a uint32 cast back to unsigned long through BIT macros, mismatching %x. The next source casts the complete expression; old evidence is retained.",
+  "scope": "Five sequential direct compiler/link commands; no nested build/LTO; no firmware or VM run."
+}

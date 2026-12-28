@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-printf-run01",
+  "receipt": {
+    "source": "6ef0542ad3a315028ccbabf032ba783e7a85e7ee",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-printf-run01\\worker.py"
+    ],
+    "pid": 15704,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 6,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "b5c66c5d33ed879bf49c35f10cc2fc2c584868ffbef9a9fbaa28dbe6a7687562",
+    "ownerSHA256": "c1f9ca909c58eae99e9a97fe4702a32701eb40e026db265a76e58b3d6661155e"
+  },
+  "receiptSHA256": "249b549528016015a8486c0bf12fdb14c27632aa43d8c45fa6e1b0f8b4b6d795",
+  "manifestSHA256": "e5908d8be76b9a0f9f5d0947d8bf6486951417846d018ec17330ceceb9009440",
+  "externalInputFiles": 0,
+  "test": {
+    "passed": true,
+    "kind": "SDK source component, RAM entry, no RTOS boot",
+    "passes": [
+      2187767809,
+      2187767809
+    ],
+    "exit_code": 0,
+    "qmp_quit": true,
+    "eof": true,
+    "controller_errors": 0,
+    "unchanged": true
+  },
+  "console": "Hello world from ESP8266 SDK ets_printf!\ndecimal=12345 signed=-7 hex=00008266 string=ready percent=%\nHello world from ESP8266 SDK ets_printf!\ndecimal=12345 signed=-7 hex=00008266 string=ready percent=%\n"
+}

@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rtc-sleep-review02",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "result": "PASS_SOURCE_REVIEW_NOT_SILICON_QUALIFICATION",
+  "receipt": {
+    "commands": [
+      {
+        "function": "pm_set_sleep_cycles",
+        "address": "0x40227a70",
+        "size": 39,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40227a70",
+          "--stop-address=0x40227a97",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "sleep_opt_bb_on_8266",
+        "address": "0x40228138",
+        "size": 63,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40228138",
+          "--stop-address=0x40228177",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "pm_wakeup_opt",
+        "address": "0x40227bfc",
+        "size": 45,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40227bfc",
+          "--stop-address=0x40227c29",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "pm_set_pll_xtal_wait_time",
+        "address": "0x40227cdc",
+        "size": 35,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40227cdc",
+          "--stop-address=0x40227cff",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "pm_wait4wakeup",
+        "address": "0x40227d8c",
+        "size": 46,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40227d8c",
+          "--stop-address=0x40227dba",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "sleep_reset_analog_rtcreg_8266",
+        "address": "0x402281d4",
+        "size": 306,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x402281d4",
+          "--stop-address=0x40228306",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "rtc_init",
+        "address": "0x40218bc4",
+        "size": 17,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x40218bc4",
+          "--stop-address=0x40218bd5",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      },
+      {
+        "function": "rtc_init_clk",
+        "address": "0x402295ec",
+        "size": 69,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "--start-address=0x402295ec",
+          "--stop-address=0x40229631",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "exitCode": 0
+      }
+    ],
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+    },
+    "changedPins": [],
+    "compilerJobs": 0,
+    "romExecuted": false
+  },
+  "literalWords": {
+    "0x402104b8": "0x6000071c",
+    "0x40227a64": "0x60000704",
+    "0x40227a68": "0x1388",
+    "0x40227a6c": "0x3ffe9b21",
+    "0x40227a9c": "0x60000740",
+    "0x40227aa0": "0x60000744",
+    "0x40227aa4": "0x60000700",
+    "0x40227c5c": "0x800050",
+    "0x402189c4": "0x60000710",
+    "0x4021c460": "0x60000718",
+    "0x4021c464": "0x600007a8",
+    "0x40227cd0": "0x6000070c",
+    "0x40227cd4": "0xc8064",
+    "0x40227cd8": "0x3203c",
+    "0x40227d80": "0x3ffe9b1e",
+    "0x40227d84": "0x60000728",
+    "0x40227d88": "0x3ffe9b24",
+    "0x40228178": "0x60000724",
+    "0x4022817c": "0x60000708",
+    "0x40218f04": "0x100000",
+    "0x40228180": "0x19c06a",
+    "0x40228184": "0x640c8",
+    "0x40210460": "0xfff",
+    "0x402260d8": "0xf0000000",
+    "0x40228188": "0x60000720",
+    "0x40228190": "0x20302020",
+    "0x4022818c": "0x60000748",
+    "0x40228198": "0x20500000",
+    "0x40228194": "0x6000074c",
+    "0x4022819c": "0x60000758",
+    "0x402281a0": "0x6000075c",
+    "0x402281a4": "0x60000760",
+    "0x40227a98": "0x60000764",
+    "0x402281a8": "0x60000768",
+    "0x402281ac": "0x60000774",
+    "0x402281b0": "0x60000780",
+    "0x402281b4": "0x60000790",
+    "0x402281b8": "0x60000794",
+    "0x402281bc": "0x60000798",
+    "0x402281c0": "0x6000079c",
+    "0x402281c4": "0x600007a0",
+    "0x402281c8": "0x600007ac",
+    "0x402281cc": "0x600007b0",
+    "0x402281d0": "0x600007b4",
+    "0x40226aac": "0x3ffe9aa6",
+    "0x40226544": "0x60000d40"
+  },
+  "outputSHA256": {
+    "pm_set_pll_xtal_wait_time.stdout": "b9da5e78b626e73a816022930f44edb68b774ed8815fb6db51e55744fef5bd8f",
+    "pm_set_sleep_cycles.stdout": "584a6a40857fe608e6f91c17efcd999bc68ee8a1222a412100fd3556843ab75e",
+    "pm_wait4wakeup.stdout": "c57e77d66212e54ec0a1a6d120d1cb8e4ac2ae6365d397483d220d39a5dc6afa",
+    "pm_wakeup_opt.stdout": "f366e012d8fcc207637cd155e96243f68897de0358008729deb83cde52569cb2",
+    "rtc_init.stdout": "79d5e5b58e67c1719ad44eb270a89ce52568c9eed523565822ead403aabdb4a3",
+    "rtc_init_clk.stdout": "744c4ed4fd18ed1096012c922872befdac10b8d3ef25ce9587f89922d3fb076f",
+    "sleep_opt_bb_on_8266.stdout": "8ace21bbc5de0fca6a1692593f5b82e5d635dfb1bfdf91750addf26d735abe41",
+    "sleep_reset_analog_rtcreg_8266.stdout": "8ba7964fdb27c118085f848d3ce2be9a50f36d5182aabf3db16b80511f97d7d9"
+  },
+  "sourcePins": {
+    "components/esp8266/include/driver/rtc.h": "29afd52e1dbba5a99268efe001ab3e05eac5507c5d490aa01cf59a929b04772a",
+    "components/esp8266/include/esp8266/eagle_soc.h": "570ea273ae4d209591822cb876627ebb746cc7a0f6ba1f5e6ddd93218b7dcc02",
+    "components/esp8266/source/esp_sleep.c": "9d931b0175d093d0e4979913ebf79b74b8f8eac9d102b49b7e01130ff6bccf87"
+  },
+  "firstNegative": {
+    "status": "NEGATIVE_OLD_OBJDUMP_HAS_NO_SYMBOL_ARGUMENT",
+    "parentExitCode": 1,
+    "childExitCode": null,
+    "childExitCodeCaptureLimit": "Only nonzero was checked before the parent assertion; numeric child exit was not retained",
+    "noCompilerOrGuest": true,
+    "afterPins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+    },
+    "stderrSHA256": "255543d71a0d3d561d29f8287abe3d8b88d3213877e2d043e36f7420407b0920"
+  },
+  "implementedScope": "Virtual RTC counter, absolute alarm, timer-only wake request and IRQ pending/mask/acknowledgement. No unknown analog MMIO accommodation or CPU/RF power-domain implementation.",
+  "unresolvedFirstMmio": "0x60000740",
+  "periodNanosecondsModelPolicy": 5750,
+  "periodIsSiliconDefaultClaim": false
+}

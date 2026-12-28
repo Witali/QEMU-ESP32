@@ -1,0 +1,426 @@
+{
+  "date": "2026-12-27",
+  "objectiveUnchanged": "Stock official SDK Hello World through real ROM/SDK/FreeRTOS, UART, delays and guest application restart; then our ESP8266 yoRadio, preserving all other chips and established QEMU structure.",
+  "result": "RTC_STARTUP_CONTRACT_NOT_ESTABLISHED",
+  "sameCondition": "No independent behavior contract for RTC analog/power registers at 0x60000740/744 and related startup words; actual unmodified SDK first rejects write32 zero at 0x60000740, PC 0x4022814b.",
+  "currentSource": "79adac8c62449f4d904fe195da06140bc2eff24d",
+  "allSdkArchivePinsUnchanged": true,
+  "archiveScan": {
+    "source": "Official unchanged local SDK 89a3f254",
+    "scope": "Read-only register-constant scan; no execution/compiler/device or crypto analysis",
+    "archives": [
+      {
+        "archive": "libclk.a",
+        "sha256": "47ab77ea65a3d336f00fd31212c940d65aec30790749cc8a460380f9f23bcf8a",
+        "members": []
+      },
+      {
+        "archive": "libcore.a",
+        "sha256": "28f84a95807deed80cb8e9c41803e962c6790a6cc2354b538e6d44790288eb59",
+        "members": [
+          {
+            "member": "user_interface.o",
+            "sha256": "0e03f342f1c2be4d2f7a7a42b07d37035ad58aed52a2bef566dc223ab65af582",
+            "bytes": 10968,
+            "sections": [
+              {
+                "section": ".text.system_deep_sleep_instant",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              }
+            ],
+            "debugSections": []
+          }
+        ]
+      },
+      {
+        "archive": "libcore_dbg.a",
+        "sha256": "d5f10f63299855a2dfa542781d209a33c83f355d6715c82c773b5e1fff49496a",
+        "members": [
+          {
+            "member": "user_interface.o",
+            "sha256": "0e03f342f1c2be4d2f7a7a42b07d37035ad58aed52a2bef566dc223ab65af582",
+            "bytes": 10968,
+            "sections": [
+              {
+                "section": ".text.system_deep_sleep_instant",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              }
+            ],
+            "debugSections": []
+          }
+        ]
+      },
+      {
+        "archive": "libespnow.a",
+        "sha256": "e69a983ce8cab53090bbf4bee73abe8757763f0c30541c4054241a60cbca913a",
+        "members": []
+      },
+      {
+        "archive": "libespnow_dbg.a",
+        "sha256": "571158ea81468759e4fb29bcd5ae71e9399de4f4fd2046c663017c96539f2849",
+        "members": []
+      },
+      {
+        "archive": "libhal.a",
+        "sha256": "c3f5baf07cb52a00ef405a2ffc76eccca88cfb4f5deac37bef46a5677d07fc8f",
+        "members": []
+      },
+      {
+        "archive": "libnet80211.a",
+        "sha256": "a66b84a0cd4000eb3e9cb61926d5b73e1ead60947a9d3cc8bde0bc9ce641c43e",
+        "members": []
+      },
+      {
+        "archive": "libnet80211_dbg.a",
+        "sha256": "835aed10d21af0240564d0de9f071d45841402c9419482423aba5038d772786d",
+        "members": []
+      },
+      {
+        "archive": "libphy.a",
+        "sha256": "dee7fcba1d639d3d9ef34f661b6f81f48a3abdff035b4852b61d776f26da237c",
+        "members": [
+          {
+            "member": "phy_chip_v6_ana.o",
+            "sha256": "2d63230703b23ab2b33f19c584a313274833eef3d686d81a5b04218ff63d618c",
+            "bytes": 31336,
+            "sections": [
+              {
+                "section": ".text2.194",
+                "constants": [
+                  "0x60000700"
+                ]
+              }
+            ],
+            "debugSections": []
+          },
+          {
+            "member": "phy_sleep.o",
+            "sha256": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+            "bytes": 25376,
+            "sections": [
+              {
+                "section": ".text2.242",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              },
+              {
+                "section": ".text2.251",
+                "constants": [
+                  "0x60000700",
+                  "0x60000744"
+                ]
+              },
+              {
+                "section": ".text2.260",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              },
+              {
+                "section": ".text2.261",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              },
+              {
+                "section": ".text2.262",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              }
+            ],
+            "debugSections": []
+          },
+          {
+            "member": "rtc_clock.o",
+            "sha256": "781cb33b07805091c53795c3ca9f8640ea2da2d57792b5e8ab0b4fe6c1faac59",
+            "bytes": 4492,
+            "sections": [
+              {
+                "section": ".text2.136",
+                "constants": [
+                  "0x60000700",
+                  "0x60000740",
+                  "0x60000744"
+                ]
+              }
+            ],
+            "debugSections": []
+          }
+        ]
+      },
+      {
+        "archive": "libpp.a",
+        "sha256": "48abb3ad99ca54a2d3e6648fb7921960cb4cd416329f6c55de5447b80fdeff77",
+        "members": []
+      },
+      {
+        "archive": "libpp_dbg.a",
+        "sha256": "4578fea462ec8bfd1212dd73460de980b45de85558312f45da5bc065a190b029",
+        "members": []
+      },
+      {
+        "archive": "librtc.a",
+        "sha256": "e152b4fa6ea0a370aa4ad782af2ddfd94a9db8c340fc5f2696671f18d4f40741",
+        "members": []
+      },
+      {
+        "archive": "libsmartconfig.a",
+        "sha256": "f50f8d3a5ee754b212bd37bd12830181834821ae565936c918b7b270087e10eb",
+        "members": []
+      },
+      {
+        "archive": "libssc.a",
+        "sha256": "e06d7c843ee83ee0a57a8a9ff4c40fd0d6baeb6ef7409c6588e18dabb1da1c4a",
+        "members": []
+      }
+    ]
+  },
+  "additionalDeepSleepReview": {
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+      "-dr",
+      "-z",
+      "-j",
+      ".text.system_deep_sleep_instant",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review02\\libcore.a-user_interface.o"
+    ],
+    "pins": {
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review02\\libcore.a-user_interface.o": "0e03f342f1c2be4d2f7a7a42b07d37035ad58aed52a2bef566dc223ab65af582",
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb"
+    },
+    "compilerOrVmLaunched": false,
+    "pid": 9092,
+    "exitCode": 0,
+    "inputPinsUnchanged": true,
+    "stdoutSHA256": "e3d70aa95728f8b777bf9ff3bbd29bf12092c8ee6f7a140c9b49c2c168d721ab",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "newSourceFindings": {
+    "normalStartup": "sleep_opt_bb_on_8266 writes 0 to 0x60000740 and 0x60000744.",
+    "deepSleep": "Provided SDK system_deep_sleep_instant writes 0xffffffff to 0x60000740 and 0x20 to 0x60000744. These values do not prove field masks, side effects or readback/reset semantics.",
+    "debugArchive": "libcore_dbg user_interface.o is byte-identical to libcore user_interface.o; no debug sections provide register-field types.",
+    "rtcOtherReferences": "The analog-init object uses RTC 0x60000700 and 0x60000710, adding no 0x60000740/744 field description.",
+    "rtosTiming": "esp_timer_get_time reads g_esp_os_us + CCOUNT/g_esp_ticks_per_us; esp_timer callbacks use FreeRTOS timers. Adding FRC2 cannot remove the observed RTC power fault.",
+    "timerSourceSHA256": "0a6cf3e4c3045b5fc5af201e1d82a81a152fcb2172b7f38c6da1a36daf8a6482",
+    "frcHeaderSHA256": "97a8a4316803159a0f1b2097ae697ac5708fc6d1422d794477ecd37cd4954484"
+  },
+  "completionAudit": [
+    {
+      "requirement": "Unchanged official SDK/ROM image and real loader/segments",
+      "state": "Observed through application startup; frozen inputs unchanged."
+    },
+    {
+      "requirement": "First Hello world and chip/flash information",
+      "state": "Not observed."
+    },
+    {
+      "requirement": "All eleven delayed countdown lines driven by real FreeRTOS scheduling",
+      "state": "Not observed or timing-qualified."
+    },
+    {
+      "requirement": "Guest esp_restart and second greeting",
+      "state": "Not observed. Actual watchdog panic reset is distinct."
+    },
+    {
+      "requirement": "Actual SDK NVS/task-watchdog startup",
+      "state": "Unvisited behind RTC power initialization; component foundations do not prove it."
+    },
+    {
+      "requirement": "Our ESP8266 yoRadio in QEMU",
+      "state": "Not run; SDK-first ordering preserved."
+    },
+    {
+      "requirement": "Preserve existing chip behavior and installed/consumer runtimes",
+      "state": "Private ESP8266 changes only and no runtime replacement; final exact-candidate integration regressions remain due."
+    },
+    {
+      "requirement": "Existing QEMU layout, exact test/evidence records and topic publication",
+      "state": "Observed in committed source, validation records and publication receipts."
+    }
+  ],
+  "requiredIndependentData": [
+    "Authoritative descriptions of RTC power/clock register fields, reset/readback behavior and clock/IRQ effects.",
+    "Alternatively, separately authorized and resource-coordinated observations on an owned ESP8266 sufficient to establish those effects. A reset-value dump alone is insufficient."
+  ],
+  "pendingUserQuestion": "Whether an owned ESP8266 is available. No COM/board/radio permission is inferred from that availability question.",
+  "resumeSteps": [
+    "Bind the independent RTC evidence and review the finite behavioral contract.",
+    "Implement actual register/clock/IRQ effects in the private model without SDK/ROM/image patches or ready-value accommodations.",
+    "Run fresh component regressions and unchanged SDK startup with a separate writable output copy for NVS, then verify complete greeting/countdown/application restart.",
+    "Proceed to the owner-frozen yoRadio firmware and remaining compatibility gates."
+  ],
+  "newCompilerOrVmLaunched": false,
+  "newPhysicalAccess": false,
+  "goalComplete": false,
+  "successiveQualifiedEvidence": [
+    {
+      "publicationCheckpoint": "e1246ea2437a8dea1a0507591c47bd0431178faa",
+      "case": "esp8266-rom-trace18",
+      "progress": {
+        "case": "esp8266-rom-trace18",
+        "qemuSource": "5385a7ea111ac16274c8f8656350e0e371609bd4",
+        "qemuSHA256": "abf3bdafc8b5fb91523c2e21d72a75adc47a131c585c87e1c15f1b43ef792bcc",
+        "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+        "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+        "traceReportSHA256": "c86da8d7e7653c7da2586aa7c8d410c787cd2c9d446e2483cf2d633a145f4668",
+        "ownerReceiptSHA256": "3a664ccb29d578b11b503acb416d7480e2967ea3daa917975aa66086c57f85ca",
+        "observedMilestones": {
+          "romExecutionStarted": true,
+          "secondStageBootloader": true,
+          "partitionTable": true,
+          "allFiveApplicationSegments": true,
+          "applicationLoaded": true,
+          "softwareIrq7Delivered": true,
+          "firstHelloWorld": false,
+          "completeCountdownSequence": false,
+          "restartText": false,
+          "secondHelloWorld": false
+        },
+        "notObservedMilestones": [
+          "firstHelloWorld",
+          "completeCountdownSequence",
+          "restartText",
+          "secondHelloWorld"
+        ],
+        "applicationSegmentIds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "greetingCount": 0,
+        "countdownValues": [],
+        "firstUnsupportedMmio": {
+          "operation": "write",
+          "address": "0x60000740"
+        },
+        "delayTimingVerified": false,
+        "guestResetVerified": false,
+        "isAcceptanceTest": false,
+        "percentageEstimated": false,
+        "newVmOrCompilerLaunched": false
+      },
+      "qualifiedComponent": "Flash write/cache"
+    },
+    {
+      "publicationCheckpoint": "d7f1f6840076ca54b7959b68e21b5fa6bdd2a0e7",
+      "case": "esp8266-rom-trace19",
+      "progress": {
+        "case": "esp8266-rom-trace19",
+        "qemuSource": "1954369c136c815d62d3d8878874905fe295406d",
+        "qemuSHA256": "40ddf7a5bb1bd45256476605b98771da5d83dd8ee736d54322b691cdf24a86d9",
+        "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+        "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+        "traceReportSHA256": "975621050bb04e5c7ab9d57bae93593f09b4edc29755911b946c4caf634c59f9",
+        "ownerReceiptSHA256": "d96e6f5c3168fe9a41603cec43298622fab053a2e1f8a903d2e4fd8fb3a02fa3",
+        "observedMilestones": {
+          "romExecutionStarted": true,
+          "secondStageBootloader": true,
+          "partitionTable": true,
+          "allFiveApplicationSegments": true,
+          "applicationLoaded": true,
+          "softwareIrq7Delivered": true,
+          "firstHelloWorld": false,
+          "completeCountdownSequence": false,
+          "restartText": false,
+          "secondHelloWorld": false
+        },
+        "notObservedMilestones": [
+          "firstHelloWorld",
+          "completeCountdownSequence",
+          "restartText",
+          "secondHelloWorld"
+        ],
+        "applicationSegmentIds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "greetingCount": 0,
+        "countdownValues": [],
+        "firstUnsupportedMmio": {
+          "operation": "write",
+          "address": "0x60000740"
+        },
+        "delayTimingVerified": false,
+        "guestResetVerified": false,
+        "isAcceptanceTest": false,
+        "percentageEstimated": false,
+        "newVmOrCompilerLaunched": false
+      },
+      "qualifiedComponent": "Watchdog"
+    },
+    {
+      "publicationCheckpoint": "1da309147beb358b872bf31ee3db0c07c89325c6",
+      "case": "esp8266-rom-trace20",
+      "progress": {
+        "case": "esp8266-rom-trace20",
+        "qemuSource": "79adac8c62449f4d904fe195da06140bc2eff24d",
+        "qemuSHA256": "25f9df3f5066fd224bb3aeba9413e5702234bb36a179d3f61bf568d563792ae6",
+        "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+        "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+        "traceReportSHA256": "5ff46995533926a6a790c10380e38b444533eb0623bf0d0ec5802227b41e637d",
+        "ownerReceiptSHA256": "b38da913b7d74950de68f10b2ef456ac4ed335b6e376f981d77f4ff4aea840d9",
+        "observedMilestones": {
+          "romExecutionStarted": true,
+          "secondStageBootloader": true,
+          "partitionTable": true,
+          "allFiveApplicationSegments": true,
+          "applicationLoaded": true,
+          "softwareIrq7Delivered": true,
+          "firstHelloWorld": false,
+          "completeCountdownSequence": false,
+          "restartText": false,
+          "secondHelloWorld": false
+        },
+        "notObservedMilestones": [
+          "firstHelloWorld",
+          "completeCountdownSequence",
+          "restartText",
+          "secondHelloWorld"
+        ],
+        "applicationSegmentIds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "greetingCount": 0,
+        "countdownValues": [],
+        "firstUnsupportedMmio": {
+          "operation": "write",
+          "address": "0x60000740"
+        },
+        "delayTimingVerified": false,
+        "guestResetVerified": false,
+        "isAcceptanceTest": false,
+        "percentageEstimated": false,
+        "newVmOrCompilerLaunched": false
+      },
+      "qualifiedComponent": "RTC GPIO16"
+    }
+  ],
+  "modelSourceAndConsumerMutation": false
+}

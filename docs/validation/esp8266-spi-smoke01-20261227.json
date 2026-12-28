@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-spi-smoke01",
+  "manifestSHA256": "da570fe46b6c8151552f50a55f75a6e59edab3c02a432caf0abe0fd2ff263d13",
+  "receipt": {
+    "source": "18bc17be7ae8e590540984650e3d8ac99988fa7e",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-spi-smoke01\\worker.py"
+    ],
+    "pid": 1732,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 13,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "28ce7e81092001d0a40ad02dcc7712673ecae962b70df273a7000a45124fe224",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "NEGATIVE",
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-spi-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 18868,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "cQtestsPassed": 9,
+  "spiPartialChecks": "JEDEC ID, IRQ completion and WREN/WRDI/status passed before first fast-read data mismatch",
+  "laterControllerCasesRun": false,
+  "diagnosis": "Existing m25p80 byte-dummy-cycles property defaults false for legacy clock-token controllers. This new frontend transfers wire bytes and sent one fast-read dummy byte, so flash remained collecting its old eight dummy tokens. Opt in only this ESP8266 flash instance; preserve all shared defaults and existing models."
+}

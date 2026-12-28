@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-27",
+  "purpose": "Human-requested local ROM identification and official NONOS symbol-table preparation",
+  "provenance": {
+    "utc": "2026-12-27T16:34:58.3453143Z",
+    "purpose": "Human-requested local ROM identification/disassembly and official NONOS symbol-table research",
+    "romRepository": "jcmvbkbc/esp-elf-rom",
+    "romRevision": "4a1b2443bc1a1d17fcfe75fa71c91d5d6bba868e",
+    "romSourceURL": "https://raw.githubusercontent.com/jcmvbkbc/esp-elf-rom/4a1b2443bc1a1d17fcfe75fa71c91d5d6bba868e/bootrom.bin",
+    "expectedRomGitBlobSHA1": "fe4d1956655081254d74cee85fc9341e84765e60",
+    "symbolRepository": "espressif/ESP8266_NONOS_SDK",
+    "symbolRevision": "8e1386548cdca53f24e4758b5fc8494791ee060b",
+    "symbolSourceURL": "https://raw.githubusercontent.com/espressif/ESP8266_NONOS_SDK/8e1386548cdca53f24e4758b5fc8494791ee060b/ld/eagle.rom.addr.v6.ld",
+    "binaryPublicationAuthorized": false,
+    "emulatorExecution": false,
+    "romBytes": 65536,
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "romGitBlobSHA1": "fe4d1956655081254d74cee85fc9341e84765e60",
+    "symbolTableSHA256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+    "symbolCount": 350,
+    "objdump": "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+    "objdumpSHA256": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb"
+  },
+  "romIdentification": {
+    "classification": "Strong structural agreement with ESP8266 LX106 boot ROM; not an independent Espressif byte-for-byte authenticity certification",
+    "resetVector": "0x40000080",
+    "decodedResetBranchTarget": "0x400000a4",
+    "knownSymbolChecks": [
+      {
+        "name": "_ResetVector",
+        "address": "0x40000080",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "_ResetHandler",
+        "address": "0x400000a4",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "Cache_Read_Enable",
+        "address": "0x40004678",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "Cache_Read_Disable",
+        "address": "0x400047f0",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "SPIRead",
+        "address": "0x40004b1c",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "SPIWrite",
+        "address": "0x40004a4c",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "ets_printf",
+        "address": "0x400024cc",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      },
+      {
+        "name": "memcpy",
+        "address": "0x4000df48",
+        "symbolLabelPresent": true,
+        "nextLineContainsDecodedInstruction": true
+      }
+    ],
+    "bootStringMarkersPresent": {
+      "ets_main.c": true,
+      "boot mode:": true,
+      "chksum 0x": true,
+      "load 0x": true
+    },
+    "symbolsInRomRange": 343,
+    "otherAbsoluteSymbols": 7
+  },
+  "rawModeFirstNegative": {
+    "receipt": {
+      "source": "4a1b2443bc1a1d17fcfe75fa71c91d5d6bba868e",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+        "-B",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review01\\worker.py"
+      ],
+      "pid": 24104,
+      "timeoutSeconds": 45,
+      "timedOut": false,
+      "exitCode": 3221225477,
+      "activeJobProcessesAtCollection": 0,
+      "cleanupRequired": false,
+      "finalJobProcessesAfterCleanup": 0,
+      "inputPins": 3,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {},
+      "logSHA256": "c1dddf9ec83af0f9514e40ea15506a7f9760db59d08c1cab03410250e8b5cb3c",
+      "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+    },
+    "worker": {
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-D",
+        "-b",
+        "binary",
+        "-m",
+        "xtensa",
+        "-EL",
+        "--adjust-vma=0x40000000",
+        "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-review01/bootrom.bin"
+      ],
+      "pid": 8256,
+      "exitCode": 3221225477,
+      "emulatorExecution": false,
+      "outputBytes": 0,
+      "outputSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "diagnosis": "Existing objdump returned access violation 0xc0000005 for raw-binary input. No disassembly was emitted. Retained unchanged."
+  },
+  "elfModeResult": {
+    "receipt": {
+      "source": "605fd7e74c",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+        "-B",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review02\\worker.py"
+      ],
+      "pid": 24552,
+      "timeoutSeconds": 45,
+      "timedOut": false,
+      "exitCode": 0,
+      "activeJobProcessesAtCollection": 0,
+      "cleanupRequired": false,
+      "finalJobProcessesAfterCleanup": 0,
+      "inputPins": 4,
+      "changedInputCount": 0,
+      "changedInputPaths": [],
+      "products": {},
+      "logSHA256": "de3491221326ca422825516f1751378893f81157b6cb91504bc22a6cf242b4e6",
+      "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+    },
+    "worker": {
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "-EL",
+        "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-review02/bootrom.elf"
+      ],
+      "pid": 4364,
+      "exitCode": 0,
+      "emulatorExecution": false,
+      "outputBytes": 1043232,
+      "outputSHA256": "93ddcbb77a82aa6b8cab8f211470c42ee53e00b63ce5b09e0091897776adf904"
+    },
+    "preparation": {
+      "elfSHA256": "f963ebd27c522dd0b0fef1115a8c9cddaf92396a035838de3a3e3685867704e9",
+      "romPayloadIdentical": true,
+      "machine": 94,
+      "entry": "0x40000080",
+      "payloadBytes": 65536,
+      "executed": false
+    },
+    "romPayloadIdentical": true,
+    "manifestSHA256": "fa4f84f1f09d6b5ad4dd61ac5c2fc4c753a244bb99268b563645d6bdfdaacff9"
+  },
+  "binaryOrDisassemblyCommitted": false,
+  "romExecuted": false,
+  "existingModelsChanged": false,
+  "licenseBoundary": "No explicit ROM blob license was identified in the five-file upstream tree. Human authorized this download and offline analysis; no redistribution, bundling or publication is inferred."
+}

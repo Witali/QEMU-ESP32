@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-hello04",
+  "buildResult": "PASS",
+  "resourceContractResult": "FAIL",
+  "sdkBooted": false,
+  "receipt": {
+    "source": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-python\\Scripts\\python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\build_worker.py"
+    ],
+    "pid": 13448,
+    "timeoutSeconds": 900,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "inputPins": 4646,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+      "hello-world.bin": "bdd4cbc949f52ed57fd6c2692547513f26456436dfab80521dcbf78c935e665f",
+      "bootloader/bootloader.elf": "0f123b6720e7b7ad5688243729f9db74b101533454236a2843cd377e87c794b9",
+      "bootloader/bootloader.bin": "4d15c0ff949d8fe501a97fbca0fb2e6e6fb84102ad3d6c00db02c185e51abf9a",
+      "partition_table/partition-table.bin": "5d1dbc1e3c50d7bc93b123215900b57fdfda24131e76da03999a54fe9b554ec3"
+    },
+    "logSHA256": "4565912fb0b6501f1effa4f8f3e1398bc4240349ffa22dd45e8434e643b22549",
+    "ownerSHA256": "46e5d08bcfcb3b4175ad44a68a7d6701a7aca48e9fe55bf50c5baf5787a38121"
+  },
+  "receiptSHA256": "78c0b430cbbf2bb0eb1142951926b1464e78212a1acc33bf1e881d902ef6b7d7",
+  "manifestSHA256": "430d3e2ff38bb6359467c29ef9eb6048338f666b9f12f6a8b3c04319e27b24c2",
+  "workerSHA256": "b96e6c71f055afba5674795d622bea5354bdace7af974cf0efce605a3e75cada",
+  "launchEnvironment": {
+    "utc": "2026-12-27T16:27:01.9190595Z",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "ownerArgv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      ".build/sdk-hello04/owner.py"
+    ],
+    "resourceAdmission": "ONE exact SDK04 <=900s/4jobs, resource coordinator ACK",
+    "manifestSHA256": "430d3e2ff38bb6359467c29ef9eb6048338f666b9f12f6a8b3c04319e27b24c2"
+  },
+  "elf": {
+    "machine": 94,
+    "entry": "0x402109b0",
+    "loadSegments": [
+      {
+        "virtualAddress": "0x3ffe8000",
+        "physicalAddress": "0x3ffe8000",
+        "fileBytes": 1360,
+        "memoryBytes": 9584,
+        "flags": 6
+      },
+      {
+        "virtualAddress": "0x40100000",
+        "physicalAddress": "0x40100000",
+        "fileBytes": 20459,
+        "memoryBytes": 20460,
+        "flags": 7
+      },
+      {
+        "virtualAddress": "0x40210010",
+        "physicalAddress": "0x40210010",
+        "fileBytes": 139088,
+        "memoryBytes": 139088,
+        "flags": 7
+      }
+    ]
+  },
+  "resourceDiagnosis": {
+    "declaredMaximumCompilerJobs": 4,
+    "outerPeakOverlappingObjectActions": 4,
+    "bootloaderPeakOverlappingObjectActions": 14,
+    "cause": "SDK ExternalProject invoked cmake --build . without propagating the outer Ninja -j4 limit. The unbounded nested scheduling was detected while collecting the actual case; it had finished naturally before intervention. No repeat was launched.",
+    "evidence": {
+      "source/build/.ninja_log": "b0f90b3f328dcccbfa5dcd5d9733d0d594948fdf5326b4af81296a2665e9f91b",
+      "source/build/bootloader/.ninja_log": "3d747fa2717d73c134204a17e53a2d74ea1856f2f2d01e95f1d4f15ce9269f76"
+    },
+    "nextFullBuildRequirement": "Freeze and assess explicit aggregate concurrency across all nested builds; do not reuse this launcher."
+  },
+  "firmwareInputBoundary": "Unchanged official SDK application and five pinned local submodule exports; no downloaded ROM, flashed device or installed runtime change."
+}

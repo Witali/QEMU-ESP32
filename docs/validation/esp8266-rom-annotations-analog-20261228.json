@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-28",
+  "scope": "ROM-checked I2C interface descriptions plus opt-in RTC profile labels; no patched bytes or firmware execution.",
+  "annotationReport": {
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "symbolsSHA256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+    "inputListingSHA256": "b5300e8e06490c6d616a37fefead834bec077ec47e8d4f091a68553abfa366a0",
+    "romBytesVerified": 65536,
+    "symbolCount": 350,
+    "symbolsInRom": 343,
+    "reviewedSymbolDescriptions": 17,
+    "reviewedAccesses": 16,
+    "annotationCount": 1388,
+    "romExecuted": false,
+    "allFunctionsReviewed": false,
+    "generatedFiles": {
+      "esp8266-rom-functions.md": "88fd04c5ae4f9fec7ca3e0361676c40a0e7991d433f15d54dbcc95992666e529",
+      "esp8266-rom.annotated.txt": "00444876e5b8ba2e3e3b2e7b693aa55e456eb3dabaa2ca1d28016af98d38caf6"
+    }
+  },
+  "generatorSHA256": "ace63136a1fb4896b21dea71ec65f9226dfd3d266f75af47934844b6cb98069d",
+  "sourceReview": "esp8266-analog-i2c-source-review01-20261228.json",
+  "sdkReplacementReview": "esp8266-sdk-analog-flash-source-review01-20261228.json",
+  "physicalBehaviorQualified": false
+}
