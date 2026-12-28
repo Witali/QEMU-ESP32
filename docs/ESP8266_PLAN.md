@@ -3,6 +3,26 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Latest collected RTC GPIO16 checkpoint
+
+Source `79adac8c62449f4d904fe195da06140bc2eff24d` adds documented manual
+GPIO16 behavior within the private always-on RTC. Five sequential compiler/
+link commands passed. [Smoke01](validation/esp8266-rtc-gpio-smoke01-20261227.json)
+passed 31 C tests, 252 retained SPI reads and all seventeen controller cases,
+including digital/watchdog GPIO16 retention. All pins stayed unchanged and
+Jobs closed naturally without cleanup. No actor remains.
+
+[Trace20](validation/esp8266-rom-trace20-20261227.json) still first rejects
+RTC740, with real SDK panic-watchdog return through ROM cause4. The new
+GPIO16 startup portion remains unvisited. The additional SDK archive/SVD
+review establishes no740/744 bit contract. The
+[full RTC startup-write map](ESP8266_RTC_BRINGUP.md) records later power,
+GPIO-wake selection and pad boundaries; retain their unknown status rather
+than assuming only one register remains. Continue source/behavior diagnosis
+of those required gates, then actual writable SDK NVS/task-watchdog startup,
+first greeting, delays and application restart. Full yoRadio, other-model
+integration and runtime-promotion requirements remain unchanged.
+
 ## Latest collected watchdog checkpoint
 
 Emulator source `1954369c136c815d62d3d8878874905fe295406d` supplies the

@@ -1,8 +1,7 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
 Snapshot: 27 December 2026, emulator source
-`1954369c136c815d62d3d8878874905fe295406d`, collected Trace19;
-test correction `65d064b52404e78c677aacd078d9c35e3829920b`.
+`79adac8c62449f4d904fe195da06140bc2eff24d`, collected Trace20.
 Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
 the Hello World example and SDK04 flash image are unchanged.
 
@@ -12,6 +11,7 @@ the Hello World example and SDK04 flash image are unchanged.
 | SPI/QIO application-image read, partition table and five segments | Observed; SPI/DIO/QIO functional matrix separately passed 252 transfers. |
 | Application startup and first FreeRTOS software IRQ7 | Observed. |
 | RTC counter and timed wake comparator | Component tests passed, including virtual-time boundaries, wrap and reset retention. |
+| RTC GPIO16 manual profile | Component tests passed for pad selection, output/input/enable and digital/watchdog retention; actual SDK initialization remains behind the power fault. |
 | Complete RTC/PHY clock initialization | **Current first fault:** write zero to `0x60000740`, PC `0x4022814b`, `sleep_opt_bb_on_8266`. Other power/analog fields remain unqualified. |
 | Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
 | Required NVS initialization and backup-MAC storage | Writable foundation is present; the actual SDK NVS path remains unvisited behind the RTC fault. |
@@ -22,8 +22,8 @@ the Hello World example and SDK04 flash image are unchanged.
 | Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
 
 This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Thirty passing C tests are regression evidence,
-not a claim that thirty units of the complete SDK task are finished.
+gates varies greatly. Thirty-one passing C tests are regression evidence,
+not a claim that thirty-one units of the complete SDK task are finished.
 
 ## Exact path still before the first greeting
 
@@ -53,6 +53,10 @@ to be checked:
 1. Finish the RTC/analog clock and power-configuration contract around the
    current fault. The counter, absolute alarm and timed event are now present;
    they do not establish the still-unknown power-domain fields.
+   [The full RTC startup-write map](ESP8266_RTC_BRINGUP.md) identifies later
+   configuration, GPIO-wake and pad boundaries as well;740 is not assumed to
+   be the last missing word. The documented GPIO16 manual subset is now
+   component-qualified without acknowledging the surrounding unknown words.
 2. Qualify actual NVS use of the implemented NOR program/erase/cache workflow.
    `esp_mac_init()` calls `nvs_flash_init()` and stores backup data through
    `nvs_open(..., NVS_READWRITE)`, `nvs_set_blob()` and `nvs_commit()` when no
@@ -91,15 +95,16 @@ It does not start a compiler/VM or declare delay/reset acceptance. Use a fresh
 output filename, preserving every earlier result:
 
 ```text
-python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace19 --out .build/esp8266-rom-trace19/progress-next.json
+python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace20 --out .build/esp8266-rom-trace20/progress-next.json
 ```
 
 Actual historical checks identify the changing first fault correctly:
-Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17/18/19 `0x60000740`. Each newly
+Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17..20 `0x60000740`. Each newly
 collected stock trace should update this checklist and save another report.
 
 [Source/config/function-address audit](validation/esp8266-hello-path-review-20261227.json),
-[current trace](validation/esp8266-rom-trace19-20261227.json),
+[current trace](validation/esp8266-rom-trace20-20261227.json),
+[RTC GPIO16 results](validation/esp8266-rtc-gpio-smoke01-20261227.json),
 [watchdog results](validation/esp8266-wdt-smoke02-20261227.json),
 [writable-flash results](validation/esp8266-flash-write-smoke02-20261227.json),
 [RTC regression results](validation/esp8266-rtc-timer-smoke01-20261227.json)

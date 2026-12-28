@@ -687,7 +687,8 @@ static void test_rtc_gpio16(void)
     }
     qtest_writel(s, RTC_GPIO_OUT, 2);
     qtest_writel(s, RTC_GPIO_ENABLE, 2);
-    qtest_writel(s, RTC_GPIO_INPUT, 1); /* Conservative readonly input policy. */
+    /* Conservative readonly input policy. */
+    qtest_writel(s, RTC_GPIO_INPUT, 1);
     qtest_writel(s, RTC_GPIO_CONF, 1); /* Automatic routing is unqualified. */
     qtest_writel(s, 0x60000780, 1); /* No broad storage for nearby RTC words. */
     g_assert_cmphex(qtest_readl(s, RTC_GPIO_OUT), ==, 0);

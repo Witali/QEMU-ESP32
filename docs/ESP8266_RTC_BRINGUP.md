@@ -1,7 +1,8 @@
 # ESP8266 RTC startup register contract
 
-Snapshot: 27 December 2026, unchanged SDK v3.4 `89a3f254b638` and SDK04
-Hello World ELF. Trace19 first rejects write32 zero at `0x60000740`, PC
+Snapshot: 27 December 2026, emulator source `79adac8c6244`, unchanged SDK
+v3.4 `89a3f254b638` and SDK04 Hello World ELF. Trace20 first rejects write32
+zero at `0x60000740`, PC
 `0x4022814b`. This map describes the subsequent software sequence, not
 observed execution past that fault or a hardware specification for unknown
 fields. Full Hello World/yoRadio acceptance remains unchanged.
@@ -33,11 +34,11 @@ If the timed request completes, the straight-line tail performs these writes:
 | `0x60000758` | `0` | Unspecified configuration; unmapped. |
 | `0x6000075c/760` | `7` | Unspecified configuration; unmapped. |
 | `0x60000764` | `0` | Unspecified configuration; unmapped. |
-| `0x60000768/774` | `0` | Documented GPIO16 output/enable, now prepared. |
+| `0x60000768/774` | `0` | Documented GPIO16 output/enable; component-qualified. |
 | `0x60000780` | `0` | Unspecified configuration; rejected. |
-| `0x60000790` | `0` | Documented GPIO16 manual-control configuration, now prepared. |
+| `0x60000790` | `0` | Documented GPIO16 manual-control configuration; component-qualified. |
 | `0x60000794/798/79c` | `0` | Other RTC pad words; contract missing. |
-| `0x600007a0` | `0` | Documented GPIO16 pad configuration, now prepared. |
+| `0x600007a0` | `0` | Documented GPIO16 pad configuration; component-qualified. |
 | `0x600007a8` | `0` | RTC wake/pad configuration; complete contract missing. |
 | `0x600007ac/7b0/7b4` | `0` | Other unspecified configuration words; unmapped. |
 
@@ -74,7 +75,7 @@ enable `0x774`, input `0x78c`, configuration `0x790` and pad `0x7a0`. The SDK
 selects mux function1 in bits0/1/6, clears configuration bit0, uses output/
 enable bit0 and pulldown bit3. GPIO16 cannot trigger GPIO interrupts.
 
-The private RTC device prepares those exact words. GPIO16 output and enable
+The private RTC device implements those exact words. GPIO16 output and enable
 are separate lines in `gpio16-drive` indices0/1; `gpio16-input` accepts an
 external logical level, with a negative level releasing the driver. A selected
 enabled output wins the logical sample; otherwise the external driver wins.
@@ -89,7 +90,16 @@ bits and writes to the input fault without changing state. Reads of the input
 in an unselected alternate function also fault. Nearby addresses are rejected;
 this is not an acknowledgment of the other RTC initialization writes.
 
-Compilation/runtime checks remain due. Resume the unknown power contract
+[Build01](validation/esp8266-rtc-gpio-build01-20261227.json) and
+[Smoke01](validation/esp8266-rtc-gpio-smoke01-20261227.json) passed: 31 C
+tests, 252 retained SPI read transfers and all seventeen controller cases.
+GPIO16 direction/mux/sampling/invalid fields and fresh/digital/watchdog state
+were checked. All pins stayed unchanged and Jobs closed naturally without
+cleanup. [Trace20](validation/esp8266-rom-trace20-20261227.json) retains the
+first740 fault and genuine SDK panic-watchdog return through ROM with cause4;
+the new GPIO16 portion of SDK startup is still unvisited. No actor remains.
+
+Resume the unknown power contract
 before claiming complete RTC initialization, then actual NVS/task-watchdog
 startup, greeting, delays and application restart. The broader objective and
 existing-chip compatibility requirements remain active.
