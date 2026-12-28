@@ -1,13 +1,12 @@
 # Full-game BLE QEMU source preparation
 
-Current status: Original and Compact16 SDKs are independently collected;
-Compact16's 64-byte target slot and 3,200-byte pool payload reduction are
-established. After the omitted star include is corrected, the production
-comparison compiles and executes 5,434 Original updates, then fails a legacy
-cold-read coverage predicate. No candidate equivalence or gameplay acceptance
-follows. Its owner prepares a narrowly labeled reader/mapped-view witness
-correction under the unchanged full production recipe. The physical host-work hold
-has ended. A stronger initial HIDS game-movement case remains unreleased.
+Current status: Original and Compact16 SDKs and all six current host Full
+comparisons are independently collected positive. The target64 slot saves
+3,200 bytes, but the separately authorized one initial HIDS functional
+measurement remains negative at the genuine 25,600-byte shot allocation;
+gameplay is not accepted. A named failure-only numeric heap projection is
+source-reviewed/preparing its fresh exact SDK case, with full recipe and
+security preserved. Resource windows still apply to each new start.
 The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md) supersedes the older
 preparation checkpoints below and records the shared four-guest ceiling.
 The [keyboard model review](BT_BLE_KEYBOARD_MODEL_REVIEW_20261228.md) describes

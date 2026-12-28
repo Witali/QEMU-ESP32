@@ -1,5 +1,17 @@
 # Branch catalog
 
+28 December 2026 current repair gates: main independently collects all six
+current host Full comparisons positive (36,475 inputs/41 products/twelve zero
+children/natural Job0). Immutable result is `efdc5ee367`; all state/RNG/resource/
+pixels/palette/complete PCM and exact reader/full-PNC joins pass. Actual host
+96/88/88-byte slots differ from target72/64. The one separately permitted
+Compact16 HIDS functional measurement is negative at a real 25,600-byte shot
+allocation, with all 66,560 inputs/SDK/EOF/child/Job checks verified. No gameplay
+or repair promotion. Named post-return heap source `45cab7398e` is prepared;
+fresh SDK/diagnostic review and actual budget precede source-matched ready
+palette composition. Installed/consumer runtimes remain unchanged. Earlier
+comparison failures and unrun proposals are retained without relabeling.
+
 28 December 2026 ESP8266 integration checkout: created the source-only branch
 `codex/esp8266-integration` at exact main base
 `01e54b88f8f4c03fdb582cc9e496a9d50be49112`, ordinary same-volume worktree

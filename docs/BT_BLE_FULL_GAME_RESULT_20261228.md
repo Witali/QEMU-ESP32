@@ -1,13 +1,94 @@
 # Full-game BLE QEMU validation
 
-Original and Compact16 external-HCI SDK builds pass. The actual Compact16
-target slot is 64 bytes, preserving 400 shots and saving 3,200 payload bytes.
-Game allocation/input remain unaccepted. The Original target guest stops at a
-failed 28,800-byte shot allocation. The corrected host comparison compiles and
-executes 5,434 Original updates, then stops at an obsolete cold-read fault
-expectation; cross-mode comparison is still unaccepted.
+All six current host Full comparisons pass: Original, Bitfields and Compact16
+in ordinary/NDEBUG modes preserve the declared state, RNG, pixels, palette and
+complete PCM. Compact16's independently compiled target slot is 64 bytes for
+400 shots, saving 3,200 payload bytes. That saving is insufficient in the
+measured QEMU case: a genuine 25,600-byte shot allocation still returns NULL.
+Target gameplay and ship movement remain unaccepted.
 
-## Frozen scope
+## Current independently collected outcomes
+
+The positive host witness uses source
+`400a2b6c353fc6abc87e3101a3f4358ec044a68e`; sanitized current result and the
+explicit host-witness correction are retained at
+`efdc5ee367bb4fb4a136c3ad0c8b7b3c0c498afa`. Main independently verifies all
+36,475 inputs, 41 products, six actual compiler/native pairs with twelve zero
+terminals, natural Job0 and complete controller/owner budgets, without timeout
+or forced cleanup. No native program is rerun for that collection.
+
+Each arm executes 5,434 updates and 5,439 complete PCM jobs including five
+warmups. The immutable 587,764,986-byte baseline has 1,054,126 events. Its
+456,431 complete PNC requests join exactly to 102,786 legacy events and 353,645
+direct-star requests. The typed bounded-reader probe proves three actual
+pre-read/rejection/recovery phases before the storage callback, with restored
+byte equality and all four engine updates retained. State/RNG/resource/frame/
+raster/palette/PCM remains byte-strict; only the proven live shot-block delta
+in the heap witness is canonicalized, with independent raw/liveness CSV data.
+
+| Host mode, both ordinary and NDEBUG | Actual slot / alignment | Raw requested heap peak | Comparison |
+| --- | --- | ---: | --- |
+| Original | 96 / 8 bytes | 192,347 bytes | Pass |
+| Bitfields | 88 / 8 bytes | 189,147 bytes | Pass |
+| Compact16 | 88 / 8 bytes | 189,147 bytes | Pass |
+
+These host sizes and requested-byte peaks are not ESP32 layout, RSS or free
+heap. Actual target Original/Compact16 slots are 72/64 bytes with four-byte
+pointers/alignment; Bitfields68 target is still unmeasured. Maximum observed
+occupancy is 49 shots, 15 enemies and 14 voices; capacity remains 400 shots and
+16 voices. The test is finite current-resource/scenario coverage, not every
+level, all-active capacity, physical timing or target-heap qualification.
+
+The firmware owner explicitly permitted one separately named functional
+measurement before Full acceptance while its obsolete host fault fixture was
+being corrected. It consumes the one initial guest; the earlier proposals
+remain mutually exclusive and never run. Actual controller source
+`092957f5797cf8015068d4983c1bf8c6b5f2915f` requires real HIDS-driven Play,
+ship-X/tick movement and release on the unchanged Compact16 SDK/provider/data.
+
+That measurement is now independently collected **negative**: all 66,560
+inputs, complete 31,837-file SDK inventory and owned closure checks pass.
+Ordinary ROM, genuine secure menu and `GAME_HANDOFF` succeed. After the first
+Enter report, retained source identities are `tools.c:147 memory_allocation`,
+`shots.c:92 shots_once_init`, then engine stop and a query deadline. The
+collected target ABI and exact init operand bind the failed payload to
+400 * 64 = 25,600 bytes, excluding allocator overhead. No Play/ship movement
+is observed. Total free heap and largest block remain unmeasured.
+
+Official image merging succeeds; controller/owner return one for the failed
+functional observation. The verified QMP quit then gives actual QEMU child0,
+pipe EOF, joined reader and Job0, without timeout or forced cleanup. This is
+controlled collection, not spontaneous emulator exit. The measurement's
+repair/equivalence/final-acceptance flags stay false; the later independent
+Full positive does not retroactively relabel that target failure.
+
+The next named source proposal at
+`45cab7398e2336eff5ed60eb4c40bafdb22b5b26` preserves genuine malloc and inserts
+one exact reversible failure-only call. The reviewed public helper records
+request, matching `DEFAULT | INTERNAL` capabilities6144, free and largest
+block after return and before existing console output. It registers no
+allocator callback, allocates no memory itself and emits no pointers/payloads.
+Per-heap locks and other tasks make this an after-return, racing, non-atomic
+snapshot. Thirteen pure reversal/privacy/epoch controls pass; no compiler or
+numeric observation is claimed by source preparation. A fresh guarded SDK and
+diagnostic case still require exact review and an available resource window.
+
+Ready SharedMapped palette source is separately identified by
+`7b2b72f0eef52e4f465f0572d67e86f81bfa296d` plus ready605 composition
+`a38de651eb617a2f92b532b98981daf842962b2a`, with named selection
+`PM_ENGINE_PALETTE_STORAGE=SharedMapped`. Its prior matched target links save
+1,280 static DRAM bytes and add 192 application bytes. No combined
+Compact16/SharedMapped Full/target result or measured free/largest increase is
+inferred. Measure the actual heap context and explicitly compose/review the
+current sources; preserve full sound, resources, Float32, security and 400 shots.
+
+The following sections preserve the original scope and earlier checkpoints;
+their pending comparison/ordering statements are historical. Current Full
+acceptance, the separate target negative and the numeric-diagnostic next step
+are stated above. No runtime installation, physical action or publication is
+authorized by this report.
+
+## Original scope and retained checkpoints
 
 The qualified QEMU provider remains implementation
 `5bbe63e7b576296ce420e7f15223beaab8ed19fb`, retained by the closed baseline
