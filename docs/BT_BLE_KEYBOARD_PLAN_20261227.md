@@ -37,6 +37,25 @@ transport seam and resource compatibility. No duplicated workload.
 - [ ] Verify source/product/evidence identities and protected runtimes, retain
   first negatives and actual closure, then commit the source-bound result.
 
+## Actual capability and remaining gates
+
+This checklist separates the minimal diagnostic guest from eventual game/menu
+integration. Active, separately admitted jobs continue; this is not a new
+execution grant or a claim that the entire chain already passes.
+
+| Capability / gate | Actual checkpoint |
+| --- | --- |
+| HIDS source and native wire controls | Passed at `9989173fe0`: existing keyboard 18, profiles 15, HIDS 6 in both strict modes. |
+| Standard LE Rand | Source `c33991cd3c` uses established QEMU entropy; fresh native/provider qualification pending. |
+| Windows QEMU provider | Build03 retained a new test-helper namespace failure; corrected source `03818b0d5a` awaits its QEMU-header syntax/native check and fresh build. No runtime product admitted. |
+| Genuine SDK configuration and transport | Immutable `d44a6b4076` exports and real controller-disabled NimBLE/UART2 reviewed; isolated SDK01 compilation admitted, no compile PASS yet. |
+| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Pending on the exact SDK image and final provider. A stopped qtest is insufficient. |
+| Synthetic pre-provisioned security admission | Real store lookup/re-encryption and matching/missing/wrong/auth0/keysize15 guest cases pending; real firmware SC/MITM/auth/encrypted/keysize16 checks remain unchanged. |
+| First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
+| Input, release, reset, disconnect and backpressure | Native HIDS controls passed; actual UART2/QMP and real firmware decoder/latch witnesses pending. |
+| Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions pending. |
+| Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
+
 ## Evidence and present capability
 
 The firmware owner reports anonymized Windows parent-chain evidence for one
@@ -109,8 +128,9 @@ convert those results into an accepted SDK/controller release.
 ## Firmware/LCD ownership
 
 The requested LCD list of **all discovered Classic and LE devices** belongs
-to the PowerManga firmware lane and its isolated `codex/bluetooth-radio-scan`
-work. QEMU should supply deterministic, bounded discovery fixtures for that
+to the PowerManga firmware lane. Its current BLE game/full-screen menu work
+is isolated on `codex/bluetooth-ble-game`; earlier radio-scan work remains
+separate history. QEMU should supply deterministic, bounded discovery fixtures for that
 consumer and preserve bearer/address-type/identity distinctions. Firmware owns
 LCD layout, enumeration/deduplication, explicit association and real-radio
 validation. Neither the display nor a synthetic QEMU peer proves physical
