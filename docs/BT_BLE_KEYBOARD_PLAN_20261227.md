@@ -45,12 +45,12 @@ execution grant or a claim that the entire chain already passes.
 
 | Capability / gate | Actual checkpoint |
 | --- | --- |
-| HIDS source and native wire controls | Native07 passed at `1b38e18a3d`: keyboard 18, profiles 15, HIDS 8 in both strict modes, plus actual QEMU/Windows-header syntax. Both demonstrated protocol gaps have retained old-source controls and focused confirmations. |
+| HIDS source and native wire controls | Native09 passed at `ee17c37c9f`: keyboard 18, profiles 15, HIDS 9 in both strict modes, plus actual QEMU/Windows-header syntax. Demonstrated protocol gaps retain old-source controls and focused confirmations. |
 | Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
-| Windows QEMU provider | Build05 compiled six products at corrected `1b38e18a3d`; 71 functional invocations passed (backend 6, smoke 46, core 9, IO 10). Genuine firmware acceptance remains separate. Build03's namespace failure and limited Build04 stay preserved. |
+| Windows QEMU provider | Build06 compiled six products at `ee17c37c9f`; fresh runtime02 passes all 71 invocations (backend 6, smoke 46, core 9, IO 10). Genuine firmware acceptance remains separate. Prior sources, proofs and first failures stay preserved. |
 | Genuine SDK configuration and transport | SDK03 compiled real controller-disabled NimBLE/UART2; main rehashed all 50349 inputs/seven products and unchanged SDK inventory, natural Job 0. SDK01's failure is preserved and SDK02 never ran. SDK03 retains the old Strict pending-open defect; final negative acceptance requires the firmware owner's actual repair. |
-| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest03 boots the real SDK03 host on Build05, reaches READY and discovers/selects its peer, then times out in CONNECTING/error 0 before HID input. Verified monitor, incomplete natural exit/console EOF and owned cleanup are preserved. No emulator/security cause established; not a guest PASS. |
-| Synthetic pre-provisioned security admission | Real store lookup/re-encryption and matching/missing/wrong/auth0/keysize15 guest cases pending; real firmware SC/MITM/auth/encrypted/keysize16 checks remain unchanged. |
+| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest04/05 use SDK06 and Build06, receive CONNECT status 0 and successful real-host stored-key metadata, then assert at H4 header reception before input. Guest03's earlier timeout remains separate. No whole-guest PASS or allocator/framing cause established. |
+| Synthetic pre-provisioned security admission | Matching Strict fixture reaches encrypted/authenticated/bonded/keysize16 state. This does not qualify actual input, first pairing, cipher/RF, or the unrun missing/wrong/auth0/keysize15 guest negatives. Current Compatible source requires separate expectations. |
 | First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
 | Input, release, reset, disconnect and backpressure | Native and actual UART2/QMP HIDS controls passed. Genuine firmware decoder/latch, reset and reconnect acceptance remain open after Guest03. |
 | Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions passed in the 71-invocation selection. Main rehashed 65512 union inputs and verified installed/consumer protections unchanged. |
@@ -59,13 +59,19 @@ execution grant or a claim that the entire chain already passes.
 
 Subsequent source-bound connection preflight: Native08 reproduced unsupported
 remote-version exchange; Native09 passes the focused HIDS-only correction at
-`ee17c37c9f` (18/15/9 groups per mode). A new provider and repeated final-product
-regressions are required; the 71 positives above remain bound to Build05.
+`ee17c37c9f` (18/15/9 groups per mode). Build06 and its fresh 71-invocation
+runtime02 selection now pass, including ESP32/C3/S3 and old profile/defaults.
 SDK04's relative-path launcher negative is retained without a compiler result;
 SDK05 compiled but failed the actual log-choice guard. SDK06 selects INFO via
 its Kconfig choice and checks it before the application build, preserving all
 other Strict source/policy bytes. Build06 and SDK06 have separate exact finite
-admissions; no new guest PASS or installed-runtime change follows.
+admissions. SDK06 compiled with all guards positive, but Guest04 reaches only
+CONNECT plus real-host encrypted/authenticated/bonded state for its public
+Strict fixture, then asserts in H4 header reception before input. Guest05's
+default `fast-rx=off` comparison reproduces that scoped outcome on identical
+artifacts. Actual header/pool evidence remains pending; no fast-receive or
+allocator/framing cause, input or whole-guest PASS is claimed.
+No installed-runtime change follows.
 
 The firmware owner's later human-selected Compatible policy is a separate,
 explicitly named source/configuration dependency, with Strict retained as an

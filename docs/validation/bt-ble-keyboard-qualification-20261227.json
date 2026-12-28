@@ -1,5 +1,5 @@
 {
-  "status": "Native09 remote-version confirmation passed; 71 functional positives remain bound to earlier Build05; new provider and real guest acceptance pending",
+  "status": "Corrected Build06 all71 functional invocations passed; genuine Strict Guest04 reached secure store restoration then H4 header assert before input",
   "implementation": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
@@ -53,11 +53,11 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
-    "Build exact Native09-positive provider and rerun final-product UART2/model/ESP32/C3/S3 regressions",
-    "Collect the separately compiled repaired-source Strict diagnostic on the new provider, retaining old Guest03 and explicit child/EOF ownership metadata",
-    "Qualify genuine admission/input/disconnect/reset/reconnect and separately named policy expectations",
-    "Recheck protected runtimes after subsequent jobs",
-    "Implement separately named deterministic virtual-air scenarios after baseline milestones"
+    "Review and execute a separately frozen payload-free assertion-stop observation of actual H4 header/type/length and pool counters before a corrective change",
+    "Qualify real Strict HID input/held-release/disconnect, then reset/reconnect and store negatives on an explicit supported launch configuration",
+    "Bind current fdf1de5e Compatible source/config and policy-specific prebond/lifecycle cases without relabeling Strict or claiming SMP/RF/full game",
+    "Recheck protected runtimes and close complete source/product/evidence identities",
+    "Implement separately named deterministic virtual-air scenarios after baseline milestones, using bounded full-table APIs"
   ],
   "installedOrConsumerPromotion": false,
   "mainImplementationMerge": false,
@@ -497,20 +497,240 @@
   "sdk06": {
     "source": "dccf108b692cc869cf475f63802706c2cfdc4322",
     "manifestSHA256": "464bdd7224910295ba4a711b6f0ff68aaba3c1d62f1eeb0731f7e0ac67c5d306",
-    "status": "admitted, result pending",
+    "status": "compiled; first actual corrected guest running",
     "policy": "Strict",
     "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
     "compiledSourceDelta": "Explicit INFO Kconfig choice only",
     "configurationGuardBeforeApplicationBuild": true,
-    "mainReview": "Exact50351-entry dependency map compared to reviewed05; four changed pin hashes rehashed. Redundant complete rescan cancelled read-only, not claimed complete. Producer full before/after pins remain mandatory."
+    "mainReview": "Exact50351-entry dependency map compared to reviewed05; four changed pin hashes rehashed. Redundant complete rescan cancelled read-only, not claimed complete. Producer full before/after pins remain mandatory.",
+    "firmware": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "ownerReceiptSHA256": "7624032ce7727c5fbc99821fd4a9fe65407fd0957313279d7c811bfbfa9fd87b",
+    "resultSHA256": "dbb755b8c263ca69385d57f692908e62f7bea5367a461b4f22332a14a3148b3b",
+    "logSHA256": "4dfac67ff210ce1a74d5c50bb35356a2aabfedd6ab06be6a2fee0562ae1b5c23",
+    "products": {
+      "qemu_ble_keyboard.bin": {
+        "bytes": 334640,
+        "sha256": "02f866581092bb7e6a23b3bc672ccf806a6364baa96e9524ae4a0f4e51b586ca"
+      },
+      "qemu_ble_keyboard.elf": {
+        "bytes": 5633588,
+        "sha256": "6159026dca3e3d1b08bcbcfd4a3644c773c3cbf53432579513c78a68b10e09d6"
+      },
+      "qemu_ble_keyboard.map": {
+        "bytes": 8924741,
+        "sha256": "062c609b63dc45fb142b02749330cc854c98db2b5afa376dafdca9397e79eaa0"
+      },
+      "sdkconfig": {
+        "bytes": 87623,
+        "sha256": "45faaf1f7b62a8e75518a7c72c6786ddb1c4c76792d49d5beb9a2e981d4481e9"
+      },
+      "flasher_args.json": {
+        "bytes": 953,
+        "sha256": "fbfe64effc493a57edd9b655255d254c935fcb0f25980145a62c18c9828f1755"
+      },
+      "bootloader/bootloader.bin": {
+        "bytes": 18256,
+        "sha256": "edbecbfd5124fec0df64c9305582c9b996bb5fdab0e13f4ccd1001848676128b"
+      },
+      "partition_table/partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "c9a826e85500d14d1854ce78e47452d4614a1be371bbd056278d2cb3398fbbfd"
+      }
+    },
+    "mainCriticalPinsRehashed": 70,
+    "producerFullBeforeAfterPinsUnchanged": 50351,
+    "mainSDKInventoryEqual": true,
+    "effectiveConfigVerified": true,
+    "actualStrictCompilerDefinitions": true,
+    "naturalJobZero": true,
+    "compileOnly": true
   },
   "build06": {
     "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
     "manifestSHA256": "184337484bcad29e1842fd84edd7c468d4a0164f1be01df81c71a251a1ca3519",
     "sourceArchiveSHA256": "3501de4f9f4a02331cdf0796368d7fee9178c1e33ac6ae6de7b5a46d1bbadd3c",
-    "status": "admitted and running; result pending",
+    "status": "compiled; fresh final functional cases running",
     "mainPinsRehashed": 15125,
     "archiveReproducedFromGit": true,
-    "installedPromotion": false
-  }
+    "installedPromotion": false,
+    "receiptSHA256": "9934914029f4a0eec454129068207280d057c9f7fb4e8efc4692e0158611569b",
+    "logSHA256": "9e1284106a26f823b900065963bb41f37abccaf9e1d11a096311d8921aed7ff1",
+    "products": {
+      "qemu-system-xtensa.exe": "0a54f1b2100b19c13797d22294c01cf560f796478e12d2fc9b4a45ab72b62588",
+      "qemu-system-riscv32.exe": "9f1059edb9ee9e5536c54fc7bcd00f2d24f0b1f943a79340c9418fb6f0414050",
+      "tests/qtest/esp/esp-qtest.exe": "cf708699b7e44fa2ffb998cde722e2bc287c9583c4e72227317c36eb568cde08",
+      "tests/unit/test-bt-test.exe": "e70de663334fbd20b74542cccd1598db28b8f4100003d84557a83dfc9730cb00",
+      "tests/unit/test-bt-profiles.exe": "5c9058f36c98ae29090ea01c00366860cf499c6f415fed50e747298c54f884a1",
+      "tests/unit/test-bt-hids.exe": "599e260ad004da5b87353d7ef34f7278384182258948b765fb7d45af34129c1b"
+    },
+    "naturalJobZero": true,
+    "compiledOnly": true
+  },
+  "guest04": {
+    "status": "negative: real CONNECT and secure metadata, H4 header assertion before HID input",
+    "manifestSHA256": "5657e472c047798b434e9b686e0175d50cac55367e6d854c781b77ffb6c55e4c",
+    "planSHA256": "f5423859439d7e534f507f6a4a3ba07a5e8f6dd901ea0465b333182f09d6d939",
+    "modelSource": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "guestSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+    "testSource": "bbf41c7379174eef5630699303f561841c9b0031",
+    "policy": "Strict",
+    "scope": "one matching initial ordinary-ROM/MTD connect/input/remote-held-clear witness",
+    "review": "Cached source/dependency declarations matched; eight new pins rehashed, actual flash products/blank NVS/controller/argv checked. Producer full65497 before/after required.",
+    "passed": false,
+    "receiptSHA256": "fe2417065541a438769006577f54c39720bc7753c8e1e1c1c84f014ff18db23c",
+    "reportSHA256": "141bf49f6ff51dcaa187719d630531ad44ee9e7243194f9fa365e3383bd1676e",
+    "caseSHA256": "2a164c7ddc50315b90bfa31955e793381a80907a42629b6e72f5f5fb70f60ade",
+    "consoleSHA256": "73695ed3e1963dac3645f5edce24c67b725ff5251ea7470cf49b2ec3b9495304",
+    "producerPinsUnchanged": 65497,
+    "ownerNaturalJobZero": true,
+    "metadata": {
+      "connect_status": 0,
+      "security_status": 0,
+      "lookup": 0,
+      "encrypted": 1,
+      "authenticated": 1,
+      "bonded": 1,
+      "key_bytes": 16,
+      "compatible": 0
+    },
+    "assertFunction": "hci_h4_sm_rx",
+    "assertSource": "hci_h4.c:292",
+    "assertExpression": "rc>=0",
+    "childExitCode": 0,
+    "processNaturalExit": true,
+    "forcedCleanup": false,
+    "quitAttempted": false,
+    "consoleActualEof": false,
+    "consoleReaderJoined": true,
+    "consoleReaderError": {
+      "type": "ConnectionResetError",
+      "errno": 10054,
+      "winerror": 10054
+    },
+    "beforeInput": true,
+    "classification": "Header-stage allocator or declared event-size failure; actual type/header/pool availability not yet observed. No sole cause or emulator fault asserted."
+  },
+  "functionalQualification02": {
+    "status": "all71 declared invocations passed",
+    "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+    "plannedInvocations": 71,
+    "families": {
+      "backend02": {
+        "cases": 6,
+        "passed": true,
+        "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+        "manifestSHA256": "e008b3642fb5528d3edaa446d33a625e4995b245ad9e7d751ed45c53f55ca936",
+        "receiptSHA256": "a026ed2f42144ea734d7688e895fe8f96305b7e98a8a8b7c4467d48b08344673",
+        "reportSHA256": "59131afeca9e0c0f6227e3d3bc185fc1c3984d4b4b4ecefc1449827f0bcd117e",
+        "logSHA256": "f1f906348ebb8b86bc610f045c29bf1e9dab31521cc25c929aeb49704cbea36b",
+        "producerPinsUnchanged": 15139,
+        "naturalJobZero": true
+      },
+      "smoke02": {
+        "cases": 46,
+        "passed": true,
+        "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+        "manifestSHA256": "caba7e68dd084a284dee62fe76bc37feb49950e9fa5bfb320b71b4e43e8c63d7",
+        "receiptSHA256": "83386cd2d9cdc06ae865eb700d15310f77164b438f6406be74adf331c1ab1ab7",
+        "reportSHA256": "75329f1fff235e2c9a3b542b6a052afef0e0e553d442d496cce8003c30c934be",
+        "logSHA256": "cd645640304fa6fbd719a22f852193bcd0aaaeb01c90c5ff5efe83ed40ee94a7",
+        "producerPinsUnchanged": 15139,
+        "naturalJobZero": true
+      },
+      "core02": {
+        "cases": 9,
+        "passed": true,
+        "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+        "manifestSHA256": "c0ae5f22618c71874b87fffd91a00c92082d1252de50a077574727aa8b4b8989",
+        "receiptSHA256": "54499ce263b94f85ab5e960dad472b13e90ce47958a79bf9ebef12a146f6af88",
+        "reportSHA256": "2aaedc333074fda9e12ca4db550e9494c98c76ec085c52755d00e5149c4d9b4b",
+        "logSHA256": "3a00ebddb9c4fe38e8465a95e2cb4bc2ae5f79e071fbe66a353062fb2f843a74",
+        "producerPinsUnchanged": 15139,
+        "naturalJobZero": true
+      },
+      "io02": {
+        "cases": 10,
+        "passed": true,
+        "source": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+        "manifestSHA256": "94cd8c956ac56bfc2b42ff004c9fd66012d0d8694302bf7b47fd889d903144c7",
+        "receiptSHA256": "535a9b5c4180dd33265d84ba7841d6fdd873f71039047dc5ecd5b7b403569ff8",
+        "reportSHA256": "bdeabb6092f9d6a5f49c99e0f7cd490da3b0402b708784f2e3697ca539afb343",
+        "logSHA256": "8acdf50d4700418eaec4827dfd61eab4ee956876fb11a8f02a83179369c23426",
+        "producerPinsUnchanged": 15139,
+        "naturalJobZero": true
+      }
+    },
+    "invocations": 71,
+    "hidsWire": {
+      "hids": {
+        "wirePackets": 62,
+        "mapBytes": 66,
+        "reports": 4
+      },
+      "rejected-encryption": {
+        "wirePackets": 16,
+        "reports": 0
+      }
+    },
+    "mainVerifiedResultHashes": true
+  },
+  "nextFirmwareOwnerHandoff": {
+    "source": "fdf1de5e394df60f8323868c817f115116d3748c",
+    "policy": "Compatible",
+    "ownerReportedTargetAndInstallPositive": true,
+    "deltaFrom73f": "Standard ENC|ID requests in both key-distribution masks",
+    "scope": "Separate later exported prebond/lifecycle witness with fresh policy-specific expectations; no SMP/first-pair/RF/full-game claim"
+  },
+  "protectedAfterFunctional02": {
+    "unchanged": true,
+    "installedFiles": 28,
+    "rollbackSnapshots": 2,
+    "fifoRuntime": true,
+    "c3SourceAndClean": true
+  },
+  "guest05": {
+    "passed": false,
+    "fastRx": "off",
+    "manifestSHA256": "88fd2cd643a02a9c092b6a84fa1a8a6959647d03c2875cdc09b5053ebc33d846",
+    "receiptSHA256": "00bc6b1a321ff2a78fde796ec3c9cf41760bb5422800f665feff1918b14785be",
+    "reportSHA256": "9e17f50b2eb794ae42fa7c3061818813971b2f6d3e3e2789d502a6a9ec4d81f1",
+    "caseSHA256": "ec29e8cc186bdcf5f62c3e88129b1f0f43faa099c320412193cd8ba15fefd82a",
+    "consoleSHA256": "5a8143d184bbfcd3fd10d7e19bc50a7682c5a8d135e826571da671c85ebc1562",
+    "producerPinsUnchanged": 65497,
+    "ownerNaturalJobZero": true,
+    "metadata": {
+      "connect_status": 0,
+      "security_status": 0,
+      "lookup": 0,
+      "encrypted": 1,
+      "authenticated": 1,
+      "bonded": 1,
+      "key_bytes": 16,
+      "compatible": 0
+    },
+    "assertFunction": "hci_h4_sm_rx",
+    "assertSource": "hci_h4.c:292",
+    "assertExpression": "rc>=0",
+    "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1",
+    "childExitCode": 0,
+    "forcedCleanup": false,
+    "quitAttempted": false,
+    "consoleActualEof": false,
+    "consoleReaderJoined": true,
+    "consoleReaderError": {
+      "type": "ConnectionResetError",
+      "errno": 10054,
+      "winerror": 10054
+    },
+    "beforeInput": true,
+    "causalAttribution": false,
+    "status": "negative one-factor default fast-rx off control",
+    "modelSource": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+    "guestSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+    "firmwareSource": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "testSource": "db9d87f493527dff7de4a520412fe5133310a202",
+    "policy": "Strict"
+  },
+  "uartCounterfactual": "Guest04 on and Guest05 off both reach secure host metadata then H4 header assert; no resolving difference or fast-rx cause established"
 }

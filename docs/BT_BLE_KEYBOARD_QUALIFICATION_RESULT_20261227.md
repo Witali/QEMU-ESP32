@@ -1,9 +1,9 @@
 # BLE keyboard qualification progress
 
-Status: Native09 remote-version confirmation passed. The 71 functional
-positives remain bound to the earlier Build05. Genuine firmware acceptance
-remains open after the first diagnostic failure. That earlier native-positive
-implementation is
+Status: corrected Build06 at `ee17c37c9f` passed all 71 functional invocations.
+Genuine firmware reaches stored-key restoration, then fails in H4 reception
+before HID input; overall firmware acceptance remains open. Historical
+native-positive implementation
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
 
@@ -95,10 +95,43 @@ build; the Strict compiled-source delta is limited to that diagnostic choice.
 Main reviewed the exact dependency-map delta and changed bytes; the producer
 still must rehash all inputs before and after. No SDK06 result is inferred.
 The reset-aware query/child/EOF controller is separately pinned; no consumed
-artifact is modified. Build06 is now compiling the exact Native09 source.
+artifact is modified. SDK06 subsequently passed all required configuration,
+symbol, compiler-definition and partition guards. Main verified its seven
+products, 70 critical pins and complete SDK inventory; the producer's full
+50351 before/after checks are unchanged with natural Job 0.
 
-Next: build and qualify the Native09 provider, then collect the exact
-repaired-source guest for admission/input/disconnect/reset/reconnect.
+Build06 compiled the exact Native09 source. Main rehashed all 15125 inputs
+and six products, then verified all 71 fresh runtime02 result hashes and
+child reports: backend 6, smoke 46, core 9, IO 10, including ESP32/C3/S3.
+Current HIDS wire results are 62 packets/four reports; rejected encryption
+uses 16 packets/zero reports. Installed files, both rollback snapshots, FIFO
+runtime and clean C3 source still match the protection baseline.
+
+Guest04 is a distinct retained negative on these artifacts. Genuine CONNECT
+and encryption-change callbacks return status 0; the real host reports
+encrypted/authenticated/bonded, key size 16, with explicit Strict policy for
+the public pre-provisioned fixture. Before HID input, the pinned SDK asserts
+at `hci_h4_sm_rx`, `hci_h4.c:292`, `rc>=0`. This is the header stage; allocation
+or event-size failure remain alternatives until actual header/pool evidence.
+The child exits 0 under `-no-reboot` after the firmware panic, without a QMP
+quit or forced cleanup; the console reports reset 10054, not actual EOF.
+The case is failed despite child 0. Reader/owner close and full 65497 producer
+guards/inventory are retained, natural final Job 0. No radio/cipher or input
+acceptance follows from the synthetic restored-key state.
+
+Guest05 changes only the existing UART launch property to default
+`fast-rx=off` on the same binaries and pristine image. It also reports the
+successful stored-key state and the same header assertion before input,
+with all 65497 producer pins unchanged and natural final Job 0. This pair
+shows no resolving difference; it does not attribute a fast-receive defect.
+
+Next: review a separately frozen payload-free assertion-stop observation of
+actual H4 type/header lengths and pool counters, then qualify real input,
+disconnect, reset/reconnect and policy-specific store cases. No blind pool
+increase, disabled assert or vendor/security workaround is selected. The
+current Compatible `fdf1de5e394df60f8323868c817f115116d3748c` firmware export
+is a separate source preparation with its own policy-specific expectations;
+Strict outcomes and the single-peer scope remain unchanged.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.
