@@ -973,8 +973,9 @@ static void check_spi_bytes(QTestState *s, const uint8_t *image, uint32_t addr)
     qtest_writel(s, SPI0 + 4, (64U << 24) | addr);
     qtest_writel(s, SPI0, 1U << 31);
     for (unsigned i = 0; i < 16; i++) {
+        /* ldl_le_p() returns int in this QEMU revision; retain all 32 bits. */
         g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + i * 4), ==,
-                        ldl_le_p(image + addr + i * 4));
+                        (uint32_t)ldl_le_p(image + addr + i * 4));
     }
 }
 
@@ -987,7 +988,7 @@ static void test_spi_writable_dedicated(void)
 
     qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
     old = qtest_readl(s, CACHE_BASE + 0x9f00);
-    /* Array writes still require SPI; CPU stores to the window cannot program. */
+    /* CPU stores to the window cannot program the NOR array. */
     qtest_writel(s, CACHE_BASE + 0x9f00, 0xdeadbeef);
     g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==, old);
     qtest_writel(s, SPI0 + 4, 0x9abc);
@@ -1045,7 +1046,7 @@ static void test_spi_writable_dedicated(void)
     qtest_writel(s, CACHE_CTRL, 0);
     qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
     g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==,
-                    ldl_le_p(image + 0x9f00));
+                    (uint32_t)ldl_le_p(image + 0x9f00));
     qtest_writel(s, SPI0 + 4, 0x11111);
     qtest_writel(s, SPI0, 1U << 23);
     memset(image + 0x10000, 0xff, 0x10000);
@@ -1054,7 +1055,7 @@ static void test_spi_writable_dedicated(void)
     gpio_reset(s);
     qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
     g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==,
-                    ldl_le_p(image + 0x9f00));
+                    (uint32_t)ldl_le_p(image + 0x9f00));
     g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x10000), ==, 0xffffffff);
     qtest_quit(s);
     check_spi_image_file(filename, image);
