@@ -3,6 +3,29 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Latest collected writable-flash checkpoint
+
+ESP8266 emulator source `5385a7ea111ac16274c8f8656350e0e371609bd4` implements
+opt-in writable NOR/cache coherence, retaining the readonly default. Test
+correction `3cfc50711b31109b95b3a8e81311659379c68642` fixes a signed expected-word
+comparison; the first negative is preserved. Both bounded compiler cases
+passed. [Smoke02](validation/esp8266-flash-write-smoke02-20261227.json) passed
+28 C tests, the retained 252-transfer read matrix and all sixteen controller
+cases. A real LX106 guest programmed code and observed 7/7/3 before program,
+before flush and after its own cache flush; the exact persistent image passed.
+No shared chip/CPU/NOR implementation or installed runtime was changed.
+
+[Trace18](validation/esp8266-rom-trace18-20261227.json) retains the default SDK
+startup progress and first RTC power-configuration fault `0x60000740` at
+`0x4022814b`. All actors and pins are collected; no compiler/VM remains.
+Resume with source/specification review of that RTC/analog contract. Then
+exercise actual SDK NVS on a fresh writable output copy, preserving the SDK04
+image, and implement/qualify the enabled watchdog and remaining startup
+interfaces. The flash component pass does not qualify NVS, write latency or
+power-fail behavior. First greeting, all delayed countdown lines and actual
+guest restart remain open; keep the status checklist current and retain all
+yoRadio/compatibility gates below.
+
 ## Active collected DPORT checkpoint
 
 The human explicitly resumed this work. The previously frozen DPORT Build01
@@ -61,8 +84,9 @@ The human requested tracking remaining work. Keep the
 [Hello World status checklist](ESP8266_HELLO_WORLD_STATUS.md) tied to exact
 source/trace evidence. It additionally identifies required NVS program/erase
 and coherent flash-cache behavior during backup-MAC initialization, and real
-watchdog registers used before `app_main`. These are implementation debts,
-not a claim that the current RTC fault is the last missing register. The
+watchdog registers used before `app_main`. The writable component foundation
+is now qualified above; actual SDK NVS use and the watchdog remain open.
+This is not a claim that the current RTC fault is the last missing register. The
 first greeting, full delay sequence and actual guest restart are separate
 acceptance milestones. Do not estimate completion percentage from test count
 or from the number of C calls still on the startup path.

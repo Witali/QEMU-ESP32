@@ -1,7 +1,8 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
 Snapshot: 27 December 2026, emulator source
-`e9488f20021f94f8d99bf24e71ff1257d7fe2153`, collected Trace17.
+`5385a7ea111ac16274c8f8656350e0e371609bd4`, collected Trace18;
+test correction `3cfc50711b31109b95b3a8e81311659379c68642`.
 Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
 the Hello World example and SDK04 flash image are unchanged.
 
@@ -12,15 +13,16 @@ the Hello World example and SDK04 flash image are unchanged.
 | Application startup and first FreeRTOS software IRQ7 | Observed. |
 | RTC counter and timed wake comparator | Component tests passed, including virtual-time boundaries, wrap and reset retention. |
 | Complete RTC/PHY clock initialization | **Current first fault:** write zero to `0x60000740`, PC `0x4022814b`, `sleep_opt_bb_on_8266`. Other power/analog fields remain unqualified. |
-| Required NVS initialization and backup-MAC storage | Source-discovered remaining dependency; writable flash/cache workflow is not implemented. |
+| Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
+| Required NVS initialization and backup-MAC storage | Writable foundation is present; the actual SDK NVS path remains unvisited behind the RTC fault. |
 | Hardware watchdog initialization | Source-discovered remaining dependency; its actual registers are still unmapped. |
 | First `Hello world!` | Not observed. |
 | Chip/flash information and countdown 10..0 using `vTaskDelay` | Not observed; scheduling and delay timing still need actual guest verification. |
 | Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
 
 This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Twenty-six passing C tests are regression evidence,
-not a claim that twenty-six units of the complete SDK task are finished.
+gates varies greatly. Twenty-eight passing C tests are regression evidence,
+not a claim that twenty-eight units of the complete SDK task are finished.
 
 ## Exact path still before the first greeting
 
@@ -43,19 +45,24 @@ guest paths have not been reached. The configuration enables reset-reason
 support and the 15-second task watchdog, selects CPU80MHz and disables fast
 boot. No SDK options are changed to bypass these calls.
 
-Three implementation groups are already known to remain before the greeting:
+Three dependency groups are known before the greeting. The writable-flash
+component foundation is now qualified; its real SDK use remains to be checked:
 
 1. Finish the RTC/analog clock and power-configuration contract around the
    current fault. The counter, absolute alarm and timed event are now present;
    they do not establish the still-unknown power-domain fields.
-2. Add actual SPI NOR program/erase and coherent flash-cache behavior for NVS.
+2. Qualify actual NVS use of the implemented NOR program/erase/cache workflow.
    `esp_mac_init()` calls `nvs_flash_init()` and stores backup data through
    `nvs_open(..., NVS_READWRITE)`, `nvs_set_blob()` and `nvs_commit()` when no
    backup exists. All 24,576 bytes of this exact image's NVS partition at
-   `0x9000` are erased. The current frontend rejects program/erase and the
-   cache is an immutable snapshot. The change needs an isolated writable
-   output copy, cache coherence and preservation of the existing readonly
-   workflow. Preseeding NVS or skipping the SDK call would not qualify it.
+   `0x9000` are erased. Opt-in `-machine esp8266,flash-writable=on` now permits
+   real NOR program/erase and refreshes the CPU cache on guest flush/enable.
+   Component tests verify WEL, NOR AND/page wrap, erase alignment, persistence,
+   readonly defaults and real TCG execution returning 7/7/3 before program,
+   before flush and after flush. Use a fresh writable output copy for the SDK;
+   preserve the original image. Preseeding NVS or skipping the SDK call would
+   not qualify it. Hardware write latency/power-fail behavior remains outside
+   this functional component scope.
 3. Implement the watchdog used by the enabled `esp_task_wdt_init()`, plus
    verify remaining GPIO/reset-reason/pthread startup interfaces. The linked
    function accesses `0x60000900/904/908/914`, configures the existing DPORT
@@ -78,15 +85,16 @@ It does not start a compiler/VM or declare delay/reset acceptance. Use a fresh
 output filename, preserving every earlier result:
 
 ```text
-python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace17 --out .build/esp8266-rom-trace17/progress-next.json
+python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace18 --out .build/esp8266-rom-trace18/progress-next.json
 ```
 
 Actual historical checks identify the changing first fault correctly:
-Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17 `0x60000740`. Each newly
+Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17/18 `0x60000740`. Each newly
 collected stock trace should update this checklist and save another report.
 
 [Source/config/function-address audit](validation/esp8266-hello-path-review-20261227.json),
-[current trace](validation/esp8266-rom-trace17-20261227.json),
+[current trace](validation/esp8266-rom-trace18-20261227.json),
+[writable-flash results](validation/esp8266-flash-write-smoke02-20261227.json),
 [RTC regression results](validation/esp8266-rtc-timer-smoke01-20261227.json)
 and [full forward plan](ESP8266_PLAN.md) retain the exact evidence and limits.
 The complete yoRadio objective, existing-model compatibility/integration
