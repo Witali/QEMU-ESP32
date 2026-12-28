@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-28",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "pins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\driver\\rtc.h": "29afd52e1dbba5a99268efe001ab3e05eac5507c5d490aa01cf59a929b04772a",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\gpio_register.h": "aab4995d1555a587b7a45762131c0cbbf1e0cda5e7fa772ea207b5eeff513992",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\gpio_struct.h": "8e0c6dc7f6629a0108e6922192609f1d477f8abd86a4439e4926c52da00dc76e",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\source\\esp_sleep.c": "9d931b0175d093d0e4979913ebf79b74b8f8eac9d102b49b7e01130ff6bccf87",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_sleep.o": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-disasm01\\libphy.a-phy_sleep.stdout": "f8c6451532da5f2eaac6e4c0cf8a74bfe20a72ba09be766be05ebe7e8faf78cd"
+  },
+  "scope": "Read-only official GPIO wake fields, existing RTC reset-tail instructions and literal words; no new compiler/VM/device.",
+  "documentedFields": {
+    "gpioWakeEnableBit": 10,
+    "gpioInterruptTypeBits": "9:7",
+    "activeLowMode": 4,
+    "activeHighMode": 5,
+    "gpioPins": "0..15",
+    "rtcGpioTriggerMask": 4,
+    "rtcTimerTriggerMask": 8
+  },
+  "sourceBehavior": "esp_sleep cpu_reject_sleep checks per-pin wakeup_enable, low/high mode and actual GPIO.in; latched/software GPIO status is not the wake level.",
+  "rtcPolicyNotSiliconProof": [
+    "First eligible source wins.",
+    "Both sources use pending bit0 and the cause encodes the selected source enable.",
+    "Held level at a new request wakes; no hardware reject bit is synthesized.",
+    "GPIO wake shares the declared clock-restoration stage; CPU halt/deep sleep reset are absent."
+  ],
+  "explicitAnalogApproximation": {
+    "0x60000748": [
+      "0",
+      "0x20302020"
+    ],
+    "0x6000074c": [
+      "0",
+      "0x20500000"
+    ],
+    "0x6000075c": [
+      "0",
+      "7"
+    ],
+    "0x60000760": [
+      "0",
+      "7"
+    ],
+    "zeroOnly": [
+      "0x60000758",
+      "0x60000764",
+      "0x60000780",
+      "0x60000794",
+      "0x60000798",
+      "0x6000079c",
+      "0x600007ac",
+      "0x600007b0",
+      "0x600007b4"
+    ],
+    "rejectedHoles": [
+      "0x60000750",
+      "0x60000754"
+    ],
+    "timingPolicy": "First two words are our hypothetical byte counts, sampled and added to recovery ticks. The normal pair adds 256. No physical bit/latency claim."
+  },
+  "thirdPartyCodeImported": false,
+  "physicalAccess": false
+}

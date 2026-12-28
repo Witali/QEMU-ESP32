@@ -158,6 +158,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 9, ESP8266_RTC_POWER_CONTROL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 10, ESP8266_RTC_CLOCK_CONFIG_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 11, ESP8266_RTC_WAKE_PAD_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 12,
+                    ESP8266_RTC_ANALOG_CONFIG_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 13, ESP8266_RTC_PAD_TAIL_BASE);
     /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
                        xtensa_get_extints(&s->cpu.env)[3]);
@@ -227,6 +230,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->gpio), 0, ESP8266_GPIO_BASE);
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->gpio), 0,
                        xtensa_get_extints(&s->cpu.env)[4]);
+    qdev_connect_gpio_out_named(DEVICE(&s->gpio), "wake", 0,
+        qdev_get_gpio_in_named(DEVICE(&s->rtc), "gpio-wakeup", 0));
     for (int gpio = 0; gpio < 16; gpio++) {
         qdev_connect_gpio_out_named(DEVICE(&s->iomux), "config-changed", gpio,
             qdev_get_gpio_in_named(DEVICE(&s->gpio), "iomux-changed", gpio));

@@ -21,6 +21,7 @@
 #define PIN_MASK 0x785U
 #define PIN_OPEN_DRAIN BIT(2)
 #define PIN_SIGMA_DELTA BIT(0)
+#define PIN_WAKE_ENABLE BIT(10)
 
 static bool esp8266_gpio_selected(Esp8266GpioState *s, unsigned pin)
 {
@@ -59,6 +60,8 @@ static void esp8266_gpio_update(Esp8266GpioState *s)
     uint32_t levels = esp8266_gpio_inputs(s, &driven);
     uint32_t old_levels = s->output_levels;
     uint32_t old_enabled = s->output_enabled;
+    uint32_t old_wake_pins = s->wake_pins;
+    uint32_t wake_pins = 0;
 
     for (int pin = 0; pin < 16; pin++) {
         uint32_t bit = 1U << pin;
@@ -66,6 +69,11 @@ static void esp8266_gpio_update(Esp8266GpioState *s)
         bool after = levels & bit;
         unsigned mode = (s->pin[pin] >> 7) & 7;
 
+        /* TRM: only active low/high levels can wake, independently of ST. */
+        if ((s->pin[pin] & PIN_WAKE_ENABLE) &&
+            ((mode == 4 && !after) || (mode == 5 && after))) {
+            wake_pins |= bit;
+        }
         if ((mode == 1 && !before && after) ||
             (mode == 2 && before && !after) ||
             (mode == 3 && before != after) ||
@@ -77,6 +85,7 @@ static void esp8266_gpio_update(Esp8266GpioState *s)
     s->sampled = levels;
     s->output_levels = s->out & GPIO_MASK;
     s->output_enabled = driven;
+    s->wake_pins = wake_pins;
     for (int pin = 0; pin < 16; pin++) {
         uint32_t bit = 1U << pin;
 
@@ -90,6 +99,9 @@ static void esp8266_gpio_update(Esp8266GpioState *s)
     if (s->irq_asserted != !!s->status) {
         s->irq_asserted = !!s->status;
         qemu_set_irq(s->irq, s->irq_asserted);
+    }
+    if (!!old_wake_pins != !!wake_pins) {
+        qemu_set_irq(s->wake, !!wake_pins);
     }
 }
 
@@ -248,11 +260,14 @@ static void esp8266_gpio_init(Object *obj)
                             "iomux-changed", 16);
     qdev_init_gpio_out_named(DEVICE(obj), s->output, "out", 16);
     qdev_init_gpio_out_named(DEVICE(obj), s->output_enable, "oe", 16);
+    qdev_init_gpio_out_named(DEVICE(obj), &s->wake, "wake", 1);
     object_property_add_uint32_ptr(obj, "input-levels", &s->sampled,
                                    OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "output-levels", &s->output_levels,
                                    OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "output-enabled", &s->output_enabled,
+                                   OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "wake-pins", &s->wake_pins,
                                    OBJ_PROP_FLAG_READ);
 }
 

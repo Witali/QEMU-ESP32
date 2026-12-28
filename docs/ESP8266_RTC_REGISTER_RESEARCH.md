@@ -84,6 +84,23 @@ ENABLE/CLEAR/STATUS binding remains authoritative for the current model.
 
 ## Next usable evidence
 
+The next candidate connects the documented GPIO0..15 wake-enable bit10 and
+low/high level modes 4/5 to a private RTC wake input. The RTC accepts the
+official GPIO/timer selections 4/8. First eligible source wins; status bit0
+and a cause encoded like the enable are declared model policies. CPU halt/deep-sleep
+reset and GPIO16 wake are not implied. A held pad level can complete a new
+request; GPIO status writes/acknowledgements are not physical wake levels.
+
+To exercise the rest of the SDK reset sequence, the existing opt-in
+approximation adds only the observed analog/pad profiles: 0x748 accepts
+0/0x20302020, 0x74c accepts 0/0x20500000, 0x75c/760 accept 0/7; 0x758/764/780,
+0x794/798/79c and 0x7ac/7b0/7b4 accept zero only. Holes 0x750/754 and other
+values remain errors. The first two words are our hypothetical four-byte
+restoration counts, adding their sampled sums to the real recovery timer
+when a nonzero 0x700 profile is selected. Their normal pair adds 256 RTC ticks.
+The other words are retained/zero-only profile subsets without a physical
+RF/pad effect claim. None supplies a forced-ready value or patches the SDK.
+
 The human subsequently authorized implementing our approximate interpretation,
 with an explicit source comment that it is not verified hardware behavior.
 The candidate adds opt-in `-machine esp8266,rtc-power-approx=on`; its default

@@ -16,6 +16,8 @@ struct Esp8266GpioState {
     MemoryRegion mmio;
     Esp8266IomuxState *iomux;
     qemu_irq irq;
+    qemu_irq wake;
+    uint32_t wake_pins;
     qemu_irq output[16];
     qemu_irq output_enable[16];
     uint32_t initial_inputs;

@@ -630,8 +630,8 @@ static void test_rtc_alarm(void)
     qtest_writel(s, 0x60000708, 0);
     qtest_clock_step(s, 30 * RTC_TICK_NS);
     g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
-    /* Unsupported GPIO wake cannot modify the timer selection. */
-    qtest_writel(s, 0x60000718, 4);
+    /* Unknown sources cannot modify the timer selection. GPIO bit2 is valid. */
+    qtest_writel(s, 0x60000718, 16);
     g_assert_cmphex(qtest_readl(s, 0x60000718) & 0x3f, ==, 8);
     /* Reprogramming a live request replaces its absolute deadline. */
     now = qtest_readl(s, RTC_COUNTER);
@@ -869,6 +869,158 @@ static void test_rtc_clock_restore(void)
     g_assert_cmpuint(rtc_clock_phase(s), ==, 0);
     g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
     qtest_quit(s);
+}
+
+static void test_gpio_wake_levels(void)
+{
+    QTestState *s = start();
+
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    qtest_writel(s, GPIO_PIN(4), (1U << 10) | (4U << 7));
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, 0);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, P4);
+    /* Ack cannot deassert a held wake level. */
+    qtest_writel(s, GPIO + 0x24, P4);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, P4);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 5, 1);
+    qtest_writel(s, GPIO_PIN(5), (1U << 10) | (5U << 7));
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==,
+                    P4 | P5);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, P5);
+    qtest_writel(s, GPIO_PIN(5), 5U << 7); /* Per-pin wake enable matters. */
+    qtest_writel(s, GPIO + 0x20, P4); /* Software status is not a wake level. */
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, 0);
+    qtest_writel(s, GPIO_PIN(4), (1U << 10) | (1U << 7));
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, 0);
+    gpio_reset(s);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/gpio", "wake-pins"), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_rtc_gpio_wake(void)
+{
+    QTestState *s = start_rtc();
+    uint32_t now;
+
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    qtest_writel(s, GPIO_PIN(4), (1U << 10) | (4U << 7));
+    qtest_writel(s, 0x60000718, 4);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, 100 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0x404);
+    g_assert_cmphex(qtest_readl(s, 0x60000708), ==, 0);
+    /* Cause latches while IRQ is masked. */
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, RTC_INT_ENABLE, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_writel(s, 0x60000708, 1U << 20); /* Held level at a new request. */
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    /* With only TIMER enabled, pad activity cannot wake the request. */
+    qtest_writel(s, 0x60000718, 8);
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now + 20);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 20 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0x808);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    /* GPIO wins before the timer, and its completion cancels that deadline. */
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    qtest_writel(s, 0x60000718, 12);
+    qtest_writel(s, RTC_ALARM, qtest_readl(s, RTC_COUNTER) + 20);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0x40c);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    qtest_clock_step(s, 30 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_rtc_gpio_restore(void)
+{
+    QTestState *s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                               "-serial null -serial null");
+
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    qtest_writel(s, GPIO_PIN(4), (1U << 10) | (4U << 7));
+    qtest_writel(s, RTC_POWER_CONTROL, 0x800000);
+    qtest_writel(s, RTC_CLOCK_WAIT, (2U << 12) | 1);
+    qtest_writel(s, 0x60000718, 4);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 0);
+    g_assert_cmpuint(rtc_clock_phase(s), ==, 2);
+    qtest_set_irq_in(s, "/machine/soc/gpio", "pin", 4, 1);
+    gpio_reset(s); /* Pad reset/deassertion cannot revoke the latched source. */
+    qtest_clock_step(s, 3 * RTC_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    g_assert_cmphex(qtest_readl(s, 0x60000718), ==, 0x404);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    qtest_writel(s, GPIO_PIN(4), (1U << 10) | (5U << 7));
+    qtest_writel(s, 0x60000708, 1U << 20); /* GPIO4 is already high. */
+    g_assert_cmpuint(rtc_clock_phase(s), ==, 2);
+    qtest_writel(s, 0x60000708, 0);
+    qtest_clock_step(s, 10 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    g_assert_cmpuint(rtc_clock_phase(s), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_rtc_analog_profiles(void)
+{
+    static const uint32_t words[][2] = {
+        { 0x60000748, 0x20302020 }, { 0x6000074c, 0x20500000 },
+        { 0x60000758, 0 }, { 0x6000075c, 7 }, { 0x60000760, 7 },
+        { 0x60000764, 0 }, { 0x60000780, 0 }, { 0x60000794, 0 },
+        { 0x60000798, 0 }, { 0x6000079c, 0 }, { 0x600007ac, 0 },
+        { 0x600007b0, 0 }, { 0x600007b4, 0 },
+    };
+
+    for (int boot = 0; boot < 2; boot++) {
+        QTestState *s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                                   "-serial null -serial null");
+
+        for (int i = 0; i < ARRAY_SIZE(words); i++) {
+            g_assert_cmphex(qtest_readl(s, words[i][0]), ==, 0);
+            qtest_writel(s, words[i][0], words[i][1]);
+            qtest_writel(s, words[i][0], 0xffffffff);
+            qtest_writeb(s, words[i][0], 0);
+            g_assert_cmphex(qtest_readl(s, words[i][0]), ==, words[i][1]);
+        }
+        qtest_writel(s, 0x60000750, 0); /* Holes remain unsupported. */
+        qtest_writel(s, 0x60000754, 0);
+        gpio_reset(s);
+        for (int i = 0; i < ARRAY_SIZE(words); i++) {
+            g_assert_cmphex(qtest_readl(s, words[i][0]), ==, words[i][1]);
+        }
+        qtest_writel(s, RTC_POWER_CONTROL, 0x800000);
+        qtest_writel(s, 0x60000718, 8);
+        qtest_writel(s, RTC_ALARM, qtest_readl(s, RTC_COUNTER) + 1);
+        qtest_writel(s, 0x60000708, 1U << 20);
+        qtest_clock_step(s, RTC_TICK_NS);
+        g_assert_cmpuint(rtc_clock_phase(s), ==, 2);
+        qtest_writel(s, 0x60000748, 0); /* Snapshotted byte counts total 256. */
+        qtest_writel(s, 0x6000074c, 0);
+        qtest_clock_step(s, 256 * RTC_TICK_NS - 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+        qtest_quit(s);
+    }
 }
 
 static QTestState *start_dport(void)
@@ -1769,6 +1921,11 @@ int main(int argc, char **argv)
                    test_rtc_clock_profiles);
     qtest_add_func("/esp8266/rtc/clock-approx-restoration",
                    test_rtc_clock_restore);
+    qtest_add_func("/esp8266/gpio/wake-levels", test_gpio_wake_levels);
+    qtest_add_func("/esp8266/rtc/gpio-wake-route", test_rtc_gpio_wake);
+    qtest_add_func("/esp8266/rtc/gpio-wake-restoration", test_rtc_gpio_restore);
+    qtest_add_func("/esp8266/rtc/analog-approx-profiles",
+                   test_rtc_analog_profiles);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);

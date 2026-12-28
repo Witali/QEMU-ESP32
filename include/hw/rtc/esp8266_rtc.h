@@ -21,6 +21,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_POWER_CONTROL_BASE 0x60000700
 #define ESP8266_RTC_CLOCK_CONFIG_BASE 0x6000070c
 #define ESP8266_RTC_WAKE_PAD_BASE 0x600007a8
+#define ESP8266_RTC_ANALOG_CONFIG_BASE 0x60000748
+#define ESP8266_RTC_PAD_TAIL_BASE 0x600007ac
 
 /*
  * Corrected RTC interrupt bindings: some community headers swap ENABLE and
@@ -86,6 +88,11 @@ struct Esp8266RtcState {
     uint32_t active_wait_ticks;
     uint32_t clock_phase; /* Model: 0 active, 1 requested, 2 restoring. */
     QEMUTimer *clock_ready_timer;
+    bool gpio_wake_level;
+    uint32_t wake_event_cause;
+    MemoryRegion analog_config_mmio;
+    uint32_t analog_config[8];
+    MemoryRegion pad_tail_mmio;
 };
 
 #endif
