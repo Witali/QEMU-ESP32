@@ -88,6 +88,17 @@ ROM provenance; never substitute a physical backup for the retained mask ROM.
 
 ## Required fresh tests
 
+The first build proposal was withheld before launch: inherited Windows Git
+configuration converted archived text to CRLF instead of the intended exact
+LF export. No shell/compiler failure or integration result is inferred. Its
+archive, inputs and empty outputs remain unchanged. A fresh proposal uses only
+process-local Git EOL settings; no global configuration or source is modified.
+The exact archive-to-Git and extraction checks also bind all seven source link
+entries. On this host extraction produces ordinary file/directory copies, so
+the reviewer checks their actual in-source target content and complete
+materialized namespaces before/after, rather than assuming Windows reparse
+links exist. The old proposal is not silently repaired or reused.
+
 Freeze the exact integrated source, selected configuration, tool/dependency
 closure and fresh outputs before any workload admission. No old build/cache or
 consumed release is reused. Use finite owned processes, actual started/terminal
