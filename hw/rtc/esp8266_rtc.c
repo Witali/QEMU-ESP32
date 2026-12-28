@@ -25,12 +25,123 @@
 #define TIMER_WAKE_ENABLE BIT(3)
 #define TIMER_WAKE_INTERRUPT BIT(0)
 #define WAKE_CAUSE_MASK (0x3f << 8)
+#define GPIO_PAD_SELECT BIT(0)
+#define GPIO_PAD_PULLDOWN BIT(3)
 
 void esp8266_rtc_watchdog_reset(Esp8266RtcState *s)
 {
     /* Official OWDT_RESET hardware cause; preserve other retained state. */
     s->reset_cause = WATCHDOG_RESET;
 }
+
+static void esp8266_rtc_gpio_update(Esp8266RtcState *s)
+{
+    bool level = s->gpio_out;
+    bool enabled = (s->gpio_pad & GPIO_PAD_SELECT) && s->gpio_enable;
+    bool old_level = s->gpio_output_level;
+    bool old_enabled = s->gpio_output_enabled;
+
+    /* Commit before feedback callbacks. No GPIO16 interrupt is supplied. */
+    s->gpio_output_level = level;
+    s->gpio_output_enabled = enabled;
+    if (old_level != level) {
+        qemu_set_irq(s->gpio16_drive[0], level);
+    }
+    if (old_enabled != enabled) {
+        qemu_set_irq(s->gpio16_drive[1], enabled);
+    }
+}
+
+static void esp8266_rtc_gpio_input(void *opaque, int n, int level)
+{
+    Esp8266RtcState *s = opaque;
+
+    /* As on GPIO0..15, negative level releases a logical external driver. */
+    s->gpio_external_driven = level >= 0;
+    s->gpio_external_level = level > 0;
+}
+
+static MemTxResult esp8266_rtc_gpio_read(void *opaque, hwaddr address,
+                                       uint64_t *value, unsigned size,
+                                       MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    switch (address) {
+    case 0: /* RTC_GPIO_OUT */
+        *value = s->gpio_out;
+        return MEMTX_OK;
+    case 0x0c: /* RTC_GPIO_ENABLE */
+        *value = s->gpio_enable;
+        return MEMTX_OK;
+    case 0x24: /* RTC_GPIO_IN_DATA */
+        if (!(s->gpio_pad & GPIO_PAD_SELECT)) {
+            break; /* Input behavior in an alternate function is unqualified. */
+        }
+        if (s->gpio_output_enabled) {
+            *value = s->gpio_out;
+        } else {
+            /* Released pads resolve low; no physical floating/strength. */
+            *value = s->gpio_external_driven && s->gpio_external_level;
+        }
+        return MEMTX_OK;
+    case 0x28: /* RTC_GPIO_CONF: SDK selects manual GPIO control with zero. */
+        *value = 0;
+        return MEMTX_OK;
+    case 0x38: /* PAD_XPD_DCDC_CONF */
+        *value = s->gpio_pad;
+        return MEMTX_OK;
+    }
+    qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported GPIO read 0x%02x\n",
+                  (unsigned)address);
+    return MEMTX_ERROR;
+}
+
+static MemTxResult esp8266_rtc_gpio_write(void *opaque, hwaddr address,
+                                        uint64_t value, unsigned size,
+                                        MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    switch (address) {
+    case 0:
+    case 0x0c:
+        if (value & ~1U) {
+            break;
+        }
+        if (!address) {
+            s->gpio_out = value;
+        } else {
+            s->gpio_enable = value;
+        }
+        esp8266_rtc_gpio_update(s);
+        return MEMTX_OK;
+    case 0x28:
+        if (value) {
+            break; /* Automatic sleep/reset output routing is not modeled. */
+        }
+        return MEMTX_OK;
+    case 0x38:
+        /* SDK mux bits0/1/6 encode function1; pulldown is bit3. */
+        if (value & ~(GPIO_PAD_SELECT | GPIO_PAD_PULLDOWN)) {
+            break;
+        }
+        s->gpio_pad = value;
+        esp8266_rtc_gpio_update(s);
+        return MEMTX_OK;
+    }
+    qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported GPIO write 0x%02x\n",
+                  (unsigned)address);
+    return MEMTX_ERROR;
+}
+
+static const MemoryRegionOps esp8266_rtc_gpio_ops = {
+    .read_with_attrs = esp8266_rtc_gpio_read,
+    .write_with_attrs = esp8266_rtc_gpio_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static void esp8266_rtc_update_irq(Esp8266RtcState *s)
 {
@@ -338,6 +449,12 @@ static void esp8266_rtc_init(Object *obj)
                           "esp8266.rtc.counter", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->alarm_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->counter_mmio);
+    memory_region_init_io(&s->gpio_mmio, obj, &esp8266_rtc_gpio_ops, s,
+                          "esp8266.rtc.gpio16", 0x3c);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->gpio_mmio);
+    qdev_init_gpio_in_named(DEVICE(obj), esp8266_rtc_gpio_input,
+                            "gpio16-input", 1);
+    qdev_init_gpio_out_named(DEVICE(obj), s->gpio16_drive, "gpio16-drive", 2);
 }
 
 static void esp8266_rtc_finalize(Object *obj)
@@ -347,8 +464,11 @@ static void esp8266_rtc_finalize(Object *obj)
 
 static void esp8266_rtc_reset(DeviceState *dev)
 {
+    Esp8266RtcState *s = ESP8266_RTC(dev);
+
     /* Retain the always-on domain, but restore its output after CPU reset. */
-    esp8266_rtc_update_irq(ESP8266_RTC(dev));
+    esp8266_rtc_update_irq(s);
+    esp8266_rtc_gpio_update(s);
 }
 
 static const VMStateDescription esp8266_rtc_vmstate = {

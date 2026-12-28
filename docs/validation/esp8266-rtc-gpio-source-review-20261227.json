@@ -1,0 +1,403 @@
+{
+  "date": "2026-12-27",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "scope": "Read-only RTC register-source search, SDK archive disassembly and GPIO16 manual-profile contract. No compiler, VM, physical access or third-party implementation import.",
+  "sdkPins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\driver\\gpio.c": "a586ed40d95ee1beb49a510ba2b3e177ae60a2b84a74b0fb91f541ddff91c6fb",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\eagle_soc.h": "570ea273ae4d209591822cb876627ebb746cc7a0f6ba1f5e6ddd93218b7dcc02",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\gpio_struct.h": "8e0c6dc7f6629a0108e6922192609f1d477f8abd86a4439e4926c52da00dc76e",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\driver\\gpio.h": "05de04c1037975a0a0eb91b25487d177df5940574d693466da7c1d03b92e8846"
+  },
+  "archiveReview": {
+    "scope": "Read-only provided official local SDK archives; extract research copies only",
+    "archives": [
+      {
+        "archive": "libphy.a",
+        "sha256": "dee7fcba1d639d3d9ef34f661b6f81f48a3abdff035b4852b61d776f26da237c",
+        "members": [
+          {
+            "name": "phy_chip_v6_ana.o",
+            "bytes": 31336,
+            "sha256": "2d63230703b23ab2b33f19c584a313274833eef3d686d81a5b04218ff63d618c",
+            "constantFileOffsets": {
+              "0x60000700": [
+                6800
+              ]
+            }
+          },
+          {
+            "name": "phy_sleep.o",
+            "bytes": 25376,
+            "sha256": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+            "constantFileOffsets": {
+              "0x60000700": [
+                284,
+                1180,
+                2296,
+                2348,
+                2448
+              ],
+              "0x60000740": [
+                276,
+                2288,
+                2340,
+                2488
+              ],
+              "0x60000744": [
+                280,
+                1176,
+                2292,
+                2344,
+                2492
+              ]
+            }
+          },
+          {
+            "name": "rtc_clock.o",
+            "bytes": 4492,
+            "sha256": "781cb33b07805091c53795c3ca9f8640ea2da2d57792b5e8ab0b4fe6c1faac59",
+            "constantFileOffsets": {
+              "0x60000700": [
+                84
+              ],
+              "0x60000740": [
+                72
+              ],
+              "0x60000744": [
+                76
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "archive": "librtc.a",
+        "sha256": "e152b4fa6ea0a370aa4ad782af2ddfd94a9db8c340fc5f2696671f18d4f40741",
+        "members": [
+          {
+            "name": "rtc_opensource.o",
+            "bytes": 4720,
+            "sha256": "88ea13a6d13989bfc3fe6747f470877fcba37f1cd1609227c3338e503f9159dc",
+            "constantFileOffsets": {}
+          }
+        ]
+      }
+    ]
+  },
+  "archiveDisassembly": {
+    "passed": true,
+    "pins": {
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_chip_v6_ana.o": "2d63230703b23ab2b33f19c584a313274833eef3d686d81a5b04218ff63d618c",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_sleep.o": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-rtc_clock.o": "781cb33b07805091c53795c3ca9f8640ea2da2d57792b5e8ab0b4fe6c1faac59",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\librtc.a-rtc_opensource.o": "88ea13a6d13989bfc3fe6747f470877fcba37f1cd1609227c3338e503f9159dc",
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb"
+    },
+    "commands": [
+      {
+        "input": "libphy.a-phy_chip_v6_ana.o",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-dr",
+          "-z",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_chip_v6_ana.o"
+        ],
+        "pid": 4080,
+        "exitCode": 0,
+        "stdoutSHA256": "7f684bd6b66bf6b5b9e00f36c6bad82c0a6a18b42667d19becfee3a08f7e4f81",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "functions": [
+          "ram_pbus_set_rxgain-0x4",
+          "ram_pbus_set_rxgain",
+          "ram_pbus_debugmode-0x20",
+          "ram_pbus_debugmode",
+          "ram_pbus_xpd_tx_on-0x4",
+          "ram_pbus_xpd_tx_on",
+          "chip_v6_rxmax_ext_ana-0x14",
+          "chip_v6_rxmax_ext_ana",
+          "ram_chip_v6_rx_init-0xc",
+          "ram_chip_v6_rx_init",
+          "tsen_meas-0x18",
+          "tsen_meas",
+          "readvdd33-0x20",
+          "readvdd33",
+          "txpwr_offset-0x18",
+          "txpwr_offset",
+          "ram_ana_inf_gating_en-0x4",
+          "ram_ana_inf_gating_en",
+          "ram_restart_cal-0x4",
+          "ram_restart_cal",
+          "wait_rfpll_cal_end-0x10",
+          "wait_rfpll_cal_end",
+          "ram_rfpll_set_freq-0x5c",
+          "ram_rfpll_set_freq",
+          "set_rf_freq_offset-0x18",
+          "set_rf_freq_offset",
+          "ram_set_channel_freq-0x34",
+          "ram_set_channel_freq",
+          "chip_60_set_channel-0x50",
+          "chip_60_set_channel",
+          "chip_v6_set_chan-0x4c",
+          "chip_v6_set_chan",
+          "chip_v6_set_chan_offset-0xc",
+          "chip_v6_set_chan_offset",
+          "chip_v6_set_chan_wakeup-0x18",
+          "chip_v6_set_chan_wakeup",
+          "low_power_set-0x10",
+          "low_power_set",
+          "test_tout-0x40",
+          "test_tout",
+          "check_data_flag",
+          "phy_get_check_flag-0x8",
+          "phy_get_check_flag",
+          "phy_get_vdd33-0x44",
+          "phy_get_vdd33",
+          "phy_adc_read_fast-0x44",
+          "phy_adc_read_fast",
+          "rf_i2c_init-0x8",
+          "rf_i2c_init",
+          "chip_v6_rf_init-0x6c",
+          "chip_v6_rf_init",
+          "ram_rfpll_reset-0x4",
+          "ram_rfpll_reset",
+          "set_txcap_reg-0x4",
+          "set_txcap_reg",
+          "chip_v6_set_chan_wakeup_exit-0x28",
+          "chip_v6_set_chan_wakeup_exit"
+        ]
+      },
+      {
+        "input": "libphy.a-phy_sleep.o",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-dr",
+          "-z",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_sleep.o"
+        ],
+        "pid": 16840,
+        "exitCode": 0,
+        "stdoutSHA256": "f8c6451532da5f2eaac6e4c0cf8a74bfe20a72ba09be766be05ebe7e8faf78cd",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "functions": [
+          "pm_usec2rtc-0xc",
+          "pm_usec2rtc",
+          "pm_usec2rtc_64-0x14",
+          "pm_usec2rtc_64",
+          "pm_rtc2usec",
+          "pm_set_sleep_cycles-0x10",
+          "pm_set_sleep_cycles",
+          "pm_sleep_opt-0x40",
+          "pm_sleep_opt",
+          "pm_wakeup_opt-0x8",
+          "pm_wakeup_opt",
+          "get_chip_version-0x10",
+          "get_chip_version",
+          "pm_sleep_opt_bb_off-0x14",
+          "pm_sleep_opt_bb_off",
+          "pm_sleep_opt_bb_on-0x14",
+          "pm_sleep_opt_bb_on",
+          "pm_set_pll_xtal_wait_time-0x10",
+          "pm_set_pll_xtal_wait_time",
+          "pm_prepare_to_sleep",
+          "pm_sdio_nidle-0x18",
+          "pm_sdio_nidle",
+          "pm_wait4wakeup-0xc",
+          "pm_wait4wakeup",
+          "pm_open_rf-0x1c",
+          "pm_open_rf",
+          "pm_sleep_set_mac-0x34",
+          "pm_sleep_set_mac",
+          "pm_check_mac_idle-0x18",
+          "pm_check_mac_idle",
+          "pm_set_sleep_btco-0x18",
+          "pm_set_sleep_btco",
+          "pm_set_wakeup_btco-0x18",
+          "pm_set_wakeup_btco",
+          "pm_unmask_bt-0x1c",
+          "pm_unmask_bt",
+          "pm_set_wakeup_mac-0x28",
+          "pm_set_wakeup_mac",
+          "chg_lslp_mem_opt_8266-0x4",
+          "chg_lslp_mem_opt_8266",
+          "sleep_opt_8266-0x10",
+          "sleep_opt_8266",
+          "sleep_opt_bb_on_8266-0x1c",
+          "sleep_opt_bb_on_8266",
+          "sleep_reset_analog_rtcreg_8266-0xa0",
+          "sleep_reset_analog_rtcreg_8266",
+          "pm_rtc_clock_cali_trig-0xc",
+          "pm_rtc_clock_cali_trig",
+          "pm_rtc_clock_cali-0x20",
+          "pm_rtc_clock_cali",
+          "pm_goto_sleep-0x4c",
+          "pm_goto_sleep",
+          "pm_set_sleep_mode-0x5c",
+          "pm_set_sleep_mode",
+          "pm_wakeup_init-0x94",
+          "pm_wakeup_init",
+          "clockgate_watchdog-0x4",
+          "clockgate_watchdog"
+        ]
+      },
+      {
+        "input": "libphy.a-rtc_clock.o",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-dr",
+          "-z",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-rtc_clock.o"
+        ],
+        "pid": 27360,
+        "exitCode": 0,
+        "stdoutSHA256": "eff5247b697d5d186d0dd86f2f03ed21b50ebd8effb63f91c5c8fab0a59bb4d3",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "functions": [
+          "change_bbpll160_sleep-0x44",
+          "change_bbpll160_sleep",
+          "change_bbpll160-0xc",
+          "change_bbpll160",
+          "set_crystal_uart-0x20",
+          "set_crystal_uart",
+          "rtc_set_cpu_80m-0x4",
+          "rtc_set_cpu_80m"
+        ]
+      },
+      {
+        "input": "librtc.a-rtc_opensource.o",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-dr",
+          "-z",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\librtc.a-rtc_opensource.o"
+        ],
+        "pid": 12216,
+        "exitCode": 0,
+        "stdoutSHA256": "5b718f028609d628f4bb97c17c296a68ab0c3a4a4218668b3b25f6ac8b75410e",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "functions": [
+          "rtc_init_clk-0x18",
+          "rtc_init_clk",
+          "rtc_lightsleep_init-0x8",
+          "rtc_lightsleep_init",
+          "rtc_set_sleep_time-0x4",
+          "rtc_set_sleep_time",
+          "rtc_wakeup_init-0x28",
+          "rtc_wakeup_init",
+          "phy_open_rf-0x4",
+          "phy_open_rf",
+          "rtc_light_sleep_start-0x10",
+          "rtc_light_sleep_start"
+        ]
+      }
+    ],
+    "compilerOrVmLaunched": false,
+    "inputPinsUnchanged": true
+  },
+  "codeSearch": {
+    "scope": "Public constant/name source search, no firmware downloads",
+    "queries": [
+      {
+        "query": "0x60000740",
+        "url": "https://grep.app/api/search?q=0x60000740",
+        "error": "HTTPError",
+        "status": 429
+      },
+      {
+        "query": "0x60000744",
+        "url": "https://grep.app/api/search?q=0x60000744",
+        "error": "HTTPError",
+        "status": 429
+      },
+      {
+        "query": "RTC_FORCE_PD",
+        "url": "https://grep.app/api/search?q=RTC_FORCE_PD",
+        "error": "HTTPError",
+        "status": 429
+      }
+    ]
+  },
+  "svdReview": {
+    "repository": "esp-rs/esp8266",
+    "commit": "3e531bf265a49d42d72fb3c9260db24bad41002e",
+    "rows": [
+      {
+        "path": "svd/esp8266.base.svd",
+        "url": "https://raw.githubusercontent.com/esp-rs/esp8266/3e531bf265a49d42d72fb3c9260db24bad41002e/svd/esp8266.base.svd",
+        "sha256": "7ff8ce3f5bc8e27de920ee9e789acac8e2756870cc5f694d74cef60a9603678a",
+        "bytes": 331145,
+        "rtc": [
+          {
+            "base": "0x60000700",
+            "registers": [
+              {
+                "name": "RTC_STORE0",
+                "offset": "0x30",
+                "description": "RTC_STORE0"
+              },
+              {
+                "name": "RTC_STATE1",
+                "offset": "0x14",
+                "description": "RTC_STATE1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "svdPatchReview": {
+    "commit": "3e531bf265a49d42d72fb3c9260db24bad41002e",
+    "entries": [
+      "_dport.yaml",
+      "_gpio.yaml",
+      "_io_mux.yaml",
+      "_misc.yaml",
+      "_rtc.yaml",
+      "_spi.yaml",
+      "_timer.yaml",
+      "_uart.yaml",
+      "esp8266.yaml"
+    ],
+    "downloaded": [
+      {
+        "path": "svd/patches/_rtc.yaml",
+        "url": "https://raw.githubusercontent.com/esp-rs/esp8266/3e531bf265a49d42d72fb3c9260db24bad41002e/svd/patches/_rtc.yaml",
+        "bytes": 864,
+        "sha256": "4ed2a92d5d80eb1f9b13a2756f1a2e814cc9d386e80fc5f6e90743145d0fa2b5"
+      },
+      {
+        "path": "svd/patches/esp8266.yaml",
+        "url": "https://raw.githubusercontent.com/esp-rs/esp8266/3e531bf265a49d42d72fb3c9260db24bad41002e/svd/patches/esp8266.yaml",
+        "bytes": 176,
+        "sha256": "0743a6c8618db1d68a5296898cb7863bf83e97f2a1e0502a5ba8bba12e35319d"
+      }
+    ]
+  },
+  "officialSvdInventory": {
+    "name": "official-svd-list.json",
+    "url": "https://api.github.com/repos/espressif/svd/contents/svd",
+    "status": 200,
+    "bytes": 8222,
+    "sha256": "82cdc4d9048f5ce898dfbdcf88be979ba196e98b84d2a0f37a1a1ca4d1d153f5",
+    "entries": [
+      "esp32.svd",
+      "esp32c2.svd",
+      "esp32c3.svd",
+      "esp32c6-lp.svd",
+      "esp32c6.svd",
+      "esp32h2.svd",
+      "esp32p4.svd",
+      "esp32s2-ulp.svd",
+      "esp32s2.svd",
+      "esp32s3-ulp.svd",
+      "esp32s3.svd"
+    ]
+  },
+  "conclusions": {
+    "power": "Archive-only sleep_opt_8266 and change_bbpll160_sleep confirm more0 writes and profile selection around740/744, but establish neither field semantics nor readback/reset contracts. No debug sections supply types. No new analog acknowledgment is justified.",
+    "svd": "Archived esp-rs base defines onlyRTC_STORE0/RTC_STATE1; its patch adds GPIO16 words but marks inputread-write without field semantics. Official current SVD inventory contains noESP8266 file. Follow official SDK GPIO behavior instead of inferring SVD permissions.",
+    "gpio16": "Official GPIO driver selects function1 in bits0/1/6 ofPAD_XPD_DCDC_CONF, clearsRTC_GPIO_CONF bit0, usesRTC_GPIO_ENABLE/OUT bit0 and readsRTC_GPIO_IN_DATA bit0. gpio_struct.h defines pulldown bit3. It explicitly rejects GPIO16 interrupts.",
+    "retention": "Always-on digital-reset retention and zero cold state are declared model policies; not a complete physical reset-domain guarantee.",
+    "limits": "No automatic sleep/reset GPIO16 routing, other pad functions, sleep-pulldown activation, analog contention or floating-voltage model. Nearby RTC holes and unknown power fields fault."
+  }
+}

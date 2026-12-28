@@ -16,6 +16,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_RAM_SIZE 0x400
 #define ESP8266_RTC_ALARM 0x60000704
 #define ESP8266_RTC_COUNTER 0x6000071c
+#define ESP8266_RTC_GPIO_BASE 0x60000768
 
 /*
  * Corrected RTC interrupt bindings: some community headers swap ENABLE and
@@ -55,6 +56,15 @@ struct Esp8266RtcState {
     int64_t counter_origin_ns;
     uint32_t alarm;
     uint32_t wakeup_enable;
+    MemoryRegion gpio_mmio;
+    qemu_irq gpio16_drive[2]; /* [0] output level, [1] output enable. */
+    uint32_t gpio_out;
+    uint32_t gpio_enable;
+    uint32_t gpio_pad;
+    bool gpio_external_level;
+    bool gpio_external_driven;
+    bool gpio_output_level;
+    bool gpio_output_enabled;
 };
 
 #endif

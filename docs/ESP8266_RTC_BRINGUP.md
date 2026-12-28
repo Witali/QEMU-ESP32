@@ -1,0 +1,95 @@
+# ESP8266 RTC startup register contract
+
+Snapshot: 27 December 2026, unchanged SDK v3.4 `89a3f254b638` and SDK04
+Hello World ELF. Trace19 first rejects write32 zero at `0x60000740`, PC
+`0x4022814b`. This map describes the subsequent software sequence, not
+observed execution past that fault or a hardware specification for unknown
+fields. Full Hello World/yoRadio acceptance remains unchanged.
+
+## Source-bound sequence
+
+`rtc_init` calls `sleep_reset_analog_rtcreg_8266`. That helper clears RTC
+interrupts, calls `sleep_opt_bb_on_8266`, selects timer wake, configures PLL/
+crystal waits, sets the absolute alarm to counter+1000, sets request bit20
+and polls the low two interrupt-status bits in `pm_wait4wakeup`. Real virtual
+counter/timer/IRQ behavior is present; the preceding analog configuration is
+not. The BB-on helper writes zero to `0x740/744`, a revision-dependent profile
+to `0x700` and zero to `0x710` (addresses below use prefix `0x60000`).
+
+If the timed request completes, the straight-line tail performs these writes:
+
+| Address | Value | Model contract / remaining work |
+| --- | --- | --- |
+| `0x60000700` | `0x0019c06a` | Unknown power-control profile; unmapped. |
+| `0x60000704` | `0x00000fff` | Absolute alarm register present. |
+| `0x60000708` | `0` | Cancel timer request; supported. |
+| `0x6000070c` | `0x000640c8` | PLL/crystal wait configuration; field/timing contract missing. |
+| `0x60000710` | `0xf0000000` | Clock/power configuration; complete contract missing. |
+| `0x60000718` | `4` | GPIO wake selection; current timed-wake subset supports timer8 only. |
+| `0x60000720` | `0` | Corrected interrupt-enable word; supported. |
+| `0x60000740/744` | `0` | Analog/sleep configuration still unspecified. |
+| `0x60000748` | `0x20302020` | Unspecified configuration; unmapped. |
+| `0x6000074c` | `0x20500000` | Unspecified configuration; unmapped. |
+| `0x60000758` | `0` | Unspecified configuration; unmapped. |
+| `0x6000075c/760` | `7` | Unspecified configuration; unmapped. |
+| `0x60000764` | `0` | Unspecified configuration; unmapped. |
+| `0x60000768/774` | `0` | Documented GPIO16 output/enable, now prepared. |
+| `0x60000780` | `0` | Unspecified configuration; rejected. |
+| `0x60000790` | `0` | Documented GPIO16 manual-control configuration, now prepared. |
+| `0x60000794/798/79c` | `0` | Other RTC pad words; contract missing. |
+| `0x600007a0` | `0` | Documented GPIO16 pad configuration, now prepared. |
+| `0x600007a8` | `0` | RTC wake/pad configuration; complete contract missing. |
+| `0x600007ac/7b0/7b4` | `0` | Other unspecified configuration words; unmapped. |
+
+These rows are gates of different complexity, not a completion percentage
+or a patch-count estimate. Zero writes alone do not establish field effects,
+reset values, readback or readiness. Unknown words are not generic storage.
+
+## Additional library and public-source findings
+
+Archive-only `sleep_opt_8266` writes zero to740, its argument to744 and
+separate arguments to700/710. It was absent from the linked application,
+which explains the earlier missing-symbol preparation negative. The full
+`phy_sleep.o` and `rtc_clock.o` also identify writes in `pm_sleep_opt` and
+`change_bbpll160_sleep`; they add no documented bit contract for740/744.
+No debug sections supply field types. The original archives remain unchanged.
+
+The archived [esp-rs SVD](https://github.com/esp-rs/esp8266/tree/3e531bf265a49d42d72fb3c9260db24bad41002e/svd)
+base defines only RTC_STORE0 and RTC_STATE1. Its RTC patch adds GPIO16 words,
+without field behavior, and marks the input word read-write. The official
+SDK only reads that input and supplies its actual GPIO selection sequence;
+the model follows that contract. The reviewed official Espressif SVD inventory
+has no ESP8266 file. Neither another chip's names nor an SVD access label is
+silicon evidence for this unknown power block. Code-index requests returned
+HTTP429 and are retained as search negatives, without retries.
+
+[Exact source hashes, commands, outputs and limits](validation/esp8266-rtc-gpio-source-review-20261227.json)
+bind the SDK headers/driver, archive copies and public sources. No third-party
+implementation code, binary firmware or tool was imported into the model.
+
+## Manual GPIO16 subset
+
+Official `gpio.c`, `gpio_struct.h` and `eagle_soc.h` identify output `0x768`,
+enable `0x774`, input `0x78c`, configuration `0x790` and pad `0x7a0`. The SDK
+selects mux function1 in bits0/1/6, clears configuration bit0, uses output/
+enable bit0 and pulldown bit3. GPIO16 cannot trigger GPIO interrupts.
+
+The private RTC device prepares those exact words. GPIO16 output and enable
+are separate lines in `gpio16-drive` indices0/1; `gpio16-input` accepts an
+external logical level, with a negative level releasing the driver. A selected
+enabled output wins the logical sample; otherwise the external driver wins.
+Released pads resolve low as an explicit model policy, without analog
+contention, pull-strength or floating-voltage qualification. Pulldown is a
+stored pad field. GPIO16 state is retained across modeled digital/watchdog
+resets and starts zero in a fresh process, as declared RTC-domain policies.
+
+Only manual configuration0 and pad functions0/1 are admitted. Other pad
+functions, automatic sleep/reset routing, sleep-pulldown activation, unknown
+bits and writes to the input fault without changing state. Reads of the input
+in an unselected alternate function also fault. Nearby addresses are rejected;
+this is not an acknowledgment of the other RTC initialization writes.
+
+Compilation/runtime checks remain due. Resume the unknown power contract
+before claiming complete RTC initialization, then actual NVS/task-watchdog
+startup, greeting, delays and application restart. The broader objective and
+existing-chip compatibility requirements remain active.

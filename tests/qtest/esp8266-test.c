@@ -13,6 +13,11 @@
 #define RTC_ALARM 0x60000704
 #define RTC_COUNTER 0x6000071c
 #define RTC_TICK_NS 5750ULL
+#define RTC_GPIO_OUT 0x60000768
+#define RTC_GPIO_ENABLE 0x60000774
+#define RTC_GPIO_INPUT 0x6000078c
+#define RTC_GPIO_CONF 0x60000790
+#define RTC_GPIO_PAD 0x600007a0
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -644,6 +649,76 @@ static QTestState *start_dport(void)
     return s;
 }
 
+static void test_rtc_gpio16(void)
+{
+    static const uint32_t invalid[] = { 2, 0x20, 0x40, 0xffffffff };
+    QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/rtc", "gpio16-drive");
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_OUT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_ENABLE), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_PAD), ==, 0);
+    qtest_set_irq_in(s, "/machine/soc/rtc", "gpio16-input", 0, 1);
+    /* Exact official gpio_output_enable selection: (pad & ~0x43) | 1. */
+    qtest_writel(s, RTC_GPIO_PAD, 1);
+    qtest_writel(s, RTC_GPIO_CONF, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 1);
+    qtest_writel(s, RTC_GPIO_OUT, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_set_irq_in(s, "/machine/soc/rtc", "gpio16-input", 0, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 0);
+    qtest_writel(s, RTC_GPIO_ENABLE, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 1);
+    qtest_writel(s, RTC_GPIO_OUT, 0);
+    g_assert_false(qtest_get_irq(s, 0));
+    qtest_set_irq_in(s, "/machine/soc/rtc", "gpio16-input", 0, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 0);
+    qtest_writel(s, RTC_GPIO_ENABLE, 0);
+    g_assert_false(qtest_get_irq(s, 1));
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 1);
+    qtest_writel(s, RTC_GPIO_PAD, 9); /* Official rtc_pin.pulldown bit3. */
+    qtest_set_irq_in(s, "/machine/soc/rtc", "gpio16-input", 0, -1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 0);
+    for (int i = 0; i < ARRAY_SIZE(invalid); i++) {
+        qtest_writel(s, RTC_GPIO_PAD, invalid[i]);
+        g_assert_cmphex(qtest_readl(s, RTC_GPIO_PAD), ==, 9);
+    }
+    qtest_writel(s, RTC_GPIO_OUT, 2);
+    qtest_writel(s, RTC_GPIO_ENABLE, 2);
+    qtest_writel(s, RTC_GPIO_INPUT, 1); /* Conservative readonly input policy. */
+    qtest_writel(s, RTC_GPIO_CONF, 1); /* Automatic routing is unqualified. */
+    qtest_writel(s, 0x60000780, 1); /* No broad storage for nearby RTC words. */
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_OUT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_ENABLE), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_CONF), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    g_assert_cmphex(qtest_readl(s, GPIO + 0x1c), ==, 0);
+    qtest_writel(s, RTC_GPIO_PAD, 0);
+    qtest_writel(s, RTC_GPIO_ENABLE, 1);
+    g_assert_false(qtest_get_irq(s, 1)); /* Mux must select the GPIO first. */
+    qtest_writel(s, RTC_GPIO_PAD, 1);
+    qtest_writel(s, RTC_GPIO_OUT, 1);
+    qtest_writel(s, GPIO, 0x1234);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, GPIO), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_PAD), ==, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_OUT), ==, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_ENABLE), ==, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 1);
+    g_assert_true(qtest_get_irq(s, 0));
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_quit(s);
+    /* A fresh powered instance does not inherit this state. */
+    s = qtest_init("-machine esp8266 -serial null -serial null");
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_OUT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_ENABLE), ==, 0);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_PAD), ==, 0);
+    qtest_quit(s);
+}
+
 static void test_dport_nmi(void)
 {
     for (int boot = 0; boot < 2; boot++) {
@@ -804,6 +879,9 @@ static void test_wdt_reset_retention(void)
     qtest_writel(s, WDT + 4, 1);
     qtest_writel(s, WDT + 8, 0);
     qtest_writel(s, 0x60000730, 0x12345678);
+    qtest_writel(s, RTC_GPIO_PAD, 1);
+    qtest_writel(s, RTC_GPIO_OUT, 1);
+    qtest_writel(s, RTC_GPIO_ENABLE, 1);
     qtest_writel(s, 0x3ff00004, 1);
     qtest_writel(s, WDT, 0x39);
     qtest_clock_step(s, 2 * WDT_UNIT_NS);
@@ -815,6 +893,8 @@ static void test_wdt_reset_retention(void)
     qtest_qmp_eventwait(s, "RESET");
     g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 4);
     g_assert_cmphex(qtest_readl(s, 0x60000730), ==, 0x12345678);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_INPUT), ==, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_GPIO_ENABLE), ==, 1);
     g_assert_cmpuint(qtest_readl(s, RTC_COUNTER), >, 0);
     g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
     g_assert_cmphex(qtest_readl(s, WDT + 4), ==, 0);
@@ -1449,6 +1529,7 @@ int main(int argc, char **argv)
                    test_rtc_interrupts);
     qtest_add_func("/esp8266/rtc/counter-clock-wrap-reset", test_rtc_counter);
     qtest_add_func("/esp8266/rtc/timed-alarm", test_rtc_alarm);
+    qtest_add_func("/esp8266/rtc/gpio16-pads-retention", test_rtc_gpio16);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
