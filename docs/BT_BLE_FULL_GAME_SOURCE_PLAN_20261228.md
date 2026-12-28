@@ -120,9 +120,19 @@ This extension does not release broader runs, provider/vendor/security changes
 or physical actions. A changed scope or unresolved source/capacity issue needs
 its concrete diagnosis and proposal, preserving the original result.
 
-Still open: exact diagnostic project/component/config and hook implementation,
-resource-reference relocation/consumption proof, effective compiler operands,
-RAM/stack/new app capacity and flasher layout, then a frozen build/guest capsule.
-The minimal guest case must observe actual menu/engine transitions and
-BLE-driven press/release or movement after loading. The firmware owner retains
-all COM/device/current-image authority. No source checkpoint starts a workload.
+These source/configuration/resource gates are now implemented and SDK03 is
+collected positive. Guest01 reached the secure menu and native loading prefix,
+but failed its first Enter observation. The separately collected Observe02
+identifies a failed shot-buffer allocation. Existing compiled types bind that
+request to 28,800 bytes; free heap and fragmentation remain unmeasured. The
+[result](BT_BLE_FULL_GAME_RESULT_20261228.md) preserves the actual evidence and
+negative scope.
+
+The next step is a genuine allocation/lifetime repair agreed with the firmware
+owner, preserving full sound, capacity, resources and security. New workload
+starts remain held during physical BLE diagnosis. After the owner's immutable
+handoff and physical-window closure, independently review the changed source,
+export/configuration and fresh finite build/guest proposal. Acceptance still
+requires actual menu/engine transitions and BLE-driven press/release or movement
+after loading. The firmware owner retains COM/device/current-image authority;
+the installed QEMU and original evidence remain unchanged.

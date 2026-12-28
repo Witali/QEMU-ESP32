@@ -1,8 +1,9 @@
 # Full-game BLE QEMU validation
 
 The external-HCI full-game SDK build passes. The first full-game input case is
-**negative** after a positive secure-menu and engine-loading prefix. Game input
-and gameplay are not accepted from that prefix.
+**negative** after a positive secure-menu and engine-loading prefix. A separate
+observation identifies a failed 28,800-byte shot-buffer allocation, followed by
+normal engine shutdown. Game input and gameplay remain unaccepted.
 
 ## Frozen scope
 
@@ -87,19 +88,54 @@ collected its Job to zero and verified all 66,548 inputs unchanged. Main
 independently repeated that complete input check, SDK inventory/worker outcome
 review and snapshot hash checks.
 
-## Next discriminator and protection
+## Allocation failure observation
 
-The unchanged engine can return false from movie decoding or from real
-`inits_game` resource/allocation paths. A normal intro key completion itself
-returns true. Existing error logging already carries source file/line/function
-identity, but the first strict console filter dropped that identity together
-with variable log bodies. An observation-only follow-up is conditionally
-authorized after exact source/privacy/ownership review: preserve only bounded
-source identity and the fixed engine-stopped marker, without format arguments,
-paths, panic dumps or another firmware/model change. No follow-up result is
-claimed here.
+Observe02 changes only console observation and its expected-result verifier,
+using the same SDK, provider and pristine Flash/SD inputs. Classifier source
+`772b0e804ecfbf087eecf7c83356aab06a7052b2` admits bounded original
+basename/line/static-function identities and a fixed engine-stopped marker.
+Variable bodies, paths, panic dumps and pre-Enter errors are excluded. Source,
+redaction, epoch and real anonymous-pipe controls passed before execution.
 
-After this collection, all 28 installed QEMU files, both complete ten-file
+The actual post-first-Enter sequence is:
+
+| Observed source identity | Exact selected-source meaning |
+| --- | --- |
+| `tools.c:147 memory_allocation` | `malloc(memsize)` returned NULL |
+| `shots.c:92 shots_once_init` | Allocation of `MAX_OF_SHOTS * sizeof(shot_struct)` failed; initialization returns FALSE |
+| Fixed engine-stopped marker | The application takes its existing stop/cleanup path |
+
+Main independently checked the two actual compiler source operands against the
+earlier generated-source hashes. The selected `shots.h` defines 400 shots and
+the compiler database has no count override. Five matching type definitions in
+the existing ELF's DWARF all give `sizeof(shot_struct) = 72`. The corresponding
+request is therefore **28,800 bytes**, excluding allocator overhead. This is
+an inspection of existing compiled metadata, without another compiler or guest.
+
+The failed allocation is established; available heap, largest free block and
+fragmentation at that instant are unmeasured. The observation's temporal cut
+does not prove that Enter caused the shortage or that QEMU/Bluetooth failed.
+Reducing shot capacity, sound/resources, security or adding model RAM is not an
+accepted repair.
+
+The observation controller retains exit1, `passed=false` and `guestPass=false`.
+Its proof worker and owner return zero only for the declared diagnostic
+completion. Actual owned QMP quit, child0, pipe EOF, reader join and natural
+Job0 are collected without timeout or forced cleanup. Main independently
+rechecked all 66,548 inputs and the complete SDK inventory. The clean topic
+evidence checkpoint is `2c4c78074c6014432f7e56003f93dc9e0df63405`.
+
+## Repair gate and protection
+
+The human requests a genuine allocation repair agreed with the firmware owner,
+preserving full sound and security, then successful full-game QEMU input
+validation after physical testing. All further compiler/native/VM starts are
+on hold during the owner's physical BLE diagnostic window. Source-only
+allocation/lifetime review may continue. Resume requires the owner's immutable
+repair handoff, exact export/configuration review and a fresh finite case;
+the original failures remain preserved.
+
+After Observe02 collection, all 28 installed QEMU files, both complete ten-file
 rollback snapshots, FIFO binary and clean pinned C3 consumer still match the
 protected baseline. No runtime installation, implementation merge, push or
 physical action occurred. The earlier 71 accepted provider regression
