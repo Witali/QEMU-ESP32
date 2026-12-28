@@ -25,6 +25,11 @@ struct Esp8266CacheState {
     MemoryRegion allocation_mmio;
     MemoryRegion iram_bank[2];
     uint32_t allocation;
+    bool flash_writable;
+    bool storage_as_initialized;
+    AddressSpace storage_as;
+    /* Borrowed backend; the NOR child owns it for the whole SoC lifetime. */
+    BlockBackend *flash_blk;
 };
 
 #endif

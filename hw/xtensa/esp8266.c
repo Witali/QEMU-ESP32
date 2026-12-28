@@ -6,6 +6,7 @@
 #include "qemu/osdep.h"
 #include "elf.h"
 #include "block/block.h"
+#include "hw/block/flash.h"
 #include "exec/address-spaces.h"
 #include "hw/loader.h"
 #include "hw/qdev-clock.h"
@@ -28,6 +29,7 @@ struct Esp8266MachineState {
     MachineState parent_obj;
     Esp8266SocState soc;
     bool rom_zero_clear;
+    bool flash_writable;
 };
 
 static void esp8266_machine_reset(void *opaque)
@@ -161,6 +163,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
                           xtensa_get_extints(&s->cpu.env)[2]);
     if (s->cache.blk) {
         qdev_prop_set_uint8(DEVICE(&s->spi[0]), "connected-cs", 1);
+        s->spi[0].array_writable = s->cache.flash_writable;
     }
     for (int i = 0; i < ARRAY_SIZE(s->spi); i++) {
         qdev_realize(DEVICE(&s->spi[i]), &s->periph_bus, &error_fatal);
@@ -177,10 +180,11 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
         s->flash = qdev_new(parts[ctz32(s->cache.image_size) - 20]);
         object_property_add_child(OBJECT(s), "flash", OBJECT(s->flash));
         qdev_prop_set_bit(s->flash, "byte-dummy-cycles", true);
-        /* The cache and flash have separate backends on one readonly node. */
+        /* Both backends share one node; only the NOR backend writes arrays. */
         object_property_set_str(OBJECT(s->flash), "drive",
             bdrv_get_node_name(blk_bs(s->cache.blk)), &error_fatal);
         ssi_realize_and_unref(s->flash, s->spi[0].bus, &error_fatal);
+        s->cache.flash_blk = m25p80_get_blk(s->flash);
         qdev_connect_gpio_out_named(DEVICE(&s->spi[0]), SSI_GPIO_CS, 0,
             qdev_get_gpio_in_named(s->flash, SSI_GPIO_CS, 0));
     }
@@ -254,6 +258,8 @@ static void esp8266_machine_init(MachineState *machine)
     object_initialize_child(OBJECT(machine), "soc", s, TYPE_ESP8266_SOC);
     qdev_prop_set_bit(DEVICE(&s->sar), "allow-rom-clear",
                        ESP8266_MACHINE(machine)->rom_zero_clear);
+    qdev_prop_set_bit(DEVICE(&s->cache), "flash-writable",
+                       ESP8266_MACHINE(machine)->flash_writable);
     if (flash) {
         qdev_prop_set_drive(DEVICE(&s->cache), "drive",
                             blk_by_legacy_dinfo(flash));
@@ -302,6 +308,22 @@ static void esp8266_set_rom_zero_clear(Object *obj, bool value, Error **errp)
     ESP8266_MACHINE(obj)->rom_zero_clear = value;
 }
 
+static bool esp8266_get_flash_writable(Object *obj, Error **errp)
+{
+    return ESP8266_MACHINE(obj)->flash_writable;
+}
+
+static void esp8266_set_flash_writable(Object *obj, bool value, Error **errp)
+{
+    Esp8266MachineState *s = ESP8266_MACHINE(obj);
+
+    if (s->soc.parent_obj.realized) {
+        error_setg(errp, "esp8266: flash-writable is a startup-only property");
+        return;
+    }
+    s->flash_writable = value;
+}
+
 static void esp8266_machine_class_init(ObjectClass *klass, void *data)
 {
     static const char *const valid_cpu_types[] = {
@@ -324,6 +346,11 @@ static void esp8266_machine_class_init(ObjectClass *klass, void *data)
                                    esp8266_set_rom_zero_clear);
     object_class_property_set_description(klass, "rom-zero-clear",
         "Experimental: admit only observed ROM zero writes at SAR control");
+    object_class_property_add_bool(klass, "flash-writable",
+                                   esp8266_get_flash_writable,
+                                   esp8266_set_flash_writable);
+    object_class_property_set_description(klass, "flash-writable",
+        "Enable NOR program/erase and cache refresh for an explicit writable image");
 }
 
 static const TypeInfo esp8266_types[] = {

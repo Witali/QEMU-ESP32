@@ -20,6 +20,8 @@ struct Esp8266SpiState {
     uint32_t reg[64];
     uint8_t connected_cs;
     bool busy;
+    /* Board-only gate: enabled only for a validated writable NOR binding. */
+    bool array_writable;
 };
 
 #endif

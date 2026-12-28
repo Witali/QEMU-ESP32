@@ -1,5 +1,5 @@
 /*
- * ESP8266 SPI master frontend, initially readonly SPI NOR transactions.
+ * ESP8266 SPI master frontend with separately enabled NOR array writes.
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * Register layout: official ESP8266 TRM 1.7 appendix 2 / spi_register.h.
@@ -52,7 +52,7 @@ static void esp8266_spi_buffer_put(Esp8266SpiState *s, unsigned index,
     *word = deposit32(*word, (index % 4) * 8, 8, value);
 }
 
-static bool esp8266_spi_readonly_opcode(uint8_t opcode)
+static bool esp8266_spi_allowed_opcode(Esp8266SpiState *s, uint8_t opcode)
 {
     switch (opcode) {
     case 0x03: /* READ */
@@ -71,6 +71,11 @@ static bool esp8266_spi_readonly_opcode(uint8_t opcode)
     case 0xab: /* RELEASE POWER DOWN */
     case 0xb9: /* POWER DOWN */
         return true;
+    case 0x02: /* PAGE PROGRAM */
+    case 0x20: /* SECTOR ERASE */
+    case 0xd8: /* BLOCK ERASE */
+    case 0xc7: /* CHIP ERASE */
+        return s->array_writable;
     default:
         return false;
     }
@@ -86,7 +91,7 @@ static bool esp8266_spi_transaction(Esp8266SpiState *s, uint8_t opcode,
     unsigned count;
 
     if (!is_power_of_2(selected) || (selected & s->connected_cs) != selected ||
-        !esp8266_spi_readonly_opcode(opcode) ||
+        !esp8266_spi_allowed_opcode(s, opcode) ||
         (REG(s, CTRL) & (BIT(26) | BIT(25)))) {
         return false;
     }
@@ -175,6 +180,25 @@ static bool esp8266_spi_user(Esp8266SpiState *s)
             return false;
         }
         break;
+    case 0x02:
+        if (!s->array_writable || addr_bits != 24 || !tx_bits ||
+            rx_bits || dummy_bits) {
+            return false;
+        }
+        break;
+    case 0x20:
+    case 0xd8:
+        if (!s->array_writable || addr_bits != 24 || tx_bits ||
+            rx_bits || dummy_bits) {
+            return false;
+        }
+        break;
+    case 0xc7:
+        if (!s->array_writable || addr_bits || tx_bits || rx_bits ||
+            dummy_bits) {
+            return false;
+        }
+        break;
     default:
         return false;
     }
@@ -195,7 +219,7 @@ static bool esp8266_spi_user(Esp8266SpiState *s)
 static bool esp8266_spi_command(Esp8266SpiState *s, uint32_t command)
 {
     uint8_t opcode, rx[64];
-    uint8_t tx[2] = { 0 };
+    uint8_t tx[64] = { 0 };
     unsigned addr_len = 0, dummy = 0, tx_len = 0, rx_len = 0;
     uint32_t address = REG(s, ADDR) & 0xffffff;
     bool status = false;
@@ -247,6 +271,29 @@ static bool esp8266_spi_command(Esp8266SpiState *s, uint32_t command)
         tx[0] = REG(s, RD_STATUS);
         tx[1] = REG(s, RD_STATUS) >> 8;
         tx_len = REG(s, CTRL) & WRSR_TWO_BYTES ? 2 : 1;
+        break;
+    case BIT(25):
+        opcode = 0x02;
+        addr_len = 3;
+        /* The real ROM packs the byte count into ADDR[31:24]. */
+        tx_len = REG(s, ADDR) >> 24;
+        if (!tx_len || tx_len > sizeof(tx)) {
+            return false;
+        }
+        for (unsigned i = 0; i < tx_len; i++) {
+            tx[i] = esp8266_spi_buffer_byte(s, i);
+        }
+        break;
+    case BIT(24):
+        opcode = 0x20;
+        addr_len = 3;
+        break;
+    case BIT(23):
+        opcode = 0xd8;
+        addr_len = 3;
+        break;
+    case BIT(22):
+        opcode = 0xc7;
         break;
     case BIT(21):
         opcode = 0xb9;

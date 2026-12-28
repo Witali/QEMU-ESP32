@@ -1,10 +1,10 @@
 /*
- * ESP8266 read-only flash/cache address mapping.
+ * ESP8266 flash/cache address mapping, with opt-in writable NOR coherence.
  * SPDX-License-Identifier: GPL-2.0-or-later
  *
  * Mapping fields follow the official ESP8266 RTOS SDK spi_register.h and
- * spi_flash_cache2phys(). This first device loads an immutable image; it does
- * not implement SPI commands, cache-fill timing or writable-flash coherency.
+ * spi_flash_cache2phys(). Writable images refresh on flush/enable after the
+ * NOR backend's pending I/O is drained. No cache-fill timing is modeled.
  */
 
 #include "qemu/osdep.h"
@@ -103,8 +103,33 @@ static uint64_t esp8266_cache_read(void *opaque, hwaddr address, unsigned size)
     return s->control;
 }
 
-static void esp8266_cache_write(void *opaque, hwaddr address,
-                                uint64_t value, unsigned size)
+static bool esp8266_cache_reload(Esp8266CacheState *s)
+{
+    g_autofree uint8_t *contents = NULL;
+
+    if (!s->flash_blk || blk_bs(s->flash_blk) != blk_bs(s->blk)) {
+        qemu_log_mask(LOG_GUEST_ERROR, "esp8266.cache: missing NOR binding\n");
+        return false;
+    }
+    /* Read after m25p80's backing writes, queued at CS deassertion. */
+    blk_drain(s->flash_blk);
+    if (blk_flush(s->flash_blk) < 0) {
+        qemu_log_mask(LOG_GUEST_ERROR, "esp8266.cache: NOR flush failed\n");
+        return false;
+    }
+    contents = g_malloc(s->image_size);
+    if (blk_pread(s->blk, 0, s->image_size, contents, 0) < 0) {
+        qemu_log_mask(LOG_GUEST_ERROR, "esp8266.cache: image refresh failed\n");
+        return false;
+    }
+    /* Also update dirty state and invalidate translated code. */
+    return address_space_write_rom(&s->storage_as, 0, MEMTXATTRS_UNSPECIFIED,
+                                    contents, s->image_size) == MEMTX_OK;
+}
+
+static MemTxResult esp8266_cache_write(void *opaque, hwaddr address,
+                                      uint64_t value, unsigned size,
+                                      MemTxAttrs attrs)
 {
     Esp8266CacheState *s = opaque;
 
@@ -114,22 +139,28 @@ static void esp8266_cache_write(void *opaque, hwaddr address,
                       (uint32_t)(value & ~(CACHE_FIELDS | CACHE_FLUSH |
                                            CACHE_FLUSH_DONE)));
     }
+    if (s->flash_writable && (value & (CACHE_ENABLE | CACHE_FLUSH)) &&
+        !esp8266_cache_reload(s)) {
+        s->control &= ~CACHE_FLUSH_DONE;
+        return MEMTX_ERROR;
+    }
     /* Completion is readonly, including in a guest read/modify/write. */
     s->control = value & (CACHE_FIELDS | CACHE_FLUSH);
     esp8266_cache_update(s);
     /*
      * The supplied ROM requests a flush with bit0, polls bit1 and clears bit0.
-     * This immutable read-through model has no resident cache lines or pending
-     * fills. All flush work is therefore complete once the mapping is updated.
+     * The readonly view is immutable; the writable view was refreshed above.
+     * No cache fills remain pending when this completion is published.
      */
     if (s->control & CACHE_FLUSH) {
         s->control |= CACHE_FLUSH_DONE;
     }
+    return MEMTX_OK;
 }
 
 static const MemoryRegionOps esp8266_cache_ops = {
     .read = esp8266_cache_read,
-    .write = esp8266_cache_write,
+    .write_with_attrs = esp8266_cache_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
     .valid = { .min_access_size = 4, .max_access_size = 4 },
     .impl = { .min_access_size = 4, .max_access_size = 4 },
@@ -154,14 +185,23 @@ static void esp8266_cache_realize(DeviceState *dev, Error **errp)
     int ret;
 
     if (!s->blk) {
+        if (s->flash_writable) {
+            error_setg(errp, "esp8266.cache: flash-writable requires an image");
+        }
         return;
     }
-    if (blk_supports_write_perm(s->blk)) {
+    if (!s->flash_writable && blk_supports_write_perm(s->blk)) {
         error_setg(errp,
                    "esp8266.cache: only readonly=on images are supported");
         return;
     }
+    if (s->flash_writable && !blk_supports_write_perm(s->blk)) {
+        error_setg(errp,
+                   "esp8266.cache: flash-writable requires a writable image");
+        return;
+    }
     ret = blk_set_perm(s->blk, BLK_PERM_CONSISTENT_READ,
+                       s->flash_writable ? BLK_PERM_ALL :
                        BLK_PERM_CONSISTENT_READ, errp);
     if (ret < 0) {
         return;
@@ -183,6 +223,20 @@ static void esp8266_cache_realize(DeviceState *dev, Error **errp)
         return;
     }
     s->image_size = length;
+    if (s->flash_writable) {
+        address_space_init(&s->storage_as, &s->storage,
+                           "esp8266.writable-flash-cache");
+        s->storage_as_initialized = true;
+    }
+}
+
+static void esp8266_cache_finalize(Object *obj)
+{
+    Esp8266CacheState *s = ESP8266_CACHE(obj);
+
+    if (s->storage_as_initialized) {
+        address_space_destroy(&s->storage_as);
+    }
 }
 
 static void esp8266_cache_init(Object *obj)
@@ -214,6 +268,8 @@ static void esp8266_cache_init(Object *obj)
 
 static const Property esp8266_cache_properties[] = {
     DEFINE_PROP_DRIVE("drive", Esp8266CacheState, blk),
+    DEFINE_PROP_BOOL("flash-writable", Esp8266CacheState,
+                     flash_writable, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 
@@ -238,6 +294,7 @@ static const TypeInfo esp8266_cache_type = {
     .parent = TYPE_SYS_BUS_DEVICE,
     .instance_size = sizeof(Esp8266CacheState),
     .instance_init = esp8266_cache_init,
+    .instance_finalize = esp8266_cache_finalize,
     .class_init = esp8266_cache_class_init,
 };
 

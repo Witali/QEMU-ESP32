@@ -731,7 +731,8 @@ static void test_dport_clock(void)
     qtest_quit(s);
 }
 
-static QTestState *start_spi_image(char **filename, uint8_t **image)
+static QTestState *start_spi_image_mode(char **filename, uint8_t **image,
+                                       bool writable)
 {
     GError *error = NULL;
     int fd = g_file_open_tmp("esp8266-spi-XXXXXX", filename, &error);
@@ -746,9 +747,15 @@ static QTestState *start_spi_image(char **filename, uint8_t **image)
     g_assert_true(g_file_set_contents(*filename, (char *)*image,
                                      2 * MIB, &error));
     g_assert_no_error(error);
-    return qtest_initf("-machine esp8266 -serial null -serial null "
-                       "-drive \"if=mtd,format=raw,readonly=on,file=%s\"",
-                       *filename);
+    return qtest_initf("-machine esp8266%s -serial null -serial null "
+                       "-drive \"if=mtd,format=raw,%sfile=%s\"",
+                       writable ? ",flash-writable=on" : "",
+                       writable ? "" : "readonly=on,", *filename);
+}
+
+static QTestState *start_spi_image(char **filename, uint8_t **image)
+{
+    return start_spi_image_mode(filename, image, false);
 }
 
 static void check_spi_image_file(const char *filename, const uint8_t *image)
@@ -956,6 +963,153 @@ static void test_spi_readonly_user(void)
     qtest_writel(s, CACHE_CTRL, CACHE_ENABLE);
     g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x1234), ==,
                     ldl_le_p(image + 0x1234));
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
+static void check_spi_bytes(QTestState *s, const uint8_t *image, uint32_t addr)
+{
+    qtest_writel(s, SPI0 + 8, 0);
+    qtest_writel(s, SPI0 + 4, (64U << 24) | addr);
+    qtest_writel(s, SPI0, 1U << 31);
+    for (unsigned i = 0; i < 16; i++) {
+        g_assert_cmphex(qtest_readl(s, SPI0 + SPI_W0 + i * 4), ==,
+                        ldl_le_p(image + addr + i * 4));
+    }
+}
+
+static void test_spi_writable_dedicated(void)
+{
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image_mode(&filename, &image, true);
+    uint32_t old, before;
+
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
+    old = qtest_readl(s, CACHE_BASE + 0x9f00);
+    /* Array writes still require SPI; CPU stores to the window cannot program. */
+    qtest_writel(s, CACHE_BASE + 0x9f00, 0xdeadbeef);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==, old);
+    qtest_writel(s, SPI0 + 4, 0x9abc);
+    qtest_writel(s, SPI0, 1U << 24); /* Erase without WEL has no effect. */
+    check_spi_bytes(s, image, 0x9fc0);
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0 + 4, 0x9abc);
+    qtest_writel(s, SPI0, 1U << 24); /* NOR aligns to its containing sector. */
+    memset(image + 0x9000, 0xff, 0x1000);
+    check_spi_bytes(s, image, 0x9fc0);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==, old);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M | CACHE_FLUSH);
+    g_assert_true(qtest_readl(s, CACHE_CTRL) & CACHE_FLUSH_DONE);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==, 0xffffffff);
+
+    /* Page Program wraps columns within one real NOR page, up to 64 bytes. */
+    for (unsigned i = 0; i < 16; i++) {
+        uint8_t data[4] = { 0x80 + i * 4, 0x81 + i * 4,
+                            0x82 + i * 4, 0x83 + i * 4 };
+        qtest_writel(s, SPI0 + SPI_W0 + i * 4, ldl_le_p(data));
+    }
+    qtest_writel(s, SPI0 + 4, (64U << 24) | 0x9ff0);
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0, 1U << 25);
+    for (unsigned i = 0; i < 64; i++) {
+        image[0x9f00 + ((0xf0 + i) & 255)] &= 0x80 + i;
+    }
+    check_spi_bytes(s, image, 0x9f00);
+    check_spi_bytes(s, image, 0x9ff0); /* Next sector was not programmed. */
+    qtest_writel(s, SPI0, 1U << 27);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 0x10) & 2, ==, 0);
+    for (unsigned i = 0; i < 16; i++) {
+        qtest_writel(s, SPI0 + SPI_W0 + i * 4, 0);
+    }
+    qtest_writel(s, SPI0 + 4, (64U << 24) | 0x9ff0);
+    qtest_writel(s, SPI0, 1U << 25); /* Previous PP consumed WEL. */
+    check_spi_bytes(s, image, 0x9f00);
+    for (unsigned i = 0; i < 16; i++) {
+        qtest_writel(s, SPI0 + SPI_W0 + i * 4, 0xffffffff);
+    }
+    qtest_writel(s, SPI0 + 4, (64U << 24) | 0x9ff0);
+    qtest_writel(s, SPI0, 1U << 30);
+    qtest_writel(s, SPI0, 1U << 25); /* NOR cannot program zero bits to one. */
+    check_spi_bytes(s, image, 0x9f00);
+    qtest_writel(s, SPI0, 1U << 30);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    for (unsigned count = 0; count <= 65; count += 65) {
+        qtest_writel(s, SPI0 + 4, (count << 24) | 0x9ff0);
+        qtest_writel(s, SPI0, 1U << 25);
+        g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    }
+    qtest_writel(s, SPI0, 1U << 27);
+    g_assert_cmphex(qtest_readl(s, SPI0 + 0x10) & 2, ==, 2);
+    /* Re-enable without a flush request also refreshes the CPU mapping. */
+    qtest_writel(s, CACHE_CTRL, 0);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==,
+                    ldl_le_p(image + 0x9f00));
+    qtest_writel(s, SPI0 + 4, 0x11111);
+    qtest_writel(s, SPI0, 1U << 23);
+    memset(image + 0x10000, 0xff, 0x10000);
+    check_spi_bytes(s, image, 0xffc0);
+    check_spi_bytes(s, image, 0x10000);
+    gpio_reset(s);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x9f00), ==,
+                    ldl_le_p(image + 0x9f00));
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x10000), ==, 0xffffffff);
+    qtest_quit(s);
+    check_spi_image_file(filename, image);
+}
+
+static void spi_user_frame(QTestState *s, uint8_t opcode, bool addr,
+                            uint32_t address, unsigned bytes)
+{
+    qtest_writel(s, SPI0 + 0x1c, (1U << 31) | (addr ? 1U << 30 : 0) |
+                  (bytes ? 1U << 27 : 0));
+    qtest_writel(s, SPI0 + 0x20, (addr ? 23U << 26 : 0) |
+                  (bytes ? (bytes * 8 - 1) << 17 : 0));
+    qtest_writel(s, SPI0 + 0x24, (7U << 28) | opcode);
+    qtest_writel(s, SPI0 + 4, address << 8);
+    qtest_writel(s, SPI0, 1U << 18);
+}
+
+static void test_spi_writable_user(void)
+{
+    g_autofree char *filename = NULL;
+    g_autofree uint8_t *image = NULL;
+    QTestState *s = start_spi_image_mode(&filename, &image, true);
+    uint32_t before;
+
+    qtest_writel(s, SPI0 + 8, 0);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    spi_user_frame(s, 0x06, false, 0, 1); /* Reject an extra-command payload. */
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    spi_user_frame(s, 0x06, false, 0, 0);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    spi_user_frame(s, 0x20, true, 0x12345, 1); /* Erase has no MOSI data. */
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    spi_user_frame(s, 0x20, true, 0x12345, 0);
+    memset(image + 0x12000, 0xff, 0x1000);
+    check_spi_bytes(s, image, 0x12fc0);
+    for (unsigned i = 0; i < 16; i++) {
+        qtest_writel(s, SPI0 + SPI_W0 + i * 4, 0x11223344 + i);
+        stl_le_p(image + 0x12fc0 + i * 4, 0x11223344 + i);
+    }
+    spi_user_frame(s, 0x06, false, 0, 0);
+    spi_user_frame(s, 0x02, true, 0x12fc0, 64);
+    check_spi_bytes(s, image, 0x12fc0);
+    spi_user_frame(s, 0x06, false, 0, 0);
+    before = qtest_readl(s, SPI0 + SPI_SLAVE);
+    spi_user_frame(s, 0x02, false, 0x12fc0, 4); /* Address is mandatory. */
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    spi_user_frame(s, 0xc7, true, 0, 0); /* Chip erase has no address phase. */
+    g_assert_cmphex(qtest_readl(s, SPI0 + SPI_SLAVE), ==, before);
+    check_spi_bytes(s, image, 0x12fc0);
+    spi_user_frame(s, 0xc7, false, 0, 0);
+    memset(image, 0xff, 2 * MIB);
+    qtest_writel(s, CACHE_CTRL, CACHE_ENABLE | CACHE_2M | CACHE_FLUSH);
+    g_assert_cmphex(qtest_readl(s, CACHE_BASE + 0x12fc0), ==, 0xffffffff);
+    check_spi_bytes(s, image, 0);
+    check_spi_bytes(s, image, 0x1fffc0);
     qtest_quit(s);
     check_spi_image_file(filename, image);
 }
@@ -1202,6 +1356,9 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
     qtest_add_func("/esp8266/spi/readonly-user", test_spi_readonly_user);
+    qtest_add_func("/esp8266/spi/writable-dedicated-cache",
+                   test_spi_writable_dedicated);
+    qtest_add_func("/esp8266/spi/writable-user-frames", test_spi_writable_user);
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
