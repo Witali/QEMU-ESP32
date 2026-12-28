@@ -110,7 +110,7 @@ PLL settling, CPU halt or deep-sleep reset is modeled by these lines. The
 status, ROM/SDK patch or implementation from another emulator is introduced.
 Other RTC power/clock words and full SDK startup remain separate work.
 
-The next candidate extends the same opt-in approximation to 0x700 power
+Source `c79c8faa8f00` extends the same opt-in approximation to 0x700 power
 profiles 0/0x800000/0x800050/0x800070/0x19c06a, inferred two 12-bit wait counts
 at 0x70c and retained 0x710 profiles 0/0x50000000/0xd6000000/0xf0000000.
 The named SDK helper selects 0xc8064 or 0x3203c at 0x70c; its reset tail uses
@@ -128,6 +128,15 @@ nonzero values and GPIO wake remain unsupported. This is a declared limited
 model, not an inferred GPIO wake specification. The `chg_lslp_mem_opt_8266`
 helper packs a RAM variable; its later memory fields address DPORT 0x3ff00008/
 1c, not RTC 0x700/710. Similar-looking offsets must not be transplanted.
+
+[The source/literal audit](validation/esp8266-rtc-clock-source-review01-20261228.json)
+records those distinctions. [Build01](validation/esp8266-rtc-clock-approx-build01-20261228.json)
+and [Smoke01](validation/esp8266-rtc-clock-approx-smoke01-20261228.json) passed
+35 C tests and all retained 252-transfer SPI/seventeen controller cases.
+[Trace22](validation/esp8266-rom-trace22-20261228.json) observes the real SDK
+comparator at 1606 and approximate restoration completion at 1906, then first
+faults at GPIO wake selection 0x60000718. This qualifies the tested model
+policy and actual software path, not physical PLL lock or complete startup.
 
 Static analysis can recover the software profile table above, additional
 read/modify/write masks and call ordering. It cannot uniquely identify hidden

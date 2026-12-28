@@ -1,5 +1,14 @@
 # ESP8266 RTC startup register contract
 
+Latest 28 December checkpoint: source `c79c8faa8f00` and
+[Trace22](validation/esp8266-rom-trace22-20261228.json) execute the SDK's timed
+RTC wake with the explicit approximation. Comparator 1606 is followed by
+clock ready at 1906, exactly the configured 300 RTC ticks. The next first fault
+is write 4 at 0x60000718, PC 0x4022824b, GPIO wake selection in the reset tail.
+[35 C tests and retained regressions](validation/esp8266-rtc-clock-approx-smoke01-20261228.json)
+passed. Counter units/PLL recovery remain declared model assumptions, not
+physical timing. The older checkpoints below retain their original limits.
+
 28 December update: source `89499ad4e28e` adds an explicitly requested,
 opt-in approximation for 0x740/744, documented as our interpretation rather
 than silicon behavior. [Component qualification](validation/esp8266-rtc-power-approx-smoke01-20261228.json)
@@ -31,14 +40,14 @@ If the timed request completes, the straight-line tail performs these writes:
 
 | Address | Value | Model contract / remaining work |
 | --- | --- | --- |
-| `0x60000700` | `0x0019c06a` | Unknown power-control profile; unmapped. |
+| `0x60000700` | `0x0019c06a` | Known profile/readback in the explicit approximation; physical fields unknown. |
 | `0x60000704` | `0x00000fff` | Absolute alarm register present. |
 | `0x60000708` | `0` | Cancel timer request; supported. |
-| `0x6000070c` | `0x000640c8` | PLL/crystal wait configuration; field/timing contract missing. |
-| `0x60000710` | `0xf0000000` | Clock/power configuration; complete contract missing. |
+| `0x6000070c` | `0x000640c8` | Approximate two 12-bit wait counts in RTC ticks, sampled per request; not silicon timing. |
+| `0x60000710` | `0xf0000000` | Known profile/readback only; no PLL/CPU frequency effect claimed. |
 | `0x60000718` | `4` | GPIO wake selection; current timed-wake subset supports timer8 only. |
 | `0x60000720` | `0` | Corrected interrupt-enable word; supported. |
-| `0x60000740/744` | `0` | Analog/sleep configuration still unspecified. |
+| `0x60000740/744` | `0` | Explicit approximate power profiles; silicon effects still unspecified. |
 | `0x60000748` | `0x20302020` | Unspecified configuration; unmapped. |
 | `0x6000074c` | `0x20500000` | Unspecified configuration; unmapped. |
 | `0x60000758` | `0` | Unspecified configuration; unmapped. |
@@ -49,7 +58,7 @@ If the timed request completes, the straight-line tail performs these writes:
 | `0x60000790` | `0` | Documented GPIO16 manual-control configuration; component-qualified. |
 | `0x60000794/798/79c` | `0` | Other RTC pad words; contract missing. |
 | `0x600007a0` | `0` | Documented GPIO16 pad configuration; component-qualified. |
-| `0x600007a8` | `0` | RTC wake/pad configuration; complete contract missing. |
+| `0x600007a8` | `0` | Observed zero profile admitted only in the approximation; GPIO wake unsupported. |
 | `0x600007ac/7b0/7b4` | `0` | Other unspecified configuration words; unmapped. |
 
 These rows are gates of different complexity, not a completion percentage

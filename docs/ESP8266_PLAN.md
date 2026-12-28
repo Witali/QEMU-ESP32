@@ -5,6 +5,25 @@ stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current dependency checkpoint
 
+Latest source `c79c8faa8f0057274220430aa202921d2ccb9552` extends the same
+explicit approximation to known 0x700/70c/710 profiles, sampled restoration
+timing and the observed zero 0x7a8 profile. [Build01](validation/esp8266-rtc-clock-approx-build01-20261228.json)
+and [Smoke01](validation/esp8266-rtc-clock-approx-smoke01-20261228.json) passed:
+five sequential compiler/link commands, 35 C tests, 252 retained SPI reads
+and seventeen controller cases. All pins stayed unchanged and all Jobs
+closed naturally without cleanup. No actor remains.
+
+[Trace22](validation/esp8266-rom-trace22-20261228.json) now observes the actual
+SDK RTC comparator at counter 1606 and completion of its configured 300-tick
+approximate restoration at 1906. The helper then continues and first rejects
+write 4 to 0x60000718, PC 0x4022824b, linked
+`sleep_reset_analog_rtcreg_8266` +0x77. First greeting remains absent. Next
+implement the documented GPIO wake selection and a real virtual event source,
+with mask/cause/cancel/clock-restoration tests, before the remaining RTC
+power/pad initialization. Keep all hypothetical fields explicitly labeled,
+the strict default and old evidence. NVS/service startup, countdown/application
+restart, yoRadio and other-model integration gates remain unchanged.
+
 Source `89499ad4e28eaab083f449d2984ae5b971f94d1a` is now compiled and tested:
 [Build01](validation/esp8266-rtc-power-approx-build01-20261228.json) and
 [Smoke01](validation/esp8266-rtc-power-approx-smoke01-20261228.json) passed
@@ -41,8 +60,10 @@ writes zero to `0x740/744`; `system_deep_sleep_instant` writes `0xffffffff`
 and `0x20`. Debug archives add no field types. The RTOS timing source uses
 `CCOUNT` and FreeRTOS; FRC2 is not a remedy for this startup fault.
 
-Historical strict-mode dependency, before approximation was authorized:
-silicon-based qualification depends on an authoritative RTC description or
+### Historical strict-mode dependency
+
+Before approximation was authorized, silicon-based qualification depended on
+an authoritative RTC description or
 sufficient separately authorized observations from an owned ESP8266. Board
 availability is being clarified; no physical access is authorized by that
 question. A reset dump alone does not establish register effects. Preserve

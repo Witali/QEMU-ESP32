@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rom-trace22",
+  "manifestSHA256": "a535cd1199af2f8030103426b1bb04985f086ca07546aa07bea2776ab6ce7ce2",
+  "receipt": {
+    "source": "c79c8faa8f0057274220430aa202921d2ccb9552",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-trace22\\worker.py"
+    ],
+    "pid": 25516,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "528f957e571002348bc53fb76c9933e21849536935f3a3b6dbcb1ea14e14baa6",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "preflight": {
+    "case": "esp8266-rom-trace22",
+    "source": "c79c8faa8f0057274220430aa202921d2ccb9552",
+    "manifestSHA256": "a535cd1199af2f8030103426b1bb04985f086ca07546aa07bea2776ab6ce7ce2",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06",
+    "workerSHA256": "d81eee633ce033d626470d695d016c98f1f3d1044c61db81fd597bfc66a86a88",
+    "inputPins": 8,
+    "toolPins": 1,
+    "timeoutSeconds": 45,
+    "maxConcurrentVms": 1,
+    "compilerJobs": 0,
+    "outputsFresh": true
+  },
+  "qemuCodeSource": "c79c8faa8f0057274220430aa202921d2ccb9552",
+  "result": "DIAGNOSTIC_COLLECTED_SDK_BOOT_NOT_PASSED",
+  "progress": {
+    "case": "esp8266-rom-trace22",
+    "qemuSource": "c79c8faa8f0057274220430aa202921d2ccb9552",
+    "qemuSHA256": "aeebb6da0215c536295f39593e99937459808267aaf75e055fd7693bf86f2788",
+    "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "traceReportSHA256": "0a913369dbd4457cc925e53cb44ca003a58d9214ba266d64faee2e78fbbe73ec",
+    "ownerReceiptSHA256": "28ea10af355a3ff02721767821805338ce25136b97453b64e1c92cc95fd16a0f",
+    "observedMilestones": {
+      "romExecutionStarted": true,
+      "secondStageBootloader": true,
+      "partitionTable": true,
+      "allFiveApplicationSegments": true,
+      "applicationLoaded": true,
+      "softwareIrq7Delivered": true,
+      "firstHelloWorld": false,
+      "completeCountdownSequence": false,
+      "restartText": false,
+      "secondHelloWorld": false
+    },
+    "notObservedMilestones": [
+      "firstHelloWorld",
+      "completeCountdownSequence",
+      "restartText",
+      "secondHelloWorld"
+    ],
+    "applicationSegmentIds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "greetingCount": 0,
+    "countdownValues": [],
+    "firstUnsupportedMmio": {
+      "operation": "write",
+      "address": "0x60000718"
+    },
+    "delayTimingVerified": false,
+    "guestResetVerified": false,
+    "isAcceptanceTest": false,
+    "percentageEstimated": false,
+    "newVmOrCompilerLaunched": false
+  },
+  "diagnostic": {
+    "diagnosticCollected": true,
+    "romExecutionStarted": true,
+    "sdkBootPassed": false,
+    "runBoundSeconds": 0.2,
+    "logStopThresholdBytes": 4194304,
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace22/inputs/bundle/qemu-system-xtensa.exe",
+      "-name",
+      "esp8266-rom-trace-3609bf4c54e942d18377ff3d9dd5048d",
+      "-machine",
+      "esp8266,rom-zero-clear=on,rtc-power-approx=on",
+      "-bios",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace22/inputs/bundle/esp8266-rom.bin",
+      "-drive",
+      "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace22/inputs/bundle/hello-world-flash.bin",
+      "-accel",
+      "tcg,thread=single",
+      "-icount",
+      "shift=3,sleep=on",
+      "-S",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=uart0,path=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace22/result/uart.bin",
+      "-serial",
+      "chardev:uart0",
+      "-serial",
+      "none",
+      "-d",
+      "guest_errors,unimp,int",
+      "-D",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace22/result/mmio.log",
+      "-qtest",
+      "stdio",
+      "-qtest-log",
+      "none",
+      "-qmp",
+      "tcp:127.0.0.1:61597"
+    ],
+    "stopReason": "declared-run-bound",
+    "exitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "uartSHA256": "e38c28c0165f95764a708facc9ea4dee08334da2d9c258933dca397a5d6a447f",
+    "mmioLogSHA256": "116f89f85da5df7c8e240de488e6a31ac7fc0e2f1aa11c5796a90ce3cc242925"
+  },
+  "rtcCycles": [
+    {
+      "comparatorCounter": 1606,
+      "configuredRestoreTicks": 300,
+      "readyCounter": 1906,
+      "elapsedRtcTicks": 300
+    }
+  ],
+  "firstFault": {
+    "address": "0x60000718",
+    "operation": "write32",
+    "pc": "0x4022824b",
+    "symbol": {
+      "name": "sleep_reset_analog_rtcreg_8266",
+      "value": "0x402281d4",
+      "size": 306,
+      "offsetFromFunction": "0x77"
+    },
+    "sdkELFSHA256": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "requestedWakeEnableFromSdkDisassembly": 4
+  },
+  "romResetCausesObserved": [
+    1,
+    4
+  ],
+  "limits": [
+    "Real SDK executed the comparator/restoration/poll sequence under our explicit approximation, not physical PLL timing.",
+    "GPIO wake selection and remaining RTC initialization are still incomplete.",
+    "No greeting, countdown or application esp_restart; watchdog panic reset is separate.",
+    "No CPU halt, deep-sleep reset, actual RF or analog qualification."
+  ],
+  "completeGoalAchieved": false
+}
