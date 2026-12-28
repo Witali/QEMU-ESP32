@@ -45,7 +45,7 @@ execution grant or a claim that the entire chain already passes.
 
 | Capability / gate | Actual checkpoint |
 | --- | --- |
-| HIDS source and native wire controls | Native09 passed at `ee17c37c9f`: keyboard 18, profiles 15, HIDS 9 in both strict modes, plus actual QEMU/Windows-header syntax. Demonstrated protocol gaps retain old-source controls and focused confirmations. |
+| HIDS source and native wire controls | Native11 passed at `5bbe63e7b5`: keyboard 18, profiles 15, HIDS 10 in both strict modes, plus actual QEMU/Windows-header syntax. Native10 retains four expected setup-order failures on the old model. Fresh provider/full regressions/firmware differential for this correction remain pending. |
 | Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
 | Windows QEMU provider | Build06 compiled six products at `ee17c37c9f`; fresh runtime02 passes all 71 invocations (backend 6, smoke 46, core 9, IO 10). Genuine firmware acceptance remains separate. Prior sources, proofs and first failures stay preserved. |
 | Genuine SDK configuration and transport | SDK06 compiled the real controller-disabled NimBLE/UART2 guest from repaired firmware `73f363fc77`, with actual Strict/security/privacy/UART/log-choice/compiler-definition guards. Main verified seven products, 70 critical pins and complete SDK inventory; producer full 50351 before/after pins are unchanged, natural Job 0. SDK03 and its old pending-open limitation remain historical evidence. |
@@ -73,7 +73,9 @@ artifacts. Debug02 now establishes ACL allocation exhaustion at header
 reception, with regular event pools available. The diagnostic case remains
 negative because console EOF is false. Independent source review identifies
 the SDK/model flow-setup order mismatch and a missing ACL-return callback
-on early startup failure; old-source wire proof precedes any correction.
+on early startup failure. Native10 reproduces the old rejection; Native11
+passes the HIDS-only order/credit correction at `5bbe63e7b5`. A fresh
+provider and genuine firmware differential are next.
 No fast-receive defect, full causal chain, input or whole-guest PASS is claimed.
 No installed-runtime change follows.
 

@@ -798,9 +798,10 @@
     "actualSDKHostFlowControlEnabled": true,
     "freeHookDoesNotReturnBlockWhenCallbackAbsent": true,
     "actualGuestSetupStatusAndCallbackCaptured": false,
-    "oldWireProofPending": true,
+    "oldWireProofPending": false,
     "sharedLegacyBehaviorChangeAuthorized": false,
-    "globalSDKChange": false
+    "globalSDKChange": false,
+    "nativeCorrectionPositive": true
   },
   "SDK07Admission": {
     "source": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
@@ -863,5 +864,68 @@
     "passed": true,
     "guestPassed": false,
     "firstPairingQualified": false
+  },
+  "Native10SetupOrderProof": {
+    "source": "0dfb7edb2e2b501a2829848392a49199040a97cb",
+    "manifestSHA256": "88504833bf9b6221e6637b97e912ed2c4fd691fe277bf5134ec9d1c09e141e23",
+    "receiptSHA256": "157f7ce2103c0c06f8006c4ac5d38cdd3213233fc1e042b73d7aba876e6ad5c8",
+    "casesSHA256": "b69328d27b70149832a77c2175af749e736d08aa3cd5c8f6670950e2888a7335",
+    "logSHA256": "88636f0d3747ec5efa002fd75b805c43813df5e35254658240638e41748f5b99",
+    "products": {
+      "test-bt-test.exe": "e32732e1a4bc867c922e8c9bfa4a61240d59d3f8427e928b75d3f1b4d4dfee5d",
+      "test-bt-test-ndebug.exe": "8cebb2aa354fdb393cb80c0c3381d5e08087009abe645639635ce26069761b2b",
+      "test-bt-profiles.exe": "4a1310c6e95da0f99fb1854c9a315a4cdced556b4e38b32456223ab27c97fcec",
+      "test-bt-profiles-ndebug.exe": "064361cb5bdaa9f37fe7b1737720e35fd146ab04cc8e7ae4d32be08ad9711321",
+      "test-bt-hids.exe": "cdaba892186e6f56a1d21571250413049c92054bcd64c2d21cd34ed295791913",
+      "test-bt-hids-ndebug.exe": "63b6fd593258614f038b599165cb3226f7e548dc4684e8256e4b20c8c898c420"
+    },
+    "rowsMatched": 17,
+    "expectedFailures": 4,
+    "baselineGroups": [
+      18,
+      15,
+      9
+    ],
+    "mainLocalPinsRehashed": 17,
+    "producerPinsUnchanged": 18829,
+    "naturalJobZero": true,
+    "modelBytesStillEE17": true
+  },
+  "Native11SetupOrderConfirmation": {
+    "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "manifestSHA256": "23352a2ce1a6c161a485187f239b372f15d7dcf08228e53d24e91e1d3c79cc95",
+    "receiptSHA256": "c826cb7b02e7923d191ebdcaf0cf3c3f63a09ea42f0d41b420a68776f073f808",
+    "casesSHA256": "d946b44cb8fb5b043d66deaf65cdc58c68a6821ffe45f33612d52ee8c02437c0",
+    "logSHA256": "d62e93db312021b2c0c96dd0f15cadb87cee43f2140590833431fd870fbd467d",
+    "products": {
+      "test-bt-test.exe": "654b311cc3c35a01e2b4b13bf58a1c0af0bd2f6acd5717bcfad86e96b985d28c",
+      "test-bt-test-ndebug.exe": "88c4d3a21918a83e92099358f422b79e9ff682da7e807f867b0af5fa4d9834f6",
+      "test-bt-profiles.exe": "d1ff4238d11473684f3b7d4f413dc5602d76cff11b16e6eec2b4f74d9fff9791",
+      "test-bt-profiles-ndebug.exe": "5ea69ed7e2988a9aeb8a38b02aeb3970bfa9b4c22b483c6cf8c3d43cc683f2a0",
+      "test-bt-hids.exe": "da7c851adb19f6abdb3dae84d50fd259f390b56d1c724e41f0c604559c84daa0",
+      "test-bt-hids-ndebug.exe": "1e5fe16037ac19876d3944454a7c96e123fb651812f4e1c7031ac3a8a092c50d"
+    },
+    "rowsMatched": 13,
+    "expectedFailures": 0,
+    "baselineGroups": [
+      18,
+      15,
+      10
+    ],
+    "mainLocalPinsRehashed": 17,
+    "producerPinsUnchanged": 18829,
+    "naturalJobZero": true,
+    "headerABIUnchanged": true,
+    "oldFourBehaviorPreservedInNativeProof": true,
+    "fullCandidateRuntimePending": true
+  },
+  "candidateImplementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+  "candidateProviderAndFirmwareDifferential": "pending",
+  "runtimeTestFollowup": {
+    "source": "d0a453a2736af3cbb03cf3622e1a807c2cbc058f",
+    "freshHIDSVMSubcases": 3,
+    "controllerInvocationsInFullSelection": 71,
+    "sourceReviewed": true,
+    "runtimePending": true
   }
 }

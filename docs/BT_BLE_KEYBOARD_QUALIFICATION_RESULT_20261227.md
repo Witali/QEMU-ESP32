@@ -2,7 +2,10 @@
 
 Status: corrected Build06 at `ee17c37c9f` passed all 71 functional invocations.
 Genuine firmware reaches stored-key restoration, then fails in H4 reception
-before HID input; overall firmware acceptance remains open. Historical
+before HID input; overall firmware acceptance remains open. Candidate
+`5bbe63e7b5` now passes the focused Native11 flow-setup confirmation; its
+fresh Windows provider, full regressions and firmware differential remain
+pending. Historical
 native-positive implementation
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
@@ -140,9 +143,15 @@ SDK enables controller-to-host flow before declaring host buffers; the
 model rejects that order. SDK startup then omits its ACL-return callback,
 and its enabled flow-control free hook returns without releasing blocks.
 The [Core setup rules](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/Core-60/out/en/host-controller-interface/host-controller-interface-functional-specification.html)
-permit either setup order. Old-source wire controls and a focused HIDS
-correction are next; the guest did not capture the startup status/callback,
-so this source chain is not yet a demonstrated complete runtime cause.
+permit either setup order. Native10 reproduced both model rejections with
+exact status 0x12 in both modes: 17 declared rows, four expected failures.
+Native11 confirms the HIDS-only correction at `5bbe63e7b5`: all 13 rows
+positive, 18/15/10 groups per mode. Held output, one host credit, rejected
+pending resize, silent completion, reset and old-profile boundaries pass.
+Both packets retain unchanged 18829 producer pins, six rehashed products
+and natural Job 0; main checked their local exports and every result row.
+The guest did not capture the startup status/callback, so the source chain
+still needs the fresh provider/firmware runtime differential.
 No blind pool increase, disabled assert or vendor/security workaround is
 selected. Input, disconnect, reset/reconnect and store gates remain open.
 
