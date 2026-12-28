@@ -1,5 +1,15 @@
 # Branch catalog
 
+BLE native milestone: implementation `9989173fe0` has independent main
+verification of Native02 old-source/expected-negative proof and Native03
+all-positive confirmation (18 keyboard, 15 prior-profile and 6 HIDS groups
+in both strict modes, 3361 unchanged pins, all products rehashed, natural
+final Job 0). Native01
+never ran. The [qualification record](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md)
+keeps candidate build, UART2/model and ESP32/C3/S3 regressions, genuine
+ordinary-ROM/MTD NimBLE guest and final protection checks explicitly pending.
+No implementation merge, installation or publication follows.
+
 27 December 2026 BLE-only resumption: the human explicitly resumed roadmap
 `7379bd043e` to implement/test a virtual LE keyboard and an actual ordinary
 ROM/MTD firmware guest, preserving installed/consumer QEMU. Created clean

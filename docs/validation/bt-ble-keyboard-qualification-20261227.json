@@ -1,0 +1,66 @@
+{
+  "status": "in-progress; native proof complete; full candidate and firmware guest pending",
+  "implementation": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+  "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
+  "branch": "codex/ble-keyboard-qemu",
+  "protectedBeforeSHA256": "3877ea808364b650955ac41e19df830c8f94bd909f487e10368916619919bccc",
+  "native01": {
+    "status": "never-run; superseded before launch"
+  },
+  "native02": {
+    "source": "15fbf7fb034687586dbce25abc4ca8bf938b0f58",
+    "rows": 14,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "expectedFailures": 2,
+    "allMatched": true,
+    "pins": 3361,
+    "changedPins": 0,
+    "productsRehashed": 6,
+    "receiptSHA256": "896db5bd9073b31270fdc6cd004dd48b2d94510fa631babec965f00a62a29159",
+    "logSHA256": "3206f6c7f21ef83f9c094e6609793fc54aa791802f5a6744c43302f3615d6de6",
+    "markers": [
+      "PASS HIDS groups=5 checks=2249 context=9920 synthetic-wire-only",
+      "# find-filter error=15",
+      "PASS HIDS groups=5 checks=2249 context=9920 synthetic-wire-only",
+      "# find-filter error=15"
+    ],
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-native02",
+    "manifestSHA256": "fec24300b8a840b9904c42680435fa9c4099524c23884baf4bef57792339a315",
+    "classification": "Six strict compiles/six positive baselines and two expected FindByTypeValue permission-filter failures; not corrected-model acceptance"
+  },
+  "native03": {
+    "source": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+    "receiptSHA256": "8b4834946b1be28deaadeaf2d367d3b8e827fd568822a1c0f31b035cb61c8678",
+    "logSHA256": "2361cd0e9d50341c30b1d05ef89076a5b21512dc6316b36e6bc739c3e05c7611",
+    "caseRows": 12,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "allMatched": true,
+    "productsRehashed": 6,
+    "pinsRehashed": 3361,
+    "changedPins": 0,
+    "naturalJobZero": true,
+    "markers": [
+      "# find-filter error=10",
+      "PASS HIDS groups=6 checks=2335 context=9920 synthetic-wire-only",
+      "# find-filter error=10",
+      "PASS HIDS groups=6 checks=2335 context=9920 synthetic-wire-only"
+    ],
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-native03",
+    "manifestSHA256": "9dbbb8db3c7493581fb929291769dcc0ede1123820e33fecd31d44c6effccae8",
+    "classification": "Six strict compiles/six all-positive suites after the demonstrated focused correction"
+  },
+  "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
+  "pending": [
+    "Exact candidate build and linked unit tests",
+    "Real UART2/QMP HIDS and existing keyboard/profile proofs",
+    "ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",
+    "Reviewed resolved NimBLE external-controller firmware configuration and exact d44 dependencies",
+    "Actual ordinary-ROM/MTD guest admission/input/disconnect/reset with security negatives",
+    "Final protected-runtime comparison and complete source/product/evidence closure"
+  ],
+  "installedOrConsumerPromotion": false,
+  "mainImplementationMerge": false,
+  "push": false
+}
