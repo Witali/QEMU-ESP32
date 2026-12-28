@@ -1,6 +1,15 @@
 # ESP8266 RTC startup register contract
 
-Latest source `70609b9402a0`: [39 C tests and retained regressions](validation/esp8266-rtc-gpio-wake-smoke01-20261228.json)
+Current source `5a1cb285d2`: [46 C tests and retained regressions](validation/esp8266-rtc-prepared-smoke01-20261228.json)
+pass. The [prepared comparator policy](ESP8266_RTC_PREPARED_ALARM.md) preserves
+an actual equality event during SDK PLL preparation only in the explicit
+approximation. [Trace29](validation/esp8266-rom-trace29-20261228.json) completes
+the short request and 256-tick recovery, changes only NVS sector 0x9000 in a
+new private flash output copy, then first faults at `0x3ff21014`,
+`wDev_MacTimSetFunc` +0x9. No greeting/full NVS/silicon qualification is claimed.
+The older checkpoints below preserve their actual results and limitations.
+
+Previous source `70609b9402a0`: [39 C tests and retained regressions](validation/esp8266-rtc-gpio-wake-smoke01-20261228.json)
 passed for actual logical GPIO wake routing and the explicit known analog/pad
 profile approximation. [Trace23](validation/esp8266-rom-trace23-20261228.json)
 executes the reset helper, selects GPIO wake and completes two recoveries
@@ -8,7 +17,7 @@ of 300/556 RTC ticks, then first reads unsupported 0x60000d40 at PC 0x40229616
 in `rtc_init_clk`. Actual pad events remain component evidence, and physical
 analog/PLL timing and the complete SDK application remain unqualified.
 
-Latest 28 December checkpoint: source `c79c8faa8f00` and
+Earlier 28 December checkpoint: source `c79c8faa8f00` and
 [Trace22](validation/esp8266-rom-trace22-20261228.json) execute the SDK's timed
 RTC wake with the explicit approximation. Comparator 1606 is followed by
 clock ready at 1906, exactly the configured 300 RTC ticks. The next first fault

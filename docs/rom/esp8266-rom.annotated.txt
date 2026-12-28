@@ -101,7 +101,7 @@
 ; 60000630: FRC2 alarm value
 ; 60000700: RTC control; bit31 used for software reset, not implemented yet
 ; 60000704: RTC absolute wake alarm; timed-comparator subset modeled
-; 60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled
+; 60000708: RTC control bit20 wake request and bit21 latch; other fields unmodeled
 ; 60000714: RTC hardware reset cause
 ; 60000718: RTC wakeup cause fields
 ; 6000071c: RTC 32-bit counter on an independent virtual reference clock
@@ -112,8 +112,8 @@
 ; 60000734: RTC retained scratch1
 ; 60000738: RTC retained scratch2
 ; 6000073c: RTC retained scratch3
-; 60000740: RTC analog/sleep configuration; behavior unresolved, unmapped
-; 60000744: RTC analog/sleep configuration; behavior unresolved, unmapped
+; 60000740: RTC analog/sleep profile; opt-in approximation, silicon behavior unresolved
+; 60000744: RTC baseband/sleep profile; opt-in approximation, silicon behavior unresolved
 ; 60000768: RTC GPIO16 output bit0; manual-profile latch
 ; 60000774: RTC GPIO16 output-enable bit0; gated by pad function1
 ; 6000078c: RTC GPIO16 logical input; conservative readonly GPIO profile
@@ -4390,11 +4390,11 @@
 ; STATIC CANDIDATE address 0x60000718: RTC wakeup cause fields; path not proven
 40002682:	466642        	s32i	a4, a6, 0x118
 40002685:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled; path not proven
+; STATIC CANDIDATE address 0x60000708: RTC control bit20 wake request and bit21 latch; other fields unmodeled; path not proven
 40002688:	422652        	l32i	a5, a6, 0x108
 4000268b:	205520        	or	a5, a5, a2
 4000268e:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000708: RTC control bit20 timer request and bit21 latch; other fields unmodeled; path not proven
+; STATIC CANDIDATE address 0x60000708: RTC control bit20 wake request and bit21 latch; other fields unmodeled; path not proven
 40002691:	426652        	s32i	a5, a6, 0x108
 40002694:	f00d      	ret.n
 40002696:	640000        	extui	a0, a0, 0, 7

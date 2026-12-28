@@ -2,8 +2,14 @@
 
 The human authorized an explicitly labeled approximation of undocumented
 startup registers. `rtc-power-approx=on` now also selects the private SAR
-`clock-approx` property. Both default to false. This candidate is not yet
-compiled or executed; the last qualified product is source `70609b9402`.
+`clock-approx` property. Both default to false. Source `22786a5a4b` passed
+[Build01](validation/esp8266-analog-i2c-build01-20261228.json) and
+[43 C tests plus retained regressions](validation/esp8266-analog-i2c-smoke01-20261228.json).
+With the later prepared-comparator correction, source `5a1cb285d2` passed
+46 C tests, 252 SPI reads and seventeen controller cases. Stock Trace29
+executed eleven I2C operations, completed PLL-path recovery and changed only
+the first NVS sector in a private flash copy, then faulted at `0x3ff21014`.
+The greeting and complete SDK initialization remain unachieved.
 It changes only ESP8266 sources and tests. Existing ESP32/C3/S3 analog models,
 shared Xtensa, clocks and SSI devices are untouched.
 

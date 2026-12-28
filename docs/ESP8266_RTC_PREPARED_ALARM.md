@@ -49,8 +49,24 @@ An alarm initially programmed in the past still waits for wrap: the model
 does not invent an elapsed event or make a polling read produce readiness.
 Strict/default mode keeps the prior request-only equality comparator.
 
-This candidate is not yet compiled or executed. Its finite checks cover
-strict/opt-in separation, exact preparation boundary, no premature IRQ,
-digital retention, restoration delay, event consumption, cancellation and
-reprogramming, followed by retained regressions and an unchanged SDK trace.
-Full Hello World, timing/countdown/application restart and yoRadio remain open.
+Source `5a1cb285d2` passed [Build01](validation/esp8266-rtc-prepared-build01-20261228.json)
+and [Smoke01](validation/esp8266-rtc-prepared-smoke01-20261228.json): 46 C
+tests, 252 SPI reads and seventeen controller cases. Checks cover strict/opt-in
+separation, exact preparation boundary, no premature IRQ, digital retention,
+restoration delay, one-time consumption, cancellation, reprogramming and a
+complete 32-bit wrap for an alarm initially programmed in the past.
+
+[Trace27](validation/esp8266-rom-trace27-20261228.json) observes equality at
+3464, consumes it at 3465 and completes the configured 256-tick recovery at 3721.
+The readonly flash policy then rejects the actual ROM page-program command.
+[Trace28](validation/esp8266-rom-trace28-20261228.json) uses a fresh private
+writable output copy, but its one-second host window ends with no file change.
+[Trace29](validation/esp8266-rom-trace29-20261228.json), separately frozen at
+two seconds with another fresh copy, changes only sector `0x9000` and first
+faults reading `0x3ff21014`, PC `0x40102b55`, `wDev_MacTimSetFunc` +0x9.
+Its prepared event 3463 is consumed at 3464 and restoration completes at 3720.
+All Jobs closed naturally, every immutable pin stayed unchanged and no actor
+remains. These are software/model observations, not physical PLL validation.
+Full Hello World, complete NVS/backup-MAC initialization, timing/countdown,
+application restart and yoRadio remain open. Next review the actual WDEV
+timer function and register contract before implementing that private subset.

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rtc-prepared-build01",
+  "manifestSHA256": "2c05d1079e6d57dd8081193b7ba24df4b1d1b7f8809d170702b42313856dee0c",
+  "receipt": {
+    "source": "5a1cb285d2d7d8eb98b6f8497c7ce0091d927298",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-prepared-build01\\worker.py"
+    ],
+    "pid": 25800,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 40,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "be9e0b3a935d09ba0c25b27787957559a920c28af24cc9ce2ae4b61327184b80",
+      "esp8266-test.exe": "541a6edfdf1566dfdd21eae82ae2af6be38532ce752b323b54f004cc23ceefa6"
+    },
+    "logSHA256": "295ba97e73779e759f44b780ec9750b4d002bc0f1da6fbac5956cb5d1616e982",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "5a1cb285d2d7d8eb98b6f8497c7ce0091d927298",
+    "manifestSHA256": "2c05d1079e6d57dd8081193b7ba24df4b1d1b7f8809d170702b42313856dee0c",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "07447e7fc3766500288d1a734e5b3590f2807ef6c3a8fb4fd3d75c8e4d9f6cb0",
+    "localPins": 40,
+    "externalPins": 20789,
+    "freeRamGiB": 30.85,
+    "freeDiskGiB": 174.19,
+    "maxSeconds": 300,
+    "maxCompilers": 1,
+    "maxCommands": 5,
+    "newVmCount": 0,
+    "freshOutputs": true,
+    "changedPins": 0
+  },
+  "qemuCodeSource": "5a1cb285d2d7d8eb98b6f8497c7ce0091d927298",
+  "result": "PASS",
+  "externalInputPins": 20789,
+  "compilerJobs": 1,
+  "commandCount": 5,
+  "compilerWarningCount": 0,
+  "actualStages": [
+    "compile-board",
+    "compile-rtc",
+    "link-qemu",
+    "compile-qtest",
+    "link-qtest"
+  ]
+}

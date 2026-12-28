@@ -94,8 +94,12 @@ note for corrected RTC bindings. The derived research artifacts are now:
   [collected validation](validation/esp8266-rom-annotations-20261227.json).
 
 Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO regions and exact
-registers where established. There are 13 reviewed function-purpose subsets,
-nine explicitly reviewed RTC instructions and 1,381 annotated references.
+registers where established. There are 17 reviewed function-purpose subsets,
+16 explicitly reviewed RTC/I2C instructions and 1,388 annotated references.
+The [I2C review and label refresh](validation/esp8266-rom-annotations-analog-20261228.json)
+checks the ROM command packing and host address formula. The actual SDK uses
+its separate IRAM I2C replacements; this does not claim that those calls
+execute the mask-ROM entry points. Physical analog meanings remain unverified.
 Other symbol descriptions are clearly marked as name-derived navigation
 aids; their bodies have not all been reviewed. Literal-derived addresses are
 static candidates, not proof that the instruction is on an executed path.

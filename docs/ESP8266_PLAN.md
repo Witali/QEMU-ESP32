@@ -1,11 +1,54 @@
 # ESP8266 application bring-up plan
 
-Updated 27 December 2026 after the human requested completion of the current
+Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current dependency checkpoint
 
-Latest source `70609b9402a026da096b42c2c921d9c563abff23` adds the documented
+Qualified source `5a1cb285d2d7d8eb98b6f8497c7ce0091d927298` combines the
+private internal-analog-I2C transport and explicitly approximate prepared RTC
+comparator. [Build01](validation/esp8266-rtc-prepared-build01-20261228.json)
+passed five sequential commands with one compiler and no warnings.
+[Smoke01](validation/esp8266-rtc-prepared-smoke01-20261228.json) passed 46 C
+tests, 252 retained SPI reads and seventeen controller cases. All immutable
+pins remained unchanged, every Job closed naturally without cleanup, and no
+actor remains. Strict defaults and installed/consumer runtimes are unchanged.
+
+Source `22786a5a4b` first qualified the bounded I2C byte transport. Trace24's
+short host window ended before it; Trace25 completed eleven transactions but
+waited on the three-tick alarm. Trace26 proved target 3464 had passed at
+counter 19630. Our opt-in latch correction preserves a real equality event
+during preparation and still runs the sampled recovery delay; it is not
+verified silicon behavior or a forced-ready response.
+
+[Trace27](validation/esp8266-rom-trace27-20261228.json) passed that stage and
+hit the readonly page-program policy. Trace28's private writable copy remained
+unchanged in its one-second window. The separately frozen two-second
+[Trace29](validation/esp8266-rom-trace29-20261228.json) changed only NVS sector
+`0x9000` in a fresh output copy; the original SDK04 image stayed immutable.
+It first faults reading `0x3ff21014`, PC `0x40102b55`, exactly bound to
+`wDev_MacTimSetFunc` +0x9. The greeting, complete NVS/backup-MAC initialization,
+countdown, guest application restart and yoRadio remain unverified.
+
+Next finite step: inspect this actual WDEV timer helper, its literal/register
+accesses, callers and official headers. Derive only the necessary per-chip
+contract, document any further authorized approximation, add meaningful timer/
+IRQ/reset tests and qualify another isolated candidate. Do not infer behavior
+from an ESP32 register name or from this function's name alone. Keep prepared
+events, strict/default cases, prior negatives and full closure evidence. Later
+SDK runs use a new private writable output copy each time, without seeding NVS
+or changing ROM/SDK calls. Before integration, review the exact shared scope
+and run the required affected ESP32/C3/S3 regressions; no main integration or
+runtime promotion is implied by this topic checkpoint.
+
+Resource note at this checkpoint: root has reserved a physical CYD Bluetooth
+keyboard test. All ESP8266 actors are collected; hold new optional compiler/
+VM starts until root reports that window closed. Read-only source preparation
+and saving/publishing this authorized task branch do not claim device access.
+
+## Previous GPIO-wake checkpoint
+
+Previously qualified source `70609b9402a026da096b42c2c921d9c563abff23` adds the documented
 GPIO0..15 low/high wake source and known approximate RTC reset-tail profiles.
 [Build01](validation/esp8266-rtc-gpio-wake-build01-20261228.json) passed six
 sequential direct commands with one compiler and no warnings.
