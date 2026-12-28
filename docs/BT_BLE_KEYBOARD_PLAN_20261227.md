@@ -88,6 +88,13 @@ target gate. Its exact helper/header/generator and Strict diagnostic export
 are reviewed for SDK05; QEMU guest qualification remains open. Later physical
 key-distribution changes require a distinct immutable handoff.
 
+That distinct handoff is now compiled as SDK07 from immutable `fdf1de5e39`,
+with explicit Compatible configuration and its real host/security checks.
+All seven products and effective policy/compiler definitions were verified;
+full producer 50353 before/after inputs are unchanged, natural Job 0.
+Its actual guest/input, auth0-keysize16 and missing/wrong-store controls
+remain separate pending gates. Strict remains the default of the exporter.
+
 ## Follow-on: named deterministic virtual air
 
 The human additionally requested implementation of a logical Bluetooth

@@ -146,11 +146,15 @@ so this source chain is not yet a demonstrated complete runtime cause.
 No blind pool increase, disabled assert or vendor/security workaround is
 selected. Input, disconnect, reset/reconnect and store gates remain open.
 
-The current Compatible `fdf1de5e394df60f8323868c817f115116d3748c` export has
-separate compiler-only SDK07 admission, with its own policy/configuration
-guards and no collected result yet. Strict outcomes and the single-peer
-scope remain unchanged. The old inconsistent SC/keysize15 negative is not
-a valid Compatible lower-keysize positive.
+The current Compatible `fdf1de5e394df60f8323868c817f115116d3748c` export passed
+SDK07's separate compiler-only gate. Its 335840-byte application is
+`71659c767d0a1e01a2c578cdcd7b46bb553c2208f2e68883a19c0458fe30c3ff`.
+Main verified seven products, 72 critical/local pins, actual named Compatible
+configuration/compiler definitions and complete SDK inventory. All 50353
+producer before/after inputs are unchanged, natural Job 0. No Compatible
+guest/input result follows from compilation. Strict outcomes and the
+single-peer scope remain unchanged. The old inconsistent SC/keysize15
+negative is not a valid Compatible lower-keysize positive.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.

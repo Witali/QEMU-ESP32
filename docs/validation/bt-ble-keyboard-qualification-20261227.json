@@ -812,8 +812,56 @@
     "immutableFirmwareFilesVerified": 13,
     "SDKHIDFilesVerified": 35,
     "compilerOnly": true,
-    "status": "running; no collected result",
+    "status": "collected compiler-only PASS",
     "strictDefaultPreserved": true,
     "oldSCKeysize15NotCompatiblePositive": true
+  },
+  "SDK07Qualification": {
+    "source": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
+    "firmware": "fdf1de5e394df60f8323868c817f115116d3748c",
+    "policy": "Compatible",
+    "ownerReceiptSHA256": "ad955508311f9dc8ef564e4db27865c5b357cea24cf6569140c0726e3e76b4c0",
+    "resultSHA256": "c99fed0b9b686669f763ae1eff09be82e464955548eda6227520a905d442b833",
+    "logSHA256": "f99ebd527946f1c3633973872b7d1614812e7b4f8245f34740b56c32fa141538",
+    "products": {
+      "qemu_ble_keyboard.bin": {
+        "bytes": 335840,
+        "sha256": "71659c767d0a1e01a2c578cdcd7b46bb553c2208f2e68883a19c0458fe30c3ff"
+      },
+      "qemu_ble_keyboard.elf": {
+        "bytes": 5647804,
+        "sha256": "a183072d7593b5bdb9af4932763a4aaf90d94a82ce113a0d03c004db7154c955"
+      },
+      "qemu_ble_keyboard.map": {
+        "bytes": 8930482,
+        "sha256": "b4173011fcffcd51d2f6263cf9e0b7b79e7a4d3a51006fb6aee94dbd5d74f45b"
+      },
+      "sdkconfig": {
+        "bytes": 87732,
+        "sha256": "eb044508aa77933324e95653dfa513b36a28fbcce6a59b0206e56bbdd06c2bf6"
+      },
+      "flasher_args.json": {
+        "bytes": 953,
+        "sha256": "fbfe64effc493a57edd9b655255d254c935fcb0f25980145a62c18c9828f1755"
+      },
+      "bootloader/bootloader.bin": {
+        "bytes": 18256,
+        "sha256": "221a1cf304cd90a655a87044b169355cdcf2792f4325f854dfe3b671fdfea695"
+      },
+      "partition_table/partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "c9a826e85500d14d1854ce78e47452d4614a1be371bbd056278d2cb3398fbbfd"
+      }
+    },
+    "mainCriticalPinsRehashed": 72,
+    "producerFullBeforeAfterPinsUnchanged": 50353,
+    "mainSDKInventoryEqual": true,
+    "effectiveConfigVerified": true,
+    "actualCompatibleCompilerDefinitions": true,
+    "naturalJobZero": true,
+    "compileOnly": true,
+    "passed": true,
+    "guestPassed": false,
+    "firstPairingQualified": false
   }
 }
