@@ -119,6 +119,41 @@ static void test_uart(void)
     qtest_quit(s);
 }
 
+static void test_uart_byte_fifo(void)
+{
+    QTestState *s = qtest_init("-machine esp8266 "
+        "-chardev ringbuf,id=u0,size=16 -serial chardev:u0 "
+        "-chardev ringbuf,id=u1,size=16 -serial chardev:u1");
+    QDict *response;
+
+    qtest_writeb(s, UART0 + FIFO, 'A');
+    qtest_writel(s, UART0 + FIFO, 0x12340042); /* One low byte, not four. */
+    qtest_writew(s, UART0 + FIFO, 'X'); /* Halfword remains unqualified. */
+    qtest_writeb(s, UART0 + FIFO + 1, 'Y');
+    response = qtest_qmp(s, "{ 'execute': 'ringbuf-read', 'arguments': {"
+                           "'device': 'u0', 'size': 16 } }");
+    g_assert_cmpstr(qdict_get_str(response, "return"), ==, "AB");
+    qobject_unref(response);
+    qtest_writel(s, UART0 + CONF0, 0x1c | LOOPBACK);
+    qtest_writeb(s, UART0 + FIFO, 'Z');
+    g_assert_cmphex(qtest_readl(s, UART0 + STATUS) & 0xff, ==, 1);
+    g_assert_cmphex(qtest_readb(s, UART0 + FIFO), ==, 'Z');
+    g_assert_cmphex(qtest_readl(s, UART0 + STATUS) & 0xff, ==, 0);
+    g_assert_cmphex(qtest_readl(s, UART0 + FIFO), ==, 0);
+    qtest_writeb(s, UART0 + CLKDIV, 0);
+    qtest_writew(s, UART0 + CONF0, 0);
+    g_assert_cmphex(qtest_readl(s, UART0 + CLKDIV), ==, 0x2b6);
+    g_assert_cmphex(qtest_readl(s, UART0 + CONF0), ==, 0x1c | LOOPBACK);
+    qtest_writeb(s, UART1 + FIFO, 'D');
+    qtest_writel(s, UART1 + FIFO, 'E');
+    response = qtest_qmp(s, "{ 'execute': 'ringbuf-read', 'arguments': {"
+                           "'device': 'u1', 'size': 16 } }");
+    g_assert_cmpstr(qdict_get_str(response, "return"), ==, "DE");
+    qobject_unref(response);
+    g_assert_cmphex(qtest_readb(s, UART1 + FIFO), ==, 0);
+    qtest_quit(s);
+}
+
 static void test_shared_irq(void)
 {
     QTestState *s = start();
@@ -2306,6 +2341,7 @@ int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
     qtest_add_func("/esp8266/uart/fifo-reset", test_uart);
+    qtest_add_func("/esp8266/uart/byte-fifo-console", test_uart_byte_fifo);
     qtest_add_func("/esp8266/uart/shared-irq", test_shared_irq);
     qtest_add_func("/esp8266/memory", test_memory);
     qtest_add_func("/esp8266/cache/banks-readonly-reset", test_cache);

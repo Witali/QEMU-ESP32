@@ -212,12 +212,21 @@ static void esp8266_uart_write(void *opaque, hwaddr addr, uint64_t value,
     esp8266_uart_update_irq(s);
 }
 
+static bool esp8266_uart_access(void *opaque, hwaddr addr, unsigned size,
+                               bool is_write, MemTxAttrs attrs)
+{
+    /* ROM uses words; the stock SDK console also accesses FIFO as a byte. */
+    return size == 4 || (addr == A_FIFO && size == 1);
+}
+
 static const MemoryRegionOps esp8266_uart_ops = {
     .read = esp8266_uart_read,
     .write = esp8266_uart_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
-    .valid = { .min_access_size = 4, .max_access_size = 4 },
-    .impl = { .min_access_size = 4, .max_access_size = 4 },
+    .valid = { .min_access_size = 1, .max_access_size = 4,
+               .accepts = esp8266_uart_access },
+    /* Do not widen FIFO byte writes into reads or multiple queue operations. */
+    .impl = { .min_access_size = 1, .max_access_size = 4 },
 };
 
 static void esp8266_uart_reset(DeviceState *dev)
