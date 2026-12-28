@@ -1,5 +1,5 @@
 {
-  "status": "in progress; corrected HIDS/Rand native and QEMU-syntax proof passed; final provider and genuine firmware acceptance pending",
+  "status": "in progress; corrected provider and genuine old-Strict diagnostic SDK compiled; final functional and firmware acceptance pending",
   "implementation": "1b38e18a3d9d24d18148da1b1223a77969d92806",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
@@ -53,7 +53,7 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
-    "Build and qualify the exact Native07-positive provider",
+    "Qualify the exact Build05 product with the separately prepared 71 functional invocations",
     "Run linked units, real UART2/QMP HIDS and unchanged keyboard/profile proofs",
     "Run final-product ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",
     "Collect a clearly limited initial old-port normal-ROM/MTD diagnostic witness, without claiming repaired firmware or final negative admission",
@@ -160,9 +160,23 @@
     "classification": "Compiled limited baseline; the subsequently demonstrated authentication-failure gap prevents final provider acceptance"
   },
   "build05": {
-    "status": "frozen and admitted; result pending",
+    "status": "compiled; final functional acceptance pending",
     "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
-    "manifestSHA256": "25ef690180efcb21db887d8dba86004786c81e2e246260c86f68f193d9ac0280"
+    "manifestSHA256": "25ef690180efcb21db887d8dba86004786c81e2e246260c86f68f193d9ac0280",
+    "receiptSHA256": "0da7729737763c986a1cad512e137b7a02972404c4cc919cada818f5e7029c20",
+    "logSHA256": "7b1100d86844607461ff6d188572602ee612e6676d7a47f610b10a86ff393876",
+    "inputPinsRehashed": 15125,
+    "products": {
+      "qemu-system-xtensa.exe": "94efacfbcbba3b187c04bd9597151a69c4e7854a341b24390a98650e5d9d8abd",
+      "qemu-system-riscv32.exe": "7790e4b548d0f7887084dadb16d51cd56631814310280b927212ba920e8e67ca",
+      "tests/qtest/esp/esp-qtest.exe": "df06cc9a8501196d5251ec8bde7a7e3f0dc14943df7f4b0e73ae8726c6578168",
+      "tests/unit/test-bt-test.exe": "5c265dabd28d3c5018f2e3d91ef9d96bbb4aa9936b03469eec31571c5ab954c0",
+      "tests/unit/test-bt-profiles.exe": "f610623883c49e76eb9e9b588c871f87675602afcda6299b7907288709fa094a",
+      "tests/unit/test-bt-hids.exe": "c8f9f15dde1a83feab7f4e32bbc4729672530366ac5865f4ea4cb00228c706ba"
+    },
+    "naturalJobZero": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-build05",
+    "classification": "Corrected native-positive implementation; six products compiled, no runtime PASS inferred"
   },
   "sdk01": {
     "source": "c33991cd3c7e566b120dc07d4d4b51739dae5762",
@@ -181,15 +195,56 @@
     "status": "withdrawn, never run"
   },
   "sdk03": {
-    "status": "admitted for known-old-port diagnostic compilation only; result pending",
+    "status": "compiled; initial diagnostic guest pending",
     "source": "9cdc626469850aaedfa34a3710f7d1f1b40dca57",
     "manifestSHA256": "02845d34e9f7595387e90cf221a845a4c7460811eb9a2c07d03102ffc6db490f",
-    "knownFirmwareLimitationRetained": true
+    "knownFirmwareLimitationRetained": true,
+    "ownerReceiptSHA256": "39f4a565cd9af6fb178bfdeb8900ce5af5ee2490e81724d70a8b0f8e11377fdf",
+    "resultSHA256": "ff4eefbd41e3a4a55508fa0e3a6be934443fed379beff5dc6d2b6662c1a2f4ad",
+    "logSHA256": "02e838422de204822a10d7aaedeca4b103d26ed66e22d16bfef73a6f750f3f31",
+    "inputPinsRehashed": 50349,
+    "products": {
+      "qemu_ble_keyboard.bin": {
+        "bytes": 301136,
+        "sha256": "1f70549e718b45c2eec9d79b4b8487e470284b472cc5323866743d03f59486d6"
+      },
+      "qemu_ble_keyboard.elf": {
+        "bytes": 5425080,
+        "sha256": "34d939ab1509b8bb50773300491a15b36129806dc917833621b319c6ddaefe70"
+      },
+      "qemu_ble_keyboard.map": {
+        "bytes": 8800303,
+        "sha256": "1ba0878bb390e7627e71b834b599fb7b40f35d9f7cf16d0f5bee5c0acd458086"
+      },
+      "sdkconfig": {
+        "bytes": 87695,
+        "sha256": "91aef3740c449ee3b85448c3e42998e2382490596fc062ce11619cc797aa0292"
+      },
+      "flasher_args.json": {
+        "bytes": 953,
+        "sha256": "fbfe64effc493a57edd9b655255d254c935fcb0f25980145a62c18c9828f1755"
+      },
+      "bootloader/bootloader.bin": {
+        "bytes": 18256,
+        "sha256": "cefbd0d82e876106afe05551d3993a68f1d82299dee0d9c59312c527368555b5"
+      },
+      "partition_table/partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "c9a826e85500d14d1854ce78e47452d4614a1be371bbd056278d2cb3398fbbfd"
+      }
+    },
+    "naturalJobZero": true,
+    "sdkInventoryEqual": true,
+    "compileOnly": true,
+    "knownOldStrictPort": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-sdk03",
+    "classification": "Real controller-disabled NimBLE/UART2; old d44 Strict pending-open defect retained, no repaired-port or runtime acceptance"
   },
   "knownLimits": [
-    "Native06 proved that the earlier status-0x05 HCI failure did not automatically disconnect; Native07 confirms the focused fix, final provider pending",
+    "Native06 proved the earlier authentication-failure teardown gap; Native07 confirms the fix and Build05 compiles it, with final runtime acceptance pending",
     "Firmware owner diagnosed d44's pending-open completion and shared-semaphore ordering defects; overall guest negative acceptance requires the owner's corrected immutable source",
     "Application SECURITY 5 is not HCI status 0x05; the original physical rejection's underlying code remains unknown",
     "SMP first pairing, real link-layer encryption, RF, RPA and identity resolution are not qualified"
-  ]
+  ],
+  "policyBoundary": "Future named Compatible firmware is a separate immutable source/configuration handoff; frozen SDK03 remains old d44 Strict with unchanged expectations"
 }

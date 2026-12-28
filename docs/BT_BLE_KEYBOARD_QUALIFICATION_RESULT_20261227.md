@@ -19,13 +19,20 @@ These are host-native measurements, not ESP32 heap/timing results.
 Build03 preserves the test helper's Windows namespace compiler failure.
 Build04 compiled both architectures, the ESP driver and all three BT tests;
 main rehashed all 15124 inputs and six products. Its known failure-scenario
-gap prevents final acceptance. Build05 is separately frozen/admitted from
-the corrected implementation; no runtime PASS is inferred.
+gap prevents final acceptance. Build05 compiled all six products from the
+corrected implementation. Main independently rehashed its 15125 inputs and
+six products, checked terminal 0 and natural final Job 0. The Xtensa product
+is `94efacfbcbba3b187c04bd9597151a69c4e7854a341b24390a98650e5d9d8abd`;
+the separate 71-invocation functional selection is prepared, not yet passed.
 
 SDK01 preserves the unused controller-only header compile failure, with all
 50349 producer before/after pins unchanged and natural closure. SDK02 never
-ran. SDK03 is admitted only as a known-old-port diagnostic artifact for an
-initial genuine host/input witness. It is not a repaired security port.
+ran. SDK03 compiled the real controller-disabled NimBLE/UART2 diagnostic:
+main independently rehashed all 50349 inputs and seven products, verified
+the unchanged complete SDK inventory and natural final Job 0. Its 301136-byte
+application is `1f70549e718b45c2eec9d79b4b8487e470284b472cc5323866743d03f59486d6`.
+This is a compile-only known-old-port artifact for a limited initial genuine
+host/input witness. It is not a repaired security port or guest PASS.
 The firmware owner's review at PowerManga `851630db6d` contains no runtime
 fix: failed pending-open completion and shared-semaphore ordering require
 a separate identity-bound repair. Application SECURITY 5 is distinct from
@@ -37,8 +44,12 @@ binds sources, manifests, receipts and logs. The
 SDK seam. Historical negatives, expected failures and never-run capsules
 remain immutable. Native01/04 and SDK02 never ran.
 
-Next: finish the corrected provider and actual UART2/model/ESP32/C3/S3
-regressions, collect the limited ordinary-ROM diagnostic, then consume the
+The immutable SDK03 policy is Strict. The human's later Compatible policy
+choice belongs to a separate firmware source/configuration handoff; it does
+not change the expectations of these frozen Strict cases.
+
+Next: collect actual UART2/model/ESP32/C3/S3 regressions on Build05, collect
+the limited ordinary-ROM diagnostic, then consume the
 firmware owner's actual repaired source for full admission/reset/reconnect.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
