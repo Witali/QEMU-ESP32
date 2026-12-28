@@ -106,6 +106,14 @@ existing fixture defaults and credits/reset/session ownership remain intact.
   The immutable `d44a6b4076` minimal guest is a separate baseline, not evidence
   for a newer full-screen menu.
 
+The current `73f363fc77` minimal diagnostic is also explicitly single-peer.
+Its full scan table can hold 16 entries, while the legacy `mb_host_t.peers`
+projection has `MB_PEERS=4` and `peer_count` can exceed that projection.
+Do not reuse its address-selection loop for multi-peer scenarios. The later
+fixture must use a bounded full-table/generation API from a separate owner
+handoff. This is a follow-on gate, not a reason to mutate the frozen one-peer
+SDK06 or infer an existing physical menu defect.
+
 This simulates logical advertising/link observations. It does not model
 analog RF, antennas, interference/coexistence, channel physics, physical
 latency or cryptographic interoperability. Keep real host admission and
