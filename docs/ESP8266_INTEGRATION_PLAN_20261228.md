@@ -5,8 +5,9 @@ main and push after testing. Primary main implementation is unchanged. The
 first unpublished import was retained locally after its ancestry review found
 private physical-run fingerprints in documentation. The clean integration
 branch returned to its pinned main base and now has the sanitized single-parent
-projection `2ed030225d880f0ab5f786474ce50ce027170920`. No integration compiler/guest has run, and no publication or
-installed-runtime replacement follows from this plan.
+projection `2ed030225d880f0ab5f786474ce50ce027170920`. One fresh isolated build
+owner is now running; no integration result or guest acceptance is collected.
+No publication or installed-runtime replacement follows from this plan.
 
 ## Exact sources and checkout
 
@@ -98,6 +99,16 @@ entries. On this host extraction produces ordinary file/directory copies, so
 the reviewer checks their actual in-source target content and complete
 materialized namespaces before/after, rather than assuming Windows reparse
 links exist. The old proposal is not silently repaired or reused.
+
+The replacement passes independent preflight: 12,075 local and 19,738 external
+inputs, all 11,491 raw Git/archive identities, exact extraction, seven
+materialized namespaces, two pure namespace-drift controls and 485 separately
+bound canonical dependencies. It has one reviewed offline configure and one
+Ninja graph with four jobs, six explicit current-source targets, a finite
+3,600-second worker in an assigned private Job and no guest/SDK/device/runtime
+operation. Its sole launcher has started the exact new proposal once. First
+outcome, all afterguards and natural-versus-forced closure remain pending;
+no subsequent regression is admitted by the compiler release.
 
 Freeze the exact integrated source, selected configuration, tool/dependency
 closure and fresh outputs before any workload admission. No old build/cache or

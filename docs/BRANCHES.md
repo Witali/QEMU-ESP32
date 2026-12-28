@@ -1,5 +1,13 @@
 # Branch catalog
 
+28 December 2026 ESP8266 fresh build: the source owner starts one exact offline
+integration build at `2ed030225d`, after main independently checks 12,075 local
+and 19,738 external inputs, raw Git/archive/extraction identity, all seven
+Windows namespaces and canonical dependencies. One configure/Ninja four-job
+family targets both systems and four relevant tests; no integration result,
+guest, main implementation merge, publication or runtime change is claimed.
+The earlier CRLF proposal remains withdrawn before launch.
+
 28 December 2026 ESP8266 clean projection: `codex/esp8266-integration` now has
 single-parent source `2ed030225d` over the pinned main base. Main independently
 checks all 221 paths, selected qualified code/ROM identity, existing CPU/DMA/
@@ -507,7 +515,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active experimental SDK bring-up, original base `e6f1dbf7f4`, local evidence tip `d3c7c03f31`. Qualified private WDEV/UART implementation `bdc47132ca` has owner-collected 51 C/252 SPI/17 cases plus NMI/W1C/RFI3. Trace31 prints first Hello World; the separate countdown/restart cycle is negative on timing tolerance and DPORT `0x3ff00018`, with no second greeting. Opt-in RTC/I2C approximations, strict defaults and shared-model protection remain explicit. Full NVS/restart/yoRadio and silicon equivalence remain open. Separately authorized physical research belongs to its owner; no main/runtime promotion. |
-| `codex/esp8266-integration` | Active isolated integration at clean single-parent projection `2ed030225d` over pinned main base `01e54b88f8`, compliant worktree `.worktree/esp8266-integration`. Selected `80403e4679` code and sanitized physical summaries exclude the private imported ancestry. Main independently checks all 221 paths and existing CPU/DMA/RISC-V preservation; no integration workload yet. Chip author owns adaptation/test preparation; main owns catalog, independent review and final authorized merge/outgoing audit/push. Fresh ESP8266 and ESP32/C3/S3 regressions remain required. No main implementation merge or installed/consumer promotion. |
+| `codex/esp8266-integration` | Active isolated integration at clean single-parent projection `2ed030225d` over pinned main base `01e54b88f8`, compliant worktree `.worktree/esp8266-integration`. Selected `80403e4679` code and sanitized physical summaries exclude the private imported ancestry. Main checks all 221 paths and existing CPU/DMA/RISC-V preservation. One fresh offline compiler owner is live after exact input/actor review; no integration result or guest acceptance yet. Chip author owns source/test preparation; main owns catalog, independent review and final authorized merge/outgoing audit/push. Fresh ESP8266 and ESP32/C3/S3 regressions remain required. No main implementation merge or installed/consumer promotion. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
