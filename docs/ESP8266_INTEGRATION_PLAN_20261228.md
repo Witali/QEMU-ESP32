@@ -1,10 +1,12 @@
 # ESP8266 integration preparation
 
 The ESP8266 owner relays the human's instruction to integrate the model into
-main and push after testing. The isolated integration checkout has imported
-the qualified source at `75c689bfbbe855866969baa3a4f2f9f31a568f63`;
-primary main implementation is unchanged. No integration compiler/guest has
-run, and no publication or installed-runtime replacement follows from this plan.
+main and push after testing. Primary main implementation is unchanged. The
+first unpublished import was retained locally after its ancestry review found
+private physical-run fingerprints in documentation. The clean integration
+branch has returned to its pinned main base for a sanitized exact-tree
+projection. No integration compiler/guest has run, and no publication or
+installed-runtime replacement follows from this plan.
 
 ## Exact sources and checkout
 
@@ -23,15 +25,25 @@ SDK reaches one Hello World; countdown timing and application restart remain
 negative. Experimental RTC/I2C policies and strict defaults remain explicit.
 This is not complete silicon, RF, timing, NVS or yoRadio qualification.
 
-The isolated import also contains reviewed physical-ROM identity documentation
-at `82227934445200e4f7ef385d4fec11e317018d85`. The later source input is now
-explicitly selected at `80403e46796f4c331092dec2934a4bf1e3cc2bdd`: the
+The selected source input is now explicitly
+`80403e46796f4c331092dec2934a4bf1e3cc2bdd`: the
 default-off UART timestamp implementation and test-only CRLF correction have
 owner-collected 52 C tests, 252 SPI transfers, 17 cases and NMI/RFI3 positive.
 Main reviewed the private UART/header/qtest delta: accepted-newline virtual
 timestamps do not change shared clocks or tolerances. This qualifies source
 selection, not the current-main integration candidate. The first CRLF test
 negative remains retained.
+
+The first local merge ancestry is preserved on
+`codex/esp8266-integration-private-history`, without another worktree. That
+retained branch is local only and must not be pushed or merged into the
+publishable path. Before moving the integration branch, main verified its
+exact expected commit, clean index/worktree and the new preservation ref;
+the transition returned it to `01e54b88f8` without changing the topic or ignored
+evidence. The chip author resumes the source/index with an exact-tree/squash
+projection of the selected code and sanitized physical summaries. Deleting
+the private fields in a descendant would not remove the imported ancestry.
+The final outgoing-history audit remains mandatory for the projected result.
 
 Physical capture at the correct 74880 baud observes two greetings, full
 countdown and restart, with eleven UART gaps near one second. The earlier
