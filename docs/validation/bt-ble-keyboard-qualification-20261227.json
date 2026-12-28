@@ -1,6 +1,6 @@
 {
-  "status": "Corrected Build06 all71 functional invocations passed; genuine Strict Guest04 reached secure store restoration then H4 header assert before input",
-  "implementation": "ee17c37c9ff8dd31f300aa1dab935745810733ec",
+  "status": "PASS: bounded synthetic HIDS / genuine NimBLE public restored-store baseline; 71 accepted model selections and nine final guest cases",
+  "implementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
   "protectedBeforeSHA256": "3877ea808364b650955ac41e19df830c8f94bd909f487e10368916619919bccc",
@@ -680,7 +680,8 @@
     "policy": "Compatible",
     "ownerReportedTargetAndInstallPositive": true,
     "deltaFrom73f": "Standard ENC|ID requests in both key-distribution masks",
-    "scope": "Separate later exported prebond/lifecycle witness with fresh policy-specific expectations; no SMP/first-pair/RF/full-game claim"
+    "scope": "Separate later exported prebond/lifecycle witness with fresh policy-specific expectations; no SMP/first-pair/RF/full-game claim",
+    "consumedBySDK07AndGuest09To12": true
   },
   "protectedAfterFunctional02": {
     "unchanged": true,
@@ -921,13 +922,16 @@
     "fullCandidateRuntimePending": true
   },
   "candidateImplementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
-  "candidateProviderAndFirmwareDifferential": "compiled provider PASS; genuine five-report/remote-clear positive; overall TCP console EOF negative",
+  "candidateProviderAndFirmwareDifferential": "PASS within declared public restored-store/input/lifecycle and policy-negative scope",
   "runtimeTestFollowup": {
     "source": "d0a453a2736af3cbb03cf3622e1a807c2cbc058f",
     "freshHIDSVMSubcases": 3,
     "controllerInvocationsInFullSelection": 71,
     "sourceReviewed": true,
-    "runtimePending": true
+    "runtimePending": false,
+    "originalCleanupOracleFailed": true,
+    "correctedSource": "b579fda225d5fbed6a79a79a13a25f043724fb60",
+    "correctedHIDSOnlyFollowupPassed": true
   },
   "Build07Qualification": {
     "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
@@ -1075,16 +1079,448 @@
   },
   "functionalQualification03": {
     "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
-    "plannedInvocations": 71,
-    "HIDSVMSubcases": 3,
-    "status": "in progress; first HIDS cleanup-oracle negative retained",
-    "providerRebuildRequiredForCleanupFix": false
+    "acceptedLogicalInvocations": 71,
+    "actualInvocationAttempts": 72,
+    "retainedControllerNegativeCount": 1,
+    "allRequiredSelectionsPositive": true,
+    "families": {
+      "backend03": {
+        "rows": 6,
+        "positiveRows": 5,
+        "ownerExitCode": 1,
+        "manifestSHA256": "48ad2f9895501ec88952a6849d0471769b3d884107699da1601add4c4ed4d1a8",
+        "receiptSHA256": "6c71cca5b668fd06ac169ee08f187b7020f6c06f39b475c28959608b42805e22",
+        "workerReportSHA256": "a52a3d0299868363c7d199657c31f08c2bcaee24e1a2be54c38275df60cc9588",
+        "logSHA256": "44fb823979957656b7d667fad6b775404cbff89e9e5415dbb11c7cdd0f138c95",
+        "producerPinsUnchanged": 15142,
+        "naturalJobZero": true
+      },
+      "smoke03": {
+        "rows": 46,
+        "positiveRows": 46,
+        "ownerExitCode": 0,
+        "manifestSHA256": "2fd8057890861b24b0b41f7ee3fefdbc49e109d0ad6ab6c1349600f12fa83564",
+        "receiptSHA256": "c3a40e500be9f7a9022305d8f4a131d560ecf44cfbfaae7b8b4b21e59f13be14",
+        "workerReportSHA256": "6308bf4c58036687c81b9465b89c1a64d467a4215b6c63795fa72dda84dfab29",
+        "logSHA256": "631b7f258209898d71d537d662ed963da5d962c3af9d0c751b64859b748f64b8",
+        "producerPinsUnchanged": 15142,
+        "naturalJobZero": true
+      },
+      "core03": {
+        "rows": 9,
+        "positiveRows": 9,
+        "ownerExitCode": 0,
+        "manifestSHA256": "84d2452ffe3692ecd092266c15704e8813a6a663162e8d0e5b3acdb25c874dea",
+        "receiptSHA256": "8672f9b584b6a7596550b44a84f699d14a414181f77d5c3c9f08974fcf3afa6d",
+        "workerReportSHA256": "5a6b7222c4f32017b013c7745b93f4592c42db1a2bb878aa0d0d8d17f7538c1b",
+        "logSHA256": "1059bd723ebb27840791dff8add2c581634d8f1c428051fb0761734f6dfdb88c",
+        "producerPinsUnchanged": 15142,
+        "naturalJobZero": true
+      },
+      "io03": {
+        "rows": 10,
+        "positiveRows": 10,
+        "ownerExitCode": 0,
+        "manifestSHA256": "4c954cc15e54e8315103821e9dabb2c4bdd9e2da26d56bb773fa548d55251122",
+        "receiptSHA256": "5b2c755acfa8794766d0260b4b4c999b6f8672d340d1d941f7cacac773ed516b",
+        "workerReportSHA256": "a3aefc7d6cd9b35ed8a8d9b1b9098476071bc70071655092873c1aa76bcb8c91",
+        "logSHA256": "4cb9e91651f130b679a8789e7a9819cba8e86c9afb2bb0cb948d4df7594c502b",
+        "producerPinsUnchanged": 15142,
+        "naturalJobZero": true
+      },
+      "hids04": {
+        "rows": 1,
+        "positiveRows": 1,
+        "ownerExitCode": 0,
+        "manifestSHA256": "4f58dba0dc2b3f6bb96dc74e06384a286b73c00bc405fbadeeb49df20d1a90f3",
+        "receiptSHA256": "37acb9a624cdb8dee2ceb50500cb05ebbcbd7b27cbe2aea569a9f3b8c35f4095",
+        "workerReportSHA256": "c40c87e023025a3fb73470ccf6c5db3393df078547ad3e533dfe4aac8a5fb165",
+        "logSHA256": "c33ab6cac71e3ca7bc44990e10721053ac0f97020b13121e3908222747b70c82",
+        "producerPinsUnchanged": 15141,
+        "naturalJobZero": true
+      }
+    },
+    "HIDSVMSubcases": {
+      "hids": {
+        "wirePackets": 62,
+        "mapBytes": 66,
+        "reports": 4
+      },
+      "rejected-encryption": {
+        "wirePackets": 16,
+        "reports": 0
+      },
+      "sdk-flow-order": {
+        "wirePackets": 23,
+        "heldReplies": 2,
+        "hostBuffers": 1
+      }
+    },
+    "mainVerifiedEveryRowAndLogHash": true,
+    "mainVerifiedDeclaredChildReportHashes": true,
+    "originalCleanupFailurePreserved": true
   },
   "nextConsoleScope": {
     "kind": "explicit owned stdio anonymous pipe UART0",
-    "sourceReviewPending": true,
+    "sourceReviewPending": false,
     "TCPDefaultPreserved": true,
     "oldTCPResultsReclassified": false,
-    "SDKModelSecurityChanged": false
-  }
+    "SDKModelSecurityChanged": false,
+    "collectedFinalCasesPassed": true
+  },
+  "finalGuestQualification": {
+    "passed": true,
+    "capsules": [
+      {
+        "case": "Guest08",
+        "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+        "SDKSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+        "testSource": "6985e6196222a03e00d316277640e887570f6965",
+        "policy": "Strict",
+        "fixture": 0,
+        "manifestSHA256": "2ed572388ff7b3ae7bacbf3acd342c012880759c44d22edf3ed6e01cfac0edf7",
+        "receiptSHA256": "0fb3e879a18e1cf1e2ac9945d245f620f596ae458593ff3a79ee466302b01377",
+        "workerReportSHA256": "78508afd536d1c7b247156daa1182d7759e8910403969b4c89d5bdd796c7edd7",
+        "controllerReportSHA256": "5b535fef6a5e77524af78f076d489f478f1a27b2627fe1af69d79df39cfecbfe",
+        "consoleSHA256": "c1fa17c014dc89f53406e4297880366ca9dc551f09900c050a39bedf8213aaf7",
+        "passed": true,
+        "initialDecodedReports": 5,
+        "remoteHeldAndModifierClear": true,
+        "normalResetObserved": true,
+        "readOnlyMatchingStoreRestoreObserved": true,
+        "reconnectedPressReleaseObserved": true,
+        "securityMetadata": [
+          {
+            "status": 0,
+            "lookup": 0,
+            "encrypted": 1,
+            "authenticated": 1,
+            "bonded": 1,
+            "keyBytes": 16,
+            "compatible": 0
+          },
+          {
+            "status": 0,
+            "lookup": 0,
+            "encrypted": 1,
+            "authenticated": 1,
+            "bonded": 1,
+            "keyBytes": 16,
+            "compatible": 0
+          }
+        ],
+        "childExitCode": 0,
+        "actualPipeEOF": true,
+        "readerJoined": true,
+        "forcedCleanup": false,
+        "queriesCompleted": 44,
+        "producerPinsUnchanged": 65500,
+        "SDKInventoriesEqual": true,
+        "naturalJobZero": true,
+        "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1",
+        "firstPairingOrRFQualified": false,
+        "fullGameQualified": false
+      },
+      {
+        "case": "Guest09",
+        "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+        "SDKSource": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
+        "testSource": "6985e6196222a03e00d316277640e887570f6965",
+        "policy": "Compatible",
+        "fixture": 0,
+        "manifestSHA256": "52c7a0a7c003d9ed87d66f43197b3e89f4d1c49eab5a49874664b63739e6a8bc",
+        "receiptSHA256": "b4ed90f90a54eb7bfe7192dab3ebefd564368eb5b97f2aaa45b9060061c44ec6",
+        "workerReportSHA256": "59d27ca55f3d0cd2788248bce187e41ce1570f2d1ede23f07d5e0ce33e095785",
+        "controllerReportSHA256": "cc44f61526d258f45112d4ea84668155c4ca9c86a2181da4a0a7a70cfccb435a",
+        "consoleSHA256": "3ee4142b83cba6510cf007193f7f06b67994837cecb4375607150daae39997fb",
+        "passed": true,
+        "initialDecodedReports": 5,
+        "remoteHeldAndModifierClear": true,
+        "normalResetObserved": true,
+        "readOnlyMatchingStoreRestoreObserved": true,
+        "reconnectedPressReleaseObserved": true,
+        "securityMetadata": [
+          {
+            "status": 0,
+            "lookup": 0,
+            "encrypted": 1,
+            "authenticated": 1,
+            "bonded": 1,
+            "keyBytes": 16,
+            "compatible": 1
+          },
+          {
+            "status": 0,
+            "lookup": 0,
+            "encrypted": 1,
+            "authenticated": 1,
+            "bonded": 1,
+            "keyBytes": 16,
+            "compatible": 1
+          }
+        ],
+        "childExitCode": 0,
+        "actualPipeEOF": true,
+        "readerJoined": true,
+        "forcedCleanup": false,
+        "queriesCompleted": 44,
+        "producerPinsUnchanged": 65502,
+        "SDKInventoriesEqual": true,
+        "naturalJobZero": true,
+        "initialFlashSHA256": "228db94bfe84f0c020145ae945c515cafe324d28286f16907b689768a4e44490",
+        "firstPairingOrRFQualified": false,
+        "fullGameQualified": false
+      },
+      {
+        "case": "Guest10",
+        "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+        "SDKSource": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
+        "testSource": "6985e6196222a03e00d316277640e887570f6965",
+        "policy": "Compatible",
+        "fixture": 3,
+        "manifestSHA256": "252dda7f266d66828e7966bf4f72a8b8d070b0bc9d7b17a50eaa538819256d5e",
+        "receiptSHA256": "2c1ba955cfcf7f5fd3df1ef58656d20814889084fe5358aa15e849f5f8bfc8cd",
+        "workerReportSHA256": "662562998d2c6afb321545185c59d83d3af5342c2d79539f399b79503c573ed5",
+        "controllerReportSHA256": "321d59db98b8fc05ca333919e3e301de4980f6fd8207a7f409cf5639e6ccf825",
+        "consoleSHA256": "2cfe5bf70641c134bbc49eba82f2b30fe3fb699e49394c91ece38ea0144e9d2f",
+        "passed": true,
+        "initialDecodedReports": 5,
+        "remoteHeldAndModifierClear": true,
+        "normalResetObserved": false,
+        "readOnlyMatchingStoreRestoreObserved": false,
+        "reconnectedPressReleaseObserved": false,
+        "securityMetadata": [
+          {
+            "status": 0,
+            "lookup": 0,
+            "encrypted": 1,
+            "authenticated": 0,
+            "bonded": 1,
+            "keyBytes": 16,
+            "compatible": 1
+          }
+        ],
+        "childExitCode": 0,
+        "actualPipeEOF": true,
+        "readerJoined": true,
+        "forcedCleanup": false,
+        "queriesCompleted": 47,
+        "producerPinsUnchanged": 65502,
+        "SDKInventoriesEqual": true,
+        "naturalJobZero": true,
+        "initialFlashSHA256": "228db94bfe84f0c020145ae945c515cafe324d28286f16907b689768a4e44490",
+        "firstPairingOrRFQualified": false,
+        "fullGameQualified": false
+      },
+      {
+        "case": "Guest11",
+        "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+        "SDKSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+        "testSource": "6985e6196222a03e00d316277640e887570f6965",
+        "policy": "Strict",
+        "manifestSHA256": "359e0a0d09be71a061abf25196deecb0385eacaf204fabea116f856f95bb22cb",
+        "receiptSHA256": "4302f526abf6ed4b9f321052d5fdc1436939064cf45c164da499361883ca04b0",
+        "workerReportSHA256": "ed367dea34a1bbf0c1867ec02aabfd4b5f51edbceea30a95b28f0f3e18bb687e",
+        "controllerReportSHA256": "de292ae079d80975e06c30fa83c2f677707559630e5839f5f68b5cc21d026757",
+        "passed": true,
+        "negativeCases": [
+          {
+            "fixture": 1,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1"
+          },
+          {
+            "fixture": 2,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1"
+          },
+          {
+            "fixture": 3,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1"
+          },
+          {
+            "fixture": 4,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1"
+          }
+        ],
+        "producerPinsUnchanged": 65500,
+        "SDKInventoriesEqual": true,
+        "naturalJobZero": true,
+        "validLegacyShortKeyQualified": false,
+        "firstPairingOrRFQualified": false
+      },
+      {
+        "case": "Guest12",
+        "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+        "SDKSource": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
+        "testSource": "6985e6196222a03e00d316277640e887570f6965",
+        "policy": "Compatible",
+        "manifestSHA256": "1af1f9d332b85a8295042f946042405cb0683aa3717e54bdcdc974bb651db120",
+        "receiptSHA256": "13e2bf534f2db72ca73174aa928cf681a3f92efa35bd80eb32a0dc5909390e81",
+        "workerReportSHA256": "81d43773391252bc49602ca845780deef1d73c73077d4d1c6cd0a50a108427e8",
+        "controllerReportSHA256": "bd6d4f7114644fd8204684f250a62f9601859af8a9bbddbaef46d0f268e1ac54",
+        "passed": true,
+        "negativeCases": [
+          {
+            "fixture": 1,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "228db94bfe84f0c020145ae945c515cafe324d28286f16907b689768a4e44490"
+          },
+          {
+            "fixture": 2,
+            "phase": "READY",
+            "applicationError": 5,
+            "reports": 0,
+            "healthy": false,
+            "held": false,
+            "heldModifier": false,
+            "injectionDenied": true,
+            "actualPipeEOF": true,
+            "childExitCode": 0,
+            "readerJoined": true,
+            "forcedCleanup": false,
+            "queriesCompleted": 39,
+            "initialFlashSHA256": "228db94bfe84f0c020145ae945c515cafe324d28286f16907b689768a4e44490"
+          }
+        ],
+        "producerPinsUnchanged": 65502,
+        "SDKInventoriesEqual": true,
+        "naturalJobZero": true,
+        "validLegacyShortKeyQualified": false,
+        "firstPairingOrRFQualified": false
+      }
+    ],
+    "freshStoreCases": 9,
+    "positiveCases": 3,
+    "rejectionCases": 6,
+    "allActualPipeEOF": true,
+    "allChildExitZero": true,
+    "allReadersJoined": true,
+    "allProducerInputsAndSDKInventoriesUnchanged": true,
+    "allNaturalJobZero": true,
+    "scope": "Real host/library/parser/decoder public-fixture admission and matching persistence/reconnect; no first pairing or RF"
+  },
+  "finalProtectionAndSourceScope": {
+    "installedFilesUnchanged": 28,
+    "rollbackSnapshotsUnchanged": 2,
+    "fifoUnchanged": true,
+    "c3SourceAndClean": true,
+    "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "qualifiedDependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
+    "chipTargetSystemConfigSourcesUnchanged": true,
+    "changedPaths": [
+      "chardev/bt-test-hids.c",
+      "chardev/bt-test-le.c",
+      "chardev/bt-test-profile.c",
+      "chardev/bt-test.c",
+      "chardev/char-bt-test.c",
+      "chardev/meson.build",
+      "docs/BT_BLE_KEYBOARD.md",
+      "docs/validation/ble-keyboard-native-20261228.json",
+      "docs/validation/ble-keyboard-sdk-20261228.json",
+      "include/chardev/bt-test-internal.h",
+      "include/chardev/bt-test.h",
+      "tests/guest/ble-keyboard/CMakeLists.txt",
+      "tests/guest/ble-keyboard/README.md",
+      "tests/guest/ble-keyboard/components/fixture_input/CMakeLists.txt",
+      "tests/guest/ble-keyboard/main/CMakeLists.txt",
+      "tests/guest/ble-keyboard/main/Kconfig.projbuild",
+      "tests/guest/ble-keyboard/main/main.c",
+      "tests/guest/ble-keyboard/partitions.csv",
+      "tests/guest/ble-keyboard/prepare.py",
+      "tests/guest/ble-keyboard/sdkconfig.defaults",
+      "tests/unit/meson.build",
+      "tests/unit/test-bt-hids.c",
+      "tools/diagnose_bt_ble_h4_guest.py",
+      "tools/test_bt_ble_firmware_guest.py",
+      "tools/test_bt_hids_chardev.py"
+    ],
+    "allFinalExecutionReceiptsJobZero": true,
+    "mergePushInstallPerformed": false
+  },
+  "sourceEvidence": {
+    "compiledImplementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "finalTopicDocumentationTip": "99433f487f51acf94c5b86b36ad443d5ba2760e5",
+    "topicDocumentationRecords": {
+      "ble-keyboard-guest-20261228.json": {
+        "GitBlobSHA256": "16858828a911e692bd89cf886475db511cbf6ac01807e5f9339c4b7c716ca9f0",
+        "workingCRLFSHA256": "e2a342ffdeea6b7fde64bb143d4c9c3b7a9e9183fdca5ae94272c5ee2be89d60",
+        "onlyEOLDifference": true
+      },
+      "ble-keyboard-runtime-20261228.json": {
+        "GitBlobSHA256": "26122c37ff5c30edbbb49d0dd9e3d3d832366faf6ce09beafb79b7abacb04506",
+        "workingCRLFSHA256": "cc1657ca676be0df7e1b06170a228fc229d6b970553f4d68875c3661077f4c13",
+        "onlyEOLDifference": true
+      }
+    },
+    "compiledSourceGitEqualityAfterFreeze": true,
+    "sourceBranch": "codex/ble-keyboard-qemu"
+  },
+  "executionClosed": true,
+  "publicationAuthorized": false,
+  "localFingerprintPublicationAuditRequired": true,
+  "remainingUnqualified": [
+    "First pairing and SMP/cipher interoperability",
+    "RPA/address privacy and identity resolution",
+    "Real RF, coexistence and physical latency",
+    "Valid legacy 7..15-byte stored-key guest vectors",
+    "Multi-peer virtual air and full game/menu integration"
+  ]
 }

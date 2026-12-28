@@ -8,6 +8,13 @@ their own finite source/pin/argv and resource assessment. This scope excludes
 unrelated Classic SDP, ESP8266, RAM/ASM and game-performance work.
 PowerManga main retains all physical/COM ownership. No push is requested.
 
+The bounded restored-store baseline is now collected PASS at `5bbe63e7b5`:
+71 accepted model/regression selections and nine actual normal-ROM/MTD
+NimBLE guest cases, with complete closure and protected runtimes unchanged.
+See the [final scoped result](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md).
+The follow-on capabilities below remain separate, unimplemented or unqualified
+work; completion of this batch does not start another workload automatically.
+
 ## Resumed execution and ownership
 
 The created isolated branch is `codex/ble-keyboard-qemu` at exact qualified
@@ -31,31 +38,34 @@ transport seam and resource compatibility. No duplicated workload.
 - [x] Collect strict native proof and a newly admitted candidate build.
 - [x] Exercise actual UART2/QMP BLE keyboard behavior and meaningful existing
   ESP32/ESP32-C3/ESP32-S3/default/profile regressions on exact products.
-- [ ] Collect a separately frozen actual firmware ordinary-ROM/MTD boot and
+- [x] Collect a separately frozen actual firmware ordinary-ROM/MTD boot and
   input/disconnect/reset witness using the real host/library/application seam.
   A native trace, stopped qtest or manufactured initialization is insufficient.
-- [ ] Verify source/product/evidence identities and protected runtimes, retain
+- [x] Verify source/product/evidence identities and protected runtimes, retain
   first negatives and actual closure, then commit the source-bound result.
 
 ## Actual capability and remaining gates
 
 This checklist separates the minimal diagnostic guest from eventual game/menu
-integration. Active, separately admitted jobs continue; this is not a new
-execution grant or a claim that the entire chain already passes.
+integration. The bounded baseline is closed with no live actor; this is not
+a new execution grant or a claim of full physical Bluetooth compatibility.
 
 | Capability / gate | Actual checkpoint |
 | --- | --- |
-| HIDS source and native wire controls | Native11 passed at `5bbe63e7b5`: keyboard 18, profiles 15, HIDS 10 in both strict modes, plus actual QEMU/Windows-header syntax. Native10 retains four expected setup-order failures on the old model. Fresh provider/full regressions/firmware differential for this correction remain pending. |
-| Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
-| Windows QEMU provider | Build07 compiles all six products at `5bbe63e7b5`, with 15128 main-rehashed inputs and protected runtimes unchanged. Fresh runtime03 remains in progress, including a new HIDS cleanup-oracle correction. Previous Build06/runtime02's 71 passes remain bound to `ee17c37c9f`. |
+| HIDS source and native wire controls | Native11 passed at `5bbe63e7b5`: keyboard 18, profiles 15, HIDS 10 in both strict modes, plus actual QEMU/Windows-header syntax. Native10 retains four expected setup-order failures. Build07/runtime03 and the real-host differential are now collected positive. |
+| Standard LE Rand | Established QEMU entropy binding passes native framing/error/reset and actual UART2 standard-command checks; normal SDK startup also succeeds. No entropy-quality or cryptographic interoperability claim is inferred. |
+| Windows QEMU provider | Build07 six products and 15128 main-rehashed inputs pass. Runtime03 has 71 accepted logical invocations across 72 attempts, retaining the cleanup-oracle negative and positive HIDS-only correction. Previous Build06 results remain separately bound. |
 | Genuine SDK configuration and transport | SDK06 compiled the real controller-disabled NimBLE/UART2 guest from repaired firmware `73f363fc77`, with actual Strict/security/privacy/UART/log-choice/compiler-definition guards. Main verified seven products, 70 critical pins and complete SDK inventory; producer full 50351 before/after pins are unchanged, natural Job 0. SDK03 and its old pending-open limitation remain historical evidence. |
-| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest06 on corrected Build07 and the unchanged SDK06 image reaches CONNECTED and genuine decoded input without the old H4 assertion. Its case remains negative solely for TCP reset/EOF collection after owned quit. Guest03/04/05 and Debug02 remain historical negatives. |
-| Synthetic pre-provisioned security admission | Matching Strict fixture reaches encrypted/authenticated/bonded/keysize16 state. This does not qualify actual input, first pairing, cipher/RF, or the unrun missing/wrong/auth0/keysize15 guest negatives. Current Compatible source requires separate expectations. |
+| Ordinary-ROM/MTD boot and BLE discovery/select/connect | Guest08/09 pass normal ROM boot, discovery/connect, input, whole reset, persisted-store read and reconnect for Strict/Compatible. Guest10 adds Compatible auth0/keysize16 initial input. All nine final guest cases have real pipe EOF/child0/join. Earlier TCP/assertion negatives remain preserved. |
+| Synthetic pre-provisioned security admission | Strict matching auth1/key16 and Compatible matching/auth0-key16 pass. Strict missing/wrong/auth0/inconsistent-SC15 and Compatible missing/wrong reject with zero reports/held state. These are public-fixture host-admission witnesses, not first pairing/cipher/RF or valid short legacy guest qualification. |
 | First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
-| Input, release, reset, disconnect and backpressure | Guest06 observes five real decoded reports, held key/modifier and remote-disconnect clearing with no bad reports. Native and actual UART2/QMP controls remain separate. Genuine firmware reset/reconnect, store negatives and full case/pipe closure gates remain open. |
-| Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions passed in the 71-invocation selection. Main rehashed 65512 union inputs and verified installed/consumer protections unchanged. |
+| Input, release, reset, disconnect and backpressure | Five paced real reports, remote held/modifier clear, reset, restored reconnect press/release and local disconnect pass; native/UART2 credit/queue controls pass separately. Auth0 Compatible is explicitly initial-only. |
+| Existing models and defaults | Latest Build07 ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripherals pass. Main verified every selected row/log/declared child report and final runtime protections; producer full before/after guard sets remain unchanged. |
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
 | Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
+
+The source-sequence notes below retain intermediate checkpoints. Their
+pending-stage statements are superseded by the collected baseline above.
 
 Subsequent source-bound connection preflight: Native08 reproduced unsupported
 remote-version exchange; Native09 passes the focused HIDS-only correction at

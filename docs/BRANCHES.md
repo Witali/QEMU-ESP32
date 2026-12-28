@@ -1,12 +1,12 @@
 # Branch catalog
 
-28 December 2026 current dependency snapshot: corrected BLE Build06 at
-`ee17c37c9f` passes all 71 model/peripheral invocations, including ESP32/C3/S3.
-Strict Guest04/05 reach real-host encrypted/authenticated/bonded state before
-the H4 assertion; Debug02 observes ACL pool exhaustion. Setup-order controls
-reproduce the model's rejection, with a focused HIDS correction pending.
-Current `fdf1de5e39` Compatible firmware compiles as SDK07; actual input and
-policy-specific guests remain unqualified. The
+28 December 2026 final bounded BLE snapshot: corrected Build07 at
+`5bbe63e7b5` passes the 71 accepted model/peripheral selections, including
+ESP32/C3/S3, across 72 attempts with the original cleanup-oracle negative
+retained. Nine real-NimBLE normal-ROM/MTD fresh-store cases pass Strict and
+Compatible input, matching reset/persistence/reconnect, policy-specific
+denials and actual EOF/child/reader closure. The source topic is clean at
+`99433f487f51acf94c5b86b36ad443d5ba2760e5`, with no actor. The
 [canonical result](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md) retains
 all artifact identities and negative limits. Installed/consumer QEMU is
 unchanged; no implementation merge or publication follows.
@@ -315,7 +315,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-keyboard-qemu` | Active isolated BLE/HIDS keyboard implementation and ordinary-ROM/MTD real-NimBLE guest qualification, base `d6ba7293aa`, compliant worktree. Explicit source-bound UART2 H4, preserved host security and old profiles/defaults; new finite proposals, no installed/consumer promotion or physical/radio claim. |
+| `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |

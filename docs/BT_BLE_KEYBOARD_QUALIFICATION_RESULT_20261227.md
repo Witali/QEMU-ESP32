@@ -1,12 +1,29 @@
-# BLE keyboard qualification progress
+# BLE keyboard qualification result
 
-Status: corrected Build07 at `5bbe63e7b5` compiles all six products. Guest06
-observes five genuinely decoded HID reports and remote-disconnect clearing
-on the unchanged Strict SDK06 image. Its overall case remains negative only
-for TCP console EOF after successful owned quit. Fresh full regression
-completion, pipe closure, reset/reconnect and policy-specific guests remain
-open. Previous Build06 at `ee17c37c9f` passed all 71 functional invocations;
-those results are not relabelled as Build07 qualification. Historical
+Status: **PASS for the bounded synthetic BLE HIDS / real-NimBLE restored-store
+baseline** at implementation `5bbe63e7b576296ce420e7f15223beaab8ed19fb`.
+
+| Selection | Collected outcome |
+| --- | --- |
+| Windows provider | Build07 six products pass; main rehashed all 15128 inputs and products. |
+| Model and existing-model regressions | 71 accepted logical invocations across 72 attempts, including ESP32/C3/S3, old profiles and peripherals; the original HIDS cleanup-oracle negative is retained, with its corrected three-subcase follow-up positive. |
+| Strict SDK06 / firmware `73f363fc77` | Matching input, remote held/modifier clear, normal ROM reset, read-only persisted-store restore, reconnect/release/local disconnect pass. Missing/wrong/auth0/inconsistent-SC15 cases all reject input and return READY. |
+| Compatible SDK07 / firmware `fdf1de5e39` | Matching full lifecycle and separate auth0/keysize16 initial input pass. Missing/wrong-store cases reject input. |
+| Closure and protections | All nine final fresh-store guest cases pass actual pipe EOF, child 0, reader join, unchanged full inputs/SDK inventory and final Job 0. Installed 28 files, two snapshots, FIFO and clean C3 source are unchanged. |
+
+This uses explicit public pre-provisioned fixtures and genuine SDK host,
+store, HOGP parser and application decoder paths. First pairing/SMP,
+cryptographic/RF interoperability, RPA/identity resolution, valid legacy
+7..15-byte guest keys, multi-peer virtual air and full game/menu integration
+remain outside this collected baseline. No installation, implementation
+merge or push occurred. Source and detailed topic evidence are frozen at
+`99433f487f51acf94c5b86b36ad443d5ba2760e5`; the
+[canonical aggregate](validation/bt-ble-keyboard-qualification-20261227.json)
+retains every earlier negative. Execution/private-result fingerprints in
+local evidence require separate classification before any future publication.
+
+The following paragraphs preserve historical and intermediate checkpoints;
+their pending statements describe those earlier stages. Historical
 native-positive implementation
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
