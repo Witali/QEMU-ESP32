@@ -1,5 +1,11 @@
 # ESP8266 application bring-up plan
 
+**Known technical debt — future correction:** retain the collected stock-SDK
+delay mismatch under the unchanged one-second plus/minus 30 ms criterion.
+The human explicitly defers its correction; normal application reset remains
+a separate unresolved limitation. This does not accept full Hello World or
+yoRadio, or replace installed/consumer runtimes.
+
 Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 

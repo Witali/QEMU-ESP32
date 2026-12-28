@@ -13,6 +13,10 @@ stall, CCOMPARE, CPENABLE and I2S reset controls passed. ESP32-C3 has 17 flash
 cases/476 checks and two mstatus reset phases; ESP32-S3 completed 64 guest-MMIO
 remaps on two vCPU threads. No test was skipped in the C test runners.
 
+**Known technical debt — future correction:** the stock SDK delay mismatch
+remains outside the original tolerance and is explicitly deferred by the human.
+The separate normal-application-reset limitation remains open.
+
 Stock SDK cycle status: **NEGATIVE**. A first greeting and the physical
 board's separate success do not establish the emulator's complete delay/reset
 acceptance. The original one-second ±30 ms and normal-restart criteria remain.
