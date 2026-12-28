@@ -14,9 +14,13 @@ The subsequent source-only repair contract is clean at `75c1a49b40`; it
 preserves 400 shots/full sound/security and has no new workload or repair pass.
 Reference `4a6b6ff03a` is unwired/uncompiled. Dedicated firmware layout research
 now owns candidate memory changes; firmware root prioritizes a separate minimal
-physical keyboard display. Full-game QEMU starts remain held pending an exact
-repair handoff and explicit physical-window clearance; no candidate ABI passes
-from source estimates or a closed observer alone.
+physical keyboard display. Root has now explicitly cleared the timing hold for
+host work and conditionally permits exact review of native/ABI correctness,
+one new firmware SDK and one initial HIDS guest after positive collection.
+Candidate source `df470c231c` has Original/Bitfields/Compact16 header modes;
+72/68/64-byte sizes and pixel/logic preservation require actual verification.
+No case is released by this catalog or an old consumed grant; no candidate ABI
+passes from source estimates or a closed observer alone.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
@@ -365,7 +369,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE repair lane; workload starts held for physical testing. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, clean source-only repair plan `75c1a49b40`, collected failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 input remains negative. Observe02 identifies a failed 28,800-byte shot buffer, not a gameplay pass. Firmware-owned repair and a fresh exact case are pending, preserving 400 shots/full sound/security. Qualified provider/minimal-host baseline and installed consumers stay frozen; no physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane after explicit host timing clearance; each new case still requires exact review. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, current reference `4a6b6ff03a`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 remains negative at the 28,800-byte shot buffer. New firmware source `df470c231c` has three header modes; native/real ABI and actual canonical/render/PCM evidence precede one new SDK/initial guest proposal. Preserve 400/full sound/security and the qualified provider/baseline/installed consumers. No physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |

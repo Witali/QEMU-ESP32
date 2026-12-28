@@ -149,11 +149,37 @@ The firmware root separately prepares a minimal physical BLE keyboard display
 test without game data and retains device authority. No reduced-layout ABI or
 allocation repair is qualified by this QEMU baseline.
 
-All further compiler/native/VM starts remain on hold for the physical BLE
-priority; closing an observer does not itself clear that hold. Source-only
-allocation/lifetime review may continue. Resume requires the owner's immutable
-repair handoff, exact export/configuration review and a fresh finite case;
-the original failures remain preserved.
+The firmware owner has now explicitly cleared the physical timing hold for
+host work after reporting all device actors closed. This follows the human's
+request to compile/test the neighboring storage optimization while preserving
+original game logic and pixels. Physical/install/publication authority is
+unchanged.
+
+The candidate source is
+`df470c231c08dde29f78b3e00c85edd16de85251`. Its selected implementations are
+Original, Bitfields and Compact16: header reordering/Boolean bitfields, with a
+16-bit curve index only in Compact16. Expected Xtensa sizes are 72/68/64 bytes,
+alignment4, pending actual ABI verification; previous/next remain pointers.
+Smaller descriptor/indexed-link fixtures are unselected proposals. Main's pure
+source check confirms exact Original header identity and reversible candidate
+header transformations, without compiling or executing a candidate.
+
+The research owner prepares the fresh native/target ABI and actual production
+canonical-state/RNG/render/PCM comparison. The sole QEMU lane prepares a narrow
+mode-aware export using the prior selected filenames plus required runtime
+helpers, rather than importing unrelated research material. No old export,
+configured cache or consumed grant is reusable. A field-storage fixture alone
+does not prove game-handler, pixel or sound equivalence. If Original cannot
+initialize, its negative cannot serve as a successful gameplay pixel oracle;
+any playable reference/harness needs its own explicit scope and real production
+render/audio coverage.
+
+Root conditionally permits review of one fresh firmware SDK proposal and one
+initial full-game/HIDS guest after positive prerequisite collection. No case is
+released by this document. Exact source/range/ABI/equivalence checks, current
+host-load assessment, full recipe/configuration and fresh finite ownership
+remain required. The original failures and all 400 slots, sound/resources,
+Float32 values, genuine security/store and provider/RAM limits are preserved.
 
 After Observe02 collection, all 28 installed QEMU files, both complete ten-file
 rollback snapshots, FIFO binary and clean pinned C3 consumer still match the

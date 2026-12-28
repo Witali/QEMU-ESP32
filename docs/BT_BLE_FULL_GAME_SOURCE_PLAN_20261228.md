@@ -128,11 +128,22 @@ request to 28,800 bytes; free heap and fragmentation remain unmeasured. The
 [result](BT_BLE_FULL_GAME_RESULT_20261228.md) preserves the actual evidence and
 negative scope.
 
-The next step is a genuine allocation/lifetime repair agreed with the firmware
-owner, preserving full sound, capacity, resources and security. New workload
-starts remain held during physical BLE diagnosis. After the owner's immutable
-handoff and physical-window closure, independently review the changed source,
-export/configuration and fresh finite build/guest proposal. Acceptance still
-requires actual menu/engine transitions and BLE-driven press/release or movement
-after loading. The firmware owner retains COM/device/current-image authority;
-the installed QEMU and original evidence remain unchanged.
+The human now requests testing source
+`df470c231c08dde29f78b3e00c85edd16de85251`, preserving original logic/pixels,
+full sound, capacity, resources and security. The firmware owner explicitly
+cleared the physical timing hold for host work; device authority is unchanged.
+Research owns fresh native/actual-target ABI and production canonical-state,
+RNG, render and PCM comparison preparation. The sole QEMU lane owns new narrow
+mode-aware exports and SDK/VM proposals; main independently reviews each exact
+case. Original/Bitfields/Compact16 are the only selected implementations, with
+72/68/64-byte target expectations still unmeasured.
+
+First prove selected-source identity/reversals, real ABI/ranges and meaningful
+ordinary/NDEBUG equivalence. Then review one fresh full-recipe SDK proposal,
+actual products/configuration and host load; only after positive collection may
+one separately reviewed initial full-game/HIDS guest proceed. A failing Original
+cannot be a positive gameplay pixel oracle; any alternate playable correctness
+reference needs a separately declared real-render/audio scope. No case is
+released by this source plan or an old consumed grant. Acceptance still requires
+actual menu/engine transitions and BLE-driven press/release or movement after
+loading. The installed QEMU and original evidence remain unchanged.
