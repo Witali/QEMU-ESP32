@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-28",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "scope": "Read-only existing RTC sleep/clock functions and original literal sections; no new compiler, VM or device.",
+  "pins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-phy_sleep.o": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-review01\\libphy.a-rtc_clock.o": "781cb33b07805091c53795c3ca9f8640ea2da2d57792b5e8ab0b4fe6c1faac59",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-disasm01\\libphy.a-phy_sleep.stdout": "f8c6451532da5f2eaac6e4c0cf8a74bfe20a72ba09be766be05ebe7e8faf78cd",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-library-disasm01\\libphy.a-rtc_clock.stdout": "eff5247b697d5d186d0dd86f2f03ed21b50ebd8effb63f91c5c8fab0a59bb4d3"
+  },
+  "literals": {
+    ".text2.247": {
+      "0x0": "0x6000070c",
+      "0x4": "0xc8064",
+      "0x8": "0x3203c"
+    },
+    ".text2.262": {
+      "0xc": "0x60000700",
+      "0x10": "0x19c06a",
+      "0x1c": "0x6000070c",
+      "0x20": "0x640c8",
+      "0x24": "0x60000710",
+      "0x28": "0xf0000000",
+      "0x7c": "0x600007a8"
+    },
+    ".text.pm_goto_sleep": {
+      "0x20": "0x3ff00008",
+      "0x2c": "0x3ff0001c"
+    },
+    ".text2.136": {
+      "0x10": "0x6000070c",
+      "0x20": "0x60000700",
+      "0x24": "0x800070"
+    }
+  },
+  "established": [
+    "pm_set_pll_xtal_wait_time writes 0xc8064 or 0x3203c to 0x6000070c.",
+    "The reset tail writes 0x19c06a to 0x60000700, 0x640c8 to 0x6000070c and 0xf0000000 to 0x60000710.",
+    "change_bbpll160_sleep saves the power word and writes 0x800070 to 0x60000700.",
+    "pm_wakeup_opt reads/modifies 0x600007a8 before configuring the RTC wait profile.",
+    "pm_goto_sleep memory-profile fields address DPORT 0x3ff00008/1c, not RTC 0x700/710."
+  ],
+  "explicitModelAssumptions": [
+    "Two 12-bit wait counts at 0x70c, summed in nominal RTC ticks; these are not independently established field units.",
+    "Known nonzero 0x700 profiles enable a delayed restoration stage after real comparator expiry; zero bypasses only this added delay.",
+    "0x710 profile/readback is retained without a claimed PLL/CPU frequency change.",
+    "0x7a8 admits only the observed zero profile; no GPIO wake producer or level semantics."
+  ],
+  "notImplemented": [
+    "Physical PLL/XTAL lock and analog waveforms",
+    "CPU halt/deep-sleep reset",
+    "Unspecified power words and GPIO wake activation"
+  ],
+  "thirdPartyCodeImported": false
+}

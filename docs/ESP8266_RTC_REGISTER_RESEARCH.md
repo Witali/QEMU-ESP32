@@ -110,6 +110,25 @@ PLL settling, CPU halt or deep-sleep reset is modeled by these lines. The
 status, ROM/SDK patch or implementation from another emulator is introduced.
 Other RTC power/clock words and full SDK startup remain separate work.
 
+The next candidate extends the same opt-in approximation to 0x700 power
+profiles 0/0x800000/0x800050/0x800070/0x19c06a, inferred two 12-bit wait counts
+at 0x70c and retained 0x710 profiles 0/0x50000000/0xd6000000/0xf0000000.
+The named SDK helper selects 0xc8064 or 0x3203c at 0x70c; its reset tail uses
+0x640c8. Our chosen counter split and RTC-tick units are not measured hardware.
+A nonzero 0x700 profile enables a second virtual timer after comparator expiry;
+the delay is the sum of the two sampled counts. The wake cause/status/IRQ and
+abstract domain restoration occur only after that timer. Cancellation/rearm
+must remove its stale deadline; digital reset retains the phase. Zero 0x700
+selects no extra delay. Profile writes during a request affect the next one.
+0x710 has profile/readback only, without a CPU or PLL-frequency claim.
+
+The actual SDK `pm_wakeup_opt` also reads/modifies 0x7a8 before it sets the
+wait profile. The approximation admits its observed zero pad word only;
+nonzero values and GPIO wake remain unsupported. This is a declared limited
+model, not an inferred GPIO wake specification. The `chg_lslp_mem_opt_8266`
+helper packs a RAM variable; its later memory fields address DPORT 0x3ff00008/
+1c, not RTC 0x700/710. Similar-looking offsets must not be transplanted.
+
 Static analysis can recover the software profile table above, additional
 read/modify/write masks and call ordering. It cannot uniquely identify hidden
 hardware semantics when several possible circuits produce the same observed

@@ -39,8 +39,8 @@
  *
  * Our policy: writes prepare a profile. A rising timed sleep request latches
  * it; nonzero 0x740 powers the abstract analog domain down, and 4 or 0x20 at
- * 0x744 powers the abstract baseband down. Cancel or the REAL RTC comparator
- * restores both domains. Writes alone never produce an interrupt or ready
+ * 0x744 powers the abstract baseband down. Cancel or restoration after the
+ * REAL RTC comparator restores both domains. Writes never produce a ready
  * state. Readback/zero cold state/digital-reset retention are model policies.
  * The output lines expose that abstract state for tests/future peripherals;
  * they do not stop the CPU, simulate RF/PLL settling or implement deep-sleep
@@ -60,10 +60,138 @@ static void esp8266_rtc_power_request(Esp8266RtcState *s, bool request)
     if (s->power_approx && request && !s->power_sleeping) {
         s->active_sleep_profile = s->sleep_power_profile;
         s->active_bb_profile = s->bb_power_profile;
+        /* Our two 12-bit wait counts use RTC ticks, not measured PLL time. */
+        s->active_wait_ticks = s->power_control_profile ?
+            extract32(s->clock_wait_profile, 0, 12) +
+            extract32(s->clock_wait_profile, 12, 12) : 0;
     }
     s->power_sleeping = s->power_approx && request;
+    s->clock_phase = s->power_sleeping ? 1 : 0;
     esp8266_rtc_power_update(s);
 }
+
+/*
+ * Further APPROXIMATION: the SDK selects 0x800000/50/70 or 0x19c06a at 0x700,
+ * wait profiles 0xc8064/0x3203c/0x640c8 at 0x70c and power words at 0x710.
+ * We retain only those power profiles, and infer two 12-bit wait counters.
+ * A nonzero 0x700 profile enables our clock-restoration delay after the real
+ * comparator. Zero selects no extra delay. Both counts use RTC ticks and are
+ * sampled per request. These units/fields are OUR policy, not silicon facts.
+ * 0x710 is retained profile/readback only: no claimed CPU/PLL frequency effect.
+ * 0x7a8 admits the observed zero pad profile only; GPIO wake remains absent.
+ * No profile write, polling read or clock setup creates a ready interrupt.
+ */
+static MemTxResult esp8266_rtc_power_control_read(void *opaque, hwaddr addr,
+                                                uint64_t *value, unsigned size,
+                                                MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (!s->power_approx) {
+        return MEMTX_ERROR;
+    }
+    *value = s->power_control_profile;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_rtc_power_control_write(void *opaque, hwaddr addr,
+                                                 uint64_t value, unsigned size,
+                                                 MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (s->power_approx && (value == 0 || value == 0x800000 ||
+        value == 0x800050 || value == 0x800070 || value == 0x19c06a)) {
+        s->power_control_profile = value;
+        return MEMTX_OK;
+    }
+    qemu_log_mask(LOG_UNIMP, "Invalid write at addr 0x60000700, "
+                  "esp8266.rtc unsupported power control\n");
+    return MEMTX_ERROR;
+}
+
+static MemTxResult esp8266_rtc_clock_read(void *opaque, hwaddr addr,
+                                        uint64_t *value, unsigned size,
+                                        MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (!s->power_approx) {
+        return MEMTX_ERROR;
+    }
+    *value = addr ? s->clock_power_profile : s->clock_wait_profile;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_rtc_clock_write(void *opaque, hwaddr addr,
+                                         uint64_t value, unsigned size,
+                                         MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (s->power_approx) {
+        if (!addr && !(value & 0xff000000)) {
+            s->clock_wait_profile = value;
+            return MEMTX_OK;
+        }
+        if (addr == 4 && (value == 0 || value == 0xf0000000 ||
+                         value == 0xd6000000 || value == 0x50000000)) {
+            s->clock_power_profile = value;
+            return MEMTX_OK;
+        }
+    }
+    qemu_log_mask(LOG_UNIMP, "Invalid write at addr 0x%08x, "
+                  "esp8266.rtc unsupported clock profile\n",
+                  ESP8266_RTC_CLOCK_CONFIG_BASE + (unsigned)addr);
+    return MEMTX_ERROR;
+}
+
+static MemTxResult esp8266_rtc_wake_pad_read(void *opaque, hwaddr addr,
+                                           uint64_t *value, unsigned size,
+                                           MemTxAttrs attrs)
+{
+    if (!ESP8266_RTC(opaque)->power_approx) {
+        return MEMTX_ERROR;
+    }
+    *value = 0;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_rtc_wake_pad_write(void *opaque, hwaddr addr,
+                                            uint64_t value, unsigned size,
+                                            MemTxAttrs attrs)
+{
+    if (ESP8266_RTC(opaque)->power_approx && value == 0) {
+        return MEMTX_OK;
+    }
+    qemu_log_mask(LOG_UNIMP, "Invalid write at addr 0x600007a8, "
+                  "esp8266.rtc unsupported wake-pad profile\n");
+    return MEMTX_ERROR;
+}
+
+static const MemoryRegionOps esp8266_rtc_power_control_ops = {
+    .read_with_attrs = esp8266_rtc_power_control_read,
+    .write_with_attrs = esp8266_rtc_power_control_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_rtc_clock_ops = {
+    .read_with_attrs = esp8266_rtc_clock_read,
+    .write_with_attrs = esp8266_rtc_clock_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_rtc_wake_pad_ops = {
+    .read_with_attrs = esp8266_rtc_wake_pad_read,
+    .write_with_attrs = esp8266_rtc_wake_pad_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_rtc_power_read(void *opaque, hwaddr address,
                                         uint64_t *value, unsigned size,
@@ -243,6 +371,8 @@ static void esp8266_rtc_schedule_alarm(Esp8266RtcState *s)
     uint32_t delta = s->alarm - (uint32_t)ticks;
 
     timer_del(s->alarm_timer);
+    timer_del(s->clock_ready_timer);
+    s->clock_phase = s->power_sleeping ? 1 : 0;
     if ((s->control & SLEEP_REQUEST) &&
         (s->wakeup_enable & TIMER_WAKE_ENABLE)) {
         uint64_t elapsed = clock_ticks_to_ns(s->rtc_clock, ticks + delta);
@@ -253,15 +383,37 @@ static void esp8266_rtc_schedule_alarm(Esp8266RtcState *s)
     }
 }
 
-static void esp8266_rtc_alarm_expire(void *opaque)
+static void esp8266_rtc_wake_complete(void *opaque)
 {
     Esp8266RtcState *s = opaque;
 
+    if (s->power_approx && s->clock_phase == 2) {
+        qemu_log_mask(LOG_UNIMP, "esp8266.rtc: approximate clock ready, "
+                      "counter=%" PRIu64 "\n", esp8266_rtc_ticks(s));
+    }
     s->control &= ~SLEEP_REQUEST;
     esp8266_rtc_power_request(s, false);
     s->wakeup_cause = TIMER_WAKE_ENABLE;
     s->interrupt_pending |= TIMER_WAKE_INTERRUPT;
     esp8266_rtc_update_irq(s);
+}
+
+static void esp8266_rtc_alarm_expire(void *opaque)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (s->power_approx && s->active_wait_ticks) {
+        int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+        uint64_t delay = clock_ticks_to_ns(s->rtc_clock, s->active_wait_ticks);
+
+        s->clock_phase = 2;
+        qemu_log_mask(LOG_UNIMP, "esp8266.rtc: approximate comparator, "
+                      "counter=%" PRIu64 ", restore-ticks=%u\n",
+                      esp8266_rtc_ticks(s), s->active_wait_ticks);
+        timer_mod(s->clock_ready_timer, now + MIN(delay, INT64_MAX - now));
+    } else {
+        esp8266_rtc_wake_complete(s);
+    }
 }
 
 static uint64_t esp8266_rtc_counter_read(void *opaque, hwaddr address,
@@ -396,7 +548,9 @@ static MemTxResult esp8266_rtc_state_write(void *opaque, hwaddr address,
     Esp8266RtcState *s = opaque;
 
     if (!address || (value & ~(WAKE_CAUSE_MASK | TIMER_WAKE_ENABLE))) {
-        qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported wakeup fields\n");
+        qemu_log_mask(LOG_UNIMP, "Invalid write at addr 0x%08x, "
+                      "esp8266.rtc unsupported wakeup fields\n",
+                      ESP8266_RTC_STATE_BASE + (unsigned)address);
         return MEMTX_ERROR;
     }
     /* Status bits are readonly; the SDK preserves them in a masked update. */
@@ -504,6 +658,8 @@ static void esp8266_rtc_init(Object *obj)
     s->counter_origin_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
     s->alarm_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                    esp8266_rtc_alarm_expire, s);
+    s->clock_ready_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                         esp8266_rtc_wake_complete, s);
     /* Power-on starts this domain. Digital resets do not restart it. */
     s->reset_cause = POWER_ON_RESET;
     memory_region_init_io(&s->state_mmio, obj, &esp8266_rtc_state_ops, s,
@@ -546,11 +702,31 @@ static void esp8266_rtc_init(Object *obj)
                                    &s->sleep_power_profile, OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "baseband-power-profile",
                                    &s->bb_power_profile, OBJ_PROP_FLAG_READ);
+    memory_region_init_io(&s->power_control_mmio, obj,
+                          &esp8266_rtc_power_control_ops, s,
+                          "esp8266.rtc.power-control-approx", 4);
+    memory_region_init_io(&s->clock_config_mmio, obj, &esp8266_rtc_clock_ops, s,
+                          "esp8266.rtc.clock-config-approx", 8);
+    memory_region_init_io(&s->wake_pad_mmio, obj, &esp8266_rtc_wake_pad_ops, s,
+                          "esp8266.rtc.wake-pad-approx", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->power_control_mmio);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->clock_config_mmio);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->wake_pad_mmio);
+    object_property_add_uint32_ptr(obj, "power-control-profile",
+                                   &s->power_control_profile,
+                                   OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "clock-wait-profile",
+                                   &s->clock_wait_profile, OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "clock-power-profile",
+                                   &s->clock_power_profile, OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "clock-restore-phase",
+                                   &s->clock_phase, OBJ_PROP_FLAG_READ);
 }
 
 static void esp8266_rtc_finalize(Object *obj)
 {
     timer_free(ESP8266_RTC(obj)->alarm_timer);
+    timer_free(ESP8266_RTC(obj)->clock_ready_timer);
 }
 
 static void esp8266_rtc_reset(DeviceState *dev)

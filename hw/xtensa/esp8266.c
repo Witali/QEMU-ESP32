@@ -155,6 +155,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 6, ESP8266_RTC_COUNTER);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 7, ESP8266_RTC_GPIO_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 8, ESP8266_RTC_POWER_PROFILE_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 9, ESP8266_RTC_POWER_CONTROL_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 10, ESP8266_RTC_CLOCK_CONFIG_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 11, ESP8266_RTC_WAKE_PAD_BASE);
     /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
                        xtensa_get_extints(&s->cpu.env)[3]);

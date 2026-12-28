@@ -41,7 +41,8 @@ writes zero to `0x740/744`; `system_deep_sleep_instant` writes `0xffffffff`
 and `0x20`. Debug archives add no field types. The RTOS timing source uses
 `CCOUNT` and FreeRTOS; FRC2 is not a remedy for this startup fault.
 
-The next implementation step depends on an authoritative RTC description or
+Historical strict-mode dependency, before approximation was authorized:
+silicon-based qualification depends on an authoritative RTC description or
 sufficient separately authorized observations from an owned ESP8266. Board
 availability is being clarified; no physical access is authorized by that
 question. A reset dump alone does not establish register effects. Preserve
