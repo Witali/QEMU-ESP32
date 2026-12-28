@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-wdev-build01",
+  "status": "PREPARED_NOT_LAUNCHED",
+  "source": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+  "preflight": {
+    "source": "a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27",
+    "manifestSHA256": "f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "d0f6a3176a632802f28eff1149c15e96eb84c32fcbb68e04ade5b13d055df5f3",
+    "localPins": 44,
+    "externalPins": 20790,
+    "freeRamGiB": 30.02,
+    "freeDiskGiB": 173.68,
+    "maxSeconds": 300,
+    "maxCompilers": 1,
+    "maxCommands": 5,
+    "newVmCount": 0,
+    "freshOutputs": true,
+    "changedPins": 0,
+    "launched": false,
+    "physicalWindowHold": true
+  },
+  "commands": [
+    {
+      "stage": "compile-board",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/cc.exe",
+        "@C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\source\\board.rsp"
+      ],
+      "cwd": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-build01\\src\\build"
+    },
+    {
+      "stage": "compile-wdev",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/cc.exe",
+        "@C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\source\\wdev.rsp"
+      ],
+      "cwd": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-build01\\src\\build"
+    },
+    {
+      "stage": "link-qemu",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/cc.exe",
+        "@C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\source\\qemu-link.rsp"
+      ],
+      "cwd": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-build01\\src\\build"
+    },
+    {
+      "stage": "compile-qtest",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/cc.exe",
+        "@C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\source\\qtest.rsp"
+      ],
+      "cwd": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-build01\\src\\build"
+    },
+    {
+      "stage": "link-qtest",
+      "argv": [
+        "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/cc.exe",
+        "@C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdev-build01\\source\\qtest-link.rsp"
+      ],
+      "cwd": "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-build01\\src\\build"
+    }
+  ],
+  "dependencyObjectPolicy": "Qualified prior RTC/SAR/GPIO and all shared/consumer inputs read-only.",
+  "frozenStatusMeaning": "Physical-window hold was active when frozen; this immutable manifest is not a launch grant. Require actual root window closure and fresh preflight before one execution.",
+  "compilerStarted": false,
+  "vmStarted": false,
+  "productsCreated": false,
+  "buildPassed": false,
+  "nextValidation": "50 planned C cases, retained 252 SPI reads and all prior 17 controller cases, plus separately frozen NMI fixture and SDK04 trace on a new private flash copy."
+}

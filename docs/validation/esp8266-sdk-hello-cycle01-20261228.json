@@ -1,0 +1,409 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-sdk-hello-cycle01",
+  "manifestSHA256": "ad56bcd6022de1906d8c6eac102555967eaabe4e4f84c72721ae0b0ae96ccdde",
+  "receipt": {
+    "source": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-sdk-hello-cycle01\\worker.py"
+    ],
+    "pid": 3820,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 9,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "ddffd3d60df4cf780561488a9776b159ef0cfdd760675c9e4dbc96bb52f391ce",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "preflight": {
+    "case": "esp8266-sdk-hello-cycle01",
+    "qemuSource": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+    "controllerSource": "caded86451d40d0e5a869ecda9df05e972877419",
+    "manifestSHA256": "ad56bcd6022de1906d8c6eac102555967eaabe4e4f84c72721ae0b0ae96ccdde",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06",
+    "workerSHA256": "f2ccbf19c7eeb2b9089a3e0b91605a6eb7ab85d6d475e5cdb39dcb2d2463c87c",
+    "inputPins": 9,
+    "toolPins": 1,
+    "maxConcurrentVms": 1,
+    "compilerJobs": 0,
+    "hostRunSeconds": 18,
+    "timeoutSeconds": 45,
+    "freshOutputs": true,
+    "changedPins": 0,
+    "launched": false
+  },
+  "qemuCodeSource": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+  "otherChipIntegrationQualified": false,
+  "consumerOrPhysicalAction": false,
+  "result": "NEGATIVE",
+  "guestReport": {
+    "diagnosticCollected": true,
+    "sdkHelloCyclePassed": false,
+    "runBoundSeconds": 18,
+    "logStopThresholdBytes": 4194304,
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "privateWritableFlash": true,
+    "guestFlashBeforeSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-sdk-hello-cycle01/inputs/bundle/qemu-system-xtensa.exe",
+      "-name",
+      "esp8266-rom-trace-6f202d5d338a40f683ed4db77807c2ea",
+      "-machine",
+      "esp8266,rom-zero-clear=on,rtc-power-approx=on,flash-writable=on",
+      "-bios",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-sdk-hello-cycle01/inputs/bundle/esp8266-rom.bin",
+      "-drive",
+      "if=mtd,format=raw,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-sdk-hello-cycle01/result/guest-flash.bin",
+      "-accel",
+      "tcg,thread=single",
+      "-icount",
+      "shift=3,sleep=on",
+      "-S",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=uart0,path=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-sdk-hello-cycle01/result/uart.bin",
+      "-serial",
+      "chardev:uart0",
+      "-serial",
+      "none",
+      "-d",
+      "guest_errors,unimp,int",
+      "-D",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-sdk-hello-cycle01/result/mmio.log",
+      "-qtest",
+      "stdio",
+      "-qtest-log",
+      "none",
+      "-qmp",
+      "tcp:127.0.0.1:55871"
+    ],
+    "registersBefore": "\r\nCPU#0\r\nPC=40000080\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000000     INTCLEAR=00000000       CCOUNT=00000000         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=00000000      VECBASE=40000000         EPC1=00000000\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=00000000     EXCSAVE2=00000000\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=00000000\r\n        DEPC=00000000     EXCVADDR=00000000          SAR=00000000      LITBASE=00000000\r\n          PS=0000001f    INTENABLE=00000000     DBREAKA0=00000000     DBREAKC0=00000000\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=00000000  A01=00000000  A02=00000000  A03=00000000\r\n A04=00000000  A05=00000000  A06=00000000  A07=00000000\r\n A08=00000000  A09=00000000  A10=00000000  A11=00000000\r\n A12=00000000  A13=00000000  A14=00000000  A15=00000000\r\n\r\nAR00=00000000 AR01=00000000 AR02=00000000 AR03=00000000  =\r\nAR04=00000000 AR05=00000000 AR06=00000000 AR07=00000000   \r\nAR08=00000000 AR09=00000000 AR10=00000000 AR11=00000000   \r\nAR12=00000000 AR13=00000000 AR14=00000000 AR15=00000000   \r\n",
+    "romExecutionStarted": true,
+    "stopReason": "declared-run-bound",
+    "registersAfter": "\r\nCPU#0\r\nPC=4000e1b2\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000104     INTCLEAR=00000000       CCOUNT=0008481a         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=000c3500      VECBASE=40100000         EPC1=401049e9\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=40218a2f     EXCSAVE2=00000030\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=0000000f\r\n        DEPC=00000000     EXCVADDR=3ff00018          SAR=00000005      LITBASE=00000000\r\n          PS=00000022    INTENABLE=00000000     DBREAKA0=3ffea578     DBREAKC0=80000038\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=40212646  A01=3ffe8280  A02=3ffea578  A03=a5a5a5a5\r\n A04=00000e00  A05=3ffea578  A06=3ffeb378  A07=000000e0\r\n A08=00000000  A09=00000000  A10=00000003  A11=00001ed9\r\n A12=3ffeb380  A13=4022b56c  A14=00000e00  A15=00000001\r\n\r\nAR00=40212646 AR01=3ffe8280 AR02=3ffea578 AR03=a5a5a5a5  =\r\nAR04=00000e00 AR05=3ffea578 AR06=3ffeb378 AR07=000000e0   \r\nAR08=00000000 AR09=00000000 AR10=00000003 AR11=00001ed9   \r\nAR12=3ffeb380 AR13=4022b56c AR14=00000e00 AR15=00000001   \r\n",
+    "cacheControl": 67109120,
+    "cacheAllocation": 24,
+    "rtcRegisters": {
+      "0x04": 3463,
+      "0x08": 0,
+      "0x14": 4,
+      "0x18": 2056,
+      "0x1c": 2076943,
+      "0x20": 0,
+      "0x28": 1
+    },
+    "spi0Registers": {
+      "0x00": 0,
+      "0x04": 134423872,
+      "0x08": 23765249,
+      "0x0c": 0,
+      "0x10": 0,
+      "0x1c": 2147483748,
+      "0x20": 1543503872,
+      "0x24": 1879048192,
+      "0x30": 8389136,
+      "0xf8": 0
+    },
+    "spi0DataWords": {
+      "0x40": 1074790528,
+      "0x44": 20332,
+      "0x48": 0,
+      "0x4c": 3875536896
+    },
+    "exitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "guestFlashAfterSHA256": "40e5dd977a70ea1310dbc92ba288d52083fdb904e4601a1caf6e0234551a5b6b",
+    "flashChangedSectors": [
+      36864
+    ],
+    "uartBytes": 4138,
+    "uartSHA256": "e77be152434d6d12c4d94ad1fe33713bab085a7b3b9e40fd973f1f1ffdbca1c9",
+    "mmioLogBytes": 454767,
+    "mmioLogSHA256": "b350336856648b38278bd60d0b66113ef7ac3b6a498291be5f5d3564fe155c3c",
+    "mmioAddresses": [
+      [
+        "0x3FF00018",
+        1
+      ],
+      [
+        "0x18",
+        1
+      ]
+    ],
+    "firstMmioLines": [
+      "esp8266.sar: observed ROM clear accepted (experimental)",
+      "M25P80: Read id (command 0x90/0xAB) is not supported by device",
+      "M25P80: Unknown cmd ff",
+      "check_interrupts level = 1, cintlevel = 0, pc = 40100914, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40100922, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(11) pc = 40100922, a0 = 4010096a, ps = 00000030, ccount = 00000006",
+      "esp8266.rtc: approximate comparator, counter=1604, restore-ticks=300",
+      "esp8266.rtc: approximate clock ready, counter=1904",
+      "check_interrupts level = 1, cintlevel = 0, pc = 40227da5, a0 = 40228210, ps = 00000020, intset = 00000044, intenable = 000000c0, ccount = 0000409d",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40227da5, a0 = 40228210, ps = 00000020, intset = 00000044, intenable = 000000c0, ccount = 0000409d",
+      "xtensa_cpu_do_interrupt(11) pc = 40227da5, a0 = 40228210, ps = 00000030, ccount = 0000409d",
+      "esp8266.rtc: approximate comparator, counter=2904, restore-ticks=556",
+      "esp8266.rtc: approximate clock ready, counter=3460",
+      "esp8266.sar: approximate I2C complete 0x100086a",
+      "esp8266.sar: approximate I2C complete 0xf77",
+      "esp8266.sar: approximate I2C complete 0x1080f77",
+      "esp8266.sar: approximate I2C complete 0x1877",
+      "esp8266.sar: approximate I2C complete 0x1011877",
+      "esp8266.sar: approximate I2C complete 0x1c77",
+      "esp8266.rtc: approximate prepared comparator, counter=3463",
+      "esp8266.sar: approximate I2C complete 0x1001c77",
+      "esp8266.sar: approximate I2C complete 0x467",
+      "esp8266.sar: approximate I2C complete 0x1130467",
+      "esp8266.sar: approximate I2C complete 0x1880167"
+    ],
+    "firstExceptionLines": [
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40100922, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(11) pc = 40100922, a0 = 4010096a, ps = 00000030, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40227da5, a0 = 40228210, ps = 00000020, intset = 00000044, intenable = 000000c0, ccount = 0000409d",
+      "xtensa_cpu_do_interrupt(11) pc = 40227da5, a0 = 40228210, ps = 00000030, ccount = 0000409d",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40218778, a0 = 40215f68, ps = 00000020, intset = 00000044, intenable = 000000c0, ccount = 00000044",
+      "xtensa_cpu_do_interrupt(11) pc = 40218778, a0 = 40215f68, ps = 00000030, ccount = 00000044",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40100922, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000001c0, ccount = 00000044",
+      "xtensa_cpu_do_interrupt(11) pc = 40100922, a0 = 4010096a, ps = 00000030, ccount = 00000044",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 402168d8, a0 = 402168d0, ps = 00000020, intset = 00000044, intenable = 000001c0, ccount = 0000cfd7",
+      "xtensa_cpu_do_interrupt(11) pc = 402168d8, a0 = 402168d0, ps = 00000030, ccount = 0000cfd7",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 402168d8, a0 = 402168d0, ps = 00000020, intset = 00000044, intenable = 000001c0, ccount = 0000009a",
+      "xtensa_cpu_do_interrupt(11) pc = 402168d8, a0 = 402168d0, ps = 00000030, ccount = 0000009a",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 402168d8, a0 = 402168d0, ps = 00000020, intset = 00000044, intenable = 000001c0, ccount = 0000009a",
+      "xtensa_cpu_do_interrupt(11) pc = 402168d8, a0 = 402168d0, ps = 00000030, ccount = 0000009a",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 402168d8, a0 = 402168d0, ps = 00000020, intset = 00000044, intenable = 000001c0, ccount = 0000009a",
+      "xtensa_cpu_do_interrupt(11) pc = 402168d8, a0 = 402168d0, ps = 00000030, ccount = 0000009a"
+    ],
+    "markers": [
+      {
+        "kind": "greeting",
+        "value": null,
+        "epoch": 0,
+        "lowerUs": 23792,
+        "upperUs": 33383,
+        "hostElapsed": 1.956555899931118
+      },
+      {
+        "kind": "countdown",
+        "value": 10,
+        "epoch": 0,
+        "lowerUs": 23792,
+        "upperUs": 33383,
+        "hostElapsed": 1.95656640001107
+      },
+      {
+        "kind": "countdown",
+        "value": 9,
+        "epoch": 0,
+        "lowerUs": 1076830,
+        "upperUs": 1088178,
+        "hostElapsed": 3.032005099928938
+      },
+      {
+        "kind": "countdown",
+        "value": 8,
+        "epoch": 0,
+        "lowerUs": 2181647,
+        "upperUs": 2202996,
+        "hostElapsed": 4.1543074999935925
+      },
+      {
+        "kind": "countdown",
+        "value": 7,
+        "epoch": 0,
+        "lowerUs": 3269856,
+        "upperUs": 3290591,
+        "hostElapsed": 5.254459699965082
+      },
+      {
+        "kind": "countdown",
+        "value": 6,
+        "epoch": 0,
+        "lowerUs": 4345857,
+        "upperUs": 4366064,
+        "hostElapsed": 6.340670099947602
+      },
+      {
+        "kind": "countdown",
+        "value": 5,
+        "epoch": 0,
+        "lowerUs": 5415224,
+        "upperUs": 5426228,
+        "hostElapsed": 7.418296399991959
+      },
+      {
+        "kind": "countdown",
+        "value": 4,
+        "epoch": 0,
+        "lowerUs": 6498856,
+        "upperUs": 6509327,
+        "hostElapsed": 8.514119699946605
+      },
+      {
+        "kind": "countdown",
+        "value": 3,
+        "epoch": 0,
+        "lowerUs": 7564701,
+        "upperUs": 7587058,
+        "hostElapsed": 9.594391599996015
+      },
+      {
+        "kind": "countdown",
+        "value": 2,
+        "epoch": 0,
+        "lowerUs": 8636742,
+        "upperUs": 8647176,
+        "hostElapsed": 10.67297920002602
+      },
+      {
+        "kind": "countdown",
+        "value": 1,
+        "epoch": 0,
+        "lowerUs": 9709278,
+        "upperUs": 9729736,
+        "hostElapsed": 11.75868690002244
+      },
+      {
+        "kind": "countdown",
+        "value": 0,
+        "epoch": 0,
+        "lowerUs": 10782213,
+        "upperUs": 10803802,
+        "hostElapsed": 12.844091799925081
+      },
+      {
+        "kind": "restart",
+        "value": null,
+        "epoch": 0,
+        "lowerUs": 11849889,
+        "upperUs": 11870973,
+        "hostElapsed": 13.923784999991767
+      }
+    ],
+    "counterResets": [
+      {
+        "previous": 11924746,
+        "before": 11935595,
+        "after": 1198
+      }
+    ],
+    "countdownSequenceComplete": true,
+    "delayIntervals": [
+      {
+        "fromValue": 10,
+        "toKind": "countdown",
+        "lowerUs": 1043447,
+        "upperUs": 1064386,
+        "passed": false
+      },
+      {
+        "fromValue": 9,
+        "toKind": "countdown",
+        "lowerUs": 1093469,
+        "upperUs": 1126166,
+        "passed": false
+      },
+      {
+        "fromValue": 8,
+        "toKind": "countdown",
+        "lowerUs": 1066860,
+        "upperUs": 1108944,
+        "passed": false
+      },
+      {
+        "fromValue": 7,
+        "toKind": "countdown",
+        "lowerUs": 1055266,
+        "upperUs": 1096208,
+        "passed": false
+      },
+      {
+        "fromValue": 6,
+        "toKind": "countdown",
+        "lowerUs": 1049160,
+        "upperUs": 1080371,
+        "passed": false
+      },
+      {
+        "fromValue": 5,
+        "toKind": "countdown",
+        "lowerUs": 1072628,
+        "upperUs": 1094103,
+        "passed": false
+      },
+      {
+        "fromValue": 4,
+        "toKind": "countdown",
+        "lowerUs": 1055374,
+        "upperUs": 1088202,
+        "passed": false
+      },
+      {
+        "fromValue": 3,
+        "toKind": "countdown",
+        "lowerUs": 1049684,
+        "upperUs": 1082475,
+        "passed": false
+      },
+      {
+        "fromValue": 2,
+        "toKind": "countdown",
+        "lowerUs": 1062102,
+        "upperUs": 1092994,
+        "passed": false
+      },
+      {
+        "fromValue": 1,
+        "toKind": "countdown",
+        "lowerUs": 1052477,
+        "upperUs": 1094524,
+        "passed": false
+      },
+      {
+        "fromValue": 0,
+        "toKind": "restart",
+        "lowerUs": 1046087,
+        "upperUs": 1088760,
+        "passed": false
+      }
+    ],
+    "timingToleranceUs": 30000,
+    "expectedDelayUs": 1000000,
+    "delayTimingVerified": false,
+    "guestApplicationResetVerified": false,
+    "greetingCount": 1,
+    "noPanicText": false,
+    "guestCodePatched": false,
+    "hostResetInjected": false,
+    "siliconTimingQualified": false
+  },
+  "reportSHA256": "877e6c925678ab25bf3f0e40fc196bb5828d1bdbb368d7f727e9f68327ebc135",
+  "limit": "One greeting and complete10..0/restart text, but all eleven guest-time intervals fail +/-30ms; unsupported DPORT0x3ff00018 in clockgate_watchdog then watchdog reboot, no second greeting. Negative preserved, no implicit retry.",
+  "fault": {
+    "address": "0x3ff00018",
+    "operation": "read",
+    "bytes": 4,
+    "pc": "0x401049e9",
+    "function": "clockgate_watchdog",
+    "offset": "0x9"
+  },
+  "fullHelloWorldAccepted": false
+}

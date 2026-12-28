@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-bootloader-review01-03",
+  "scope": "Bounded readonly source diagnosis of supplied stock SDK bootloader ELF; no compiler, VM, device access or binary modification",
+  "addr2line": {
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-addr2line.exe",
+      "-f",
+      "-C",
+      "-e",
+      ".build\\sdk-hello04\\source\\build\\bootloader\\bootloader.elf",
+      "0x401018dc",
+      "0x401018f6"
+    ],
+    "exitCode": 0,
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-addr2line.exe": "f3430e229a6a0f8c47148420046f5bb9b2a72bb40aba6379ebed146137a2bfda",
+      ".build\\sdk-hello04\\source\\build\\bootloader\\bootloader.elf": "0f123b6720e7b7ad5688243729f9db74b101533454236a2843cd377e87c794b9"
+    },
+    "changedPins": false,
+    "timeoutSeconds": 10
+  },
+  "disassembly": {
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+      "-d",
+      "--start-address=0x40101890",
+      "--stop-address=0x401019d0",
+      ".build\\sdk-hello04\\source\\build\\bootloader\\bootloader.elf"
+    ],
+    "exitCode": 0,
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      ".build\\sdk-hello04\\source\\build\\bootloader\\bootloader.elf": "0f123b6720e7b7ad5688243729f9db74b101533454236a2843cd377e87c794b9"
+    },
+    "changedPins": false,
+    "timeoutSeconds": 10
+  },
+  "literals": {
+    "elfSHA256": "0f123b6720e7b7ad5688243729f9db74b101533454236a2843cd377e87c794b9",
+    "words": {
+      "401018c4": "3ff00058",
+      "401018c8": "60009d74",
+      "401018cc": "e690a568",
+      "401018d0": "eab4d027"
+    }
+  },
+  "finding": "phy_reg_default reads eFuse word2, extracts original bits13/15, selects one of two literal configuration words and writes60009d74 exactly once. Hardware meaning of the individual bits is not established by this observation."
+}

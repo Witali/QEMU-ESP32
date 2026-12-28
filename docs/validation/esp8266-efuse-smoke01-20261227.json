@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-efuse-smoke01",
+  "manifestSHA256": "aac41dea6cf7b726cf2f9ef900752ab87a18f5f081f6a0ae1e8eaab820f591be",
+  "receipt": {
+    "source": "aa08013b8bd15edf289bb9a2bbedd5ed8e7f9a46",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-efuse-smoke01\\worker.py"
+    ],
+    "pid": 10296,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 13,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "0094d83a9e05f96ebfe003219b03b2ce6540fe898d3c838f89899f96ec4c998a",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "NEGATIVE",
+  "workerReport": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-efuse-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 19680,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "cQtestsPassed": 14,
+  "partialEfuseChecks": "Default identity/word layout/MMIO readonly/reset/runtime property immutability passed; alternate profile did not receive intended global setting",
+  "diagnosis": "Short -global syntax splits a dot-containing type name incorrectly: esp8266.efuse.chip-id was parsed with invalid driver esp8266. Use explicit driver=esp8266.efuse,property=chip-id,value=... syntax. Emulator product unchanged.",
+  "laterControllerCasesRun": false
+}

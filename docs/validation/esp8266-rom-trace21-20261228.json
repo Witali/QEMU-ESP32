@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rom-trace21",
+  "manifestSHA256": "f221fee2d6299eb93cd9b05ba292f2b0bb22166a1c1169619eb6ae85410da5f2",
+  "receipt": {
+    "source": "89499ad4e28eaab083f449d2984ae5b971f94d1a",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-trace21\\worker.py"
+    ],
+    "pid": 9292,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "872b66f95c4b7a4a9cb7c93a377780e0e533bbbe2ea14d6b91e2a823b310ac33",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "preflight": {
+    "case": "esp8266-rom-trace21",
+    "source": "89499ad4e28eaab083f449d2984ae5b971f94d1a",
+    "manifestSHA256": "f221fee2d6299eb93cd9b05ba292f2b0bb22166a1c1169619eb6ae85410da5f2",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06",
+    "workerSHA256": "d81eee633ce033d626470d695d016c98f1f3d1044c61db81fd597bfc66a86a88",
+    "inputPins": 8,
+    "toolPins": 1,
+    "timeoutSeconds": 45,
+    "maxConcurrentVms": 1,
+    "compilerJobs": 0,
+    "outputsFresh": true
+  },
+  "qemuCodeSource": "89499ad4e28eaab083f449d2984ae5b971f94d1a",
+  "result": "DIAGNOSTIC_COLLECTED_SDK_BOOT_NOT_PASSED",
+  "progress": {
+    "case": "esp8266-rom-trace21",
+    "qemuSource": "89499ad4e28eaab083f449d2984ae5b971f94d1a",
+    "qemuSHA256": "c45662a0dcd7eb2d6085fcf8ce2d90df951d89b885e52cea5027efbedc6245e2",
+    "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "traceReportSHA256": "3b7532d4fa1c53ae193b47d38832699f4f6e3e5374f688a1207e0e00b817c7f5",
+    "ownerReceiptSHA256": "482596c39e4c5315bc334bcd05e60bfa672f2832b180497a4807fe7893376dd3",
+    "observedMilestones": {
+      "romExecutionStarted": true,
+      "secondStageBootloader": true,
+      "partitionTable": true,
+      "allFiveApplicationSegments": true,
+      "applicationLoaded": true,
+      "softwareIrq7Delivered": true,
+      "firstHelloWorld": false,
+      "completeCountdownSequence": false,
+      "restartText": false,
+      "secondHelloWorld": false
+    },
+    "notObservedMilestones": [
+      "firstHelloWorld",
+      "completeCountdownSequence",
+      "restartText",
+      "secondHelloWorld"
+    ],
+    "applicationSegmentIds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "greetingCount": 0,
+    "countdownValues": [],
+    "firstUnsupportedMmio": {
+      "operation": "write",
+      "address": "0x60000700"
+    },
+    "delayTimingVerified": false,
+    "guestResetVerified": false,
+    "isAcceptanceTest": false,
+    "percentageEstimated": false,
+    "newVmOrCompilerLaunched": false
+  },
+  "diagnostic": {
+    "diagnosticCollected": true,
+    "romExecutionStarted": true,
+    "sdkBootPassed": false,
+    "runBoundSeconds": 0.2,
+    "logStopThresholdBytes": 4194304,
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace21/inputs/bundle/qemu-system-xtensa.exe",
+      "-name",
+      "esp8266-rom-trace-69d01d72560646109b06d69ea7f2857b",
+      "-machine",
+      "esp8266,rom-zero-clear=on,rtc-power-approx=on",
+      "-bios",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace21/inputs/bundle/esp8266-rom.bin",
+      "-drive",
+      "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace21/inputs/bundle/hello-world-flash.bin",
+      "-accel",
+      "tcg,thread=single",
+      "-icount",
+      "shift=3,sleep=on",
+      "-S",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=uart0,path=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace21/result/uart.bin",
+      "-serial",
+      "chardev:uart0",
+      "-serial",
+      "none",
+      "-d",
+      "guest_errors,unimp,int",
+      "-D",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace21/result/mmio.log",
+      "-qtest",
+      "stdio",
+      "-qtest-log",
+      "none",
+      "-qmp",
+      "tcp:127.0.0.1:57095"
+    ],
+    "stopReason": "declared-run-bound",
+    "exitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "uartSHA256": "b342abc86cd70b5d001b1ea3861a1d93972b0b8758be4e495a0e1061b77475ed",
+    "mmioLogSHA256": "a06530ed196700dde69f66b8ec1bca60a0418780215df2f0fc784e575378c3f8"
+  },
+  "firstFault": {
+    "address": "0x60000700",
+    "operation": "write32",
+    "pc": "0x40228166",
+    "symbol": {
+      "name": "sleep_opt_bb_on_8266",
+      "value": "0x40228138",
+      "size": 63,
+      "faultPC": "0x40228166",
+      "offsetFromFunction": "0x2e"
+    },
+    "sdkELFSHA256": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+  },
+  "linkedFaultReview": {
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+      "-d",
+      "-z",
+      "--start-address=0x40228160",
+      "--stop-address=0x40228178",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+    ],
+    "pid": 7036,
+    "exitCode": 0,
+    "pins": {
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb"
+    },
+    "pinsUnchanged": true,
+    "stdoutSHA256": "d5674b99292d1f001b82f3b46ce1386a15eddb9a0f5c17971ab524096ddabf5d",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compilerOrVmLaunched": false,
+    "reason": "Start at the actual branch target to avoid linear decoding through padding at 0x4022815e. Original range output retained."
+  },
+  "reportPreparationNegative": "Initial qualification assertion used section-relative 0x4e as a function-relative offset. No validation file was written before the assertion; compiled source and all collected VM evidence are unchanged. Symbol table establishes the actual function-relative offset.",
+  "romResetCausesObserved": [
+    1,
+    4
+  ],
+  "limits": [
+    "New 0x740/744 preparation writes reached; timed power transition remains component-tested only because SDK stops before its request.",
+    "Next RTC power/clock configuration still unimplemented.",
+    "No greeting, delayed countdown or application esp_restart; panic watchdog reset is separate.",
+    "No deep-sleep CPU reset/RF/PLL qualification."
+  ],
+  "completeGoalAchieved": false
+}

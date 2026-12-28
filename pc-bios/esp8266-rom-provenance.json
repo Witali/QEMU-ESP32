@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-27",
+  "purpose": "Explicit human authorization to retain these exact ROM and official symbol-table inputs in the local project repository",
+  "romSource": {
+    "repository": "https://github.com/jcmvbkbc/esp-elf-rom",
+    "revision": "4a1b2443bc1a1d17fcfe75fa71c91d5d6bba868e",
+    "path": "bootrom.bin",
+    "gitBlobSHA1": "fe4d1956655081254d74cee85fc9341e84765e60",
+    "license": "No explicit ROM blob license identified in the five-file source tree; no QEMU GPL relicensing claim"
+  },
+  "symbolSource": {
+    "repository": "https://github.com/espressif/ESP8266_NONOS_SDK",
+    "revision": "8e1386548cdca53f24e4758b5fc8494791ee060b",
+    "path": "ld/eagle.rom.addr.v6.ld",
+    "licensePath": "License",
+    "licenseNote": "Original ESPRESSIF MIT License has an ESP8266-only use condition; original bytes/encoding are preserved separately"
+  },
+  "files": [
+    {
+      "path": "pc-bios/esp8266-rom.bin",
+      "bytes": 65536,
+      "sha256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+      "sensitivePatternMatches": 0
+    },
+    {
+      "path": "pc-bios/esp8266-rom-symbols.ld",
+      "bytes": 14674,
+      "sha256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+      "sensitivePatternMatches": 0
+    },
+    {
+      "path": "pc-bios/esp8266-nonos-license.txt",
+      "bytes": 1824,
+      "sha256": "ed5c40758872b84f86eb75aeae4fa52e0d998ad9397dcc1c5445bd1b272f0b62",
+      "sensitivePatternMatches": 0
+    }
+  ],
+  "identificationReport": "../docs/validation/esp8266-rom-review-20261227.json",
+  "installationWiringAdded": false,
+  "publicationRequested": true,
+  "publicationScope": "Explicit human instruction to push codex/esp8266-bringup to configured origin Witali/QEMU-ESP32 after the current cache/IRAM stage; input licenses and provenance remain unchanged"
+}

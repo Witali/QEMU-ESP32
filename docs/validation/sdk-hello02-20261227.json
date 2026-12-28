@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-27",
+  "case": "sdk-hello02",
+  "receipt": {
+    "source": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-python\\Scripts\\python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello02\\build_worker.py"
+    ],
+    "pid": 12308,
+    "timeoutSeconds": 900,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "inputPins": 4646,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "ed33e5ec3261bf12eb52172e9df8f618b80858ee65d23fef623d4f662eab2044",
+    "ownerSHA256": "46e5d08bcfcb3b4175ad44a68a7d6701a7aca48e9fe55bf50c5baf5787a38121"
+  },
+  "receiptSHA256": "dea1590fd79b97dedec615ba6338dd09e2118ddd183b7401a351275cd108e813",
+  "manifestSHA256": "9e66b5cd0d7bc08b2e9fd14f62469057d2fa9ef764b12eb69d571601f21fa81d",
+  "externalInputFiles": 0,
+  "diagnosis": "CMake required a pre-existing output sdkconfig; no SDK image or guest was produced."
+}

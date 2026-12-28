@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-rtc-clock-approx-build01",
+  "manifestSHA256": "0fddcd27b16e3cda0de4678f4f86f29ea1822e31eb55c46dd12d4c287955732a",
+  "receipt": {
+    "source": "c79c8faa8f0057274220430aa202921d2ccb9552",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rtc-clock-approx-build01\\worker.py"
+    ],
+    "pid": 2924,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 38,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "aeebb6da0215c536295f39593e99937459808267aaf75e055fd7693bf86f2788",
+      "esp8266-test.exe": "831b7b3e8cd938f2281c8e472746df0563dcd9c81d3534b0cf0b261f90a0ee64"
+    },
+    "logSHA256": "295ba97e73779e759f44b780ec9750b4d002bc0f1da6fbac5956cb5d1616e982",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "c79c8faa8f0057274220430aa202921d2ccb9552",
+    "manifestSHA256": "0fddcd27b16e3cda0de4678f4f86f29ea1822e31eb55c46dd12d4c287955732a",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "15f961c4357797c5fcbdb66d56e0e03bf7be6be8735fef66511a6f30433ac3f7",
+    "localPins": 38,
+    "externalPins": 20786,
+    "availableRamGiB": 30.87,
+    "freeDiskGiB": 175.46,
+    "outputsFresh": true,
+    "commandCount": 5,
+    "compilerJobs": 1,
+    "timeoutSeconds": 300,
+    "newVmCount": 0
+  },
+  "qemuCodeSource": "c79c8faa8f0057274220430aa202921d2ccb9552",
+  "result": "PASS",
+  "externalInputPins": 20786,
+  "compilerJobs": 1,
+  "commandCount": 5,
+  "compilerWarningCount": 0
+}

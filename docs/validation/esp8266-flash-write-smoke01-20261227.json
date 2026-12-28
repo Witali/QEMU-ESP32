@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-flash-write-smoke01",
+  "manifestSHA256": "56ef4278725ae1110efc62c74a7e8a6ce6a833c105d77e193799f64184d21437",
+  "receipt": {
+    "source": "5385a7ea111ac16274c8f8656350e0e371609bd4",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-flash-write-smoke01\\worker.py"
+    ],
+    "pid": 18860,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 14,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "a172581d94bb0a67b6f7a564bd48ddd6b2ca9bea0333ee59a00beddb7d8b1928",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "FAIL",
+  "externalInputPins": 0,
+  "compilerJobs": 0,
+  "commandCount": 16,
+  "controller": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-flash-write-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 17296,
+        "exitCode": 3
+      }
+    ],
+    "failure": "RuntimeError: qtest failed"
+  },
+  "cQtestPassed": 20,
+  "cQtestPlanned": 28,
+  "unrun": "Remaining C tests, TCG fixtures and all CLI cases were not launched after the first failed C assertion.",
+  "diagnosis": "ldl_le_p returns signed int in QEMU9.2.2; GLib widens expected 0xffffffff to 0xffffffffffffffff, while qtest_readl returns uint32_t. SPI returned the expected erased 32-bit word; the oracle needs an explicit uint32_t conversion.",
+  "qtestStdoutSHA256": "1abde19c225173b863714e4c8c8ee34e52a4d9e2457600d2df807c2a97f0668e",
+  "qtestStderrSHA256": "f9e77e3c12d7eb9f0f3c781f669a5993b84f2d130bf8040e79b1fad54b3ebb2e"
+}

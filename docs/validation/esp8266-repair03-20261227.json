@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-repair03",
+  "receipt": {
+    "source": "d5ba62825ed7fd13524ff4ceca36fb23f4d03b40",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-repair03\\worker.py"
+    ],
+    "pid": 20548,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "b3b59ac61b7c8449272800c6cdec1993620c2ecc5268ba3e3778b1400d698b3e"
+    },
+    "logSHA256": "ef7a8ef09ad41ce492f4cc8118e5e07738ac019e584aac0f153eaab02a4fa95c",
+    "ownerSHA256": "1024eb138d2b2e54dcdb20f0844e0c2e7f643c7eca1efdf921cae1e12bb7b96d"
+  },
+  "receiptSHA256": "bb5a802efcfa69b4a7710703311a9bd3bfa1e61cddb5176ff126336e8d3a9d3b",
+  "manifestSHA256": "4713fdf2d0b2e01f5d199c20ee0f8263d60e9d823810e8b9fa9a5978535c8d7b",
+  "externalInputFiles": 20010,
+  "diagnosis": "QEMU board compile/relink succeeded; SDK startup assembler then required .literal_position. Aggregate batch failed; partial QEMU product is separately qualified by Smoke03."
+}

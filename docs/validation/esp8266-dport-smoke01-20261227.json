@@ -1,0 +1,313 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-dport-smoke01",
+  "manifestSHA256": "f70737ad6f96237eccd79bca256723fc6f0658939e0e891d70cc2c89aa8fc866",
+  "receipt": {
+    "source": "b92ed96f6d82f46f89a0245d0d55a7d667a130d7",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-dport-smoke01\\worker.py"
+    ],
+    "pid": 25792,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 13,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "0e9c80d6e134c39a282d5ab09fea5b9dcbb8d9a6e21a2e3265656ee91d314458",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "PASS",
+  "cQtestCount": 23,
+  "spiReadMatrixTransfers": 252,
+  "controller": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 23300,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/tools/test_esp8266_bringup.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/tcg-result"
+        ],
+        "expectedExit": 0,
+        "pid": 4080,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "rom-tcg",
+        "argv": [
+          "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+          "-B",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/tools/test_esp8266_rom_boot.py",
+          "--qemu",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "--out",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/rom-result"
+        ],
+        "expectedExit": 0,
+        "pid": 18492,
+        "exitCode": 0,
+        "passed": true
+      },
+      {
+        "name": "no-kernel",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none"
+        ],
+        "expectedExit": 1,
+        "pid": 18124,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-elf",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/malformed.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 18024,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-entry",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/outside-entry.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 12724,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "wrong-cpu",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/synthetic.elf",
+          "-cpu",
+          "esp32"
+        ],
+        "expectedExit": 1,
+        "pid": 14020,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "bad-bios-size",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/malformed.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 15308,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "external-ram",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-m",
+          "1M"
+        ],
+        "expectedExit": 1,
+        "pid": 24340,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "short-flash",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/synthetic.elf",
+          "-drive",
+          "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/short-flash.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 22592,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "writable-flash",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/synthetic.elf",
+          "-drive",
+          "if=mtd,format=raw,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/readonly-required.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 22084,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "mixed-boot-inputs",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/synthetic-rom.bin",
+          "-kernel",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/synthetic.elf"
+        ],
+        "expectedExit": 1,
+        "pid": 27200,
+        "exitCode": 1,
+        "passed": true
+      },
+      {
+        "name": "oversized-rom",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/bundle/qemu-system-xtensa.exe",
+          "-machine",
+          "esp8266",
+          "-S",
+          "-nic",
+          "none",
+          "-display",
+          "none",
+          "-monitor",
+          "none",
+          "-serial",
+          "none",
+          "-bios",
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-dport-smoke01/inputs/fixtures/oversized-rom.bin"
+        ],
+        "expectedExit": 1,
+        "pid": 25244,
+        "exitCode": 1,
+        "passed": true
+      }
+    ]
+  }
+}

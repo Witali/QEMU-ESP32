@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-28",
+  "result": "PASS_ON_RETAINED_TOPIC_BASE",
+  "sourceSnapshot": "80403e46796f4c331092dec2934a4bf1e3cc2bdd",
+  "modelCodeSource": "4924611f72dd511e64ce254873891570ed5cad0b",
+  "retainedBase": "e6f1dbf7f436b0249108d4bf2fa00f5131e57974",
+  "cTests": 52,
+  "previousCasesUnchanged": 51,
+  "spiTransfers": 252,
+  "controllerCases": 17,
+  "actualMaskedNmiW1cAndRfi3Passed": true,
+  "compilerWarnings": 0,
+  "defaultTimestampProperty": false,
+  "exactSyntheticTimestampNs": [
+    0,
+    1234567,
+    1234567
+  ],
+  "backendBytesAndLoopbackVerified": true,
+  "firstNegativeRetainedPrivately": "The new test initially assumed LF-only host text. Windows output contained the exact timestamp values with CRLF. Test-only normalization preserved exact values/order/count and the unchanged emulator product.",
+  "allJobsNaturallyClosed": true,
+  "inputPinsUnchanged": true,
+  "mainIntegrationQualified": false,
+  "installedOrConsumerChange": false,
+  "privacy": "Only source/version identifiers and aggregate synthetic-test results are projected; no physical-run fingerprints or private payloads."
+}

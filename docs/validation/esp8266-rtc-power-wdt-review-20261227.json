@@ -1,0 +1,179 @@
+{
+  "passed": true,
+  "pins": {
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review02\\bootrom.elf": "f963ebd27c522dd0b0fef1115a8c9cddaf92396a035838de3a3e3685867704e9",
+    "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\eagle_soc.h": "570ea273ae4d209591822cb876627ebb746cc7a0f6ba1f5e6ddd93218b7dcc02",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\source\\task_wdt.c": "7961dbe8db1e35ef10b4258a02fea7f2e48d85f23101bd7347fa77179dd66d31",
+    "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\freertos\\port\\esp8266\\panic.c": "42de9807f9b89766c5b7a52eb452a2f535a4cb4153c2da966e162a1748eedd1f"
+  },
+  "commands": [
+    {
+      "name": "rtc_init",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40218bc4",
+        "--stop-address=0x40218bd5",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 29308,
+      "exitCode": 0,
+      "stdoutSHA256": "79d5e5b58e67c1719ad44eb270a89ce52568c9eed523565822ead403aabdb4a3",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "get_chip_version",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40227c30",
+        "--stop-address=0x40227c5a",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 19920,
+      "exitCode": 0,
+      "stdoutSHA256": "5d6dd54777b2533e886a263395b013bbfd6b9d61ae8c66ddc6ee232cfb176c58",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "esp_task_wdt_init",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40210e50",
+        "--stop-address=0x40210efe",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 25748,
+      "exitCode": 0,
+      "stdoutSHA256": "36be1673166727284be1e180164deb78911e2d0347f993acdf508ec111ec9b58",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "bb_on_branch",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40228160",
+        "--stop-address=0x40228177",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 28876,
+      "exitCode": 0,
+      "stdoutSHA256": "493f15eb0104e6a971186bee9cfca1d3609d1003329302a2b03769caba00df08",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sleep_opt_branch",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40227af0",
+        "--stop-address=0x40227afb",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 12252,
+      "exitCode": 0,
+      "stdoutSHA256": "362c2c9f79f1b826baeb9ddb6ff371a6175b77f8cc40270fc58e68b63e133842",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "sleep_opt_tail",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40227be4",
+        "--stop-address=0x40227bfc",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+      ],
+      "pid": 5036,
+      "exitCode": 0,
+      "stdoutSHA256": "fc47e2eeecad13d4a9116eb8c91ab8f5e9830698439760a3abcfc815a30a638a",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "rom_wdt",
+      "argv": [
+        "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+        "-d",
+        "--start-address=0x40002f14",
+        "--stop-address=0x400031a0",
+        "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review02\\bootrom.elf"
+      ],
+      "pid": 19664,
+      "exitCode": 0,
+      "stdoutSHA256": "7d0a46de04776113259c75be493685b54726b64b4791c232ca02a4e639a0bdb1",
+      "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "compilerOrVmLaunched": false,
+  "priorFailure": "Review03 target objdump CreateProcess rejected WinError623; no child was created. This fresh case uses the permitted native-tool sandbox override.",
+  "inputPinsUnchanged": true,
+  "date": "2026-12-27",
+  "scope": "Read-only RTC branch-boundary disassembly and watchdog source contract review. No firmware, compiler or emulator executed.",
+  "firstPreparationNegative": {
+    "launchedCommands": 0,
+    "failure": "Requested function missing from nonzero-size function-symbol map; inspect symbol metadata before preparing commands.",
+    "symbols": [
+      {
+        "name": "get_chip_version",
+        "value": "0x40227c30",
+        "size": 42,
+        "type": 2
+      },
+      {
+        "name": "rtc_init",
+        "value": "0x40218bc4",
+        "size": 17,
+        "type": 2
+      },
+      {
+        "name": "esp_task_wdt_init",
+        "value": "0x40210e50",
+        "size": 174,
+        "type": 2
+      }
+    ]
+  },
+  "nativeLaunchNegative": {
+    "case": "esp8266-rtc-power-review03",
+    "error": "WinError623 CreateProcess before PID assignment",
+    "childrenLaunched": 0,
+    "inputPinsUnchanged": true
+  },
+  "publicReview": {
+    "networkSourceOnly": true,
+    "vendorFirmwareDownloaded": false,
+    "rows": [
+      {
+        "name": "rtc_regs.h",
+        "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/master/core/include/esp/rtc_regs.h",
+        "status": 200,
+        "finalURL": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/master/core/include/esp/rtc_regs.h",
+        "bytes": 3882,
+        "sha256": "9dbb9aeef35d7edcd17c66add0dd2799bda2b55643ec9cbda1834e7e600f48dd"
+      },
+      {
+        "name": "wdt_regs.h",
+        "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/master/core/include/esp/wdt_regs.h",
+        "status": 200,
+        "finalURL": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/master/core/include/esp/wdt_regs.h",
+        "bytes": 1319,
+        "sha256": "755183f7e212c8fa055a82b9ced995387bdc2bd889cfb086edfe33e4da0447c1"
+      },
+      {
+        "name": "rtc-details.mw",
+        "url": "https://raw.githubusercontent.com/pfalcon/esp8266-re-wiki-mirror/master/RTC_Register_Details.mw",
+        "error": "HTTPError",
+        "status": 404
+      }
+    ]
+  },
+  "conclusions": {
+    "rtc": "Re-decoding actual branch targets repairs linear-disassembly artifacts. rtc_init calls the existing analog-reset helper. Public community headers still label offsets40..64 unknown; no power-domain bit contract established, so no new RTC power MMIO acknowledgment is added.",
+    "watchdog": "Official SDK task_wdt.c specifies mode0 interrupt then reset, two nominal2^n*0.8ms intervals,15/11 target configuration and feed73. eagle_soc.h defines offsets0/4/8/14 and control masks. panic.c independently uses mode0 with1/1 intervals. Private model uses virtual timer, existing DPORT IRQ8 gate, standard QEMU watchdog action, hardware reset cause4 and retained RTC state.",
+    "limits": "Other response modes, live period reprogramming, counter-register behavior, reset waveform and silicon oscillator tolerances remain unsupported. Disabled zero cold state is model bootstrap policy, not a silicon reset-value claim."
+  }
+}

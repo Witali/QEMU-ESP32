@@ -352,3 +352,7 @@ system_ss.add(when: 'CONFIG_SBSA_REF', if_true: files('sbsa_ec.c'))
 system_ss.add(when: 'CONFIG_LASI', if_true: files('lasi.c'))
 
 system_ss.add(when: 'CONFIG_RISCV_ESP32C2', if_true: files('esp32c2_cache.c', 'esp32c2_rtc_cntl.c'))
+system_ss.add(when: 'CONFIG_XTENSA_ESP8266',
+              if_true: files('esp8266_cache.c', 'esp8266_iomux.c',
+                             'esp8266_sar.c', 'esp8266_phy.c',
+                             'esp8266_dport.c'))

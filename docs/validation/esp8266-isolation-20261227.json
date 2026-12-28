@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-27",
+  "baseline": "e6f1dbf7f436b0249108d4bf2fa00f5131e57974",
+  "qemuCodeSource": "8b78beb79bd52f090d5e88a999c20c9506e04a33",
+  "policyPathOnMain": "AGENTS.md",
+  "policyCommit": "31fcd334a2e8e2f65c2da69a512a89f7491d0cb7",
+  "productionChanges": [
+    {
+      "status": "M",
+      "path": "configs/devices/xtensa-softmmu/default.mak"
+    },
+    {
+      "status": "A",
+      "path": "hw/char/esp8266_uart.c"
+    },
+    {
+      "status": "M",
+      "path": "hw/char/meson.build"
+    },
+    {
+      "status": "M",
+      "path": "hw/xtensa/Kconfig"
+    },
+    {
+      "status": "A",
+      "path": "hw/xtensa/esp8266.c"
+    },
+    {
+      "status": "M",
+      "path": "hw/xtensa/meson.build"
+    },
+    {
+      "status": "A",
+      "path": "include/hw/char/esp8266_uart.h"
+    },
+    {
+      "status": "A",
+      "path": "include/hw/xtensa/esp8266.h"
+    }
+  ],
+  "modifiedExistingChipOrTargetCode": [],
+  "implementationPresentOnMain": false,
+  "existingModelRuntimeRegressionGate": "Required before integration; not inferred from the ESP8266-only SDK milestone.",
+  "buildWiring": "New chip is conditional on CONFIG_XTENSA_ESP8266, depends on XTENSA; existing CPU defaults and model sources are unchanged.",
+  "runtimePromotionByThisTask": false
+}

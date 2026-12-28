@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-cache-allocation-build01",
+  "manifestSHA256": "d8a4ad38c4ad39e4502cfad9fa8a00855dd9cd62bf740db549869aaa05a50cd4",
+  "receipt": {
+    "source": "15aa29fa3c55330268b22bbc1485a70d7763ab40",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-cache-allocation-build01\\worker.py"
+    ],
+    "pid": 20768,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 38,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "acf16a9db5b1eea9ff333eaf71f13554307ca10f19227e82ab6abe07476dc9bf",
+      "esp8266-test.exe": "0c0699d7e0a48c8429cc4b02319788ade3f7b586f7060b84709bb8568c2cf289"
+    },
+    "logSHA256": "3bfb63d476d540f158cddba91fa045d149d0c69d86cbc9bb7018821250a6daa9",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "result": "PASS",
+  "externalInputPins": 20503,
+  "commandCount": 5,
+  "compilerJobs": 1,
+  "compilerWarningCount": 0
+}

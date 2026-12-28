@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-28",
+  "actualFault": {
+    "elfSHA256": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "actualFault": {
+      "name": "uart_tx_char",
+      "start": "0x402170d4",
+      "size": 37,
+      "pc": "0x402170f4",
+      "offset": "0x20"
+    },
+    "traceCase": "esp8266-rom-trace30",
+    "accessAddress": "0x60000000",
+    "accessBytes": 1,
+    "direction": "write",
+    "styleExitCode": 0,
+    "styleSHA256": "32c027a165af4030b0a8767c3b8e9bb543e9b79d1cfb1eb63f4295b03889b6fb",
+    "patchSHA256": "c0f9cf1d8df6569c4ce01df8c2664de1eca40059a8fb7c856625e42221aea1f7",
+    "scope": "Private ESP8266 UART FIFO byte accesses only; other registers remain word-only; no shared device or CPU change."
+  },
+  "firstStyleAttempt": {
+    "elfSHA256": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "actualFault": {
+      "name": "uart_tx_char",
+      "start": "0x402170d4",
+      "size": 37,
+      "pc": "0x402170f4",
+      "offset": "0x20"
+    },
+    "traceCase": "esp8266-rom-trace30",
+    "accessAddress": "0x60000000",
+    "accessBytes": 1,
+    "direction": "write",
+    "styleExitCode": 3221225794,
+    "styleSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "patchSHA256": "c0f9cf1d8df6569c4ce01df8c2664de1eca40059a8fb7c856625e42221aea1f7",
+    "scope": "Private ESP8266 UART FIFO byte accesses only; other registers remain word-only; no shared device or CPU change."
+  },
+  "firstStyleLimit": "Sandbox native Perl runtime failed before style checking; no patch result inferred. Separate native invocation passed0errors/0warnings.",
+  "restartSourceReview": {
+    "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "pins": {
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\include\\esp8266\\eagle_soc.h": "570ea273ae4d209591822cb876627ebb746cc7a0f6ba1f5e6ddd93218b7dcc02",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\source\\task_wdt.c": "7961dbe8db1e35ef10b4258a02fea7f2e48d85f23101bd7347fa77179dd66d31",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\driver\\pwm.c": "c7a5aab760957bf6cc2fdbb63b718503a29a8ff4ccc86eeb088abe3bd68643b5",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\esp8266\\driver\\ir_tx.c": "5fa2663c45237c927c6755a286e84611e4d7bac23ba9a1964ead53c49152ea42",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\sdk\\components\\freertos\\port\\esp8266\\xtensa_vectors.S": "06a2952513565e2b5edf5dffc03c1852aec3610aa3e0df675f38884a2b712791"
+    },
+    "pinsUnchanged": true,
+    "commands": [
+      {
+        "name": "esp_restart",
+        "address": "0x402189e0",
+        "size": 200,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x402189e0",
+          "--stop-address=0x40218aa8",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "pid": 19508,
+        "exitCode": 0,
+        "stdoutSHA256": "c42b6e3b95ab5c338d39e439721b902b2752f4a9aa724d40435e628bdbf2c6bd",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "clockgate_watchdog",
+        "address": "0x401049e0",
+        "size": 33,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x401049e0",
+          "--stop-address=0x40104a01",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "pid": 23004,
+        "exitCode": 0,
+        "stdoutSHA256": "b3c15aff7ee31cdf089f2b82a576b467d5430dd70f6dd9c4f3617f7578a8978f",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "xPortSysTickHandle",
+        "address": "0x40100810",
+        "size": 153,
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x40100810",
+          "--stop-address=0x401008a9",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "pid": 26388,
+        "exitCode": 0,
+        "stdoutSHA256": "646f83fd66889b53f4354f2b2058321af215b3e48a6ee06f387101532b81f922",
+        "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "missingFunctions": [
+      "system_restart_in_nmi",
+      "system_restart_local",
+      "uart_disable_swap_io"
+    ],
+    "compilerOrVmLaunched": false,
+    "physicalAccess": false
+  },
+  "sourceInterpretation": "Bound clockgate_watchdog reads0x3ff00018, flag0 ORsbit3, nonzero clearsbit3. esp_restart calls flag0 before a full-word reset profile. Exact hardware fields/reset/gating semantics remain to be reviewed; no NOP/forced-ready implementation is inferred.",
+  "thirdPartyCodeImported": false
+}

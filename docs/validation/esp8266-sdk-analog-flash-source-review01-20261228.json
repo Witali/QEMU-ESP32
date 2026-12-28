@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-28",
+  "scope": "Read-only exact SDK I2C replacements and flash call bindings; all native commands finite, no compiler/VM.",
+  "sdkI2cReview": {
+    "argv": [
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+      "-d",
+      "-z",
+      "--start-address=0x40104200",
+      "--stop-address=0x40104380",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+    ],
+    "pid": 13248,
+    "exitCode": 0,
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4"
+    },
+    "pinsUnchanged": true,
+    "stdoutSHA256": "c3dec9d81ffff8a0a6a1da52d4ce0f6e9ff46ed841e6f5861e1fa36c88e4aa52",
+    "stderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compilerOrVmLaunched": false
+  },
+  "flashCallReview": {
+    "pins": {
+      "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe": "c92f14d051470eaee7dea0632795aec75e410542a9d445242e29b804e4689bbb",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review02\\bootrom.elf": "f963ebd27c522dd0b0fef1115a8c9cddaf92396a035838de3a3e3685867704e9"
+    },
+    "pinsUnchanged": true,
+    "commands": [
+      {
+        "name": "sdk-raw",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x40104b78",
+          "--stop-address=0x40104c0c",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "pid": 4476,
+        "exitCode": 0,
+        "stdoutSHA256": "39b09fe871c625f04cdedd8e301f78ffa4c2049063ea81e24ccc5a597e42567b"
+      },
+      {
+        "name": "sdk-read",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x4021834c",
+          "--stop-address=0x4021839f",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\sdk-hello04\\source\\build\\hello-world.elf"
+        ],
+        "pid": 27448,
+        "exitCode": 0,
+        "stdoutSHA256": "7e7a21b879a6b9423ad50db02fced78085cc19dbebc4d6b722ea9b4971299cc5"
+      },
+      {
+        "name": "rom-read",
+        "argv": [
+          "C:\\Work\\yoRadio\\.build\\esp8266-tools\\tools\\xtensa-lx106-elf\\esp-2020r3-49-gd5524c1-8.4.0\\xtensa-lx106-elf\\bin\\xtensa-lx106-elf-objdump.exe",
+          "-d",
+          "-z",
+          "--start-address=0x400042ac",
+          "--stop-address=0x400042ed",
+          "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-review02\\bootrom.elf"
+        ],
+        "pid": 2952,
+        "exitCode": 0,
+        "stdoutSHA256": "963a63288068be518af76e56734e44b85bfcade11b5c6426dd62c5874934182f"
+      }
+    ],
+    "compilerOrVmLaunched": false
+  },
+  "callerCorrection": {
+    "elfSHA256": "a2ab4342d07f549a27d3c02f543a590fe1bca3711812af2d874507fdaa02f7f4",
+    "literalWords": {
+      "0x401001f4": "0x40004174",
+      "0x401001f8": "0x400042ac",
+      "0x4021062c": "0x40104bcc"
+    },
+    "previousRecordSHA256": "a674674b84c56845615d47f26e68b8dcdaeb8fb494fdea2a0779e942f3b6146e",
+    "interruptedSite": "__spi_flash_read + 0x3d, PC 0x40218389 before IRQ; not a proven caller of the later ROM fault",
+    "romFaultPc": "0x40004215",
+    "romCommand": "0x02000000",
+    "actualSdkReadTarget": "0x400042ac",
+    "actualSdkProgramTarget": "0x40004174",
+    "romAbiMismatchEstablished": false,
+    "readCausedProgramEstablished": false,
+    "interpretation": "Stock interrupt/task execution reached the ROM program path; caller identity needs stack evidence. The readonly image is preserved. A private output-copy case can test the established writable frontend without changing SDK calls."
+  },
+  "thirdPartyCodeImported": false
+}

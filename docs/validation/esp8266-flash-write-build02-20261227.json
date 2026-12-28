@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-flash-write-build02",
+  "manifestSHA256": "4e1d47bd014f99a001e43a2e93a3a93d8e5cdae6f1854c7b9820c862eb302036",
+  "receipt": {
+    "source": "3cfc50711b31109b95b3a8e81311659379c68642",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-flash-write-build02\\worker.py"
+    ],
+    "pid": 1784,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 31,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "esp8266-test.exe": "d35d38a7599585a23f8d433eb99afdcce46d0d16d56a6f7545bfc0ff6547fec7"
+    },
+    "logSHA256": "72204a4ffbefe78472e24be27f23fc765c811f579aca87006cc1a2bf5150afdf",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "result": "PASS",
+  "externalInputPins": 20709,
+  "compilerJobs": 1,
+  "commandCount": 2,
+  "qemuCodeSource": "5385a7ea111ac16274c8f8656350e0e371609bd4",
+  "testSource": "3cfc50711b31109b95b3a8e81311659379c68642",
+  "compilerWarningCount": 0
+}

@@ -28,3 +28,4 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32H2', if_true: files('esp32_gpio.c', 'esp3
 system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_gpio.c', 'esp32s3_gpio.c'))
 system_ss.add(when: 'CONFIG_PCF8574', if_true: files('pcf8574.c'))
 system_ss.add(when: 'CONFIG_PCF8575', if_true: files('pcf8575.c'))
+system_ss.add(when: 'CONFIG_XTENSA_ESP8266', if_true: files('esp8266_gpio.c'))

@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-28",
+  "result": "PASS",
+  "scope": "Complete mask-ROM identity on one human-provided ESP8266EX, not peripheral or silicon timing qualification.",
+  "addressStart": "0x40000000",
+  "addressEnd": "0x4000ffff",
+  "bytesPerRead": 65536,
+  "completeIndependentReads": 2,
+  "oppositeAddressOrders": true,
+  "repeatIdentical": true,
+  "referenceIdentical": true,
+  "differentBytes": 0,
+  "commonReferenceSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+  "referencePath": "pc-bios/esp8266-rom.bin",
+  "referenceBinaryChanged": false,
+  "flashCommandRequested": false,
+  "ramCodeUploaded": false,
+  "serialClosed": true,
+  "actorsRemaining": 0,
+  "privateEvidenceRetainedLocally": true,
+  "privacy": "No capture bytes, device identifiers, private session identifiers or per-run/backup fingerprints are projected. Earlier finite negative attempts remain private. The hash identifies the existing common project ROM, not a unit or private capture."
+}

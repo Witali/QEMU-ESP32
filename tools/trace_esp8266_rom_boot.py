@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Collect one bounded, offline ESP8266 ROM/flash startup diagnostic.
+
+Inputs must be separately supplied local files. This does not download code,
+replace ROM functions or establish SDK compatibility from a collected trace.
+"""
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import shutil
+import socket
+import sys
+import time
+import uuid
+
+sys.dont_write_bytecode = True
+from test_esp32_clock_stall import qmp
+from test_esp32_idf6_compat import StoppedQTest, need
+from test_esp8266_bringup import digest
+
+
+def registers(stream):
+    return qmp(stream, "human-monitor-command",
+               **{"command-line": "info registers"})
+
+
+def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
+          rtc_power_approx=False, flash_writable=False, sdk_observer=None):
+    uart = out / "uart.bin"
+    log = out / "mmio.log"
+    name = "esp8266-rom-trace-" + uuid.uuid4().hex
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(4)
+        machine = "esp8266,rom-zero-clear=on" if rom_zero_clear else "esp8266"
+        if rtc_power_approx:
+            machine += ",rtc-power-approx=on"
+        guest_flash = flash
+        drive_mode = "readonly=on,"
+        if flash_writable:
+            machine += ",flash-writable=on"
+            # Write only to this new result copy, never to the supplied input.
+            guest_flash = out / "guest-flash.bin"
+            shutil.copyfile(flash, guest_flash)
+            drive_mode = ""
+            result["guestFlashBeforeSHA256"] = digest(guest_flash)
+        argv = [str(qemu), "-name", name, "-machine", machine,
+                "-bios", str(rom), "-drive",
+                "if=mtd,format=raw," + drive_mode +
+                "file=" + guest_flash.as_posix(),
+                "-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on",
+                "-S", "-nic", "none", "-display", "none", "-monitor", "none",
+                "-chardev", "file,id=uart0,path=" + uart.as_posix(),
+                "-serial", "chardev:uart0", "-serial", "none",
+                "-d", "guest_errors,unimp,int", "-D", str(log),
+                "-qtest", "stdio", "-qtest-log", "none", "-qmp",
+                "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
+        result["argv"] = argv
+        vm = StoppedQTest(argv, out)
+        vm.deadline = time.monotonic() + max(15, seconds + 10)
+        quit_ok = False
+        try:
+            expected = int.from_bytes(rom.read_bytes()[0x80:0x84], "little")
+            need(vm.read(0x40000080) == expected, "Loaded reset bytes differ")
+            conn, _ = listener.accept()
+            with conn, conn.makefile("rwb") as stream:
+                conn.settimeout(3)
+                need("QMP" in json.loads(stream.readline(65536)), "QMP greeting")
+                qmp(stream, "qmp_capabilities")
+                need(qmp(stream, "query-name")["name"] == name, "QMP owner")
+                result["registersBefore"] = registers(stream)
+                need(re.search(r"PC=40000080\b", result["registersBefore"]),
+                     "CPU is not at the expected reset vector")
+                qmp(stream, "cont")
+                result["romExecutionStarted"] = True
+                deadline = time.monotonic() + seconds
+                result["stopReason"] = "declared-run-bound"
+                while time.monotonic() < deadline:
+                    need(vm.proc.poll() is None, "Guest exited during trace")
+                    if sdk_observer and sdk_observer.poll(vm):
+                        result["stopReason"] = "second-sdk-greeting"
+                        break
+                    if log.exists() and log.stat().st_size >= 4 * 1024 * 1024:
+                        result["stopReason"] = "log-stop-threshold"
+                        break
+                    time.sleep(0.01)
+                qmp(stream, "stop")
+                need(not qmp(stream, "query-status")["running"], "Guest stop")
+                result["registersAfter"] = registers(stream)
+                result["cacheControl"] = vm.read(0x3ff0000c)
+                result["cacheAllocation"] = vm.read(0x3ff00024)
+                # Read-only state after stop: distinguish a missed timer from
+                # unsupported MMIO without modifying firmware or event state.
+                result["rtcRegisters"] = {
+                    f"0x{offset:02x}": vm.read(0x60000700 + offset)
+                    for offset in (4, 8, 20, 24, 28, 32, 40)
+                }
+                result["spi0Registers"] = {
+                    f"0x{offset:02x}": vm.read(0x60000200 + offset)
+                    for offset in (0, 4, 8, 12, 16, 28, 32, 36, 48, 248)
+                }
+                result["spi0DataWords"] = {
+                    f"0x{offset:02x}": vm.read(0x60000200 + offset)
+                    for offset in (64, 68, 72, 76)
+                }
+                qmp(stream, "quit")
+                quit_ok = vm.proc.wait(timeout=3) == 0
+        finally:
+            vm.close(expected_exit=quit_ok)
+            result.update(exitCode=vm.proc.returncode, qmpQuit=quit_ok,
+                          eof=vm.eof.is_set(), controllerErrors=len(vm.errors))
+        need(quit_ok and not vm.errors and vm.eof.is_set(), "Guest collection")
+    if flash_writable:
+        result["guestFlashAfterSHA256"] = digest(guest_flash)
+        before, after = flash.read_bytes(), guest_flash.read_bytes()
+        need(len(before) == len(after), "Guest changed flash image length")
+        result["flashChangedSectors"] = [
+            offset for offset in range(0, len(before), 4096)
+            if before[offset:offset + 4096] != after[offset:offset + 4096]
+        ]
+    result.update(uartBytes=uart.stat().st_size, uartSHA256=digest(uart),
+                  mmioLogBytes=log.stat().st_size, mmioLogSHA256=digest(log))
+    text = log.read_text(errors="replace")
+    addresses = Counter(re.findall(r"(?:addr |at )(0x[0-9a-fA-F]+)", text))
+    result["mmioAddresses"] = addresses.most_common(32)
+    result["firstMmioLines"] = text.splitlines()[:24]
+    result["firstExceptionLines"] = [
+        line for line in text.splitlines()
+        if line.startswith("xtensa_cpu_do_interrupt(")
+    ][:16]
+    result["diagnosticCollected"] = True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("qemu", "rom", "flash", "out"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--seconds", type=float, default=0.2)
+    parser.add_argument("--rom-zero-clear", action="store_true",
+                        help="Explicit experimental SAR zero-write subset")
+    parser.add_argument("--rtc-power-approx", action="store_true",
+                        help="Our unverified RTC power-profile approximation")
+    parser.add_argument("--flash-writable", action="store_true",
+                        help="Allow writes only to a new output flash copy")
+    args = parser.parse_args()
+    if not 0 < args.seconds <= 2:
+        parser.error("--seconds must be greater than zero and at most two")
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    result = {"diagnosticCollected": False, "romExecutionStarted": False,
+              "sdkBootPassed": False, "runBoundSeconds": args.seconds,
+              "logStopThresholdBytes": 4 * 1024 * 1024,
+              "experimentalRomZeroClear": args.rom_zero_clear,
+              "experimentalRtcPowerApprox": args.rtc_power_approx,
+              "privateWritableFlash": args.flash_writable,
+              "scope": "Offline ROM startup; no radio/physical devices"}
+    try:
+        need(args.rom.stat().st_size == 65536, "ROM must be exactly 64 KiB")
+        result.update(romSHA256=digest(args.rom), flashSHA256=digest(args.flash))
+        trace(args.qemu.resolve(), args.rom.resolve(), args.flash.resolve(),
+              out, args.seconds, result, args.rom_zero_clear,
+              args.rtc_power_approx, args.flash_writable)
+    finally:
+        (out / "report.json").write_text(json.dumps(result, indent=2) + "\n",
+                                         encoding="utf-8")
+        print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main()
