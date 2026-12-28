@@ -79,6 +79,12 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 result["registersAfter"] = registers(stream)
                 result["cacheControl"] = vm.read(0x3ff0000c)
                 result["cacheAllocation"] = vm.read(0x3ff00024)
+                # Read-only state after stop: distinguish a missed timer from
+                # unsupported MMIO without modifying firmware or event state.
+                result["rtcRegisters"] = {
+                    f"0x{offset:02x}": vm.read(0x60000700 + offset)
+                    for offset in (4, 8, 20, 24, 28, 32, 40)
+                }
                 result["spi0Registers"] = {
                     f"0x{offset:02x}": vm.read(0x60000200 + offset)
                     for offset in (0, 4, 8, 12, 16, 28, 32, 36, 48, 248)
