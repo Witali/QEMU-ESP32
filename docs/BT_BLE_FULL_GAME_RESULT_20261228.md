@@ -206,7 +206,18 @@ attempted from actually created children; no unchanged retry is authorized.
 
 Root conditionally permits review of one fresh firmware SDK proposal and one
 initial full-game/HIDS guest after positive prerequisite collection. No case is
-released by this document. Exact source/range/ABI/equivalence checks, current
+released by this document. A fresh Compact16 SDK build may itself establish
+the selected target ABI/all-consumer compilation evidence after positive
+current-source range and declared production canonical/render/PCM comparison.
+The actual 32-bit build must prove the exact header/manifest is selected and its
+64-byte slot, 4-byte alignment/pointers and 2-byte curve-index guards are active in real
+consumers. Bind the mode in direct-IDF argv, cache and diagnostic identity;
+use fresh objects and actual dependency/ELF evidence. Do not fabricate a
+physical rollout receipt. This combines compile-time proof with the new SDK
+case; it neither qualifies Bitfields nor replaces native02's retained negative.
+No guest follows until that SDK result is actually collected positive.
+
+Exact source/range/ABI/equivalence checks, current
 host-load assessment, renewed physical-window clearance, full recipe/configuration
 and fresh finite ownership remain required. The original failures and all 400
 slots, sound/resources,

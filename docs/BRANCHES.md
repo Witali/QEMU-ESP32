@@ -23,6 +23,9 @@ proved. Owner Job0/unchanged inputs are verified, while the original collector
 remains invalid. On the human's return, new optional starts are held again for
 physical testing. Future ABI/equivalence, one SDK and initial guest remain
 conditional exact-case gates; no case is released by this catalog or old grant.
+The selected Compact16 target ABI may be established by active checks in that
+one fresh SDK build after positive production range/canonical/render/PCM gates;
+it is not inferred from host fixtures or extended to unbuilt modes.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
@@ -371,7 +374,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane; optional execution held again for physical priority after native02 closure. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, source exporter `3fb33fd9e6`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 fails the 28,800-byte shot buffer. At firmware source `df470c231c`, three mode exports pass source review; native02 host fixtures pass but target spawn fails before PID, collector invalid/no ABI. Actual ABI/canonical/render/PCM evidence and renewed clearance precede SDK/guest review. Preserve 400/full sound/security and qualified provider/baseline/installed consumers. No physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane; optional execution held again for physical priority after native02 closure. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, source exporter `3fb33fd9e6`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 fails the 28,800-byte shot buffer. At firmware source `df470c231c`, three mode exports pass source review; native02 host fixtures pass but target spawn fails before PID, collector invalid/no ABI. After clearance and production canonical/render/PCM/range gates, one fresh SDK may prove its selected ABI before guest review. Preserve 400/full sound/security and qualified provider/baseline/installed consumers. No physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |

@@ -149,8 +149,13 @@ spawn-error metadata and truthful attempted/created process accounting.
 
 The human has returned for physical testing, so all new optional native/SDK/VM
 starts are held again; source-only work may continue. After explicit window
-clearance, prove real ABI/ranges and meaningful ordinary/NDEBUG production
-equivalence. Then review one fresh full-recipe SDK proposal,
+clearance, prove ranges and meaningful ordinary/NDEBUG production canonical,
+render and PCM equivalence for the declared coverage. One fresh full-recipe
+Compact16 SDK proposal may establish its real target ABI during actual
+all-consumer compilation: exact selected header/manifest, active size/alignment/
+field-width guards, direct-IDF mode/cache/identity and fresh objects must agree.
+This avoids requiring a duplicate target-only compile, without claiming any
+Bitfields ABI proof or relabeling native02. Review the SDK proposal,
 actual products/configuration and host load; only after positive collection may
 one separately reviewed initial full-game/HIDS guest proceed. A failing Original
 cannot be a positive gameplay pixel oracle; any alternate playable correctness
