@@ -1,12 +1,14 @@
 # ESP8266 WDEV TSF0 timer candidate
 
-Source-only preparation on 28 December 2026. The qualified executable remains
-source `5a1cb285d2`, with 46 C tests / 252 SPI reads / seventeen controller
-cases. Its [Trace29](validation/esp8266-rom-trace29-20261228.json) first reads
-`0x3ff21014` at PC `0x40102b55`, `wDev_MacTimSetFunc` +0x9. Zero greetings
-are observed. This new candidate and its four additional C tests have **not
-been compiled or executed**. New compiler/VM starts remain held for root's
-physical Bluetooth keyboard test until that owner reports closure.
+Qualified on 28 December 2026 at source `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`.
+[Build01](validation/esp8266-wdev-build01-20261228.json),
+[50 C tests/252 SPI/seventeen cases](validation/esp8266-wdev-smoke01-20261228.json)
+and the [actual NMI/RFI3 guest](validation/esp8266-wdev-nmi01-20261228.json)
+passed. The later private UART FIFO correction `bdc47132ca` passed 51 C tests
+and brought the unchanged SDK to its first greeting and full countdown text.
+See the [current remaining gates](ESP8266_HELLO_WORLD_STATUS.md): precise delay
+timing and guest application restart remain negative, with next first DPORT
+read 0x3ff00018. This is an explicit software model, not RF/silicon validation.
 
 ## Source-bound contract
 
@@ -18,7 +20,7 @@ The frozen configuration enables `CONFIG_ESP8266_NMI_WDT`. PWM uses
 The linked `nmi_set_wd_time` follows the same register-write sequence.
 
 The reviewed ELF function at `0x40102b4c` loads literal `0x40102b44` =
-`0x3ff21014`, ORs bit31 using literal `0x40100098` = `0x80000000`, then stores
+`0x3ff21014`, ORs bit 31 using literal `0x40100098` = `0x80000000`, then stores
 the callback in DRAM. The exact FIQ entry at `0x40102c38` loads these addresses:
 
 | Address | Reviewed software use / candidate subset |
@@ -29,9 +31,9 @@ the callback in DRAM. The exact FIQ entry at `0x40102c38` loads these addresses:
 | `0x3ff20c24` | FIQ writes `0x08000000` to acknowledge TSF0; modeled W1C. |
 | `0x3ff20c84` | FIQ reads TX status before testing bit27. Readonly 0 because this candidate has no transmit engine. |
 | `0x3ff21004/08` | TSF0 low/high counter words. |
-| `0x3ff21014` | TSF-update enable bit31, used by `wDev_MacTimSetFunc` and PWM. |
+| `0x3ff21014` | TSF-update enable bit 31, used by `wDev_MacTimSetFunc` and PWM. |
 | `0x3ff21018/1c` | Software timestamp low/high; SDK writes low0, high0, low0. |
-| `0x3ff21098` | Timer enable bit31. |
+| `0x3ff21098` | Timer enable bit 31. |
 | `0x3ff2109c/a0` | Timer target low/high. |
 
 The FIQ prefix saves the current mask, reads raw events and TX status, masks
@@ -61,7 +63,7 @@ shared Xtensa code, DPORT semantics, CPU clock or installed runtime is changed.
 The existing 46 test cases are retained without changing their assertions.
 
 - Counters use `QEMU_CLOCK_VIRTUAL` at one tick per 1000 ns, independent of
-  CPU frequency. The free count runs continuously; TSF runs only with bit31.
+  CPU frequency. The free count runs continuously; TSF runs only with bit 31.
 - **Our assumptions, not verified silicon behavior:** digital reset zeros
   both counters, configuration, target and pending state; software half-writes
   immediately commit the composed 64-bit timestamp; rebasing on a clock transition
@@ -86,33 +88,33 @@ The existing 46 test cases are retained without changing their assertions.
   output matches DPORT's existing edge-preservation convention. RTC state and
   other external event inputs retain their existing reset contracts.
 
-## Finite qualification still required
+## Collected finite qualification
 
-The four new C tests cover clock/pause/software timestamp/reset; exact alarm
-boundaries, both DPORT masks, pending/W1C and no replay; target reprogramming,
-cancel/resume/past targets; and low-word rollover with malformed accesses.
-The planned C total is 50, not a collected result. Preserve the previous
-46-case evidence and all old SDK images/cases.
+Four new C cases cover clock/pause/software timestamp/reset; exact comparator
+boundaries, DPORT masks, pending/W1C/no replay; target reprogramming/cancellation/
+pause/past equality; low-word rollover and malformed accesses. All previous 46
+assertions remain unchanged. The collected WDEV total is 50; the later UART
+case raises it to 51 without changing the timer implementation.
 
-The [prepared Build01 capsule](validation/esp8266-wdev-build01-prepared-20261228.json)
-is frozen at source `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`: five sequential
-board/WDEV/qtest compile/link commands, one compiler, 300 seconds and no VM.
-Its 44 local / 20,790 external pins were unchanged and output directories
-were empty at preparation. This is not a build result or launch grant.
+The historical [prepared Build01](validation/esp8266-wdev-build01-prepared-20261228.json)
+and [prepared NMI fixture](validation/esp8266-wdev-nmi-prepare01-20261228.json)
+correctly record never-launched status at their preparation time. After actual
+physical-window closure, fresh launch checks reverified 44 local/20,790 external
+pins and resources. The five sequential compiler/link commands passed with
+one compiler and zero warnings; every Job closed naturally with unchanged pins.
 
-The [prepared synthetic NMI fixture](validation/esp8266-wdev-nmi-prepare01-20261228.json)
-uses the established test tools and no vendor code. Native LX106 decoding
-confirms WAITI15 and RFI3 while an analysis-only ELF wrapper preserves every
-loadable byte. Its runtime checker requires vector entry with INTENABLE0,
-saved INTLEVEL15, TSF0 pending/W1C, the correct EPC3 return and restored PS.
-Generation and decoding passed; **the fixture has not executed and runtime
-passed remains false**. Actual SDK FIQ handling remains a separate gate.
+The original synthetic guest executes WAITI15, receives TSF0 NMI with masked
+ordinary interrupts, reads pending27, acknowledges it, records EPC3/EPS3 and
+executes RFI3. Correct return EPC 0x40100154, saved/restored PS 0x2f, handlerPS 0x33,
+raw bit 27 followed by 0, INTENABLE 0 and an elapsed TSF counter were observed.
+This proves actual core/vector delivery and return for that fixture, separately
+from the unchanged SDK's FIQ implementation and normal watchdog lifecycle.
 
-After root releases the physical window: freeze an exact source/owner/argv/
-input/resource capsule for one compiler at a time, then qualify the candidate
-with all retained controller/SPI/TCG cases. Follow with a separate unchanged
-SDK04 trace on a fresh private writable flash output copy. Confirm the old
-fault is passed and capture the next actual boundary. Actual LX106 NMI entry,
-FIQ acknowledgement and RFI return still need guest evidence, followed by the
-full greeting, eleven one-second delays, guest restart and second greeting.
-Only then advance to the separately owned ESP8266 yoRadio firmware.
+[Trace30](validation/esp8266-rom-trace30-20261228.json) passes the previous WDEV
+fault and reaches byte UART FIFO output at `uart_tx_char` 0x402170f4. That
+separate correction preserves word FIFO accesses while accepting exactly FIFO
+byte reads/writes; halfwords and byte accesses to other UART registers remain
+rejected. Both UARTs, RX consumption, loopback and actual backend bytes pass
+the added C case. Later stock SDK greeting and the still-negative delay/restart
+test are linked in the current plan; whole-SDK, Wi-Fi, silicon and other-chip
+integration acceptance are not inferred.

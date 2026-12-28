@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-28",
+  "case": "esp8266-uart-byte-build01",
+  "manifestSHA256": "5fcf31869730981e7e17d6d36a317741a9ac4c9734fdb3f7ed0d7a8e132c7f63",
+  "receipt": {
+    "source": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-uart-byte-build01\\worker.py"
+    ],
+    "pid": 17768,
+    "timeoutSeconds": 300,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 47,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {
+      "qemu-system-xtensa.exe": "448212f3b03ee44e238b7608500edfcc1c1e194d27e52c1bd4eb33bea841312b",
+      "esp8266-test.exe": "3fc838cfaae0fc20af8fe1e78ac8a1f866faf1c472af25683dc08728727403ac"
+    },
+    "logSHA256": "3beea056754c362e4ff29fca2388bcc4078f6ce24d37803325b0d9f35fc0263b",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509"
+  },
+  "preflight": {
+    "source": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+    "manifestSHA256": "5fcf31869730981e7e17d6d36a317741a9ac4c9734fdb3f7ed0d7a8e132c7f63",
+    "ownerSHA256": "1d771801aa21a0dfc4a90b4bef3bd30cd62a217b9d08240b7a417c35e007e509",
+    "workerSHA256": "fda146050b919b0d55968872e357f59b68eadc5b4bb201e2adea1681313c1053",
+    "commandsSHA256": "a6d3eb8fcc1860188908e2c728197dd28ed5fc3ad62a676734f704f2a7d5325e",
+    "localPins": 47,
+    "externalPins": 20792,
+    "freeRamGiB": 29.79,
+    "freeDiskGiB": 173.12,
+    "maxSeconds": 300,
+    "maxCompilers": 1,
+    "maxCommands": 4,
+    "newVmCount": 0,
+    "freshOutputs": true,
+    "changedPins": 0,
+    "launched": false
+  },
+  "qemuCodeSource": "bdc47132ca6626336d42f11925ffb36e2b0006df",
+  "otherChipIntegrationQualified": false,
+  "consumerOrPhysicalAction": false,
+  "result": "PASS",
+  "compilerJobs": 1,
+  "commandCount": 4,
+  "compilerWarnings": 0,
+  "actualStages": [
+    "compile-uart",
+    "link-qemu",
+    "compile-qtest",
+    "link-qtest"
+  ],
+  "externalInputPins": 20792
+}

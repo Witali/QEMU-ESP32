@@ -3,42 +3,61 @@
 Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
-## Current source-only candidate
+## Current qualified checkpoint
 
-The private [WDEV TSF0 timer candidate](ESP8266_WDEV_TIMER.md) now supplies
-the official counter/software timestamp/target controls, a real virtual-time
-comparator and the source-reviewed pending/W1C bit27 route to existing DPORT.
-The [exact SDK/ELF review](validation/esp8266-wdev-source-review01-20261228.json)
-ties the former first read to normal NMI-watchdog startup. Reset, half-write,
-one-shot and rebasing assumptions are explicitly labeled in the source.
-No shared Xtensa, DPORT, ESP32/C3/S3 model or installed runtime is changed;
-the new build line is conditional on existing CONFIG_XTENSA_ESP8266 only.
+Source `bdc47132ca6626336d42f11925ffb36e2b0006df` adds the private WDEV TSF0
+timer and byte UART FIFO access. [Build01](validation/esp8266-uart-byte-build01-20261228.json)
+passed four sequential commands with one compiler and no warnings.
+[Smoke01](validation/esp8266-uart-byte-smoke01-20261228.json) passed **51 C
+tests, 252 SPI transfers and seventeen controller cases**, retaining every
+previous assertion. The separate [synthetic NMI guest](validation/esp8266-uart-byte-nmi01-20261228.json)
+entered with INTENABLE 0/INTLEVEL 15, acknowledged TSF0 bit27 and returned via
+actual RFI3 with the original PS/EPC. No shared Xtensa, ESP32/C3/S3 peripheral
+or installed/consumer runtime changed; other-model integration is not qualified.
 
-Four new C cases are written without changing the previous 46 assertions.
-**The candidate is uncompiled and unrun.** The planned C total of 50 is not
-a passing result. Source/style review is complete with no code-style error;
-the remaining MAINTAINERS file-addition reminder is recorded and reviewed
-without assigning a new maintainer. Original SDK/ROM/tool inputs are unchanged.
+[Stock Trace31](validation/esp8266-rom-trace31-20261228.json) now prints the
+first **Hello world!**, chip/flash information and countdown 10,9 from the
+unchanged SDK04 application. A separately frozen [full-cycle test](validation/esp8266-sdk-hello-cycle01-20261228.json)
+observes all values10..0 and `Restarting now.`, but is **NEGATIVE**: the eleven
+guest-time delay intervals are approximately 1.05..1.13 seconds, outside the
+fixed +/-30ms criterion. The restart path then first reads unsupported DPORT
+`0x3ff00018`, PC `0x401049e9`, exactly bound to `clockgate_watchdog` +0x9.
+A watchdog reboot and a second application load follow, but no second greeting
+is observed within the 18-second bound. Neither timing nor the application
+restart gate is accepted. No acceptance criterion was relaxed.
 
-[Build01 is prepared, never launched](validation/esp8266-wdev-build01-prepared-20261228.json)
-at exact implementation `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`; its manifest
-SHA256 is `f1a746a90910c9fb2af4f33986a380b0b41b94b2537f33d3778efaa782e8105b`.
-Preserve the frozen case; do not recreate it or infer a launch grant from its
-presence. Recheck pins, fresh outputs and current resources only after root's
-actual physical-window closure. A separate [vendor-free NMI/RFI3 fixture](validation/esp8266-wdev-nmi-prepare01-20261228.json)
-is generated and statically decoded, but never executed; runtime passed=false.
-After the build/retained regressions, freeze that guest separately before the
-unchanged SDK trace. The new source/fixture commits remain local until tests
-allow the requested publication; the published qualified tip is `b70ded2934`.
+All compiler/guest Jobs were collected naturally with unchanged input pins,
+zero cleanup and zero remaining actors. The negative worker exit1 is retained
+separately from successful Job closure. ROM/SDK/tool inputs stay immutable;
+only fresh private flash output copies were writable. Strict defaults remain
+unchanged. The owner's physical Bluetooth window was actually closed before
+these new finite launches; the earlier held/prepared JSON snapshots remain
+historical evidence, not their later runtime outcomes.
 
-Root's physical Bluetooth keyboard window still holds new optional compiler/
-VM starts. After actual release, recheck the frozen inputs, fresh outputs and
-resources, then run one finite compiler capsule followed by all retained
-SPI/controller/TCG regressions and a separately frozen SDK04 trace using a
-new private writable flash output copy. Actual NMI entry, FIQ callback/W1C
-and RFI return, full greeting/countdown/guest restart and yoRadio remain open.
+## Next finite steps
 
-## Latest collected checkpoint
+1. Review the actual DPORT 0x18 clockgate/reset contract. The bound SDK helper
+   uses bit 3 (flag 0 sets it, nonzero clears it); the complete register fields,
+   reset profile and watchdog clock effects are still unverified. Do not turn
+   this into a silent NOP, skip the SDK call or force a ready/reset result.
+2. Diagnose the delay skew using exact 100 Hz FreeRTOS tick, CCOUNT/CCOMPARE,
+   WDEV guest time and observation/TCG scheduling. Keep the +/-30ms negative;
+   do not rescale a counter merely to pass the test or change other models.
+3. The human has now connected a physical ESP8266 and authorized ROM capture,
+   Hello World testing and real/emulated comparison. Bind the exact independent
+   port with the human/physical owner, read ROM twice into private output and
+   compare it with the retained image. Before any Hello World write, make and
+   verify the first complete backup of its unknown existing SPI flash. Preserve
+   device identifiers, credentials and raw backups privately. Keep the unchanged
+   SDK example as baseline; any diagnostic firmware has separate exact source,
+   commands, outputs and resource/physical ownership. Compare load order, guest
+   timestamps/countdown and actual restart, without changing ROM/SDK baseline.
+4. Qualify each correction through the retained private regressions and a new
+   finite SDK cycle. Only after timing, guest restart and a second greeting pass,
+   advance to the separately owned ESP8266 yoRadio firmware. Review affected
+   existing-model regressions before any future shared-code integration.
+
+## Historical prepared-RTC checkpoint
 
 Qualified source `5a1cb285d2d7d8eb98b6f8497c7ce0091d927298` combines the
 private internal-analog-I2C transport and explicitly approximate prepared RTC
@@ -76,7 +95,7 @@ or changing ROM/SDK calls. Before integration, review the exact shared scope
 and run the required affected ESP32/C3/S3 regressions; no main integration or
 runtime promotion is implied by this topic checkpoint.
 
-Resource note at this checkpoint: root has reserved a physical CYD Bluetooth
+Resource note at that historical checkpoint: root had reserved a physical CYD Bluetooth
 keyboard test. All ESP8266 actors are collected; hold new optional compiler/
 VM starts until root reports that window closed. Read-only source preparation
 and saving/publishing this authorized task branch do not claim device access.

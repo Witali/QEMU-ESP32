@@ -1,45 +1,36 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
-Snapshot: 28 December 2026, emulator source
-`5a1cb285d2d7d8eb98b6f8497c7ce0091d927298`, collected Trace29 with
-explicit `rom-zero-clear=on,rtc-power-approx=on` experiments and a new private
-writable output flash copy. The supplied SDK04 image remains immutable.
-Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
-the Hello World example and SDK04 flash image are unchanged.
+Snapshot: 28 December 2026, qualified emulator source
+`bdc47132ca6626336d42f11925ffb36e2b0006df`, observer
+`caded86451d40d0e5a869ecda9df05e972877419`. Official SDK v3.4 remains
+`89a3f254b63819035f65d9c5dcdae8864f1a6a8a`; its example/ROM/flash inputs are
+unchanged. Runs explicitly select `rom-zero-clear=on,rtc-power-approx=on` and
+write only a fresh private output flash copy. Strict defaults are unchanged.
 
-| Milestone | Current evidence |
+| Milestone | Collected evidence |
 | --- | --- |
-| Real ROM execution and flash boot | Observed. |
-| SPI/QIO application-image read, partition table and five segments | Observed; SPI/DIO/QIO functional matrix separately passed 252 transfers. |
-| Application startup and first FreeRTOS software IRQ7 | Observed. |
-| RTC counter and timed wake comparator | Component tests passed, including virtual-time boundaries, wrap and reset retention. |
-| RTC GPIO16 manual profile | Component tests passed for pad selection, output/input/enable and digital/watchdog retention; the known SDK reset helper has now traversed this stage; physical pad behavior remains unqualified. |
-| RTC 0x740/744 approximate profiles | Explicit opt-in policies passed component tests; actual SDK preparation writes now pass. This is our interpretation, not verified analog hardware. |
-| GPIO wake source | GPIO0..15 bit10 and low/high modes route actual logical pad levels to RTC source4; component tests cover masks, IRQ/cause, arbitration and recovery. SDK selected it but did not exercise a pad event. |
-| RTC reset profiles and restoration | Known approximate analog/pad reset profiles passed component tests; actual SDK traversed the helper and two recoveries of 300 and 556 RTC ticks. No physical PLL/RF timing claim. |
-| Internal analog I2C and short PLL-path RTC request | Eleven real SDK byte operations observed; the opt-in prepared equality event and 256-tick recovery now complete. This is a bounded approximation, not physical PLL calibration. |
-| Remaining WDEV startup | **Current first fault:** read `0x3ff21014`, PC `0x40102b55`, `wDev_MacTimSetFunc` +0x9. Review the actual timer/register contract next. |
-| Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
-| Required NVS initialization and backup-MAC storage | Trace29 changed only sector `0x9000` in a private output copy. Full NVS/backup-MAC initialization remains unverified; the original image is unchanged. |
-| Legacy watchdog timer/IRQ8/reset | Component foundation passed: two timed stages, feeding, DPORT gate, actual LX106 handler/RFE, QEMU action policy and retained RTC cause/storage. |
-| SDK watchdog use | Real SDK panic recovery reboots through ROM with cause4; the complete normal watchdog/task lifecycle remains unverified. |
-| First `Hello world!` | Not observed. |
-| Chip/flash information and countdown 10..0 using `vTaskDelay` | Not observed; scheduling and delay timing still need actual guest verification. |
-| Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
+| Actual ROM, QIO flash boot, partition table and five application segments | Observed; retained SPI/DIO/QIO matrix separately passes 252 transfers. |
+| SDK/FreeRTOS scheduling and first greeting | **Observed:** unchanged SDK prints `Hello world!` and chip/flash information in [Trace31](validation/esp8266-rom-trace31-20261228.json). |
+| RTC startup and analog I2C | Existing strict/opt-in component tests pass; real SDK executes the reviewed preparation/recovery sequence and eleven I2C operations. Analog/PLL policies remain unverified silicon approximations. |
+| WDEV TSF0 and NMI | Four new component tests plus actual masked NMI/W1C/RFI3 fixture pass; no transmit/radio engine modeled. |
+| Byte UART FIFO | New backend/loopback/RX/malformed-access case passes for both UARTs. Other registers remain word-only. |
+| Writable NOR/cache and NVS path | Original image immutable; only NVS sector 0x9000 changes in private output. This does not qualify every NVS/backup-MAC workflow. |
+| Countdown text 10..0 and `Restarting now.` | **Observed** in [cycle01](validation/esp8266-sdk-hello-cycle01-20261228.json). |
+| Eleven one-second guest delays | **NEGATIVE:** observed intervals approximately 1.05..1.13 s fail the frozen +/-30ms guest-time criterion. No tolerance was relaxed. |
+| Application `esp_restart()` and second greeting | **NEGATIVE:** first unsupported read DPORT 0x3ff00018 at PC 0x401049e9, `clockgate_watchdog`+0x9. Watchdog reboot/second app-load observed, second greeting absent within 18 s. |
+| Physical ESP8266 comparison | Newly authorized; exact port/owner, repeat ROM capture, essential flash backup, baseline test and separate diagnostics are planned. No physical result is claimed in this checkpoint. |
+| Our ESP8266 yoRadio | Not launched; follows qualified complete SDK cycle and separately owned exact firmware handoff. |
 
-This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Forty-six passing C tests are regression evidence,
-their count does not measure the remaining work for the complete SDK task.
+The latest [51 C tests/252 SPI/seventeen cases](validation/esp8266-uart-byte-smoke01-20261228.json)
+and [NMI test](validation/esp8266-uart-byte-nmi01-20261228.json) pass. The cycle
+worker exits 1 for its actual acceptance failure, with natural Job closure 0,
+no cleanup, unchanged inputs and no remaining actor. This is not full Hello
+World acceptance, silicon accuracy, other-model integration or runtime promotion.
 
-## Current analog/RTC qualification
-
-Source `5a1cb285d2` passed [46 C tests and retained regressions](validation/esp8266-rtc-prepared-smoke01-20261228.json),
-including exact prepared-event boundaries, cancellation, retention, restoration
-and 32-bit wrap. [Trace29](validation/esp8266-rom-trace29-20261228.json) passes
-the old SAR/PLL path and reaches the WDEV timer read after private-copy flash
-activity. Zero greetings are observed. All owners collected natural final 0;
-no actor remains. This does not qualify the complete application, physical
-analog timing, other chip models or installed/consumer runtimes.
+The [next finite steps](ESP8266_PLAN.md#next-finite-steps) separately cover the
+DPORT watchdog/reset gate and the delay skew. Counts of tests/milestones are
+not completion percentages. The material below preserves historical source
+audits; their old unreached-greeting boundaries do not describe current status.
 
 ## Historical RTC checkpoints
 
@@ -82,7 +73,7 @@ checks five emulator implementations and derives additional SDK profile
 associations. No independent power/clock implementation was found in those
 sources; the first RTC startup boundary remains unresolved.
 
-## Exact path still before the first greeting
+## Historical source audit before the first greeting
 
 The linked `user_init_entry` at `0x40210934` and the source/config agree:
 

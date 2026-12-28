@@ -1,6 +1,12 @@
 # ESP8266 RTC startup register contract
 
-Current source `5a1cb285d2`: [46 C tests and retained regressions](validation/esp8266-rtc-prepared-smoke01-20261228.json)
+Current application status: the later private WDEV/UART source `bdc47132ca`
+passes 51 C tests and reaches the first SDK greeting and full countdown text.
+Delay precision and application restart remain negative; see the
+[current checklist](ESP8266_HELLO_WORLD_STATUS.md). The earlier qualified
+source/trace checkpoints below retain their original limits and observations.
+
+Historical source `5a1cb285d2`: [46 C tests and retained regressions](validation/esp8266-rtc-prepared-smoke01-20261228.json)
 pass. The [prepared comparator policy](ESP8266_RTC_PREPARED_ALARM.md) preserves
 an actual equality event during SDK PLL preparation only in the explicit
 approximation. [Trace29](validation/esp8266-rom-trace29-20261228.json) completes
@@ -129,7 +135,7 @@ implementation code, binary firmware or tool was imported into the model.
 Official `gpio.c`, `gpio_struct.h` and `eagle_soc.h` identify output `0x768`,
 enable `0x774`, input `0x78c`, configuration `0x790` and pad `0x7a0`. The SDK
 selects mux function1 in bits0/1/6, clears configuration bit0, uses output/
-enable bit0 and pulldown bit3. GPIO16 cannot trigger GPIO interrupts.
+enable bit0 and pulldown bit 3. GPIO16 cannot trigger GPIO interrupts.
 
 The private RTC device implements those exact words. GPIO16 output and enable
 are separate lines in `gpio16-drive` indices0/1; `gpio16-input` accepts an

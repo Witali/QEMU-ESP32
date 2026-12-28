@@ -1,5 +1,11 @@
 # Prepared RTC comparator event: explicit approximation
 
+Current application status: the later private WDEV/UART source `bdc47132ca`
+passes 51 C tests and reaches the first SDK greeting and full countdown text.
+Delay precision and application restart remain negative; see the
+[current checklist](ESP8266_HELLO_WORLD_STATUS.md). The earlier qualified
+source/trace checkpoints below retain their original limits and observations.
+
 Source `22786a5a4b` passed 43 C tests, the retained 252-transfer SPI matrix
 and seventeen controller cases. Stock SDK04 Trace25 then completed eleven
 internal-I2C operations after passing `0x60000d40`, but remained in

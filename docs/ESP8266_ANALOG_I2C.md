@@ -1,5 +1,11 @@
 # ESP8266 internal analog I2C approximation
 
+Current application status: the later private WDEV/UART source `bdc47132ca`
+passes 51 C tests and reaches the first SDK greeting and full countdown text.
+Delay precision and application restart remain negative; see the
+[current checklist](ESP8266_HELLO_WORLD_STATUS.md). The earlier qualified
+source/trace checkpoints below retain their original limits and observations.
+
 The human authorized an explicitly labeled approximation of undocumented
 startup registers. `rtc-power-approx=on` now also selects the private SAR
 `clock-approx` property. Both default to false. Source `22786a5a4b` passed
@@ -9,7 +15,7 @@ With the later prepared-comparator correction, source `5a1cb285d2` passed
 46 C tests, 252 SPI reads and seventeen controller cases. Stock Trace29
 executed eleven I2C operations, completed PLL-path recovery and changed only
 the first NVS sector in a private flash copy, then faulted at `0x3ff21014`.
-The greeting and complete SDK initialization remain unachieved.
+At that historical checkpoint the greeting was unreached; complete SDK acceptance remains open.
 It changes only ESP8266 sources and tests. Existing ESP32/C3/S3 analog models,
 shared Xtensa, clocks and SSI devices are untouched.
 
