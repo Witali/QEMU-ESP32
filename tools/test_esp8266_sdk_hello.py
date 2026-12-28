@@ -5,6 +5,10 @@
 Read-only WDEV counter samples bracket UART markers. No guest code, ROM call,
 interrupt, reset or clock is injected. Writes use the trace tool's fresh output
 flash copy. This checks our explicit model approximations, not silicon timing.
+
+The human-authorized ESP8266 delay tolerance is +/-10%. Keep the original
++/-3% result as a calibration reference; neither policy changes guest clocks
+or proves normal application reset.
 """
 
 import argparse
@@ -16,6 +20,16 @@ import time
 from test_esp8266_bringup import digest
 from test_esp32_idf6_compat import need
 from trace_esp8266_rom_boot import trace
+
+EXPECTED_DELAY_US = 1000000
+DELAY_TOLERANCE_US = 100000  # ESP8266 application-observation policy only.
+STRICT_REFERENCE_TOLERANCE_US = 30000
+
+
+def delay_within_bounds(low, high, tolerance_us):
+    return (low is not None and high is not None and
+            EXPECTED_DELAY_US - tolerance_us <= low <= high <=
+            EXPECTED_DELAY_US + tolerance_us)
 
 
 class SdkObserver:
@@ -71,7 +85,9 @@ class SdkObserver:
                 high = second["upperUs"] - first["lowerUs"] if valid else None
                 intervals.append(dict(fromValue=first["value"],
                     toKind=second["kind"], lowerUs=low, upperUs=high,
-                    passed=valid and 970000 <= low <= high <= 1030000))
+                    passed=valid and delay_within_bounds(low, high, DELAY_TOLERANCE_US),
+                    strictReferencePassed=valid and delay_within_bounds(
+                        low, high, STRICT_REFERENCE_TOLERANCE_US)))
         reset = (len(greetings) >= 2 and restarts and
                  greetings[0]["epoch"] < greetings[1]["epoch"] and
                  restarts[0]["hostElapsed"] < greetings[1]["hostElapsed"])
@@ -79,10 +95,14 @@ class SdkObserver:
                                  re.IGNORECASE)
         result.update(markers=self.markers, counterResets=self.counter_resets,
                       countdownSequenceComplete=sequence,
-                      delayIntervals=intervals, timingToleranceUs=30000,
-                      expectedDelayUs=1000000,
+                      delayIntervals=intervals, timingToleranceUs=DELAY_TOLERANCE_US,
+                      timingTolerancePercent=10,
+                      expectedDelayUs=EXPECTED_DELAY_US,
                       delayTimingVerified=len(intervals) == 11 and
                       all(i["passed"] for i in intervals),
+                      strictReferenceTimingToleranceUs=STRICT_REFERENCE_TOLERANCE_US,
+                      strictReferenceDelayTimingVerified=len(intervals) == 11 and
+                      all(i["strictReferencePassed"] for i in intervals),
                       guestApplicationResetVerified=bool(reset and no_panic),
                       greetingCount=len(greetings), noPanicText=no_panic,
                       guestCodePatched=False, hostResetInjected=False,

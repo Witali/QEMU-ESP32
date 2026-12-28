@@ -1,12 +1,19 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
-Latest component snapshot: private model `4924611f72` with test correction
-`80403e4679` passes [52 C tests and retained regressions](validation/esp8266-uart-diagnostics-qualification-20261228.json).
-The unchanged [physical SDK reference](validation/esp8266-physical-sdk-hello-20261228.json)
-passes two greetings, countdown, eleven delays and guest restart at its actual
-74880 console baud. This does not close the retained QEMU delay/DPORT-reset
-negative below or qualify the still-unbuilt current-main integration. See the
-[current plan](ESP8266_PLAN.md) and [bounded comparison](validation/esp8266-sdk-physical-comparison-20261228.json).
+Current emulator code `2ed030225d` has a fresh successful two-system build and
+[fourteen-controller ESP8266/ESP32/C3/S3 qualification](ESP8266_INTEGRATION_QUALIFICATION.md).
+The human now accepts **+/-10% for ESP8266 SDK delay observations only**.
+The [saved-data reassessment](validation/esp8266-delay-policy-20261228.json)
+passes all eleven brackets; the original +/-3% negative below is preserved.
+Normal SDK application reset remains unconfirmed, so full Hello World and
+yoRadio acceptance remain open. No guest clock, timer frequency, other-model
+tolerance or installed runtime changes with this observation policy.
+
+Future calibration must separate counter frequency, timer expiry, IRQ service
+and FreeRTOS wake-up from UART observation. The physical reference remains a
+separate host-UART measurement. See the [current plan](ESP8266_PLAN.md).
+
+## Historical strict observation
 
 Snapshot: 28 December 2026, qualified emulator source
 `bdc47132ca6626336d42f11925ffb36e2b0006df`, observer

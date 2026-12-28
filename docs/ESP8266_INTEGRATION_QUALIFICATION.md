@@ -1,5 +1,23 @@
 # ESP8266 current-main integration qualification
 
+## Current ESP8266 delay policy
+
+The human authorizes **+/-10%** for the ESP8266 stock-SDK one-second delay
+observation only: 900,000..1,100,000 us. A separate
+[saved-data reassessment](validation/esp8266-delay-policy-20261228.json)
+accepts all eleven retained brackets under that policy. No new guest ran,
+and the original +/-30 ms negative witness remains unchanged. The normal
+application reset remains unconfirmed, so complete SDK Hello World is still
+unaccepted. Clocks, counter frequencies, other-chip tolerances and exact MMIO
+timer tests are unchanged.
+
+**Known technical debt — future calibration:** separate WDEV counter rate,
+timer expiry, IRQ delivery/handling, FreeRTOS wake-up and UART observation.
+The approximately +6.7% mean-midpoint delay estimate does not identify which
+stage is responsible or measure CPU throughput.
+
+## Retained strict observation
+
 Candidate code `2ed030225d880f0ab5f786474ce50ce027170920` is based on main `01e54b88f8f4c03fdb582cc9e496a9d50be49112`. The fresh offline build
 produced both system emulators and all four selected test executables. All
 input and materialized-header namespace guards remained unchanged; process
@@ -19,7 +37,8 @@ The separate normal-application-reset limitation remains open.
 
 Stock SDK cycle status: **NEGATIVE**. A first greeting and the physical
 board's separate success do not establish the emulator's complete delay/reset
-acceptance. The original one-second ±30 ms and normal-restart criteria remain.
+acceptance. This capture used the original one-second ±30 ms criterion;
+its strict negative and separate normal-restart requirement are retained.
 See [the collected report](validation/esp8266-current-main-integration-20261228.json)
 for the actual outcome. This source candidate remains experimental; installed
 and consumer-pinned runtimes have not been replaced.

@@ -1,5 +1,24 @@
 # ESP8266 WDEV TSF0 timer candidate
 
+## Counter scale and future calibration
+
+The nominal SDK-visible scale is one microsecond per count (equivalent to
+1 MHz). The [official SDK header](https://github.com/espressif/ESP8266_RTOS_SDK/blob/89a3f254b63819035f65d9c5dcdae8864f1a6a8a/components/esp8266/include/esp8266/eagle_soc.h#L132-L145)
+identifies WDEV_COUNT_REG at 0x3ff20c00 separately from the TSF0 time/target
+registers. The [Espressif Non-OS reference, section 3.2.4, mirrored PDF](https://www.fdi.ucm.es/profesor/mendias/TFE/recursos/NodeMCU/2c-esp8266_non_os_sdk_api_reference_en.pdf#page=25)
+uses that count register in its timer example; the
+[RTOS watchdog implementation](https://github.com/espressif/ESP8266_RTOS_SDK/blob/89a3f254b63819035f65d9c5dcdae8864f1a6a8a/components/esp8266/source/task_wdt.c#L65-L78)
+writes its microsecond argument directly to the TSF0 target.
+
+This supports the nominal unit, not a measured physical clock-tree or
+sleep-coupling contract. The model currently advances WDEV by one tick per
+1,000 QEMU virtual nanoseconds. Calibration must independently check counter
+rate, comparator expiry, IRQ delivery/handling and FreeRTOS wake-up. The SDK
+delay observation's new ESP8266-only +/-10% acceptance policy changes none of
+those mechanisms; the original +/-3% witness remains a calibration reference.
+
+## Retained implementation qualification
+
 Qualified on 28 December 2026 at source `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee27`.
 [Build01](validation/esp8266-wdev-build01-20261228.json),
 [50 C tests/252 SPI/seventeen cases](validation/esp8266-wdev-smoke01-20261228.json)
