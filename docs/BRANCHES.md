@@ -1,5 +1,14 @@
 # Branch catalog
 
+28 December 2026 Bluetooth integration lane: the human requests merging and
+publishing the qualified Bluetooth/keyboard work. Source preparation is owned
+by `codex/bluetooth-integration`, created from published main `b3f2621c9d` in
+the compliant `.worktree/bluetooth-integration` checkout. Current-main contract
+review, meaningful compatibility regressions and the exact outgoing history
+audit precede integration/publication. Unresolved SDP experiments and installed
+or consumer runtime replacement remain outside this scope. Snapshot: 36 local
+branches, 30 tracking refs, 23 worktrees; no fetch or server refresh.
+
 28 December 2026 ESP8266 PAUSED by the human after publication of the tested
 model and chip-local 10% policy. Docs checkpoint `1153151c51` preserves source
 facts and unproven delay hypotheses; the prepared sleep comparison remains
@@ -543,6 +552,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/bluetooth-integration` | Active source/integration lane from published main `b3f2621c9d`, compliant worktree `.worktree/bluetooth-integration`. Human-authorized merge/push preparation for qualified profiles and BLE/HIDS history; unresolved SDP experiments stay excluded. Fresh integration/compatibility and complete outgoing-history privacy review are pending; installed/consumer runtimes remain unchanged. |
 | `codex/ble-game-qemu` | Active full-game/menu BLE comparison lane; physical host hold has ended. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, exporter `3fb33fd9e6`. Original SDK03 passes; its guest retains the 28,800-byte shot-allocation failure. Firmware `df470c231c` Compact16 SDK independently passes real 64-byte ABI/all-consumer compilation, saving 3,200 payload bytes for 400 shots. Result tip `22dffbaacc`; earlier lost target-spawn error/invalid collection is preserved. Full revision03's missing table is fixed in fresh native02, which compiles and runs 5,434 Original updates before a legacy cold-read fixture predicate fails. Research owns a narrowly labeled reader/mapped-view correction. Stronger HIDS Play/ship-movement guest source/resources pass conditionally; execution still needs actual production equivalence and slot review. Full sound/security/Float32/provider/installed consumers preserved; no physical authority, runtime merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
@@ -602,7 +612,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote main implementation publication independently verified on 2026-12-28 at `f9ff025b2fdab90a9cdccf1726cfedf4a9f4f7df`, before this subsequent ESP8266 policy/documentation checkpoint. Tested chip-local model is integrated; installed/consumer runtimes are unchanged. This is the dated server snapshot, not a claim that later documentation has already been pushed. |
+| `origin/main` | Remote main independently verified on 2026-12-28 at `b3f2621c9d48266a3d884540b9784ea43e525bd6`: tested ESP8266 model, chip-local 10% delay policy and paused diagnosis checkpoint. Installed/consumer runtimes remain unchanged. This is the dated server snapshot before the subsequent Bluetooth catalog entry; no later publication is implied. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
