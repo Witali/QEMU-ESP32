@@ -55,6 +55,35 @@ execution grant or a claim that the entire chain already passes.
 | Input, release, reset, disconnect and backpressure | Native HIDS controls passed; actual UART2/QMP and real firmware decoder/latch witnesses pending. |
 | Existing models and defaults | Final-product ESP32/ESP32-C3/ESP32-S3, old keyboard/profile and affected peripheral regressions pending. |
 | Current game and full-screen menu | Separate later PowerManga integration; the minimal guest does not qualify the current game/menu or real keyboard/RF behavior. |
+| Deterministic virtual-air layer | Newly authorized follow-on after current provider/SDK milestones and baseline guest; no source or runtime result yet. |
+
+## Follow-on: named deterministic virtual air
+
+The human additionally requested implementation of a logical Bluetooth
+environment after the current finite provider/SDK milestones. Keep their
+frozen inputs unchanged and collect the baseline normal-ROM/MTD keyboard
+witness before introducing this layer. It is opt-in and separately qualified;
+existing fixture defaults and credits/reset/session ownership remain intact.
+
+- Define bounded, named scenarios with multiple public synthetic devices,
+  advertising/scan-response data, declared RSSI, appearance/disappearance,
+  deterministic delays/drops and reconnect/timeout behavior.
+- Bind scheduling and cancellation to explicit virtual/session state,
+  bounded queues and reset. Preserve standard HCI semantics; a late firmware
+  scan completion must not be replaced with an invented legacy HCI event.
+- Exercise the firmware owner's current menu contract: more than 16
+  advertisements against a 16-device cap, 8 entries per page, stable
+  RSSI-descending order, ties/unknown RSSI, lost/late observations and stale
+  index/generation rejection for UART LIST/SELECT/CONNECT.
+- Freeze the exact later menu/firmware source with its owner, then collect
+  independent native/wire controls and a source-bound ordinary-boot witness.
+  The immutable `d44a6b4076` minimal guest is a separate baseline, not evidence
+  for a newer full-screen menu.
+
+This simulates logical advertising/link observations. It does not model
+analog RF, antennas, interference/coexistence, channel physics, physical
+latency or cryptographic interoperability. Keep real host admission and
+established entropy unchanged; no fake production randomness or device access.
 
 ## Evidence and present capability
 
