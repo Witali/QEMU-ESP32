@@ -1,5 +1,15 @@
 # Branch catalog
 
+28 December 2026 ESP8266 isolated import: `codex/esp8266-integration` has clean
+source import `75c689bfbb` over the pinned main base, with primary main code
+unchanged and no integration build/guest yet. Qualified input selection is
+updated to `80403e4679` after owner-collected 52 C tests/252 SPI/17 cases/NMI
+and main's exact default-off UART timestamp delta review; fresh current-main
+regressions and outgoing audits remain mandatory. Physical correct-baud
+capture separately observes two greetings/countdown/restart and closes its
+quiet window; the old wrong-baud and emulator cycle negatives remain distinct.
+No installed/consumer promotion or publication follows.
+
 28 December 2026 current repair gates: main independently collects all six
 current host Full comparisons positive (36,475 inputs/41 products/twelve zero
 children/natural Job0). Immutable result is `efdc5ee367`; all state/RNG/resource/
@@ -469,7 +479,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Active experimental SDK bring-up, original base `e6f1dbf7f4`, local evidence tip `d3c7c03f31`. Qualified private WDEV/UART implementation `bdc47132ca` has owner-collected 51 C/252 SPI/17 cases plus NMI/W1C/RFI3. Trace31 prints first Hello World; the separate countdown/restart cycle is negative on timing tolerance and DPORT `0x3ff00018`, with no second greeting. Opt-in RTC/I2C approximations, strict defaults and shared-model protection remain explicit. Full NVS/restart/yoRadio and silicon equivalence remain open. Separately authorized physical research belongs to its owner; no main/runtime promotion. |
-| `codex/esp8266-integration` | New source-only integration lane at main base `01e54b88f8`, compliant worktree `.worktree/esp8266-integration`. Qualified input `d3c7c03f31`; uncompiled timestamp candidate excluded. Chip author owns adaptation/test preparation; main owns catalog, independent scope/result review and final authorized merge/outgoing audit/push. Current-main NOR/UART and shared build APIs must be reviewed with ESP8266 plus ESP32/C3/S3 regressions. No source import, workload, main implementation merge or installed/consumer promotion yet. |
+| `codex/esp8266-integration` | Active isolated integration at main base `01e54b88f8`, compliant worktree `.worktree/esp8266-integration`; first qualified source import `75c689bfbb`, primary main code unchanged. Input selection now `80403e4679` includes separately qualified default-off timestamp diagnostics; no integration workload yet. Chip author owns adaptation/test preparation; main owns catalog, independent scope/result review and final authorized merge/outgoing audit/push. Current-main NOR/UART/shared build APIs require fresh ESP8266 and ESP32/C3/S3 regressions. No main implementation merge, publication or installed/consumer promotion. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |

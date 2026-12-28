@@ -1,9 +1,10 @@
 # ESP8266 integration preparation
 
 The ESP8266 owner relays the human's instruction to integrate the model into
-main and push after testing. This plan records source-only preparation. No
-implementation has been imported, no integration compiler/guest has run and
-no publication or installed-runtime replacement follows from this document.
+main and push after testing. The isolated integration checkout has imported
+the qualified source at `75c689bfbbe855866969baa3a4f2f9f31a568f63`;
+primary main implementation is unchanged. No integration compiler/guest has
+run, and no publication or installed-runtime replacement follows from this plan.
 
 ## Exact sources and checkout
 
@@ -15,18 +16,30 @@ final merge/publication workflow; the chip author owns adaptation and exact
 test-capsule preparation in that checkout. No other integration checkout is
 needed.
 
-Use qualified evidence tip `d3c7c03f31e90e764a37a8db614bfa59139c661f`, whose
+The first qualified input is `d3c7c03f31e90e764a37a8db614bfa59139c661f`, whose
 implementation is `bdc47132ca`. Its owner reports 51 C tests, 252 SPI transfers,
 17 controller cases and an actual NMI/W1C/RFI3 fixture positive. The unchanged
 SDK reaches one Hello World; countdown timing and application restart remain
 negative. Experimental RTC/I2C policies and strict defaults remain explicit.
 This is not complete silicon, RF, timing, NVS or yoRadio qualification.
 
-Optional sanitized physical-ROM identity documentation at
-`82227934445200e4f7ef385d4fec11e317018d85` needs its own exact-file review.
-Uncompiled default-off UART timestamp source `4924611f72` is excluded until
-separate actual qualification. Physical backups, identifiers and raw captures
-remain outside tracked/publication inputs.
+The isolated import also contains reviewed physical-ROM identity documentation
+at `82227934445200e4f7ef385d4fec11e317018d85`. The later source input is now
+explicitly selected at `80403e46796f4c331092dec2934a4bf1e3cc2bdd`: the
+default-off UART timestamp implementation and test-only CRLF correction have
+owner-collected 52 C tests, 252 SPI transfers, 17 cases and NMI/RFI3 positive.
+Main reviewed the private UART/header/qtest delta: accepted-newline virtual
+timestamps do not change shared clocks or tolerances. This qualifies source
+selection, not the current-main integration candidate. The first CRLF test
+negative remains retained.
+
+Physical capture at the correct 74880 baud observes two greetings, full
+countdown and restart, with eleven UART gaps near one second. The earlier
+115200-baud capture negative is a harness configuration error; these physical
+observations do not relabel emulator timing/reset failures. Physical backups,
+identifiers, raw captures and private backup fingerprints remain outside
+tracked/publication inputs. The actual quiet capture has closed and its owner
+reports no remaining actors.
 
 ## Source and contract review
 
