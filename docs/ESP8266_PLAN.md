@@ -46,6 +46,27 @@ restart, production RTC events and existing-model integration regressions
 remain open. The corrected bindings and model policies are covered by tests;
 the provisional raw-status/pulse/reset behavior is not a silicon qualification.
 
+## Collected RTC timing foundation
+
+Source `e9488f20021f94f8d99bf24e71ff1257d7fe2153` supplies the real virtual
+counter, absolute alarm and timer-only wake event needed by the observed
+SDK initialization sequence. [Build01](validation/esp8266-rtc-timer-build01-20261227.json)
+and [Smoke01](validation/esp8266-rtc-timer-smoke01-20261227.json) passed
+twenty-six C tests/all thirteen controller cases with unchanged pins and
+natural final Job zero. This is not full SoC light/deep sleep or analog-domain
+support. [Trace17](validation/esp8266-rom-trace17-20261227.json) retains the
+actual first `0x60000740` fault and previous five-segment/FreeRTOS progress.
+
+The human requested tracking remaining work. Keep the
+[Hello World status checklist](ESP8266_HELLO_WORLD_STATUS.md) tied to exact
+source/trace evidence. It additionally identifies required NVS program/erase
+and coherent flash-cache behavior during backup-MAC initialization, and real
+watchdog registers used before `app_main`. These are implementation debts,
+not a claim that the current RTC fault is the last missing register. The
+first greeting, full delay sequence and actual guest restart are separate
+acceptance milestones. Do not estimate completion percentage from test count
+or from the number of C calls still on the startup path.
+
 ## Historical paused DPORT checkpoint
 
 New direct human priority pauses implementation, research, compilers and
