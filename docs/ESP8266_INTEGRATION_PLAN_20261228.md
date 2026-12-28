@@ -4,8 +4,8 @@ The ESP8266 owner relays the human's instruction to integrate the model into
 main and push after testing. Primary main implementation is unchanged. The
 first unpublished import was retained locally after its ancestry review found
 private physical-run fingerprints in documentation. The clean integration
-branch has returned to its pinned main base for a sanitized exact-tree
-projection. No integration compiler/guest has run, and no publication or
+branch returned to its pinned main base and now has the sanitized single-parent
+projection `2ed030225d880f0ab5f786474ce50ce027170920`. No integration compiler/guest has run, and no publication or
 installed-runtime replacement follows from this plan.
 
 ## Exact sources and checkout
@@ -44,6 +44,15 @@ evidence. The chip author resumes the source/index with an exact-tree/squash
 projection of the selected code and sanitized physical summaries. Deleting
 the private fields in a descendant would not remove the imported ancestry.
 The final outgoing-history audit remains mandatory for the projected result.
+
+Main independently checks the 221 projected paths: selected implementation,
+header, qtest and common ROM/provenance/license bytes match the qualified
+source. Existing-file modifications are the declared conditional build wiring,
+Git attributes and BIOS documentation. The complete existing CPU target, DMA
+and RISC-V trees remain byte-identical to the pinned base. The three physical
+summary documents contain no private run/device fingerprint fields or
+operational ports/paths. This is source/path/sanitization evidence, not a fresh
+integration compile, compatibility regression or publication approval.
 
 Physical capture at the correct 74880 baud observes two greetings, full
 countdown and restart, with eleven UART gaps near one second. The earlier
