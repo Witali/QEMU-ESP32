@@ -217,6 +217,15 @@ physical rollout receipt. This combines compile-time proof with the new SDK
 case; it neither qualifies Bitfields nor replaces native02's retained negative.
 No guest follows until that SDK result is actually collected positive.
 
+The source-reviewed metadata reader at
+`1f7cfb33a350a31a1fbf328090aae5a52b120558` checks actual ELF/header/CCDB
+bindings. Independent checks on the retained Original image find five complete
+72-byte definitions and all five Float32 fields; declaration-only metadata is
+skipped, incomplete definitions and a false Compact16 label are rejected.
+This is not new target execution or candidate ABI proof. The reader explicitly
+does not infer alignment from missing DWARF attributes or prove a fresh build
+and guard activation from an old ELF.
+
 Exact source/range/ABI/equivalence checks, current
 host-load assessment, renewed physical-window clearance, full recipe/configuration
 and fresh finite ownership remain required. The original failures and all 400

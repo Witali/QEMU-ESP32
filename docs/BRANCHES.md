@@ -26,6 +26,8 @@ conditional exact-case gates; no case is released by this catalog or old grant.
 The selected Compact16 target ABI may be established by active checks in that
 one fresh SDK build after positive production range/canonical/render/PCM gates;
 it is not inferred from host fixtures or extended to unbuilt modes.
+Metadata reader `1f7cfb33a3` has an independent existing-Original-data check;
+its source-only pass is not new candidate ABI, alignment or build evidence.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
