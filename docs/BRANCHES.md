@@ -1,5 +1,15 @@
 # Branch catalog
 
+28 December 2026 Bluetooth publication hygiene: the former integration branch
+is renamed to `codex/bluetooth-integration-private-history`, retaining its
+existing worktree and unpublished history locally. Its prepared first build
+remains withheld and never run. The new `codex/bluetooth-publication` branch,
+based on main `b716dbf3ec` in `.worktree/bluetooth-publication`, prepares a
+sanitized exact-tree projection. Private execution fingerprints and ancestry
+are excluded from publication; source equality and fresh integration tests
+remain required. Only main is intended for the authorized push. Snapshot:
+37 local branches, 30 tracking refs, 24 worktrees; no fetch/server refresh.
+
 28 December 2026 Bluetooth integration lane: the human requests merging and
 publishing the qualified Bluetooth/keyboard work. Source preparation is owned
 by `codex/bluetooth-integration`, created from published main `b3f2621c9d` in
@@ -552,7 +562,8 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/bluetooth-integration` | Active source/integration lane from published main `b3f2621c9d`, compliant worktree `.worktree/bluetooth-integration`. Human-authorized merge/push preparation for qualified profiles and BLE/HIDS history; unresolved SDP experiments stay excluded. Fresh integration/compatibility and complete outgoing-history privacy review are pending; installed/consumer runtimes remain unchanged. |
+| `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
+| `codex/bluetooth-publication` | Active sanitized Bluetooth/keyboard publication lane from main `b716dbf3ec`, compliant worktree `.worktree/bluetooth-publication`. Exact source equality, fresh compatibility qualification and complete outgoing-history privacy review precede the authorized main-only integration/push. Unresolved SDP work and installed/consumer runtime replacement remain excluded. |
 | `codex/ble-game-qemu` | Active full-game/menu BLE comparison lane; physical host hold has ended. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, exporter `3fb33fd9e6`. Original SDK03 passes; its guest retains the 28,800-byte shot-allocation failure. Firmware `df470c231c` Compact16 SDK independently passes real 64-byte ABI/all-consumer compilation, saving 3,200 payload bytes for 400 shots. Result tip `22dffbaacc`; earlier lost target-spawn error/invalid collection is preserved. Full revision03's missing table is fixed in fresh native02, which compiles and runs 5,434 Original updates before a legacy cold-read fixture predicate fails. Research owns a narrowly labeled reader/mapped-view correction. Stronger HIDS Play/ship-movement guest source/resources pass conditionally; execution still needs actual production equivalence and slot review. Full sound/security/Float32/provider/installed consumers preserved; no physical authority, runtime merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
