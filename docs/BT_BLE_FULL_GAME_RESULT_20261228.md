@@ -108,6 +108,24 @@ this first failed request establishes the complete remaining game-init budget.
 The actual selected `inits_game.c` calls enemies/options/explosions/guns and
 other initializers after shots; their demands/lifetimes still need accounting.
 
+Read-only inspection of complete types in the actual target ELF and the
+selected generated consumers gives the following nominal later requests.
+
+| Later pool | Preserved count | Target type bytes | Payload bytes |
+| --- | ---: | ---: | ---: |
+| Enemies | 180 | 112 | 20,160 |
+| Explosions | 200 | 40 | 8,000 |
+| Extra guns | 2 | 52 | 104 |
+| Shockwaves | 20 | 28 | 560 |
+| Satellites | 5 | 48 | 240 |
+
+These five payloads total 29,064 bytes, excluding options, curves, circles,
+temporary/resource buffers and allocator overhead. They are nominal selected
+source/ABI demands, not a measured additional live peak. Existing allocations,
+retirement, reuse and mapped resource lifetimes must be traced before combining
+them with the observed free-heap snapshot. No compiler or guest is run for this
+metadata inspection, and no capacity changes are proposed.
+
 The retained identities are `tools.c:149 memory_allocation` and
 `shots.c:92 shots_once_init`, then the fixed engine-stop marker. Official merge,
 diagnostic worker and owner return zero; the expected functional controller
