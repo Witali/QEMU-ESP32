@@ -149,20 +149,27 @@ The firmware root separately prepares a minimal physical BLE keyboard display
 test without game data and retains device authority. No reduced-layout ABI or
 allocation repair is qualified by this QEMU baseline.
 
-The firmware owner has now explicitly cleared the physical timing hold for
-host work after reporting all device actors closed. This follows the human's
-request to compile/test the neighboring storage optimization while preserving
-original game logic and pixels. Physical/install/publication authority is
-unchanged.
+The firmware owner temporarily cleared the physical timing hold for host work
+after reporting all device actors closed. This followed the human's request to
+compile/test the neighboring storage optimization while preserving original
+game logic and pixels. After native02 closed, the human returned for physical
+keyboard testing; new optional native/SDK/VM starts are held again pending the
+owner's actual window status. Physical/install/publication authority is unchanged.
 
 The candidate source is
 `df470c231c08dde29f78b3e00c85edd16de85251`. Its selected implementations are
 Original, Bitfields and Compact16: header reordering/Boolean bitfields, with a
 16-bit curve index only in Compact16. Expected Xtensa sizes are 72/68/64 bytes,
 alignment4, pending actual ABI verification; previous/next remain pointers.
-Smaller descriptor/indexed-link fixtures are unselected proposals. Main's pure
-source check confirms exact Original header identity and reversible candidate
-header transformations, without compiling or executing a candidate.
+Smaller descriptor/indexed-link fixtures are unselected proposals.
+
+Exporter `3fb33fd9e68949c224246773d6d44eb6bc6f0c46` has an independent
+source-only review: each mode contains 1,081 exact Git originals, six reversible
+external-HCI/configuration seams and five diagnostic additions (1,086 selected,
+projected and added inputs). No unrelated research material is exported. All
+92 Original generated files equal the retained generation; candidates differ
+only at `shots.h` and `manifest.json`, with unchanged generated C. All 14
+selected resource authorities/copies and the SD seed remain unchanged.
 
 The research owner prepares the fresh native/target ABI and actual production
 canonical-state/RNG/render/PCM comparison. The sole QEMU lane prepares a narrow
@@ -174,14 +181,39 @@ initialize, its negative cannot serve as a successful gameplay pixel oracle;
 any playable reference/harness needs its own explicit scope and real production
 render/audio coverage.
 
+### First conservative native/ABI attempt
+
+Main reviewed the exact six-command native02 case, all 61,606 inputs, actual
+Windows target-command parsing/reversal, isolated products and finite ownership.
+The two host compiles and two fixture runs returned zero, with **231,985
+always-on checks in each ordinary/NDEBUG run**. This is a field/Float32/list-model
+fixture, not production-handler, pixel or PCM equivalence.
+
+The first target spawn raised `OSError` before a PID or terminal was obtained.
+No target compiler ran and no candidate ABI was measured. The remaining command
+was not attempted. The controller returned one, with unchanged before/after
+inputs, no timeout or forced cleanup, and natural Job0. Its independent
+collector correctly remains invalid with `actual_child_terminal`; this is
+neither a passing experiment nor a validated negative collection.
+
+Main independently rechecked all 61,606 current inputs and 13 actual products,
+preserving four launched children versus five attempts. Static inspection finds
+an AMD64 PE target executable and an approximately 18.2k-unit command below the
+Windows limit; it establishes no specific launch cause. Original errno/winerror
+was not recorded and cannot be reconstructed. The case remains immutable. A
+future fresh diagnostic must preserve safe spawn-error metadata and distinguish
+attempted from actually created children; no unchanged retry is authorized.
+
 Root conditionally permits review of one fresh firmware SDK proposal and one
 initial full-game/HIDS guest after positive prerequisite collection. No case is
 released by this document. Exact source/range/ABI/equivalence checks, current
-host-load assessment, full recipe/configuration and fresh finite ownership
-remain required. The original failures and all 400 slots, sound/resources,
+host-load assessment, renewed physical-window clearance, full recipe/configuration
+and fresh finite ownership remain required. The original failures and all 400
+slots, sound/resources,
 Float32 values, genuine security/store and provider/RAM limits are preserved.
 
-After Observe02 collection, all 28 installed QEMU files, both complete ten-file
+After native02 observation collection, all 28 installed QEMU files, both complete
+ten-file
 rollback snapshots, FIFO binary and clean pinned C3 consumer still match the
 protected baseline. No runtime installation, implementation merge, push or
 physical action occurred. The earlier 71 accepted provider regression

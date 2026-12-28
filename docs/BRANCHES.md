@@ -14,13 +14,15 @@ The subsequent source-only repair contract is clean at `75c1a49b40`; it
 preserves 400 shots/full sound/security and has no new workload or repair pass.
 Reference `4a6b6ff03a` is unwired/uncompiled. Dedicated firmware layout research
 now owns candidate memory changes; firmware root prioritizes a separate minimal
-physical keyboard display. Root has now explicitly cleared the timing hold for
-host work and conditionally permits exact review of native/ABI correctness,
-one new firmware SDK and one initial HIDS guest after positive collection.
-Candidate source `df470c231c` has Original/Bitfields/Compact16 header modes;
-72/68/64-byte sizes and pixel/logic preservation require actual verification.
-No case is released by this catalog or an old consumed grant; no candidate ABI
-passes from source estimates or a closed observer alone.
+physical keyboard display. A temporary host clearance admitted native02 at
+candidate source `df470c231c`. Exporter `3fb33fd9e6` passes independent exact
+source/resource/generation review. Native02's four host children return zero
+with 231,985 checks per ordinary/NDEBUG fixture run, but the first target spawn
+fails before a PID (`OSError`); no target ABI or game/pixel/PCM equivalence is
+proved. Owner Job0/unchanged inputs are verified, while the original collector
+remains invalid. On the human's return, new optional starts are held again for
+physical testing. Future ABI/equivalence, one SDK and initial guest remain
+conditional exact-case gates; no case is released by this catalog or old grant.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
@@ -369,7 +371,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane after explicit host timing clearance; each new case still requires exact review. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, current reference `4a6b6ff03a`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 remains negative at the 28,800-byte shot buffer. New firmware source `df470c231c` has three header modes; native/real ABI and actual canonical/render/PCM evidence precede one new SDK/initial guest proposal. Preserve 400/full sound/security and the qualified provider/baseline/installed consumers. No physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE repair/comparison lane; optional execution held again for physical priority after native02 closure. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, source exporter `3fb33fd9e6`, failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 fails the 28,800-byte shot buffer. At firmware source `df470c231c`, three mode exports pass source review; native02 host fixtures pass but target spawn fails before PID, collector invalid/no ABI. Actual ABI/canonical/render/PCM evidence and renewed clearance precede SDK/guest review. Preserve 400/full sound/security and qualified provider/baseline/installed consumers. No physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |

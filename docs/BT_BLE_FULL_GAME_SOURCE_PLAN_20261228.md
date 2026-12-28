@@ -138,8 +138,19 @@ mode-aware exports and SDK/VM proposals; main independently reviews each exact
 case. Original/Bitfields/Compact16 are the only selected implementations, with
 72/68/64-byte target expectations still unmeasured.
 
-First prove selected-source identity/reversals, real ABI/ranges and meaningful
-ordinary/NDEBUG equivalence. Then review one fresh full-recipe SDK proposal,
+Source exporter `3fb33fd9e68949c224246773d6d44eb6bc6f0c46` now has an
+independent source-only pass: all 92 Original generated files match the old
+reference, candidate changes are limited to header/manifest, and resource/SD
+inputs are unchanged. Native02 then completed four host children with 231,985
+checks per ordinary/NDEBUG run, but its first target spawn raised `OSError`
+before a PID. No target ABI was measured and the original collector remains
+invalid. Preserve that failed case; a future fresh diagnostic must retain safe
+spawn-error metadata and truthful attempted/created process accounting.
+
+The human has returned for physical testing, so all new optional native/SDK/VM
+starts are held again; source-only work may continue. After explicit window
+clearance, prove real ABI/ranges and meaningful ordinary/NDEBUG production
+equivalence. Then review one fresh full-recipe SDK proposal,
 actual products/configuration and host load; only after positive collection may
 one separately reviewed initial full-game/HIDS guest proceed. A failing Original
 cannot be a positive gameplay pixel oracle; any alternate playable correctness
