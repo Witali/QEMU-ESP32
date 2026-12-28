@@ -10,6 +10,8 @@ functional acceptance remains false. The clean topic evidence tip is
 [result](BT_BLE_FULL_GAME_RESULT_20261228.md) preserves natural closure,
 unchanged installed consumers and the physical-test hold. A genuine firmware
 repair and a fresh reviewed case are required before continuing input tests.
+The subsequent source-only repair contract is clean at `75c1a49b40`; it
+preserves 400 shots/full sound/security and has no new workload or repair pass.
 This is a local status update, without fetch/ref changes or promotion.
 
 28 December 2026 full-game scope extension: the firmware owner relayed explicit
@@ -352,7 +354,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE repair lane; workload starts held for physical testing. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, clean evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 input remains negative. Observe02 identifies a failed 28,800-byte shot buffer, not a gameplay pass. Firmware-owned repair and a fresh exact case are pending. Qualified provider/minimal-host baseline and installed consumers stay frozen; no physical authority, merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE repair lane; workload starts held for physical testing. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, clean source-only repair plan `75c1a49b40`, collected failure evidence `2c4c78074c`. Projection `f443d5f1a1` / SDK03 passes; Guest01 input remains negative. Observe02 identifies a failed 28,800-byte shot buffer, not a gameplay pass. Firmware-owned repair and a fresh exact case are pending, preserving 400 shots/full sound/security. Qualified provider/minimal-host baseline and installed consumers stay frozen; no physical authority, merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |

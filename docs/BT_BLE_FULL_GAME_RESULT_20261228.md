@@ -129,7 +129,15 @@ evidence checkpoint is `2c4c78074c6014432f7e56003f93dc9e0df63405`.
 
 The human requests a genuine allocation repair agreed with the firmware owner,
 preserving full sound and security, then successful full-game QEMU input
-validation after physical testing. All further compiler/native/VM starts are
+validation after physical testing. Source-only repair contract
+`75c1a49b40f6cf2d877a8a7a04cbf0da48733d70` preserves 400 shots, the selected
+full resource/audio recipe and genuine host admission. Main checked its memory
+capability constraints against the pinned SDK source: the current mixed
+float/halfword/boolean layout cannot simply be placed in memory that only
+guarantees 32-bit accesses. No runtime heap budget or production repair is
+claimed by that plan.
+
+All further compiler/native/VM starts are
 on hold during the owner's physical BLE diagnostic window. Source-only
 allocation/lifetime review may continue. Resume requires the owner's immutable
 repair handoff, exact export/configuration review and a fresh finite case;
