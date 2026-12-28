@@ -1,5 +1,14 @@
 # Branch catalog
 
+BLE source/proof milestone: Native07 at `1b38e18a3d` independently passes
+QEMU/Windows syntax and 18 keyboard/15 prior-profile/8 HIDS groups per mode;
+all 18829 pins and six products were rehashed. Build04 is a retained compiled
+limited baseline, with the demonstrated auth-failure gap corrected only in
+the next provider. SDK03 is a known-old-port diagnostic, while genuine final
+negative admission awaits a separate firmware repair. The
+[qualification record](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md)
+preserves first negatives and never-run capsules; no main/runtime promotion.
+
 ESP8266 resumption: its owner reports a new explicit human request to resume
 the full goal from clean `b13db95ddf`, with prepared DPORT Build01 still
 never run at this checkpoint. Its own finite source/resource review remains

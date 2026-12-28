@@ -45,10 +45,10 @@ execution grant or a claim that the entire chain already passes.
 
 | Capability / gate | Actual checkpoint |
 | --- | --- |
-| HIDS source and native wire controls | Passed at `9989173fe0`: existing keyboard 18, profiles 15, HIDS 6 in both strict modes. |
-| Standard LE Rand | Source `c33991cd3c` uses established QEMU entropy; fresh native/provider qualification pending. |
-| Windows QEMU provider | Build03 retained a new test-helper namespace failure; corrected source `03818b0d5a` awaits its QEMU-header syntax/native check and fresh build. No runtime product admitted. |
-| Genuine SDK configuration and transport | Immutable `d44a6b4076` exports and real controller-disabled NimBLE/UART2 reviewed; isolated SDK01 compilation admitted, no compile PASS yet. |
+| HIDS source and native wire controls | Native07 passed at `1b38e18a3d`: keyboard 18, profiles 15, HIDS 8 in both strict modes, plus actual QEMU/Windows-header syntax. Both demonstrated protocol gaps have retained old-source controls and focused confirmations. |
+| Standard LE Rand | Established QEMU entropy binding passed native framing/error/reset controls and compiled in Build04; actual guest use remains pending. |
+| Windows QEMU provider | Build03's test namespace failure is preserved; Build04 compiled six products at `03818b0d5a`. The auth-failure correction is native-positive; separate Build05/final runtime gates remain open. |
+| Genuine SDK configuration and transport | Exact controller-disabled NimBLE/UART2 sources reviewed. SDK01's controller-header failure is preserved; SDK02 never ran, SDK03 is admitted only for a known-old-port diagnostic. Final negative acceptance requires the firmware owner's actual pending-open repair, not its review-only checkpoint. |
 | Ordinary-ROM/MTD boot and BLE discovery/select/connect | Pending on the exact SDK image and final provider. A stopped qtest is insufficient. |
 | Synthetic pre-provisioned security admission | Real store lookup/re-encryption and matching/missing/wrong/auth0/keysize15 guest cases pending; real firmware SC/MITM/auth/encrypted/keysize16 checks remain unchanged. |
 | First pairing and privacy | Model SMP/first pairing, RPA and identity resolution remain unsupported. LE Rand for SDK startup does not qualify those capabilities. |
@@ -68,6 +68,11 @@ existing fixture defaults and credits/reset/session ownership remain intact.
 - Define bounded, named scenarios with multiple public synthetic devices,
   advertising/scan-response data, declared RSSI, appearance/disappearance,
   deterministic delays/drops and reconnect/timeout behavior.
+- Preserve generic BLE/HOGP admission and Report Map/Report Reference driven
+  IDs, types and lengths. Do not add physical-device name/VID/PID whitelists
+  or device-specific fixed payload lengths. The existing synthetic ID1 map
+  and standard Boot payload are fixture contracts, not general host length
+  assumptions; later coverage should include varied report IDs/lengths.
 - Bind scheduling and cancellation to explicit virtual/session state,
   bounded queues and reset. Preserve standard HCI semantics; a late firmware
   scan completion must not be replaced with an invented legacy HCI event.

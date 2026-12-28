@@ -1,6 +1,6 @@
 {
-  "status": "in-progress; native proof complete; full candidate and firmware guest pending",
-  "implementation": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+  "status": "in progress; corrected HIDS/Rand native and QEMU-syntax proof passed; final provider and genuine firmware acceptance pending",
+  "implementation": "1b38e18a3d9d24d18148da1b1223a77969d92806",
   "dependencyBase": "d6ba7293aaf068bcefbc821200d52b88f5c09290",
   "branch": "codex/ble-keyboard-qemu",
   "protectedBeforeSHA256": "3877ea808364b650955ac41e19df830c8f94bd909f487e10368916619919bccc",
@@ -53,15 +53,143 @@
   },
   "securityBoundary": "Native authentication-state injection is a permission negative. Public synthetic controller/store fixtures do not establish SMP, actual cryptography, radio or first pairing.",
   "pending": [
-    "Standard HCI LE Rand through established QEMU entropy, with fresh native/provider proof; the exact SDK forces ESP32 privacy",
-    "Exact candidate build and linked unit tests",
-    "Real UART2/QMP HIDS and existing keyboard/profile proofs",
-    "ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",
-    "Reviewed resolved NimBLE external-controller firmware configuration and exact d44 dependencies",
-    "Actual ordinary-ROM/MTD guest admission/input/disconnect/reset with security negatives",
-    "Final protected-runtime comparison and complete source/product/evidence closure"
+    "Build and qualify the exact Native07-positive provider",
+    "Run linked units, real UART2/QMP HIDS and unchanged keyboard/profile proofs",
+    "Run final-product ESP32/ESP32-C3/ESP32-S3 and affected peripheral regressions",
+    "Collect a clearly limited initial old-port normal-ROM/MTD diagnostic witness, without claiming repaired firmware or final negative admission",
+    "Consume firmware owner's actual corrected immutable source and qualify full admission/input/disconnect/reset/reconnect cases",
+    "Compare protected runtimes and close source/product/evidence identities",
+    "Implement separately named deterministic virtual-air scenarios only after baseline milestones"
   ],
   "installedOrConsumerPromotion": false,
   "mainImplementationMerge": false,
-  "push": false
+  "push": false,
+  "compiledLimitedBaseline": "03818b0d5a6359f5482257c893b2fe80333257eb",
+  "native04": {
+    "status": "never run; superseded after the QEMU/Windows test namespace failure"
+  },
+  "native05": {
+    "source": "03818b0d5a6359f5482257c893b2fe80333257eb",
+    "receiptSHA256": "9f56e6cb64caa483080d536f444745d6a8efda80236c9ceb3b4a126a18875019",
+    "logSHA256": "323865f401bb09cc3e0cfbd7e0086ad2630566f79def228b53ea3596ef77fcfb",
+    "rows": 13,
+    "qemuSyntaxChecks": 1,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "pins": 18819,
+    "productsRehashed": 6,
+    "naturalJobZero": true,
+    "allMatched": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-native05",
+    "manifestSHA256": "142eaf57e5add81434cdc3172b2c70aabc6a082e47cb03b707fdae06fa614a28",
+    "groupsPerMode": {
+      "keyboard": 18,
+      "priorProfiles": 15,
+      "hids": 7
+    },
+    "hidsGuardsPerMode": 2601,
+    "hostContextBytes": 9936
+  },
+  "native06": {
+    "source": "28f433af1a1f8f4471e66567bc1014f821624f7b",
+    "receiptSHA256": "9026c02d5f36b5947523640edc312847eedf091f3d2246a375a67a9be7129f94",
+    "logSHA256": "63f9ca679e444827a23b64c9dbd0451bf942ffddbc9b3c03b037a517c9a07f11",
+    "rows": 15,
+    "qemuSyntaxChecks": 1,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "expectedFailures": 2,
+    "pins": 18829,
+    "productsRehashed": 6,
+    "naturalJobZero": true,
+    "allMatched": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-native06",
+    "manifestSHA256": "2a39a116dd47afa2fe42b50ec3caf87599e9e1c3c06d7cb6ad98a69d1a3fafda",
+    "classification": "Two expected missing-disconnect failures after HCI authentication failure, not corrected-model acceptance"
+  },
+  "native07": {
+    "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+    "receiptSHA256": "733f8f8b580f64996d40503ab7656d1ace10f3a287929bf8e108bbd3540da3df",
+    "logSHA256": "084a8dac99fb5299956271963896850f431fb1205f090188385a157de981bf06",
+    "rows": 13,
+    "qemuSyntaxChecks": 1,
+    "strictCompiles": 6,
+    "positiveRuns": 6,
+    "pins": 18829,
+    "productsRehashed": 6,
+    "naturalJobZero": true,
+    "allMatched": true,
+    "groupsPerMode": {
+      "keyboard": 18,
+      "priorProfiles": 15,
+      "hids": 8
+    },
+    "hidsGuardsPerMode": 2759,
+    "hostContextBytes": 9936,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-native07",
+    "manifestSHA256": "6c090c8b305f046f280b94114d49cee29c29105fe0a7a9c3421ecae9412ec040",
+    "classification": "All-positive confirmation of the demonstrated authentication-failure teardown correction"
+  },
+  "build03": {
+    "source": "9989173fe0b7845ad2d44c183620d3d64fb39267",
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-build03",
+    "classification": "First compiler negative: test helper send collides with QEMU Windows qemu_send_wrap macro; no executable or runtime result",
+    "receiptSHA256": "4765c1c624050eaf3ce393cc415434c365e158104c7b48c91c27ece9b7f63807",
+    "logSHA256": "c37945796570eb6de25962e38b71cd1730188433006052095582d8e72889c7de",
+    "inputPins": 15114,
+    "unchanged": true,
+    "naturalJobZero": true
+  },
+  "build04": {
+    "source": "03818b0d5a6359f5482257c893b2fe80333257eb",
+    "receiptSHA256": "787ae9d063aecc7d4a9ece076c8f7f8d96f114862e98ddc69322ec25ab5fc0cb",
+    "logSHA256": "8901fa686c82e16230b5056f8e94750587a80bc4acef28c144d1509f1ee8d5a8",
+    "inputPinsRehashed": 15124,
+    "products": {
+      "qemu-system-xtensa.exe": "db73c6f8bb709486d1ebe202b1b56baa9608f70ccafa7d99e783adef71a07a83",
+      "qemu-system-riscv32.exe": "847793d46e7fbae904ce096c5d893e8330063bc8eeeb5e447d0815637cda5a58",
+      "tests/qtest/esp/esp-qtest.exe": "792dc3c388fceb2730fa9ed7cf378177a5704c84f0bf6a02585c5a610b0ef332",
+      "tests/unit/test-bt-test.exe": "e34b0db39f3e91911a470d1f61f61c6715ced80fe84d2482b4e676c1265fd32f",
+      "tests/unit/test-bt-profiles.exe": "4440e4c43abf5851aa9d884f2e445ff8a71c405b9af074651548fbce28efadc3",
+      "tests/unit/test-bt-hids.exe": "ea93f9879831316410a4e119d1477619f1ef04bbec64a1dbb9d86d8edc7536f1"
+    },
+    "naturalJobZero": true,
+    "limitedBaseline": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-build04",
+    "manifestSHA256": "af49a4213a7ac41b61deabfd17b7b3f38279639ab0aa0c45c37be2383659071c",
+    "classification": "Compiled limited baseline; the subsequently demonstrated authentication-failure gap prevents final provider acceptance"
+  },
+  "build05": {
+    "status": "frozen and admitted; result pending",
+    "source": "1b38e18a3d9d24d18148da1b1223a77969d92806",
+    "manifestSHA256": "25ef690180efcb21db887d8dba86004786c81e2e246260c86f68f193d9ac0280"
+  },
+  "sdk01": {
+    "source": "c33991cd3c7e566b120dc07d4d4b51739dae5762",
+    "planSHA256": "16b661fd8027d33783dca2c3c79890612304747b6436534b053675ac8a4dd22a",
+    "ownerReceiptSHA256": "54d819a1fca3901e7344a50b521fff008c548e9b9a9050ff67c20f405d899666",
+    "resultSHA256": "43a2e095309feb3197893501dc8879a9508e4f3d17b444de3eaac65ade060611",
+    "logSHA256": "75d2d2458b72a17024589e2e312b64f39dac29f642ca21e7649db30c54c5cb4c",
+    "classification": "diagnostic source still included internal-controller-only esp_bt.h; no firmware image or guest result",
+    "inputPins": 50349,
+    "producerBeforeAfterPinsCompleteAndUnchanged": true,
+    "sdkInventoryEqual": true,
+    "naturalJobZero": true,
+    "capsule": ".worktree/ble-keyboard-qemu/.build/ble-sdk01"
+  },
+  "sdk02": {
+    "status": "withdrawn, never run"
+  },
+  "sdk03": {
+    "status": "admitted for known-old-port diagnostic compilation only; result pending",
+    "source": "9cdc626469850aaedfa34a3710f7d1f1b40dca57",
+    "manifestSHA256": "02845d34e9f7595387e90cf221a845a4c7460811eb9a2c07d03102ffc6db490f",
+    "knownFirmwareLimitationRetained": true
+  },
+  "knownLimits": [
+    "Native06 proved that the earlier status-0x05 HCI failure did not automatically disconnect; Native07 confirms the focused fix, final provider pending",
+    "Firmware owner diagnosed d44's pending-open completion and shared-semaphore ordering defects; overall guest negative acceptance requires the owner's corrected immutable source",
+    "Application SECURITY 5 is not HCI status 0x05; the original physical rejection's underlying code remains unknown",
+    "SMP first pairing, real link-layer encryption, RF, RPA and identity resolution are not qualified"
+  ]
 }
