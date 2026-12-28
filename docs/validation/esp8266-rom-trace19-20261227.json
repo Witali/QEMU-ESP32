@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-rom-trace19",
+  "manifestSHA256": "7ed7bfe20daa84d4f31bca26bd6bde5552afdac5b891e98577e7da538250466d",
+  "receipt": {
+    "source": "1954369c136c815d62d3d8878874905fe295406d",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-rom-trace19\\worker.py"
+    ],
+    "pid": 23112,
+    "timeoutSeconds": 45,
+    "timedOut": false,
+    "exitCode": 0,
+    "activeJobProcessesAtCollection": 0,
+    "cleanupRequired": false,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 8,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "41d18ff3e9c5fc66a0e4b4ccae0b4b33fc5f642ebe426e6ceba2714d410db6cf",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "DIAGNOSTIC_COLLECTED_SDK_BOOT_NOT_PASSED",
+  "diagnostic": {
+    "diagnosticCollected": true,
+    "romExecutionStarted": true,
+    "sdkBootPassed": false,
+    "runBoundSeconds": 0.2,
+    "logStopThresholdBytes": 4194304,
+    "experimentalRomZeroClear": true,
+    "scope": "Offline ROM startup; no radio/physical devices",
+    "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "argv": [
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace19/inputs/bundle/qemu-system-xtensa.exe",
+      "-name",
+      "esp8266-rom-trace-6f78bc6f59844cddaecb2e674e40e82e",
+      "-machine",
+      "esp8266,rom-zero-clear=on",
+      "-bios",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace19/inputs/bundle/esp8266-rom.bin",
+      "-drive",
+      "if=mtd,format=raw,readonly=on,file=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace19/inputs/bundle/hello-world-flash.bin",
+      "-accel",
+      "tcg,thread=single",
+      "-icount",
+      "shift=3,sleep=on",
+      "-S",
+      "-nic",
+      "none",
+      "-display",
+      "none",
+      "-monitor",
+      "none",
+      "-chardev",
+      "file,id=uart0,path=C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace19/result/uart.bin",
+      "-serial",
+      "chardev:uart0",
+      "-serial",
+      "none",
+      "-d",
+      "guest_errors,unimp,int",
+      "-D",
+      "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-rom-trace19/result/mmio.log",
+      "-qtest",
+      "stdio",
+      "-qtest-log",
+      "none",
+      "-qmp",
+      "tcp:127.0.0.1:63518"
+    ],
+    "registersBefore": "\r\nCPU#0\r\nPC=40000080\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000000     INTCLEAR=00000000       CCOUNT=00000000         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=00000000      VECBASE=40000000         EPC1=00000000\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=00000000     EXCSAVE2=00000000\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=00000000\r\n        DEPC=00000000     EXCVADDR=00000000          SAR=00000000      LITBASE=00000000\r\n          PS=0000001f    INTENABLE=00000000     DBREAKA0=00000000     DBREAKC0=00000000\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=00000000  A01=00000000  A02=00000000  A03=00000000\r\n A04=00000000  A05=00000000  A06=00000000  A07=00000000\r\n A08=00000000  A09=00000000  A10=00000000  A11=00000000\r\n A12=00000000  A13=00000000  A14=00000000  A15=00000000\r\n\r\nAR00=00000000 AR01=00000000 AR02=00000000 AR03=00000000  =\r\nAR04=00000000 AR05=00000000 AR06=00000000 AR07=00000000   \r\nAR08=00000000 AR09=00000000 AR10=00000000 AR11=00000000   \r\nAR12=00000000 AR13=00000000 AR14=00000000 AR15=00000000   \r\n",
+    "stopReason": "declared-run-bound",
+    "registersAfter": "\r\nCPU#0\r\nPC=4000e1b2\r\n\r\n        MMID=00000000          DDR=00000000          176=c28cdafa          208=1082b6f6\r\n   INTERRUPT=00000004     INTCLEAR=00000000       CCOUNT=00089267         PRID=00000000\r\n      ICOUNT=00000000    CCOMPARE0=000c3504      VECBASE=40100000         EPC1=4022814b\r\n        EPC2=00000000         EPC3=00000000     EXCSAVE1=40228140     EXCSAVE2=00000030\r\n    EXCSAVE3=00000000         EPS2=00000000         EPS3=00000000     EXCCAUSE=0000000f\r\n        DEPC=00000000     EXCVADDR=60000740          SAR=00000005      LITBASE=00000000\r\n          PS=00000022    INTENABLE=00000000     DBREAKA0=3ffea578     DBREAKC0=80000038\r\n    IBREAKA0=00000000 IBREAKENABLE=00000000  ICOUNTLEVEL=00000000   DEBUGCAUSE=00000000\r\n\r\n A00=40212646  A01=3ffe8280  A02=3ffea578  A03=a5a5a5a5\r\n A04=00000e00  A05=3ffea578  A06=3ffeb378  A07=000000e0\r\n A08=00000000  A09=00000000  A10=00000003  A11=00001ed9\r\n A12=3ffeb380  A13=4022b56c  A14=00000e00  A15=00000001\r\n\r\nAR00=40212646 AR01=3ffe8280 AR02=3ffea578 AR03=a5a5a5a5  =\r\nAR04=00000e00 AR05=3ffea578 AR06=3ffeb378 AR07=000000e0   \r\nAR08=00000000 AR09=00000000 AR10=00000003 AR11=00001ed9   \r\nAR12=3ffeb380 AR13=4022b56c AR14=00000e00 AR15=00000001   \r\n",
+    "cacheControl": 67109120,
+    "cacheAllocation": 24,
+    "spi0Registers": {
+      "0x00": 0,
+      "0x04": 134423872,
+      "0x08": 23765249,
+      "0x0c": 0,
+      "0x10": 0,
+      "0x1c": 2147483748,
+      "0x20": 1543503872,
+      "0x24": 1879048192,
+      "0x30": 8389136,
+      "0xf8": 0
+    },
+    "spi0DataWords": {
+      "0x40": 1074790528,
+      "0x44": 20332,
+      "0x48": 0,
+      "0x4c": 3875536896
+    },
+    "exitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "uartBytes": 3737,
+    "uartSHA256": "63b34d3a4cea0b3bb7ec6b16d49158a332d05379bf0ff33cfd6c1f53c3ea2a77",
+    "mmioLogBytes": 935,
+    "mmioLogSHA256": "17541869a284866b7e413629c5cd9ea81e8458b388fd6e256517dfff0bbbc2d8",
+    "mmioAddresses": [
+      [
+        "0x60000740",
+        1
+      ],
+      [
+        "0x740",
+        1
+      ]
+    ],
+    "firstMmioLines": [
+      "esp8266.sar: observed ROM clear accepted (experimental)",
+      "M25P80: Read id (command 0x90/0xAB) is not supported by device",
+      "M25P80: Unknown cmd ff",
+      "check_interrupts level = 1, cintlevel = 0, pc = 40100914, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40100922, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(11) pc = 40100922, a0 = 4010096a, ps = 00000030, ccount = 00000006",
+      "Invalid write at addr 0x60000740, size 4, region '(null)', reason: rejected",
+      "Invalid write at addr 0x740, size 4, region '(null)', reason: rejected",
+      "xtensa_cpu_do_interrupt(11) pc = 4022814b, a0 = 40228140, ps = 00000030, ccount = 0000409d",
+      "esp8266.sar: observed ROM clear accepted (experimental)",
+      "M25P80: Read id (command 0x90/0xAB) is not supported by device",
+      "M25P80: Unknown cmd ff"
+    ],
+    "firstExceptionLines": [
+      "xtensa_cpu_do_interrupt(EXC_IRQ) level = 1, cintlevel = 0, pc = 40100922, a0 = 4010096a, ps = 00000020, intset = 00000084, intenable = 000000c0, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(11) pc = 40100922, a0 = 4010096a, ps = 00000030, ccount = 00000006",
+      "xtensa_cpu_do_interrupt(11) pc = 4022814b, a0 = 40228140, ps = 00000030, ccount = 0000409d"
+    ]
+  },
+  "progress": {
+    "case": "esp8266-rom-trace19",
+    "qemuSource": "1954369c136c815d62d3d8878874905fe295406d",
+    "qemuSHA256": "40ddf7a5bb1bd45256476605b98771da5d83dd8ee736d54322b691cdf24a86d9",
+    "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+    "flashSHA256": "3c38300d559ce618ad82266c1ad5617b7b2838d9ab6e423aaa679b6c86ae02ad",
+    "traceReportSHA256": "975621050bb04e5c7ab9d57bae93593f09b4edc29755911b946c4caf634c59f9",
+    "ownerReceiptSHA256": "d96e6f5c3168fe9a41603cec43298622fab053a2e1f8a903d2e4fd8fb3a02fa3",
+    "observedMilestones": {
+      "romExecutionStarted": true,
+      "secondStageBootloader": true,
+      "partitionTable": true,
+      "allFiveApplicationSegments": true,
+      "applicationLoaded": true,
+      "softwareIrq7Delivered": true,
+      "firstHelloWorld": false,
+      "completeCountdownSequence": false,
+      "restartText": false,
+      "secondHelloWorld": false
+    },
+    "notObservedMilestones": [
+      "firstHelloWorld",
+      "completeCountdownSequence",
+      "restartText",
+      "secondHelloWorld"
+    ],
+    "applicationSegmentIds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "greetingCount": 0,
+    "countdownValues": [],
+    "firstUnsupportedMmio": {
+      "operation": "write",
+      "address": "0x60000740"
+    },
+    "delayTimingVerified": false,
+    "guestResetVerified": false,
+    "isAcceptanceTest": false,
+    "percentageEstimated": false,
+    "newVmOrCompilerLaunched": false
+  },
+  "firstFault": {
+    "operation": "write32",
+    "address": "0x60000740",
+    "value": "0x00000000",
+    "pc": "0x4022814b",
+    "function": "sleep_opt_bb_on_8266"
+  },
+  "panicRecovery": {
+    "romResetCauseSequence": [
+      "1",
+      "4"
+    ],
+    "romBannerCount": 2,
+    "observation": "After the RTC fault, genuine SDK panic hardware_restart now reaches the modeled two-stage watchdog and returns through ROM with hardware reset cause4. No host reset command was issued.",
+    "notAcceptanceFor": "The requested app_main countdown/esp_restart/second-Hello path has not run."
+  },
+  "defaultFlashMode": "Unchanged readonly SDK04 image; explicit default-off SAR rom-zero-clear experiment."
+}

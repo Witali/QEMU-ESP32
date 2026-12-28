@@ -1,8 +1,8 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
 Snapshot: 27 December 2026, emulator source
-`5385a7ea111ac16274c8f8656350e0e371609bd4`, collected Trace18;
-test correction `3cfc50711b31109b95b3a8e81311659379c68642`.
+`1954369c136c815d62d3d8878874905fe295406d`, collected Trace19;
+test correction `65d064b52404e78c677aacd078d9c35e3829920b`.
 Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
 the Hello World example and SDK04 flash image are unchanged.
 
@@ -15,14 +15,15 @@ the Hello World example and SDK04 flash image are unchanged.
 | Complete RTC/PHY clock initialization | **Current first fault:** write zero to `0x60000740`, PC `0x4022814b`, `sleep_opt_bb_on_8266`. Other power/analog fields remain unqualified. |
 | Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
 | Required NVS initialization and backup-MAC storage | Writable foundation is present; the actual SDK NVS path remains unvisited behind the RTC fault. |
-| Hardware watchdog initialization | Source-discovered remaining dependency; its actual registers are still unmapped. |
+| Legacy watchdog timer/IRQ8/reset | Component foundation passed: two timed stages, feeding, DPORT gate, actual LX106 handler/RFE, QEMU action policy and retained RTC cause/storage. |
+| SDK watchdog use | Real SDK panic recovery now reboots through ROM with cause4; the ordinary `esp_task_wdt_init()` startup path remains unvisited behind RTC. |
 | First `Hello world!` | Not observed. |
 | Chip/flash information and countdown 10..0 using `vTaskDelay` | Not observed; scheduling and delay timing still need actual guest verification. |
 | Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
 
 This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Twenty-eight passing C tests are regression evidence,
-not a claim that twenty-eight units of the complete SDK task are finished.
+gates varies greatly. Thirty passing C tests are regression evidence,
+not a claim that thirty units of the complete SDK task are finished.
 
 ## Exact path still before the first greeting
 
@@ -46,7 +47,8 @@ support and the 15-second task watchdog, selects CPU80MHz and disables fast
 boot. No SDK options are changed to bypass these calls.
 
 Three dependency groups are known before the greeting. The writable-flash
-component foundation is now qualified; its real SDK use remains to be checked:
+and watchdog components are now qualified; their full SDK startup use remains
+to be checked:
 
 1. Finish the RTC/analog clock and power-configuration contract around the
    current fault. The counter, absolute alarm and timed event are now present;
@@ -63,11 +65,15 @@ component foundation is now qualified; its real SDK use remains to be checked:
    preserve the original image. Preseeding NVS or skipping the SDK call would
    not qualify it. Hardware write latency/power-fail behavior remains outside
    this functional component scope.
-3. Implement the watchdog used by the enabled `esp_task_wdt_init()`, plus
-   verify remaining GPIO/reset-reason/pthread startup interfaces. The linked
+3. Qualify the enabled `esp_task_wdt_init()` and remaining GPIO/reset-reason/
+   pthread startup interfaces with the actual guest. The linked
    function accesses `0x60000900/904/908/914`, configures the existing DPORT
-   watchdog gate and installs CPU IRQ8. A latch alone does not supply watchdog
-   timeout, feeding, IRQ and reset behavior.
+   watchdog gate and installs CPU IRQ8. Mode0 now has two real virtual-time
+   intervals, feeding, gated IRQ8 and reset, with a real LX106 exception/
+   acknowledgement/RFE test. Trace19 also observes SDK panic recovery into
+   ROM with hardware cause4. That recovery does not qualify the ordinary
+   startup call or the example's later `esp_restart()` path. Other response
+   modes/counter/live period changes remain explicitly unsupported.
 
 After the first greeting, chip/flash information, all eleven delayed countdown
 lines and guest restart remain separate checks. The linked `esp_restart()`
@@ -85,15 +91,16 @@ It does not start a compiler/VM or declare delay/reset acceptance. Use a fresh
 output filename, preserving every earlier result:
 
 ```text
-python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace18 --out .build/esp8266-rom-trace18/progress-next.json
+python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace19 --out .build/esp8266-rom-trace19/progress-next.json
 ```
 
 Actual historical checks identify the changing first fault correctly:
-Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17/18 `0x60000740`. Each newly
+Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17/18/19 `0x60000740`. Each newly
 collected stock trace should update this checklist and save another report.
 
 [Source/config/function-address audit](validation/esp8266-hello-path-review-20261227.json),
-[current trace](validation/esp8266-rom-trace18-20261227.json),
+[current trace](validation/esp8266-rom-trace19-20261227.json),
+[watchdog results](validation/esp8266-wdt-smoke02-20261227.json),
 [writable-flash results](validation/esp8266-flash-write-smoke02-20261227.json),
 [RTC regression results](validation/esp8266-rtc-timer-smoke01-20261227.json)
 and [full forward plan](ESP8266_PLAN.md) retain the exact evidence and limits.

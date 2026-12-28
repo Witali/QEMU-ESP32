@@ -3,6 +3,27 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Latest collected watchdog checkpoint
+
+Emulator source `1954369c136c815d62d3d8878874905fe295406d` supplies the
+official SDK mode0 two-stage watchdog. Test correction
+`65d064b52404e78c677aacd078d9c35e3829920b` isolates rate-limited QMP policy
+events in fresh sequential VMs. [Smoke02](validation/esp8266-wdt-smoke02-20261227.json)
+passed thirty C tests, 252 SPI transfers and all seventeen controller cases,
+including actual LX106 IRQ8 delivery, acknowledgement and RFE. Both compiler
+cases passed; all inputs stayed unchanged. The first Smoke01 timeout needed
+bounded Job cleanup and is retained separately; all actors are collected.
+
+[Trace19](validation/esp8266-rom-trace19-20261227.json) still first faults at
+RTC `0x60000740`, but genuine SDK panic recovery now resets through ROM with
+hardware cause4. This does not qualify the later application `esp_restart()`.
+The additional public/disassembly review does not establish the RTC power
+bit contract, so no invented ready state or broad register storage was added.
+Resume with that contract, then actual NVS/task-watchdog initialization on a
+fresh writable SDK04 output copy. The flash and watchdog components are
+qualified foundations; ordinary SDK startup, first greeting, all delays,
+guest application restart, yoRadio and other-model integration remain open.
+
 ## Latest collected writable-flash checkpoint
 
 ESP8266 emulator source `5385a7ea111ac16274c8f8656350e0e371609bd4` implements
