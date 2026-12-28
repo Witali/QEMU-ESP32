@@ -9,6 +9,16 @@ yoRadio, or replace installed/consumer runtimes.
 Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Human pause checkpoint
+
+The human paused the excess-delay diagnosis after the model and ESP8266-only
++/-10% policy were published on main. The
+[exact resume checkpoint](ESP8266_DELAY_DIAGNOSIS.md) distinguishes confirmed
+CCOUNT/WDEV source facts from the unproved sleep/IRQ-lateness hypothesis.
+The prepared paired diagnostic was never launched and is withdrawn; all
+actors are closed. No further implementation or experiment starts without
+a new human instruction. Calibration and normal SDK reset remain open.
+
 ## Current-main integration qualification
 
 The current human-authorized **ESP8266 application-delay tolerance is +/-10%**.
