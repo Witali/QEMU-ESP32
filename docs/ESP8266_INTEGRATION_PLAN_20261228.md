@@ -5,8 +5,8 @@ main and push after testing. Primary main implementation is unchanged. The
 first unpublished import was retained locally after its ancestry review found
 private physical-run fingerprints in documentation. The clean integration
 branch returned to its pinned main base and now has the sanitized single-parent
-projection `2ed030225d880f0ab5f786474ce50ce027170920`. One fresh isolated build
-owner is now running; no integration result or guest acceptance is collected.
+projection `2ed030225d880f0ab5f786474ce50ce027170920`. Its fresh isolated build
+is independently collected positive; functional compatibility remains pending.
 No publication or installed-runtime replacement follows from this plan.
 
 ## Exact sources and checkout
@@ -106,9 +106,22 @@ materialized namespaces, two pure namespace-drift controls and 485 separately
 bound canonical dependencies. It has one reviewed offline configure and one
 Ninja graph with four jobs, six explicit current-source targets, a finite
 3,600-second worker in an assigned private Job and no guest/SDK/device/runtime
-operation. Its sole launcher has started the exact new proposal once. First
-outcome, all afterguards and natural-versus-forced closure remain pending;
-no subsequent regression is admitted by the compiler release.
+operation. Its sole launcher consumes the new proposal once. Main now
+independently collects all 31,813 inputs, namespace guards, six actual AMD64
+products and the generated new/existing model configurations positive. Worker
+and owner terminate zero in about 582 seconds, without compiler warning lines,
+timeout or cleanup, and final Job processes are zero. Installed files, both
+retained runtime snapshots and consumer pins are independently unchanged.
+
+One separately frozen product-bound functional family passes independent
+preflight: 40 copied inputs, 1,977 external authorities, fourteen serial
+controllers and a 600-second private owner. It uses one of the shared four
+guest slots, quiet process-local backends and no compiler/device access. The
+graph covers 52 ESP8266 C tests, the 252-transfer SPI matrix, seventeen
+startup/controller cases and NMI, plus existing ESP32/C3/S3 qtest, MMIO,
+UART/clock/reset and guest-written dual-vCPU remaps. Only this exact functional
+family is admitted; outcomes and the separate unchanged-SDK cycle remain
+unaccepted. No main implementation merge or publication follows from a build.
 
 Freeze the exact integrated source, selected configuration, tool/dependency
 closure and fresh outputs before any workload admission. No old build/cache or
