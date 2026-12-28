@@ -1023,6 +1023,103 @@ static void test_rtc_analog_profiles(void)
     }
 }
 
+static void test_rtc_prepared_alarm(void)
+{
+    for (int approximate = 0; approximate < 2; approximate++) {
+        QTestState *s = qtest_initf("-machine esp8266,rtc-power-approx=%s "
+                                    "-serial null -serial null",
+                                    approximate ? "on" : "off");
+
+        qtest_writel(s, RTC_ALARM, 3);
+        qtest_clock_step(s, 3 * RTC_TICK_NS - 1);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                                  "prepared-alarm-elapsed"), ==, 0);
+        qtest_clock_step(s, 1);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                                  "prepared-alarm-elapsed"), ==, approximate);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        /* Reads and later time cannot turn preparation into a wake IRQ. */
+        qtest_clock_step(s, 10 * RTC_TICK_NS);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        gpio_reset(s); /* Our prepared event survives digital reset. */
+        qtest_writel(s, 0x60000718, 8);
+        qtest_writel(s, 0x60000708, 1U << 20);
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, approximate);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                                  "prepared-alarm-elapsed"), ==, 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_rtc_prepared_restore(void)
+{
+    QTestState *s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                               "-serial null -serial null");
+
+    qtest_writel(s, RTC_POWER_CONTROL, 0x800070);
+    qtest_writel(s, RTC_CLOCK_WAIT, (2U << 12) | 1);
+    qtest_writel(s, RTC_ALARM, 2);
+    qtest_clock_step(s, 10 * RTC_TICK_NS);
+    qtest_writel(s, 0x60000718, 8);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, 0); /* Dispatch the already elapsed comparator. */
+    g_assert_cmpuint(rtc_clock_phase(s), ==, 2);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 3 * RTC_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    qtest_writel(s, 0x60000708, 1U << 20); /* Consumed event cannot replay. */
+    qtest_clock_step(s, 10 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_rtc_prepared_reprogram(void)
+{
+    QTestState *s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                               "-serial null -serial null");
+    uint32_t now;
+
+    qtest_writel(s, 0x60000718, 8);
+    qtest_writel(s, RTC_ALARM, 2);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_writel(s, 0x60000708, 0); /* Explicit cancel discards preparation. */
+    qtest_clock_step(s, 3 * RTC_TICK_NS);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                              "prepared-alarm-elapsed"), ==, 0);
+    now = qtest_readl(s, RTC_COUNTER);
+    /* No invented expiry for past writes. */
+    qtest_writel(s, RTC_ALARM, now - 1);
+    qtest_clock_step(s, RTC_TICK_NS);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                              "prepared-alarm-elapsed"), ==, 0);
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now + 2);
+    qtest_clock_step(s, 2 * RTC_TICK_NS);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                              "prepared-alarm-elapsed"), ==, 1);
+    qtest_writel(s, RTC_ALARM, qtest_readl(s, RTC_COUNTER) + 5);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/rtc",
+                              "prepared-alarm-elapsed"), ==, 0);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, 5 * RTC_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    qtest_writel(s, RTC_INT_CLEAR, 1);
+    now = qtest_readl(s, RTC_COUNTER);
+    qtest_writel(s, RTC_ALARM, now - 1);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_clock_step(s, ((1ULL << 32) - 1) * RTC_TICK_NS - 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+    qtest_clock_step(s, 1);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+    qtest_quit(s);
+}
+
 static QTestState *start_dport(void)
 {
     QTestState *s = qtest_init("-machine esp8266 -serial null -serial null");
@@ -2060,6 +2157,10 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/gpio-wake-restoration", test_rtc_gpio_restore);
     qtest_add_func("/esp8266/rtc/analog-approx-profiles",
                    test_rtc_analog_profiles);
+    qtest_add_func("/esp8266/rtc/prepared-alarm", test_rtc_prepared_alarm);
+    qtest_add_func("/esp8266/rtc/prepared-restore", test_rtc_prepared_restore);
+    qtest_add_func("/esp8266/rtc/prepared-reprogram",
+                   test_rtc_prepared_reprogram);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);

@@ -498,12 +498,18 @@ static void esp8266_rtc_schedule_alarm(Esp8266RtcState *s)
 {
     uint64_t ticks = esp8266_rtc_ticks(s);
     uint32_t delta = s->alarm - (uint32_t)ticks;
+    bool requested = (s->control & SLEEP_REQUEST) &&
+                     (s->wakeup_enable & TIMER_WAKE_ENABLE);
+    bool preparing = s->power_approx && s->alarm_prepared &&
+                     !s->prepared_alarm_elapsed;
 
     timer_del(s->alarm_timer);
     timer_del(s->clock_ready_timer);
     s->clock_phase = s->power_sleeping ? 1 : 0;
-    if ((s->control & SLEEP_REQUEST) &&
-        (s->wakeup_enable & TIMER_WAKE_ENABLE)) {
+    if (requested && s->power_approx && s->prepared_alarm_elapsed) {
+        /* Consume an earlier real comparator event on the next timer turn. */
+        timer_mod(s->alarm_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
+    } else if (requested || preparing) {
         uint64_t elapsed = clock_ticks_to_ns(s->rtc_clock, ticks + delta);
 
         /* Equality comparator: a past value waits for the 32-bit wrap. */
@@ -536,6 +542,8 @@ static void esp8266_rtc_begin_wake(Esp8266RtcState *s, uint32_t cause)
     }
     /* First eligible source wins; held levels cannot restart recovery. */
     timer_del(s->alarm_timer);
+    s->alarm_prepared = false;
+    s->prepared_alarm_elapsed = 0;
     s->wake_event_cause = cause;
 
     if (s->power_approx && s->active_wait_ticks) {
@@ -556,7 +564,29 @@ static void esp8266_rtc_begin_wake(Esp8266RtcState *s, uint32_t cause)
 
 static void esp8266_rtc_alarm_expire(void *opaque)
 {
-    esp8266_rtc_begin_wake(opaque, TIMER_WAKE_ENABLE);
+    Esp8266RtcState *s = opaque;
+
+    /*
+     * OUR APPROXIMATION: the always-on comparator can latch an equality
+     * event during preparation, before SLEEP_REQUEST. SDK PLL preparation
+     * programs counter+3 then performs eleven I2C transfers before arming.
+     * Trace26 found target 3464 past at counter 19630 with the request set.
+     * No IRQ or ready state is produced until a timer-enabled request; a
+     * new alarm or explicit cancellation discards the event. An alarm first
+     * programmed in the past still waits for wrap. This is not a verified
+     * silicon latch, and strict mode retains request-only equality behavior.
+     */
+    if (s->power_approx) {
+        s->prepared_alarm_elapsed = 1;
+        if (!(s->control & SLEEP_REQUEST) ||
+            !(s->wakeup_enable & TIMER_WAKE_ENABLE)) {
+            qemu_log_mask(LOG_UNIMP,
+                          "esp8266.rtc: approximate prepared comparator, "
+                          "counter=%" PRIu64 "\n", esp8266_rtc_ticks(s));
+            return;
+        }
+    }
+    esp8266_rtc_begin_wake(s, TIMER_WAKE_ENABLE);
 }
 
 static void esp8266_rtc_maybe_gpio_wake(Esp8266RtcState *s)
@@ -602,6 +632,8 @@ static void esp8266_rtc_alarm_write(void *opaque, hwaddr address,
     Esp8266RtcState *s = opaque;
 
     s->alarm = value;
+    s->alarm_prepared = s->power_approx;
+    s->prepared_alarm_elapsed = 0;
     esp8266_rtc_schedule_alarm(s);
 }
 
@@ -683,6 +715,10 @@ static MemTxResult esp8266_rtc_control_write(void *opaque, hwaddr address,
          !(s->wakeup_enable & WAKE_ENABLE_MASK))) {
         qemu_log_mask(LOG_UNIMP, "esp8266.rtc: unsupported control write\n");
         return MEMTX_ERROR;
+    }
+    if ((s->control & SLEEP_REQUEST) && !(value & SLEEP_REQUEST)) {
+        s->alarm_prepared = false;
+        s->prepared_alarm_elapsed = 0;
     }
     s->control = value;
     esp8266_rtc_power_request(s, value & SLEEP_REQUEST);
@@ -887,6 +923,9 @@ static void esp8266_rtc_init(Object *obj)
                                    &s->clock_power_profile, OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "clock-restore-phase",
                                    &s->clock_phase, OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "prepared-alarm-elapsed",
+                                   &s->prepared_alarm_elapsed,
+                                   OBJ_PROP_FLAG_READ);
 }
 
 static void esp8266_rtc_finalize(Object *obj)

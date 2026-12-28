@@ -93,6 +93,8 @@ struct Esp8266RtcState {
     MemoryRegion analog_config_mmio;
     uint32_t analog_config[8];
     MemoryRegion pad_tail_mmio;
+    bool alarm_prepared;
+    uint32_t prepared_alarm_elapsed;
 };
 
 #endif
