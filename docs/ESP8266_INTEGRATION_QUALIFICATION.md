@@ -1,0 +1,28 @@
+# ESP8266 current-main integration qualification
+
+Candidate code `2ed030225d880f0ab5f786474ce50ce027170920` is based on main `01e54b88f8f4c03fdb582cc9e496a9d50be49112`. The fresh offline build
+produced both system emulators and all four selected test executables. All
+input and materialized-header namespace guards remained unchanged; process
+collection ended naturally with no remaining actors.
+
+The fourteen-controller functional graph passed: ESP8266 has 52 C positives,
+the 252-transfer SPI matrix, 17 controller cases and an executed NMI/RFI3 test.
+Existing Xtensa/RISC-V ESP suites have 14/22 positives, ESP32 interrupt/timing
+tests 1/16, and the ESP32 MMIO matrix 274 checks. UART default/off/on, clock,
+stall, CCOMPARE, CPENABLE and I2S reset controls passed. ESP32-C3 has 17 flash
+cases/476 checks and two mstatus reset phases; ESP32-S3 completed 64 guest-MMIO
+remaps on two vCPU threads. No test was skipped in the C test runners.
+
+Stock SDK cycle status: **NEGATIVE**. A first greeting and the physical
+board's separate success do not establish the emulator's complete delay/reset
+acceptance. The original one-second ±30 ms and normal-restart criteria remain.
+See [the collected report](validation/esp8266-current-main-integration-20261228.json)
+for the actual outcome. This source candidate remains experimental; installed
+and consumer-pinned runtimes have not been replaced.
+
+Next work is to diagnose guest-time delay behavior using the default-off UART
+line timestamps, resolve the reset helper's DPORT/WDT clock-gate contract, and
+observe two normal unmodified SDK greetings with the strict delay controls.
+Our ESP8266 yoRadio build follows that Hello World milestone, with separately
+reviewed networking/audio/peripheral boundaries. Matching ESP32 peripheral
+names do not establish matching ESP8266 register behavior.

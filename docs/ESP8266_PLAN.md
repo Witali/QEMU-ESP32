@@ -3,7 +3,29 @@
 Updated 28 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
-## Current component and physical-reference checkpoint
+## Current-main integration qualification
+
+Candidate code `2ed030225d880f0ab5f786474ce50ce027170920`, based on main
+`01e54b88f8`, has now built both system emulators and all four test executables.
+The [fresh integration qualification](ESP8266_INTEGRATION_QUALIFICATION.md)
+passes all fourteen functional controllers for ESP8266, ESP32, ESP32-C3 and
+ESP32-S3, including 52 ESP8266 C tests and the 252-transfer SPI matrix. All
+input guards remain unchanged and every Job collected naturally at zero.
+
+The unchanged stock SDK cycle is still **negative**: one greeting and complete
+countdown, but all eleven one-second delay brackets exceed the fixed +/-30 ms
+criterion. Their aggregate observed bounds are 1,038,521..1,097,151 us. Normal
+application restart is unconfirmed; the first invalid read remains DPORT
+`0x3ff00018`, PC `0x401049e9`. The guest was closed through QMP normally;
+there was no patched code, injected host reset or changed tolerance. The
+[collected report](validation/esp8266-current-main-integration-20261228.json)
+separates component compatibility from this incomplete application goal.
+
+Final main review/merge/publication remains a separate step. Installed and
+consumer-pinned runtimes have not been replaced; full SDK Hello World and
+yoRadio acceptance remain open.
+
+## Retained-base and physical-reference checkpoint
 
 Selected source snapshot `80403e46796f4c331092dec2934a4bf1e3cc2bdd` contains
 the private UART timestamp model implementation `4924611f72` and its test-only
@@ -37,10 +59,10 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 
 ## Next finite steps
 
-1. Finish the isolated current-main source projection, build and meaningful
-   ESP8266 plus ESP32, ESP32-C3 and ESP32-S3 regressions before the authorized
-   main merge/push. Keep all installed/consumer-pinned runtimes unchanged.
-   Retained-topic qualification is not current-main acceptance.
+1. Complete final source/history/privacy review and the authorized main
+   merge/push of the experimentally qualified source. Preserve every installed
+   and consumer-pinned runtime. The fresh compatibility positives do not
+   replace the retained stock-SDK timing/reset negative.
 2. Use the [default-off UART diagnostics](ESP8266_UART_DIAGNOSTICS.md) to compare
    line virtual time without counter polling. Inspect fixed icount host-sleep
    versus deterministic no-sleep under separate frozen cases. Do not rescale
