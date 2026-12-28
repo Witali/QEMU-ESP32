@@ -1,5 +1,14 @@
 # Branch catalog
 
+28 December 2026 numeric heap observation is independently collected: actual
+request 25,600 bytes, matching capability mask 6,144, free after return 20,344
+and largest block 19,456. The after-return snapshot is non-atomic; the first shot
+failure and further initialization budget remain repair work. All 66,569
+inputs/complete SDK/owned EOF-child-Job closure pass; diagnostic completion
+does not accept gameplay or a repair. One slot is released, with no retry or
+runtime promotion. The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md)
+retains the actual Full positive and all earlier target/setup negatives.
+
 28 December 2026 heap observation: main independently collects source
 `45cab7398e` SDK positive (51,415 unchanged inputs, eight products, complete SDK,
 1,010 actual operands, 92 unchanged engine files and preserved Compact16 ABI).

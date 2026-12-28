@@ -53,7 +53,8 @@ Enter report, retained source identities are `tools.c:147 memory_allocation`,
 `shots.c:92 shots_once_init`, then engine stop and a query deadline. The
 collected target ABI and exact init operand bind the failed payload to
 400 * 64 = 25,600 bytes, excluding allocator overhead. No Play/ship movement
-is observed. Total free heap and largest block remain unmeasured.
+is observed. That functional measurement did not record total free heap or
+largest block; the separate observer below now supplies those values.
 
 Official image merging succeeds; controller/owner return one for the failed
 functional observation. The verified QMP quit then gives actual QEMU child0,
@@ -86,14 +87,36 @@ of factory space remaining. No compiler/owner timeout or forced cleanup occurs;
 SDK and owner terminate zero with natural Job0. This footprint comparison does
 not measure runtime heap or make the after-return snapshot atomic.
 
-One product-bound numerical observation has passed independent preflight with
-66,569 immutable inputs, pristine blank NVS and the unchanged SD/provider. It
-is admitted under the shared four-guest ceiling with a single HIDS Enter and
-the same finite owner/controller bounds. It requires the real post-Enter
-25,600-byte request, matching capabilities, numeric free/largest values and
-the exact allocation/shot-init/stop identities. Its expected controller exit
-is one; only diagnostic collection may pass. Game, repair and final-acceptance
-flags stay false. No numerical runtime result is claimed at this checkpoint.
+The separately named product-bound numerical observation is now independently
+collected. All 66,569 inputs and the complete SDK inventory remain unchanged;
+the copied Flash starts with blank NVS and the SD/provider is unchanged. One
+real HIDS Enter reaches the allocation/shot-init/engine-stop sequence.
+
+| Field captured after malloc returned NULL | Observed value |
+| --- | ---: |
+| Requested bytes | 25,600 |
+| Matching capability mask, DEFAULT plus INTERNAL | 6,144 |
+| Total free bytes | 20,344 |
+| Largest free block, bytes | 19,456 |
+
+At this sampled time the total is 5,256 bytes below the request and the largest
+block is 6,144 bytes below it. The per-heap, after-return snapshot may race with
+other tasks; it does not classify the allocator's exact instantaneous state.
+The existing 1,280-byte SharedMapped palette saving or new 512-byte wire-palette
+proposal alone cannot establish sufficient capacity. Neither gross savings nor
+this first failed request establishes the complete remaining game-init budget.
+The actual selected `inits_game.c` calls enemies/options/explosions/guns and
+other initializers after shots; their demands/lifetimes still need accounting.
+
+The retained identities are `tools.c:149 memory_allocation` and
+`shots.c:92 shots_once_init`, then the fixed engine-stop marker. Official merge,
+diagnostic worker and owner return zero; the expected functional controller
+exit remains one. Owned QMP quit, actual child0, pipe EOF, reader join and Job0
+all pass without timeout or forced cleanup. The single slot is released and
+no identical retry follows. Diagnostic completion is true; game, repair,
+production-equivalence and final-acceptance flags remain false. A genuine
+source/lifetime or Flash repair, matched behavior proof and later real gameplay
+witness are still required with full sound, security, Float32 and 400 shots.
 
 Ready SharedMapped palette source is separately identified by
 `7b2b72f0eef52e4f465f0572d67e86f81bfa296d` plus ready605 composition
