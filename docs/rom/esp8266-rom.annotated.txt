@@ -114,9 +114,11 @@
 ; 6000073c: RTC retained scratch3
 ; 60000740: RTC analog/sleep configuration; behavior unresolved, unmapped
 ; 60000744: RTC analog/sleep configuration; behavior unresolved, unmapped
-; 60000768: RTC GPIO16 output register; not implemented yet
-; 60000774: RTC GPIO16 output-enable register; not implemented yet
-; 6000078c: RTC GPIO16 input register; not implemented yet
+; 60000768: RTC GPIO16 output bit0; manual-profile latch
+; 60000774: RTC GPIO16 output-enable bit0; gated by pad function1
+; 6000078c: RTC GPIO16 logical input; conservative readonly GPIO profile
+; 60000790: RTC GPIO16 configuration; manual profile0 only
+; 600007a0: RTC GPIO16 pad; GPIO function1/pulldown bit3 subset
 ; 60000800: IOMUX configuration; includes flash clock selection
 ; 60000900: Legacy watchdog control; modeled SDK mode0 interrupts then resets
 ; 60000904: Watchdog first interval exponent; nominal 2^n * 0.8 ms

@@ -111,6 +111,13 @@ original complete listing without executing ROM, invoking objdump or changing
 any instructions. It does not expand the set of reviewed ROM functions or
 claim full sleep/radio behavior.
 
+[GPIO16 port labels](validation/esp8266-rom-annotations-gpio-20261227.json)
+were then refreshed against component-qualified source `79adac8c6244`:
+output/enable/input, manual configuration0 and pad function1. The generator
+again verified all original bytes and unchanged instruction/data rows. Other
+RTC pad/power behavior stays unqualified; the complete startup-write map is
+in [ESP8266_RTC_BRINGUP.md](ESP8266_RTC_BRINGUP.md).
+
 The corrected source header and listing both document:
 
 | Address | Meaning confirmed by the retained ROM |
