@@ -190,12 +190,18 @@ collection and main's repeated input/11-product checks retain natural Job0,
 no timeout, cleanup or budget overrun.
 
 Read-only parsing of the 573,158,538-byte failed Original prefix establishes
-5,434 complete updates, 37,283 RNG calls, 102,786 frame references and 5,439
+5,434 complete updates, 37,283 RNG calls, 102,786 legacy frame trace events and 5,439
 complete PCM jobs including five warmups. Maximum active voices are 14;
 49 shots and 15 enemies are observed. This is useful executed-prefix evidence,
 not all-capacity, target-heap or cross-mode equivalence. Exactly one failed
 read event is present, with no registered failed frame or audio-failure
 transition.
+
+The legacy frame-event count excludes some direct-star mapped returns. The
+next independent collector also needs a complete per-request PNC witness;
+equating all observer requests to legacy tag4 events is not justified. No
+guessed delta or inequality substitutes for that missing domain. The original
+prefix remains negative, with no complete mapped-request count inferred.
 
 The fixture first performs one explicit invalid-span read, then zeroes pack
 capacity for one game update and restores it for three recovery updates. Its
