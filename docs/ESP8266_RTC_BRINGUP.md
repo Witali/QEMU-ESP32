@@ -55,6 +55,19 @@ which explains the earlier missing-symbol preparation negative. The full
 `change_bbpll160_sleep`; they add no documented bit contract for740/744.
 No debug sections supply field types. The original archives remain unchanged.
 
+A further scan of fifteen SDK archives finds `system_deep_sleep_instant` in
+`libcore.a` and its debug counterpart. The object is identical in both and
+has no debug sections. Its instructions write `0xffffffff` to `0x60000740`
+and `0x20` to `0x60000744`; ordinary startup writes zero to both. This rules
+out treating the startup zero values as a complete specification. Neither
+sequence establishes reserved-bit masks, readback, reset or power/clock
+effects. The analog-init object adds no description of those fields.
+
+[The additional contract audit](validation/esp8266-rtc-contract-blocker-20261227.json)
+retains the exact input/output hashes and the unchanged first fault across
+Trace18, Trace19 and Trace20. Further implementation at this gate needs
+independent register behavior, rather than another guessed acknowledgement.
+
 The archived [esp-rs SVD](https://github.com/esp-rs/esp8266/tree/3e531bf265a49d42d72fb3c9260db24bad41002e/svd)
 base defines only RTC_STORE0 and RTC_STATE1. Its RTC patch adds GPIO16 words,
 without field behavior, and marks the input word read-write. The official

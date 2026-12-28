@@ -3,6 +3,31 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
+## Current dependency checkpoint
+
+The first RTC fault at `0x60000740` persists in collected Trace18, Trace19 and
+Trace20. The latest read-only SDK archive/disassembly audit establishes more
+write values but no independent power/clock field contract. Normal startup
+writes zero to `0x740/744`; `system_deep_sleep_instant` writes `0xffffffff`
+and `0x20`. Debug archives add no field types. The RTOS timing source uses
+`CCOUNT` and FreeRTOS; FRC2 is not a remedy for this startup fault.
+
+The next implementation step depends on an authoritative RTC description or
+sufficient separately authorized observations from an owned ESP8266. Board
+availability is being clarified; no physical access is authorized by that
+question. A reset dump alone does not establish register effects. Preserve
+the strict unknown-register boundary, unchanged SDK/ROM inputs, all collected
+evidence and existing runtimes while this dependency is unresolved.
+
+Resume by binding that evidence to a finite register/clock/IRQ contract, then
+implement and test the private model. Exercise actual SDK NVS on a fresh
+writable output image, ordinary watchdog/service startup, first greeting,
+all eleven delayed countdown lines and guest application restart. Only then
+proceed to the separately frozen yoRadio input and compatibility gates.
+[The exact contract audit](validation/esp8266-rtc-contract-blocker-20261227.json)
+records the missing acceptance results and three successive qualified traces.
+This documentation checkpoint starts no compiler, VM or physical actor.
+
 ## Latest collected RTC GPIO16 checkpoint
 
 Source `79adac8c62449f4d904fe195da06140bc2eff24d` adds documented manual

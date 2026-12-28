@@ -25,6 +25,30 @@ This is a sequence of gates, not a percentage. Device work behind different
 gates varies greatly. Thirty-one passing C tests are regression evidence,
 not a claim that thirty-one units of the complete SDK task are finished.
 
+## Current dependency: independent RTC behavior
+
+The unchanged SDK image reaches the same first RTC fault in Trace18, Trace19
+and Trace20, after separately qualified flash, watchdog and GPIO16 changes.
+The latest read-only scan of fifteen SDK archives adds another software use:
+`system_deep_sleep_instant` writes `0xffffffff` to `0x60000740` and `0x20` to
+`0x60000744`, whereas the normal startup helper writes zero to both. Those
+values do not establish field masks, reset/readback semantics or power/clock
+effects. The debug archive supplies the same object without field types.
+
+Progress through this gate requires an independent description of those RTC
+effects, or sufficient observations from an owned ESP8266 under a separately
+authorized, coordinated physical test. A reset-value dump alone is insufficient.
+No board access follows from asking whether a board is available. The current
+model keeps these words unsupported; adding generic storage or ready values
+would not qualify the unchanged SDK startup.
+
+The actual RTOS SDK `esp_timer_get_time()` uses `CCOUNT` and the accumulated
+OS time; its timer callbacks use FreeRTOS timers. Adding FRC2 would not remove
+this RTC fault. [The contract audit](validation/esp8266-rtc-contract-blocker-20261227.json)
+binds the three collected traces, archive hashes and additional disassembly.
+No compiler, VM or physical test was started for this audit. First greeting,
+countdown, application restart and yoRadio remain unachieved.
+
 ## Exact path still before the first greeting
 
 The linked `user_init_entry` at `0x40210934` and the source/config agree:
