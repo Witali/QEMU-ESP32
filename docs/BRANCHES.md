@@ -1,5 +1,13 @@
 # Branch catalog
 
+28 December 2026 source-bound keyboard review: the qualified provider remains
+`5bbe63e7b5` / retained baseline `99433f487f`. The
+[implementation review](BT_BLE_KEYBOARD_MODEL_REVIEW_20261228.md) traces HIDS,
+H4/UART2, genuine NimBLE/HOGP and the production decoder/latch, with the nine
+accepted restored-store cases and explicit radio/SMP/cipher limits. It records
+the current game fixture closure blocker and stale profile comment without
+changing implementation, rerunning unchanged suites or promoting a runtime.
+
 28 December 2026 current BLE game status: independent Compact16 SDK collection
 passes at firmware `df470c231c` / reviewed reader `1f7cfb33a3`; the clean topic
 result is `22dffbaacc`. Actual 64-byte shots, two-byte signed indices,

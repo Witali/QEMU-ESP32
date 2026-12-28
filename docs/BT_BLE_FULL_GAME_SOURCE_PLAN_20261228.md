@@ -8,6 +8,8 @@ Its owner prepares a fresh closure correction. The physical host-work hold
 has ended. A stronger initial HIDS game-movement case remains unreleased.
 The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md) supersedes the older
 preparation checkpoints below and records the shared four-guest ceiling.
+The [keyboard model review](BT_BLE_KEYBOARD_MODEL_REVIEW_20261228.md) describes
+the actual qualified controller/guest route and its limitations.
 
 Historical source preparation: explicit next-stage preparation after the collected
 [minimal-host baseline](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md).
