@@ -5,6 +5,17 @@ stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current dependency checkpoint
 
+The human has now explicitly authorized an approximate interpretation of the
+unknown power profiles, documented as our model rather than silicon behavior.
+An opt-in `rtc-power-approx` candidate implements 0x740/744 profile preparation,
+sampling on a timed request, abstract analog/baseband domain outputs and
+restoration on real comparator expiry or cancellation. Source comments state
+the assumptions. First qualify its strict-default, invalid-write, retention,
+request/cancel and virtual-time behavior, retain all existing regressions, then
+repeat the unmodified SDK trace with the approximation explicitly selected.
+This permission does not turn prior research into a hardware specification
+or qualify other power words, full deep sleep, Hello World or yoRadio.
+
 The first RTC fault at `0x60000740` persists in collected Trace18, Trace19 and
 Trace20. The latest read-only SDK archive/disassembly audit establishes more
 write values but no independent power/clock field contract. Normal startup

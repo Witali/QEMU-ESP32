@@ -5,13 +5,15 @@
  * Register addresses/fields follow official RTOS SDK rtc_register.h,
  * eagle_soc.h and reset_reason.c. Interrupt bindings follow the retained
  * ROM; see the correction note in esp8266_rtc.h. The RTC timer request is
- * timed on QEMU_CLOCK_VIRTUAL. Analog/power domains remain unimplemented.
+ * timed on QEMU_CLOCK_VIRTUAL. Optional power profiles are our approximation,
+ * not measured silicon behavior; see esp8266_rtc_power_update below.
  */
 
 #include "qemu/osdep.h"
 #include "hw/rtc/esp8266_rtc.h"
 #include "hw/irq.h"
 #include "hw/qdev-clock.h"
+#include "hw/qdev-properties.h"
 #include "migration/vmstate.h"
 #include "qemu/bitops.h"
 #include "qemu/log.h"
@@ -27,6 +29,85 @@
 #define WAKE_CAUSE_MASK (0x3f << 8)
 #define GPIO_PAD_SELECT BIT(0)
 #define GPIO_PAD_PULLDOWN BIT(3)
+
+/*
+ * APPROXIMATION, explicitly requested by the user: these are our inferred
+ * profiles, NOT a specification or a verified implementation of ESP8266
+ * analog hardware. SDK bb_on/bb_off pass 0/4 to 0x744; deep-sleep preparation
+ * writes 0xffffffff/0x20 to 0x740/744. An older recipe uses 0xfff at 0x740.
+ * We do not claim these constants describe independent hardware bit fields.
+ *
+ * Our policy: writes prepare a profile. A rising timed sleep request latches
+ * it; nonzero 0x740 powers the abstract analog domain down, and 4 or 0x20 at
+ * 0x744 powers the abstract baseband down. Cancel or the REAL RTC comparator
+ * restores both domains. Writes alone never produce an interrupt or ready
+ * state. Readback/zero cold state/digital-reset retention are model policies.
+ * The output lines expose that abstract state for tests/future peripherals;
+ * they do not stop the CPU, simulate RF/PLL settling or implement deep-sleep
+ * reset. See docs/ESP8266_RTC_REGISTER_RESEARCH.md for evidence and limits.
+ */
+static void esp8266_rtc_power_update(Esp8266RtcState *s)
+{
+    bool asleep = s->power_approx && s->power_sleeping;
+
+    qemu_set_irq(s->power_state[0], !asleep || !s->active_sleep_profile);
+    qemu_set_irq(s->power_state[1], !asleep || !s->active_bb_profile);
+    qemu_set_irq(s->power_state[2], asleep);
+}
+
+static void esp8266_rtc_power_request(Esp8266RtcState *s, bool request)
+{
+    if (s->power_approx && request && !s->power_sleeping) {
+        s->active_sleep_profile = s->sleep_power_profile;
+        s->active_bb_profile = s->bb_power_profile;
+    }
+    s->power_sleeping = s->power_approx && request;
+    esp8266_rtc_power_update(s);
+}
+
+static MemTxResult esp8266_rtc_power_read(void *opaque, hwaddr address,
+                                        uint64_t *value, unsigned size,
+                                        MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (!s->power_approx) {
+        return MEMTX_ERROR;
+    }
+    *value = address ? s->bb_power_profile : s->sleep_power_profile;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_rtc_power_write(void *opaque, hwaddr address,
+                                         uint64_t value, unsigned size,
+                                         MemTxAttrs attrs)
+{
+    Esp8266RtcState *s = opaque;
+
+    if (s->power_approx) {
+        if (!address && (value == 0 || value == 0xfff ||
+                         value == UINT32_MAX)) {
+            s->sleep_power_profile = value;
+            return MEMTX_OK;
+        }
+        if (address == 4 && (value == 0 || value == 4 || value == 0x20)) {
+            s->bb_power_profile = value;
+            return MEMTX_OK;
+        }
+    }
+    qemu_log_mask(LOG_UNIMP,
+                  "esp8266.rtc: unsupported power profile +0x%02x\n",
+                  (unsigned)address);
+    return MEMTX_ERROR;
+}
+
+static const MemoryRegionOps esp8266_rtc_power_ops = {
+    .read_with_attrs = esp8266_rtc_power_read,
+    .write_with_attrs = esp8266_rtc_power_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 void esp8266_rtc_watchdog_reset(Esp8266RtcState *s)
 {
@@ -177,6 +258,7 @@ static void esp8266_rtc_alarm_expire(void *opaque)
     Esp8266RtcState *s = opaque;
 
     s->control &= ~SLEEP_REQUEST;
+    esp8266_rtc_power_request(s, false);
     s->wakeup_cause = TIMER_WAKE_ENABLE;
     s->interrupt_pending |= TIMER_WAKE_INTERRUPT;
     esp8266_rtc_update_irq(s);
@@ -293,6 +375,7 @@ static MemTxResult esp8266_rtc_control_write(void *opaque, hwaddr address,
         return MEMTX_ERROR;
     }
     s->control = value;
+    esp8266_rtc_power_request(s, value & SLEEP_REQUEST);
     esp8266_rtc_schedule_alarm(s);
     return MEMTX_OK;
 }
@@ -429,7 +512,7 @@ static void esp8266_rtc_init(Object *obj)
                           "esp8266.rtc.store", sizeof(s->store));
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->state_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->store_mmio);
-    /* Inferred one-bit latch, zero cold policy; no sleep-event producer. */
+    /* Retained request latch; timer-only wake uses the real RTC comparator. */
     memory_region_init_io(&s->control_mmio, obj, &esp8266_rtc_control_ops, s,
                           "esp8266.rtc.control-subset", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->control_mmio);
@@ -455,6 +538,14 @@ static void esp8266_rtc_init(Object *obj)
     qdev_init_gpio_in_named(DEVICE(obj), esp8266_rtc_gpio_input,
                             "gpio16-input", 1);
     qdev_init_gpio_out_named(DEVICE(obj), s->gpio16_drive, "gpio16-drive", 2);
+    memory_region_init_io(&s->power_profile_mmio, obj, &esp8266_rtc_power_ops,
+                          s, "esp8266.rtc.power-profile-approx", 8);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->power_profile_mmio);
+    qdev_init_gpio_out_named(DEVICE(obj), s->power_state, "power-state", 3);
+    object_property_add_uint32_ptr(obj, "sleep-power-profile",
+                                   &s->sleep_power_profile, OBJ_PROP_FLAG_READ);
+    object_property_add_uint32_ptr(obj, "baseband-power-profile",
+                                   &s->bb_power_profile, OBJ_PROP_FLAG_READ);
 }
 
 static void esp8266_rtc_finalize(Object *obj)
@@ -469,7 +560,13 @@ static void esp8266_rtc_reset(DeviceState *dev)
     /* Retain the always-on domain, but restore its output after CPU reset. */
     esp8266_rtc_update_irq(s);
     esp8266_rtc_gpio_update(s);
+    esp8266_rtc_power_update(s);
 }
+
+static const Property esp8266_rtc_properties[] = {
+    DEFINE_PROP_BOOL("power-approx", Esp8266RtcState, power_approx, false),
+    DEFINE_PROP_END_OF_LIST(),
+};
 
 static const VMStateDescription esp8266_rtc_vmstate = {
     .name = TYPE_ESP8266_RTC,
@@ -481,6 +578,7 @@ static void esp8266_rtc_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
 
     device_class_set_legacy_reset(dc, esp8266_rtc_reset);
+    device_class_set_props(dc, esp8266_rtc_properties);
     dc->vmsd = &esp8266_rtc_vmstate;
     dc->user_creatable = false;
 }

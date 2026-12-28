@@ -27,6 +27,12 @@ not a claim that thirty-one units of the complete SDK task are finished.
 
 ## Current dependency: independent RTC behavior
 
+The human has subsequently authorized an explicitly labeled approximation.
+The opt-in `rtc-power-approx` candidate adds profile behavior for 0x740/744
+while retaining the strict default. Its component tests and fresh SDK trace
+are still required; the last collected Trace20 remains the evidence below.
+See the [model policy](ESP8266_RTC_REGISTER_RESEARCH.md#next-usable-evidence).
+
 The unchanged SDK image reaches the same first RTC fault in Trace18, Trace19
 and Trace20, after separately qualified flash, watchdog and GPIO16 changes.
 The latest read-only scan of fifteen SDK archives adds another software use:

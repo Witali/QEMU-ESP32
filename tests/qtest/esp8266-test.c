@@ -18,6 +18,8 @@
 #define RTC_GPIO_INPUT 0x6000078c
 #define RTC_GPIO_CONF 0x60000790
 #define RTC_GPIO_PAD 0x600007a0
+#define RTC_POWER_PROFILE 0x60000740
+#define RTC_BB_PROFILE 0x60000744
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -638,6 +640,101 @@ static void test_rtc_alarm(void)
     g_assert_false(qtest_get_irq(s, 0));
     qtest_clock_step(s, 1);
     g_assert_true(qtest_get_irq(s, 0));
+    qtest_quit(s);
+}
+
+static void test_rtc_power_profiles(void)
+{
+    QTestState *s = start_rtc();
+    QDict *response;
+
+    /* Default remains strict; the approximation must be selected at startup. */
+    qtest_writel(s, RTC_POWER_PROFILE, 0xffffffff);
+    qtest_writel(s, RTC_BB_PROFILE, 4);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/rtc",
+                            "sleep-power-profile"), ==, 0);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/rtc",
+                            "baseband-power-profile"), ==, 0);
+    qtest_quit(s);
+
+    for (int boot = 0; boot < 2; boot++) {
+        s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                       "-serial null -serial null");
+        g_assert_cmphex(qtest_readl(s, RTC_POWER_PROFILE), ==, 0);
+        g_assert_cmphex(qtest_readl(s, RTC_BB_PROFILE), ==, 0);
+        qtest_writel(s, RTC_POWER_PROFILE, 0xfff);
+        qtest_writel(s, RTC_BB_PROFILE, 4);
+        /* Unknown profiles and inferred flag combinations are rejected. */
+        qtest_writel(s, RTC_POWER_PROFILE, 1);
+        qtest_writel(s, RTC_BB_PROFILE, 0x24);
+        qtest_writeb(s, RTC_BB_PROFILE, 0);
+        qtest_writel(s, RTC_POWER_PROFILE + 8, 0);
+        g_assert_cmphex(qtest_readl(s, RTC_POWER_PROFILE), ==, 0xfff);
+        g_assert_cmphex(qtest_readl(s, RTC_BB_PROFILE), ==, 4);
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, RTC_POWER_PROFILE), ==, 0xfff);
+        g_assert_cmphex(qtest_readl(s, RTC_BB_PROFILE), ==, 4);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine', 'property': 'rtc-power-approx',"
+            "'value': false } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        qtest_quit(s);
+    }
+}
+
+static void test_rtc_power_timed_request(void)
+{
+    static const uint32_t profiles[][2] = {
+        { 0, 0 }, { 0, 4 }, { 0xfff, 4 }, { 0xffffffff, 0x20 },
+    };
+    QTestState *s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                               "-serial null -serial null");
+
+    qtest_irq_intercept_out_named(s, "/machine/soc/rtc", "power-state");
+    gpio_reset(s); /* Re-drive abstract always-on outputs to the interceptor. */
+    for (int i = 0; i < ARRAY_SIZE(profiles); i++) {
+        uint32_t now = qtest_readl(s, RTC_COUNTER);
+
+        qtest_writel(s, RTC_INT_CLEAR, 0xffffffff);
+        qtest_writel(s, RTC_POWER_PROFILE, profiles[i][0]);
+        qtest_writel(s, RTC_BB_PROFILE, profiles[i][1]);
+        g_assert_true(qtest_get_irq(s, 0)); /* Preparation cannot power down. */
+        g_assert_true(qtest_get_irq(s, 1));
+        g_assert_false(qtest_get_irq(s, 2));
+        qtest_writel(s, RTC_ALARM, now + 10);
+        qtest_writel(s, 0x60000718, 8);
+        qtest_writel(s, 0x60000708, 1U << 20);
+        g_assert_cmpint(qtest_get_irq(s, 0), ==, !profiles[i][0]);
+        g_assert_cmpint(qtest_get_irq(s, 1), ==, !profiles[i][1]);
+        g_assert_true(qtest_get_irq(s, 2));
+        /* Profile writes while asleep prepare the next request only. */
+        qtest_writel(s, RTC_POWER_PROFILE, 0);
+        qtest_writel(s, RTC_BB_PROFILE, 0);
+        gpio_reset(s); /* The RTC request and sampled profile are retained. */
+        g_assert_cmpint(qtest_get_irq(s, 0), ==, !profiles[i][0]);
+        g_assert_cmpint(qtest_get_irq(s, 1), ==, !profiles[i][1]);
+        qtest_clock_step(s, 10 * RTC_TICK_NS - 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        g_assert_true(qtest_get_irq(s, 2));
+        qtest_clock_step(s, 1);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 1);
+        g_assert_true(qtest_get_irq(s, 0));
+        g_assert_true(qtest_get_irq(s, 1));
+        g_assert_false(qtest_get_irq(s, 2));
+    }
+    qtest_writel(s, RTC_INT_CLEAR, 0xffffffff);
+    qtest_writel(s, RTC_POWER_PROFILE, 0xffffffff);
+    qtest_writel(s, RTC_BB_PROFILE, 0x20);
+    qtest_writel(s, RTC_ALARM, qtest_readl(s, RTC_COUNTER) + 10);
+    qtest_writel(s, 0x60000708, 1U << 20);
+    qtest_writel(s, 0x60000708, 0); /* Cancel restores domains without IRQ. */
+    g_assert_true(qtest_get_irq(s, 0));
+    g_assert_true(qtest_get_irq(s, 1));
+    g_assert_false(qtest_get_irq(s, 2));
+    qtest_clock_step(s, 20 * RTC_TICK_NS);
+    g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
     qtest_quit(s);
 }
 
@@ -1531,6 +1628,10 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/rtc/counter-clock-wrap-reset", test_rtc_counter);
     qtest_add_func("/esp8266/rtc/timed-alarm", test_rtc_alarm);
     qtest_add_func("/esp8266/rtc/gpio16-pads-retention", test_rtc_gpio16);
+    qtest_add_func("/esp8266/rtc/power-approx-profiles",
+                   test_rtc_power_profiles);
+    qtest_add_func("/esp8266/rtc/power-approx-timed-request",
+                   test_rtc_power_timed_request);
     qtest_add_func("/esp8266/dport/nmi-mask-reset", test_dport_nmi);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);

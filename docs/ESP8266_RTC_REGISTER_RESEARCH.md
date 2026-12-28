@@ -84,6 +84,28 @@ ENABLE/CLEAR/STATUS binding remains authoritative for the current model.
 
 ## Next usable evidence
 
+The human subsequently authorized implementing our approximate interpretation,
+with an explicit source comment that it is not verified hardware behavior.
+The candidate adds opt-in `-machine esp8266,rtc-power-approx=on`; its default
+remains the strict unsupported boundary. This is a changed modeling authority,
+not newly discovered silicon evidence. Qualification is recorded separately.
+
+Only the observed profile values are admitted: 0/0xfff/0xffffffff at 0x740,
+and 0/4/0x20 at 0x744. Full aligned word reads return the stored profile;
+other values and partial writes fail. Zero cold state and digital-reset
+retention are our policies. Profiles are sampled when a new timed RTC request
+starts. Nonzero 0x740 selects abstract analog-off; nonzero 0x744 selects
+abstract baseband-off. Mid-request writes prepare the next request. Cancel or
+the existing real comparator restores the abstract domains; preparation alone
+cannot complete a wake request or assert an interrupt.
+
+The private RTC `power-state` outputs expose analog-on, baseband-on and
+sleep-active at indices 0/1/2. They describe an abstract power state; no RF,
+PLL settling, CPU halt or deep-sleep reset is modeled by these lines. The
+0x20 profile is therefore only deep-sleep preparation intent. No forced-ready
+status, ROM/SDK patch or implementation from another emulator is introduced.
+Other RTC power/clock words and full SDK startup remain separate work.
+
 Static analysis can recover the software profile table above, additional
 read/modify/write masks and call ordering. It cannot uniquely identify hidden
 hardware semantics when several possible circuits produce the same observed

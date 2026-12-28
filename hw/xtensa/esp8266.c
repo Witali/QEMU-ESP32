@@ -31,6 +31,7 @@ struct Esp8266MachineState {
     Esp8266SocState soc;
     bool rom_zero_clear;
     bool flash_writable;
+    bool rtc_power_approx;
 };
 
 static void esp8266_watchdog_reset(void *opaque, int n, int level)
@@ -153,6 +154,7 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 5, ESP8266_RTC_ALARM);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 6, ESP8266_RTC_COUNTER);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 7, ESP8266_RTC_GPIO_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rtc), 8, ESP8266_RTC_POWER_PROFILE_BASE);
     /* External input3 is the ROM's ETS_RTC_INUM3, level-triggered on LX106. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->rtc), 0,
                        xtensa_get_extints(&s->cpu.env)[3]);
@@ -285,6 +287,8 @@ static void esp8266_machine_init(MachineState *machine)
                        ESP8266_MACHINE(machine)->rom_zero_clear);
     qdev_prop_set_bit(DEVICE(&s->cache), "flash-writable",
                        ESP8266_MACHINE(machine)->flash_writable);
+    qdev_prop_set_bit(DEVICE(&s->rtc), "power-approx",
+                       ESP8266_MACHINE(machine)->rtc_power_approx);
     if (flash) {
         qdev_prop_set_drive(DEVICE(&s->cache), "drive",
                             blk_by_legacy_dinfo(flash));
@@ -349,6 +353,23 @@ static void esp8266_set_flash_writable(Object *obj, bool value, Error **errp)
     s->flash_writable = value;
 }
 
+static bool esp8266_get_rtc_power_approx(Object *obj, Error **errp)
+{
+    return ESP8266_MACHINE(obj)->rtc_power_approx;
+}
+
+static void esp8266_set_rtc_power_approx(Object *obj, bool value, Error **errp)
+{
+    Esp8266MachineState *s = ESP8266_MACHINE(obj);
+
+    if (s->soc.parent_obj.realized) {
+        error_setg(errp,
+                   "esp8266: rtc-power-approx is a startup-only property");
+        return;
+    }
+    s->rtc_power_approx = value;
+}
+
 static void esp8266_machine_class_init(ObjectClass *klass, void *data)
 {
     static const char *const valid_cpu_types[] = {
@@ -376,6 +397,11 @@ static void esp8266_machine_class_init(ObjectClass *klass, void *data)
                                    esp8266_set_flash_writable);
     object_class_property_set_description(klass, "flash-writable",
         "Enable NOR program/erase and cache refresh for an explicit writable image");
+    object_class_property_add_bool(klass, "rtc-power-approx",
+                                   esp8266_get_rtc_power_approx,
+                                   esp8266_set_rtc_power_approx);
+    object_class_property_set_description(klass, "rtc-power-approx",
+        "Our unverified RTC power-profile approximation, not silicon behavior");
 }
 
 static const TypeInfo esp8266_types[] = {

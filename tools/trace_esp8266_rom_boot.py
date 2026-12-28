@@ -26,7 +26,8 @@ def registers(stream):
                **{"command-line": "info registers"})
 
 
-def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
+def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
+          rtc_power_approx=False):
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -35,6 +36,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False):
         listener.listen(1)
         listener.settimeout(4)
         machine = "esp8266,rom-zero-clear=on" if rom_zero_clear else "esp8266"
+        if rtc_power_approx:
+            machine += ",rtc-power-approx=on"
         argv = [str(qemu), "-name", name, "-machine", machine,
                 "-bios", str(rom), "-drive",
                 "if=mtd,format=raw,readonly=on,file=" + flash.as_posix(),
@@ -111,6 +114,8 @@ def main():
     parser.add_argument("--seconds", type=float, default=0.2)
     parser.add_argument("--rom-zero-clear", action="store_true",
                         help="Explicit experimental SAR zero-write subset")
+    parser.add_argument("--rtc-power-approx", action="store_true",
+                        help="Our unverified RTC power-profile approximation")
     args = parser.parse_args()
     if not 0 < args.seconds <= 2:
         parser.error("--seconds must be greater than zero and at most two")
@@ -120,12 +125,14 @@ def main():
               "sdkBootPassed": False, "runBoundSeconds": args.seconds,
               "logStopThresholdBytes": 4 * 1024 * 1024,
               "experimentalRomZeroClear": args.rom_zero_clear,
+              "experimentalRtcPowerApprox": args.rtc_power_approx,
               "scope": "Offline ROM startup; no radio/physical devices"}
     try:
         need(args.rom.stat().st_size == 65536, "ROM must be exactly 64 KiB")
         result.update(romSHA256=digest(args.rom), flashSHA256=digest(args.flash))
         trace(args.qemu.resolve(), args.rom.resolve(), args.flash.resolve(),
-              out, args.seconds, result, args.rom_zero_clear)
+              out, args.seconds, result, args.rom_zero_clear,
+              args.rtc_power_approx)
     finally:
         (out / "report.json").write_text(json.dumps(result, indent=2) + "\n",
                                          encoding="utf-8")

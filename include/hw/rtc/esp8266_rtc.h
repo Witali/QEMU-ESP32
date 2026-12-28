@@ -17,6 +17,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266RtcState, ESP8266_RTC)
 #define ESP8266_RTC_ALARM 0x60000704
 #define ESP8266_RTC_COUNTER 0x6000071c
 #define ESP8266_RTC_GPIO_BASE 0x60000768
+#define ESP8266_RTC_POWER_PROFILE_BASE 0x60000740
 
 /*
  * Corrected RTC interrupt bindings: some community headers swap ENABLE and
@@ -65,6 +66,14 @@ struct Esp8266RtcState {
     bool gpio_external_driven;
     bool gpio_output_level;
     bool gpio_output_enabled;
+    MemoryRegion power_profile_mmio;
+    bool power_approx;
+    uint32_t sleep_power_profile;
+    uint32_t bb_power_profile;
+    uint32_t active_sleep_profile;
+    uint32_t active_bb_profile;
+    bool power_sleeping;
+    qemu_irq power_state[3]; /* Analog on, baseband on, sleep active. */
 };
 
 #endif
