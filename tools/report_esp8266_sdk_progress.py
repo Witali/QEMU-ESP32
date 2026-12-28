@@ -83,6 +83,8 @@ def summarize(root):
         "qemuSHA256": manifest["pins"]["bundle/qemu-system-xtensa.exe"],
         "sdkSource": SDK_SOURCE,
         "flashSHA256": FLASH_SHA256,
+        "experimentalRomZeroClear": report.get("experimentalRomZeroClear", False),
+        "experimentalRtcPowerApprox": report.get("experimentalRtcPowerApprox", False),
         "traceReportSHA256": digest(root / "result/report.json"),
         "ownerReceiptSHA256": digest(root / "receipt.json"),
         "observedMilestones": observed,

@@ -1,7 +1,8 @@
 # Stock ESP8266 SDK Hello World: remaining-work checklist
 
-Snapshot: 27 December 2026, emulator source
-`79adac8c62449f4d904fe195da06140bc2eff24d`, collected Trace20.
+Snapshot: 28 December 2026, emulator source
+`89499ad4e28eaab083f449d2984ae5b971f94d1a`, collected Trace21 with
+explicit `rom-zero-clear=on,rtc-power-approx=on` experiments.
 Official SDK v3.4 source remains `89a3f254b63819035f65d9c5dcdae8864f1a6a8a`;
 the Hello World example and SDK04 flash image are unchanged.
 
@@ -12,7 +13,8 @@ the Hello World example and SDK04 flash image are unchanged.
 | Application startup and first FreeRTOS software IRQ7 | Observed. |
 | RTC counter and timed wake comparator | Component tests passed, including virtual-time boundaries, wrap and reset retention. |
 | RTC GPIO16 manual profile | Component tests passed for pad selection, output/input/enable and digital/watchdog retention; actual SDK initialization remains behind the power fault. |
-| Complete RTC/PHY clock initialization | **Current first fault:** write zero to `0x60000740`, PC `0x4022814b`, `sleep_opt_bb_on_8266`. Other power/analog fields remain unqualified. |
+| RTC 0x740/744 approximate profiles | Explicit opt-in policies passed component tests; actual SDK preparation writes now pass. This is our interpretation, not verified analog hardware. |
+| Complete RTC/PHY clock initialization | **Current first fault with the approximation:** write to `0x60000700`, PC `0x40228166`, `sleep_opt_bb_on_8266`. Further power/clock fields remain unimplemented. |
 | Writable NOR and coherent data/instruction cache | Component foundation passed: dedicated/USER program and erase, persistence and actual TCG execution after guest cache flush. Explicit opt-in; readonly default retained. |
 | Required NVS initialization and backup-MAC storage | Writable foundation is present; the actual SDK NVS path remains unvisited behind the RTC fault. |
 | Legacy watchdog timer/IRQ8/reset | Component foundation passed: two timed stages, feeding, DPORT gate, actual LX106 handler/RFE, QEMU action policy and retained RTC cause/storage. |
@@ -22,15 +24,18 @@ the Hello World example and SDK04 flash image are unchanged.
 | Guest `esp_restart()` and a second greeting | Not observed; the real SDK RF/clock/reset path still needs qualification. |
 
 This is a sequence of gates, not a percentage. Device work behind different
-gates varies greatly. Thirty-one passing C tests are regression evidence,
-not a claim that thirty-one units of the complete SDK task are finished.
+gates varies greatly. Thirty-three passing C tests are regression evidence,
+not a claim that thirty-three units of the complete SDK task are finished.
 
-## Current dependency: independent RTC behavior
+## Current RTC approximation and remaining boundary
 
 The human has subsequently authorized an explicitly labeled approximation.
-The opt-in `rtc-power-approx` candidate adds profile behavior for 0x740/744
-while retaining the strict default. Its component tests and fresh SDK trace
-are still required; the last collected Trace20 remains the evidence below.
+The opt-in `rtc-power-approx` model adds profile behavior for 0x740/744
+while retaining the strict default. Its 33 C tests, retained 252-transfer SPI
+matrix and seventeen controller cases passed. Trace21 passes the preparation
+writes and reaches the next unmapped word 0x60000700. It does not reach the
+timed power request, NVS or the first greeting; those remain unqualified SDK
+paths. The earlier strict Trace20 remains historical evidence below.
 See the [model policy](ESP8266_RTC_REGISTER_RESEARCH.md#next-usable-evidence).
 
 The unchanged SDK image reaches the same first RTC fault in Trace18, Trace19
@@ -41,11 +46,11 @@ The latest read-only scan of fifteen SDK archives adds another software use:
 values do not establish field masks, reset/readback semantics or power/clock
 effects. The debug archive supplies the same object without field types.
 
-Progress through this gate requires an independent description of those RTC
+Silicon-based qualification requires an independent description of those RTC
 effects, or sufficient observations from an owned ESP8266 under a separately
 authorized, coordinated physical test. A reset-value dump alone is insufficient.
 No board access follows from asking whether a board is available. The current
-model keeps these words unsupported; adding generic storage or ready values
+strict default keeps these words unsupported; adding generic storage or ready values
 would not qualify the unchanged SDK startup.
 
 The actual RTOS SDK `esp_timer_get_time()` uses `CCOUNT` and the accumulated
@@ -134,7 +139,8 @@ python -B tools/report_esp8266_sdk_progress.py --case .build/esp8266-rom-trace20
 ```
 
 Actual historical checks identify the changing first fault correctly:
-Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17..20 `0x60000740`. Each newly
+Trace13 `0x3ff00000`, Trace15 `0x60000724`, Trace17..20 `0x60000740`, and
+Trace21 `0x60000700` with the approximation explicitly enabled. Each newly
 collected stock trace should update this checklist and save another report.
 
 [Source/config/function-address audit](validation/esp8266-hello-path-review-20261227.json),

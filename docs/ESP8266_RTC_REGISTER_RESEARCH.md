@@ -88,7 +88,11 @@ The human subsequently authorized implementing our approximate interpretation,
 with an explicit source comment that it is not verified hardware behavior.
 The candidate adds opt-in `-machine esp8266,rtc-power-approx=on`; its default
 remains the strict unsupported boundary. This is a changed modeling authority,
-not newly discovered silicon evidence. Qualification is recorded separately.
+not newly discovered silicon evidence. Source `89499ad4e28e` passed
+[33 C tests and the retained component regressions](validation/esp8266-rtc-power-approx-smoke01-20261228.json).
+[Trace21](validation/esp8266-rom-trace21-20261228.json) passes the two preparation
+writes and first faults at 0x60000700, PC0x40228166. The SDK has not reached the
+timed power request; full application and hardware behavior remain unqualified.
 
 Only the observed profile values are admitted: 0/0xfff/0xffffffff at 0x740,
 and 0/4/0x20 at 0x744. Full aligned word reads return the stored profile;

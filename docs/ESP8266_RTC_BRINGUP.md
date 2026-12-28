@@ -1,5 +1,15 @@
 # ESP8266 RTC startup register contract
 
+28 December update: source `89499ad4e28e` adds an explicitly requested,
+opt-in approximation for 0x740/744, documented as our interpretation rather
+than silicon behavior. [Component qualification](validation/esp8266-rtc-power-approx-smoke01-20261228.json)
+passed 33 C tests, 252 SPI transfers and seventeen controller cases.
+[Trace21](validation/esp8266-rom-trace21-20261228.json), with the approximation
+selected, passes those two preparation writes and first rejects 0x60000700,
+PC0x40228166. The timed profile transition is still component evidence; the
+SDK has not reached its sleep request. The original strict snapshot and
+unresolved hardware descriptions below are retained as historical evidence.
+
 Snapshot: 27 December 2026, emulator source `79adac8c6244`, unchanged SDK
 v3.4 `89a3f254b638` and SDK04 Hello World ELF. Trace20 first rejects write32
 zero at `0x60000740`, PC

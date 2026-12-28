@@ -5,14 +5,32 @@ stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current dependency checkpoint
 
+Source `89499ad4e28eaab083f449d2984ae5b971f94d1a` is now compiled and tested:
+[Build01](validation/esp8266-rtc-power-approx-build01-20261228.json) and
+[Smoke01](validation/esp8266-rtc-power-approx-smoke01-20261228.json) passed
+five direct compiler/link commands, 33 C tests, 252 SPI reads and seventeen
+controller cases. All pins remained unchanged, every Job closed naturally
+without cleanup, and no actor remains.
+
+[Trace21](validation/esp8266-rom-trace21-20261228.json) selects the approximation
+explicitly and passes 0x740/744 preparation. Its next first write fault is
+0x60000700 at PC0x40228166, `sleep_opt_bb_on_8266` +0x2e in the actual linked
+SDK ELF. The timed approximate power transition remains component-qualified
+only: the SDK stops before requesting it. First greeting, real SDK NVS/service
+startup, countdown/application restart and yoRadio remain open. Next inspect
+the 0x700 power profile and following 0x70c/710 clock/wait fields, then extend
+only the explicitly approximate private model with comments and finite tests.
+Retain all strict/default cases and prior traces; do not infer full deep sleep
+or analog/clock silicon behavior from the accepted preparation writes.
+
 The human has now explicitly authorized an approximate interpretation of the
 unknown power profiles, documented as our model rather than silicon behavior.
 An opt-in `rtc-power-approx` candidate implements 0x740/744 profile preparation,
 sampling on a timed request, abstract analog/baseband domain outputs and
 restoration on real comparator expiry or cancellation. Source comments state
-the assumptions. First qualify its strict-default, invalid-write, retention,
-request/cancel and virtual-time behavior, retain all existing regressions, then
-repeat the unmodified SDK trace with the approximation explicitly selected.
+the assumptions. Its strict-default, invalid-write, retention, request/cancel
+and virtual-time checks and the unmodified SDK trace are now collected above.
+Continue from the new 0x700 boundary, preserving all existing regressions.
 This permission does not turn prior research into a hardware specification
 or qualify other power words, full deep sleep, Hello World or yoRadio.
 
