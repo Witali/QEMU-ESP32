@@ -48,6 +48,13 @@ reset values, readback or readiness. Unknown words are not generic storage.
 
 ## Additional library and public-source findings
 
+The [28 December function/emulator review](ESP8266_RTC_REGISTER_RESEARCH.md)
+adds an exact profile table: BB-off/BB-on select 4/0 for 0x744, and deep-sleep
+preparation uses 0xffffffff/0x20 for 0x740/744. Five reviewed emulator source
+implementations ignore or store these words and use a constant/forced-ready
+RTC status; none establishes their power/clock effects. This narrows the
+software use without supplying the missing hardware field contract.
+
 Archive-only `sleep_opt_8266` writes zero to740, its argument to744 and
 separate arguments to700/710. It was absent from the linked application,
 which explains the earlier missing-symbol preparation negative. The full

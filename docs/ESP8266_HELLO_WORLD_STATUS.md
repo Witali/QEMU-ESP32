@@ -49,6 +49,11 @@ binds the three collected traces, archive hashes and additional disassembly.
 No compiler, VM or physical test was started for this audit. First greeting,
 countdown, application restart and yoRadio remain unachieved.
 
+The [28 December source/function review](ESP8266_RTC_REGISTER_RESEARCH.md)
+checks five emulator implementations and derives additional SDK profile
+associations. No independent power/clock implementation was found in those
+sources; the first RTC startup boundary remains unresolved.
+
 ## Exact path still before the first greeting
 
 The linked `user_init_entry` at `0x40210934` and the source/config agree:

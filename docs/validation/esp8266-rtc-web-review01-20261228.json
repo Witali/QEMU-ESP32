@@ -1,0 +1,448 @@
+{
+  "reviewUTC": "2026-12-28T16:22:08.620766+00:00",
+  "qemuCheckpoint": "efea25d9aa74b135972e517fe276db22609f5966",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "scope": "User-requested additional internet and function analysis of RTC 0x60000740/744; no model implementation or workload.",
+  "repositories": [
+    {
+      "repository": "OSLL/qemu-xtensa",
+      "branch": "xtensa-esp8266",
+      "commit": "eed6eaf5e92aa88d0c6c43339702be89647fb442",
+      "treeTruncated": false,
+      "licenseMetadata": "NOASSERTION"
+    },
+    {
+      "repository": "gschorcht/qemu-xtensa",
+      "branch": "xtensa-esp8266",
+      "commit": "afdb2baa7a0779a07186a93f8e95f5be2d6c86d0",
+      "treeTruncated": false,
+      "licenseMetadata": "NOASSERTION"
+    },
+    {
+      "repository": "digitake/esp8266-emulator",
+      "branch": "main",
+      "commit": "c4c840d59b6081c01cab56c6079fc089243c294d",
+      "treeTruncated": false,
+      "licenseMetadata": "MIT"
+    },
+    {
+      "repository": "wokwi/esp8266js",
+      "branch": "main",
+      "commit": "c7945c38012dd11a2b36190296ec64ff96ac69fa",
+      "treeTruncated": false,
+      "licenseMetadata": "MIT"
+    },
+    {
+      "repository": "pfalcon/esp8266-re-wiki-mirror",
+      "branch": "master",
+      "commit": "b2bd0963f40aa263cd27d9d356c412d5d38bc9da",
+      "treeTruncated": false,
+      "licenseMetadata": null
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "branch": "master",
+      "commit": "503e66a500419e8863998b7ea784c5e26a7a5f7c",
+      "treeTruncated": false,
+      "licenseMetadata": "BSD-3-Clause"
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "branch": "master",
+      "commit": "0de8a993c04ea6c8dfdef391dd1a1e7fec6466da",
+      "treeTruncated": false,
+      "licenseMetadata": "Unlicense"
+    }
+  ],
+  "selectedSourceReceipts": [
+    {
+      "repository": "OSLL/qemu-xtensa",
+      "commit": "eed6eaf5e92aa88d0c6c43339702be89647fb442",
+      "path": "hw/xtensa/esp8266.c",
+      "url": "https://raw.githubusercontent.com/OSLL/qemu-xtensa/eed6eaf5e92aa88d0c6c43339702be89647fb442/hw/xtensa/esp8266.c",
+      "local": ".build/esp8266-rtc-web-review01/OSLL--qemu-xtensa--hw--xtensa--esp8266.c",
+      "status": "OK",
+      "bytes": 37097,
+      "sha256": "be571df72d4e0da4ab851d40e92f58281f7861b7ba863dd9a3ad65b6bbbb9db8"
+    },
+    {
+      "repository": "OSLL/qemu-xtensa",
+      "commit": "eed6eaf5e92aa88d0c6c43339702be89647fb442",
+      "path": "COPYING",
+      "url": "https://raw.githubusercontent.com/OSLL/qemu-xtensa/eed6eaf5e92aa88d0c6c43339702be89647fb442/COPYING",
+      "local": ".build/esp8266-rtc-web-review01/OSLL--qemu-xtensa--COPYING",
+      "status": "OK",
+      "bytes": 17992,
+      "sha256": "6f04ae8364d0079a192b14635f4b1da294ce18724c034c39a6a41d1b09df6100"
+    },
+    {
+      "repository": "gschorcht/qemu-xtensa",
+      "commit": "afdb2baa7a0779a07186a93f8e95f5be2d6c86d0",
+      "path": "hw/xtensa/esp8266.c",
+      "url": "https://raw.githubusercontent.com/gschorcht/qemu-xtensa/afdb2baa7a0779a07186a93f8e95f5be2d6c86d0/hw/xtensa/esp8266.c",
+      "local": ".build/esp8266-rtc-web-review01/gschorcht--qemu-xtensa--hw--xtensa--esp8266.c",
+      "status": "OK",
+      "bytes": 38562,
+      "sha256": "492ecdc9b309adc468f3c11ce6febab798dea33101196fef42c4d488843341bf"
+    },
+    {
+      "repository": "gschorcht/qemu-xtensa",
+      "commit": "afdb2baa7a0779a07186a93f8e95f5be2d6c86d0",
+      "path": "COPYING",
+      "url": "https://raw.githubusercontent.com/gschorcht/qemu-xtensa/afdb2baa7a0779a07186a93f8e95f5be2d6c86d0/COPYING",
+      "local": ".build/esp8266-rtc-web-review01/gschorcht--qemu-xtensa--COPYING",
+      "status": "OK",
+      "bytes": 17992,
+      "sha256": "6f04ae8364d0079a192b14635f4b1da294ce18724c034c39a6a41d1b09df6100"
+    },
+    {
+      "repository": "digitake/esp8266-emulator",
+      "commit": "c4c840d59b6081c01cab56c6079fc089243c294d",
+      "path": "src/soc.c",
+      "url": "https://raw.githubusercontent.com/digitake/esp8266-emulator/c4c840d59b6081c01cab56c6079fc089243c294d/src/soc.c",
+      "local": ".build/esp8266-rtc-web-review01/digitake--esp8266-emulator--src--soc.c",
+      "status": "OK",
+      "bytes": 31263,
+      "sha256": "5edaa6e58a775d5331ff686d4b69d427b5fd4f317bf721cd12406f8c48bc590b"
+    },
+    {
+      "repository": "digitake/esp8266-emulator",
+      "commit": "c4c840d59b6081c01cab56c6079fc089243c294d",
+      "path": "docs/STATUS.md",
+      "url": "https://raw.githubusercontent.com/digitake/esp8266-emulator/c4c840d59b6081c01cab56c6079fc089243c294d/docs/STATUS.md",
+      "local": ".build/esp8266-rtc-web-review01/digitake--esp8266-emulator--docs--STATUS.md",
+      "status": "OK",
+      "bytes": 3820,
+      "sha256": "4e14775c8547c4f4a350781a321f97d3f85b799bc85e56c13013c20d9d82348c"
+    },
+    {
+      "repository": "digitake/esp8266-emulator",
+      "commit": "c4c840d59b6081c01cab56c6079fc089243c294d",
+      "path": "tests/peripherals.c",
+      "url": "https://raw.githubusercontent.com/digitake/esp8266-emulator/c4c840d59b6081c01cab56c6079fc089243c294d/tests/peripherals.c",
+      "local": ".build/esp8266-rtc-web-review01/digitake--esp8266-emulator--tests--peripherals.c",
+      "status": "OK",
+      "bytes": 5067,
+      "sha256": "8dc9f629911dc22fd94605a50675addb7a35936e7123687e6f6e6c0c60cd6cfd"
+    },
+    {
+      "repository": "digitake/esp8266-emulator",
+      "commit": "c4c840d59b6081c01cab56c6079fc089243c294d",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/digitake/esp8266-emulator/c4c840d59b6081c01cab56c6079fc089243c294d/LICENSE",
+      "local": ".build/esp8266-rtc-web-review01/digitake--esp8266-emulator--LICENSE",
+      "status": "OK",
+      "bytes": 1082,
+      "sha256": "25a5656611f6cfc320c7941410243ef91d9a505760a10760e5efcb9f1d8cfc4d"
+    },
+    {
+      "repository": "wokwi/esp8266js",
+      "commit": "c7945c38012dd11a2b36190296ec64ff96ac69fa",
+      "path": "src/peripherals/rtc.ts",
+      "url": "https://raw.githubusercontent.com/wokwi/esp8266js/c7945c38012dd11a2b36190296ec64ff96ac69fa/src/peripherals/rtc.ts",
+      "local": ".build/esp8266-rtc-web-review01/wokwi--esp8266js--src--peripherals--rtc.ts",
+      "status": "OK",
+      "bytes": 464,
+      "sha256": "8f89b714eb0183a6853f14752ac7c325a14d4b22239cb1f6530607882e05b795"
+    },
+    {
+      "repository": "wokwi/esp8266js",
+      "commit": "c7945c38012dd11a2b36190296ec64ff96ac69fa",
+      "path": "src/peripherals/base-peripheral.ts",
+      "url": "https://raw.githubusercontent.com/wokwi/esp8266js/c7945c38012dd11a2b36190296ec64ff96ac69fa/src/peripherals/base-peripheral.ts",
+      "local": ".build/esp8266-rtc-web-review01/wokwi--esp8266js--src--peripherals--base-peripheral.ts",
+      "status": "OK",
+      "bytes": 1825,
+      "sha256": "41f8d93f03302c250706a562b0276df0d9f890ba5af1a4a1bdaffeaf5542b5d1"
+    },
+    {
+      "repository": "wokwi/esp8266js",
+      "commit": "c7945c38012dd11a2b36190296ec64ff96ac69fa",
+      "path": "src/esp8266.ts",
+      "url": "https://raw.githubusercontent.com/wokwi/esp8266js/c7945c38012dd11a2b36190296ec64ff96ac69fa/src/esp8266.ts",
+      "local": ".build/esp8266-rtc-web-review01/wokwi--esp8266js--src--esp8266.ts",
+      "status": "OK",
+      "bytes": 6587,
+      "sha256": "543ecd2cf415a440276ef62cdfc6f406cd04af013b29b6ec506ac40b7cea9823"
+    },
+    {
+      "repository": "wokwi/esp8266js",
+      "commit": "c7945c38012dd11a2b36190296ec64ff96ac69fa",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/wokwi/esp8266js/c7945c38012dd11a2b36190296ec64ff96ac69fa/LICENSE",
+      "local": ".build/esp8266-rtc-web-review01/wokwi--esp8266js--LICENSE",
+      "status": "OK",
+      "bytes": 1077,
+      "sha256": "3df01526a8a277cb34d5be806321bebd876120d588f90f5e4bffdfde00bb7bee"
+    },
+    {
+      "repository": "pfalcon/esp8266-re-wiki-mirror",
+      "commit": "b2bd0963f40aa263cd27d9d356c412d5d38bc9da",
+      "path": "Memory_Map.mw",
+      "url": "https://raw.githubusercontent.com/pfalcon/esp8266-re-wiki-mirror/b2bd0963f40aa263cd27d9d356c412d5d38bc9da/Memory_Map.mw",
+      "local": ".build/esp8266-rtc-web-review01/pfalcon--esp8266-re-wiki-mirror--Memory_Map.mw",
+      "status": "OK",
+      "bytes": 34803,
+      "sha256": "62b30520c3d2b2027e45d1d6bda5659dd44bfd6d7da41dc2c62eb5ab9e6d31e1"
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "commit": "503e66a500419e8863998b7ea784c5e26a7a5f7c",
+      "path": "core/include/esp/rtc_regs.h",
+      "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/503e66a500419e8863998b7ea784c5e26a7a5f7c/core/include/esp/rtc_regs.h",
+      "local": ".build/esp8266-rtc-web-review01/SuperHouse--esp-open-rtos--core--include--esp--rtc_regs.h",
+      "status": "OK",
+      "bytes": 3882,
+      "sha256": "9dbb9aeef35d7edcd17c66add0dd2799bda2b55643ec9cbda1834e7e600f48dd"
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "commit": "503e66a500419e8863998b7ea784c5e26a7a5f7c",
+      "path": "open_esplibs/libmain/user_interface.c",
+      "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/503e66a500419e8863998b7ea784c5e26a7a5f7c/open_esplibs/libmain/user_interface.c",
+      "local": ".build/esp8266-rtc-web-review01/SuperHouse--esp-open-rtos--open_esplibs--libmain--user_interface.c",
+      "status": "OK",
+      "bytes": 23064,
+      "sha256": "4245d5ce015229bd24671656701adc28b928167ea78fd90b8fbf95892bb257d3"
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "commit": "503e66a500419e8863998b7ea784c5e26a7a5f7c",
+      "path": "open_esplibs/libphy/phy_sleep.c",
+      "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/503e66a500419e8863998b7ea784c5e26a7a5f7c/open_esplibs/libphy/phy_sleep.c",
+      "local": ".build/esp8266-rtc-web-review01/SuperHouse--esp-open-rtos--open_esplibs--libphy--phy_sleep.c",
+      "status": "OK",
+      "bytes": 377,
+      "sha256": "d073538aa70b562c24cc9f20d6bc511fa352a985f1eb0f27241ee4fa0541b10f"
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "commit": "503e66a500419e8863998b7ea784c5e26a7a5f7c",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/SuperHouse/esp-open-rtos/503e66a500419e8863998b7ea784c5e26a7a5f7c/LICENSE",
+      "local": ".build/esp8266-rtc-web-review01/SuperHouse--esp-open-rtos--LICENSE",
+      "status": "OK",
+      "bytes": 1500,
+      "sha256": "865a1bf4a8e47225567d7388a4d821f20d68ed3637b70a45598e766900047ae9"
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "commit": "0de8a993c04ea6c8dfdef391dd1a1e7fec6466da",
+      "path": "include/hw/esp8266.h",
+      "url": "https://raw.githubusercontent.com/pvvx/esp8266web/0de8a993c04ea6c8dfdef391dd1a1e7fec6466da/include/hw/esp8266.h",
+      "local": ".build/esp8266-rtc-web-review01/pvvx--esp8266web--include--hw--esp8266.h",
+      "status": "OK",
+      "bytes": 30278,
+      "sha256": "fe47900983ef934de9a21f29cfb64302818801b88924423c2d8eab56b7e75c87"
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "commit": "0de8a993c04ea6c8dfdef391dd1a1e7fec6466da",
+      "path": "info/libs/phy/phy_sleep.c",
+      "url": "https://raw.githubusercontent.com/pvvx/esp8266web/0de8a993c04ea6c8dfdef391dd1a1e7fec6466da/info/libs/phy/phy_sleep.c",
+      "local": ".build/esp8266-rtc-web-review01/pvvx--esp8266web--info--libs--phy--phy_sleep.c",
+      "status": "OK",
+      "bytes": 1782,
+      "sha256": "330b7e0312b7a8360d60b27d111ae4831f0854f515cab6f6dd2415defc5262de"
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "commit": "0de8a993c04ea6c8dfdef391dd1a1e7fec6466da",
+      "path": "info/libs/main/user_interface.c",
+      "url": "https://raw.githubusercontent.com/pvvx/esp8266web/0de8a993c04ea6c8dfdef391dd1a1e7fec6466da/info/libs/main/user_interface.c",
+      "local": ".build/esp8266-rtc-web-review01/pvvx--esp8266web--info--libs--main--user_interface.c",
+      "status": "OK",
+      "bytes": 36357,
+      "sha256": "2dfc4ec65661038b5c08d7baccc151968ff94be53527a2b7bc4f548c6951dd7c"
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "commit": "0de8a993c04ea6c8dfdef391dd1a1e7fec6466da",
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/pvvx/esp8266web/0de8a993c04ea6c8dfdef391dd1a1e7fec6466da/LICENSE",
+      "local": ".build/esp8266-rtc-web-review01/pvvx--esp8266web--LICENSE",
+      "status": "OK",
+      "bytes": 1211,
+      "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+    }
+  ],
+  "additionalEmulatorSource": {
+    "url": "https://emulators.org/emulator/esp8266/src/xtensa-esp8266.js",
+    "sha256": "cd0edce41777f91814d983f40a2106f54b26f4ec217024df5555fea431195944",
+    "bytes": 48373,
+    "matchingLineNumbers": [
+      23,
+      25,
+      52,
+      60,
+      83,
+      136,
+      158,
+      159,
+      160,
+      161,
+      163,
+      164,
+      166,
+      223,
+      724,
+      725,
+      727,
+      733,
+      800,
+      808,
+      812
+    ],
+    "commitAvailable": false,
+    "downloadedFirmware": false,
+    "executedSource": false
+  },
+  "originalObjectLiteralAudit": {
+    "originalObject": ".build/esp8266-rtc-library-review01/libphy.a-phy_sleep.o",
+    "sha256": "356da2359e6be68ca37e2e9428e62a415666f58278a5cb9e32ecae037d8a7aa3",
+    "literalWords": {
+      ".text2.242": {
+        "0x0": "0x0",
+        "0x4": "0x60000764",
+        "0x8": "0x60000740",
+        "0xc": "0x60000744",
+        "0x10": "0x60000700",
+        "0x14": "0x0",
+        "0x18": "0x600005c8",
+        "0x1c": "0xfffcffff",
+        "0x20": "0x10000",
+        "0x24": "0x600005e8",
+        "0x28": "0xfe7fffff",
+        "0x2c": "0x800000",
+        "0x30": "0x60000710",
+        "0x34": "0xd6000000",
+        "0x38": "0x50000000",
+        "0x3c": "0x0"
+      },
+      ".text2.260": {
+        "0x0": "0x60000740",
+        "0x4": "0x60000744",
+        "0x8": "0x60000700",
+        "0xc": "0x60000710"
+      },
+      ".text2.261": {
+        "0x0": "0x60000740",
+        "0x4": "0x60000744",
+        "0x8": "0x60000700",
+        "0xc": "0x800050",
+        "0x10": "0x60000710",
+        "0x14": "0x800000"
+      }
+    },
+    "disassembly": [
+      {
+        "path": ".build/esp8266-rtc-library-disasm01/libphy.a-phy_sleep.stdout",
+        "sha256": "f8c6451532da5f2eaac6e4c0cf8a74bfe20a72ba09be766be05ebe7e8faf78cd"
+      },
+      {
+        "path": ".build/esp8266-rtc-deepsleep-review01/objdump.stdout",
+        "sha256": "e3d70aa95728f8b777bf9ff3bbd29bf12092c8ee6f7a140c9b49c2c168d721ab"
+      }
+    ],
+    "initialAnalysisNegative": "The first literal-order assertion failed before writing this report. Correct association must follow actual literal words, not an assumed register order. No model mutation or compiler/VM run."
+  },
+  "observedSoftwareProfiles": [
+    {
+      "context": "sleep_opt_bb_on_8266 startup",
+      "write740": "0",
+      "write744": "0"
+    },
+    {
+      "context": "sleep_opt_8266(p0,p1,p2)",
+      "write740": "0",
+      "write744": "p0",
+      "write700": "p2",
+      "write710": "p1"
+    },
+    {
+      "context": "pm_sleep_opt_bb_off via pm_sleep_opt",
+      "write740": "0",
+      "write744": "4"
+    },
+    {
+      "context": "pm_sleep_opt_bb_on via pm_sleep_opt",
+      "write740": "0",
+      "write744": "0"
+    },
+    {
+      "context": "system_deep_sleep_instant",
+      "write740": "0xffffffff",
+      "write744": "0x20"
+    }
+  ],
+  "confidence": {
+    "established": "Actual software addresses, values, argument forwarding and function ordering; other emulator code handling of these offsets.",
+    "hypothesis": "Sleep/power/baseband profile association; exact domain effects and whether values are independent flags or an encoded field are unproven.",
+    "notEstablished": [
+      "Field meanings and valid-bit masks",
+      "Reset/readback/retention semantics",
+      "Write-one or self-clearing behavior",
+      "Transition timing",
+      "Power/clock/reset/IRQ effects"
+    ]
+  },
+  "otherEmulatorFindings": [
+    {
+      "implementation": "OSLL QEMU",
+      "effect740744": "Writes ignored; fallback reads zero.",
+      "rtcStatus": "Fixed 1 at offset 0x28."
+    },
+    {
+      "implementation": "gschorcht QEMU",
+      "effect740744": "Writes ignored; fallback reads zero.",
+      "rtcStatus": "Fixed 1 at offset 0x28.",
+      "independence": "Related historical QEMU family, not a separate silicon observation."
+    },
+    {
+      "implementation": "digitake",
+      "effect740744": "Generic peri[] storage.",
+      "rtcStatus": "Read of 0x728 ORs bit0 to 1."
+    },
+    {
+      "implementation": "esp8266js",
+      "effect740744": "Inherited DataView storage.",
+      "rtcStatus": "Fixed 1 at offset 0x28."
+    },
+    {
+      "implementation": "emulators.org",
+      "effect740744": "Generic peri[] storage.",
+      "rtcStatus": "Read of 0x60000728 ORs bit0 to 1."
+    }
+  ],
+  "publicSources": [
+    {
+      "url": "https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/system.html#does-esp8266-have-a-detailed-register-manual",
+      "finding": "Points to the TRM appendix."
+    },
+    {
+      "url": "https://documentation.espressif.com/esp8266-technical_reference_en.pdf",
+      "version": "1.7",
+      "pdfPages": 111,
+      "finding": "Appendix covers GPIO/SPI/UART/timers, no field description of the two RTC words; full-address text searches had no match."
+    },
+    {
+      "repository": "pfalcon/esp8266-re-wiki-mirror",
+      "finding": "Memory map marks 0x60000740..764 unknown."
+    },
+    {
+      "repository": "SuperHouse/esp-open-rtos",
+      "finding": "Header leaves _unknown40/_unknown44; reconstructed deep sleep uses 4 then 0xffffffff/0x20. libphy sleep file has no implementation."
+    },
+    {
+      "repository": "pvvx/esp8266web",
+      "finding": "Older reconstructed recipe writes 0xfff/0x20, not a proven twelve-bit hardware mask; listed helper names have no body."
+    }
+  ],
+  "firstNegativeRetained": "Initial local literal-order assumption failed; actual .text2.260 words establish 700 at offset 8 and 710 at offset 12. Initial failure is retained in the literal audit; no model or guest depended on it.",
+  "sourceImport": false,
+  "firmwareOrRomDownload": false,
+  "compilerOrGuestLaunched": false,
+  "physicalAccess": false,
+  "installedOrConsumerRuntimeChanged": false,
+  "result": "Software profile associations narrowed; no independently justified power/clock register implementation found in the reviewed emulator sources. Existing first SDK RTC fault and complete Hello World/yoRadio acceptance remain unresolved."
+}
