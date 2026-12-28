@@ -798,9 +798,11 @@ static void test_wdt_reset_retention(void)
     qtest_qmp_eventwait(s, "WATCHDOG");
     g_assert_cmphex(qtest_readl(s, WDT), ==, 0x39);
     g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
-    qtest_writel(s, WDT, 0x38);
-    qtest_qmp_assert_success(s, "{'execute':'watchdog-set-action',"
-                              "'arguments':{'action':'reset'}}");
+    qtest_quit(s);
+    /* WATCHDOG is rate-limited; a fresh VM preserves RESET event ordering. */
+    s = start_dport();
+    qtest_writel(s, WDT + 4, 1);
+    qtest_writel(s, WDT + 8, 0);
     qtest_writel(s, 0x60000730, 0x12345678);
     qtest_writel(s, 0x3ff00004, 1);
     qtest_writel(s, WDT, 0x39);

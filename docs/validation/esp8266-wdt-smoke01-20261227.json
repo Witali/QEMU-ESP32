@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-27",
+  "case": "esp8266-wdt-smoke01",
+  "manifestSHA256": "ab876f8e386342c1e8e4bd580b97d92cfaae0d4770d9f87a7e04628ff4462beb",
+  "receipt": {
+    "source": "1954369c136c815d62d3d8878874905fe295406d",
+    "argv": [
+      "C:/Work/HLV-codec/local_tools/msys2/msys64/mingw64/bin/python.exe",
+      "-B",
+      "C:\\Work\\QEMU-ESP32\\.worktree\\esp8266-bringup\\.build\\esp8266-wdt-smoke01\\worker.py"
+    ],
+    "pid": 29428,
+    "timeoutSeconds": 150,
+    "timedOut": false,
+    "exitCode": 1,
+    "activeJobProcessesAtCollection": 2,
+    "cleanupRequired": true,
+    "finalJobProcessesAfterCleanup": 0,
+    "inputPins": 15,
+    "changedInputCount": 0,
+    "changedInputPaths": [],
+    "products": {},
+    "logSHA256": "a532c45e6c43cda5dda1846ae5021ef3ae6e99fefecf6ef32ff055b1da9ef5c9",
+    "ownerSHA256": "63fe40f9f1d50d04e8fc89f02ef1d717323bb5e5d44194b8b69e3cc6afeebe06"
+  },
+  "result": "FAIL_WITH_BOUNDED_CLEANUP",
+  "externalInputPins": 0,
+  "compilerJobs": 0,
+  "commandCount": 17,
+  "controller": {
+    "passed": false,
+    "cases": [
+      {
+        "name": "qtest",
+        "argv": [
+          "C:/Work/QEMU-ESP32/.worktree/esp8266-bringup/.build/esp8266-wdt-smoke01/inputs/bundle/esp8266-test.exe",
+          "--tap"
+        ],
+        "expectedExit": 0,
+        "pid": 9312,
+        "exitCode": 1,
+        "timedOut": true
+      }
+    ],
+    "failure": "RuntimeError: qtest timed out"
+  },
+  "cQtestPassed": 19,
+  "cQtestPlanned": 30,
+  "qtestStdoutSHA256": "b752c0bbd540be936baabdb2c9369c59ae59ba11e2454f4bc0c1255d3850e137",
+  "qtestStderrSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diagnosis": "The test generated two WATCHDOG events within one host second in a single QEMU process. monitor.c rate-limits that event to1000ms; libqtest qtest_qmp_eventwait discards nonmatching events. RESET can precede the second delayed WATCHDOG and be discarded, leaving the subsequent RESET wait blocked. Isolate none/reset policies in fresh sequential VMs; no emulator timer change follows.",
+  "initialHypothesisRejected": "qemu_clock_advance_virtual_time already advances through individual timer deadlines. The callback-time scheduling hypothesis did not justify a source change.",
+  "unrun": "C tests after19, watchdog IRQ8 TCG and all other controller guest/CLI cases were never launched.",
+  "cleanup": "Child C driver hit its35s timeout; private Job collected2 descendants and terminated them. Actual final count0; not a natural closure."
+}
