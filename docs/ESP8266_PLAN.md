@@ -3,7 +3,27 @@
 Updated 27 December 2026 after the human requested completion of the current
 stage, a saved forward plan, and a commit/push of this topic branch.
 
-## Paused DPORT checkpoint
+## Active collected DPORT checkpoint
+
+The human explicitly resumed this work. The previously frozen DPORT Build01
+has now run after fresh resource, pin and output checks. Source `b92ed96f6d`
+compiled without warnings; [Build01](validation/esp8266-dport-build01-20261227.json)
+and [Smoke01](validation/esp8266-dport-smoke01-20261227.json) passed all
+twenty-three C tests and thirteen controller cases, including the existing
+252-transfer SPI matrix. Complete pins stayed unchanged and both Jobs closed
+naturally with zero remaining processes.
+
+[Trace15](validation/esp8266-rom-trace15-20261227.json) passes the DPORT fault,
+delivers the real FreeRTOS software interrupt7 and reaches `user_init_entry`.
+The next first fault is a write of `0xffffffff` to RTC interrupt clear
+`0x60000724`, PC `0x402281e3` in `sleep_reset_analog_rtcreg_8266`, called by
+`rtc_init` during `esp_phy_init_clk`. The later watchdog read at `0x60000900`
+is a secondary panic/restart fault. Hello World has not printed yet. Next:
+review RTC interrupt semantics, implement a justified per-instance subset,
+test pending/mask/acknowledgement/reset and repeat the stock SDK trace.
+Keep all later Hello World, yoRadio and compatibility gates below active.
+
+## Historical paused DPORT checkpoint
 
 New direct human priority pauses implementation, research, compilers and
 guests for the physical Bluetooth-keyboard task. Source
@@ -83,9 +103,9 @@ qualifies the tested functional read modes for the selected Winbond profile;
 physical DQ waveforms, timing, other manufacturers and unsupported transfers
 remain outside that evidence. Preserve the requirement for future changes.
 
-## Next: application startup DPORT and interrupts
+## Collected application startup DPORT and next RTC interrupts
 
-1. Recover the original exception context around the first unmapped read at
+1. Completed: recover the original exception context around the unmapped read at
    `0x3ff00000` (`NMI_INT_ENABLE_REG`). Follow the SDK/ROM's actual use and
    derive the gate/mask/reset contract before implementing it. The stopped
    Trace13 PC/EPC reflects a later exception and must not be used as the
@@ -94,7 +114,7 @@ remain outside that evidence. Preserve the requirement for future changes.
    (`INT_ENA_WDEV`) distinct. Exact ELF/source review maps that secondary EPC
    to `panicHandler`, `panic.c:160`. Do not create broad Wi-Fi/IRQ MMIO storage
    merely to silence a cascading panic.
-3. Implement the justified ESP8266 DPORT/interrupt behavior in the existing
+3. Collected: implement the justified ESP8266 DPORT/interrupt behavior in the existing
    QEMU structure, with real effects on the affected source/gate and negative
    tests for unknown fields. Preserve per-instance CPU/clock/IRQ state and
    rerun the qualified SPI/RTC/cache/boot suites plus stock SDK startup.
