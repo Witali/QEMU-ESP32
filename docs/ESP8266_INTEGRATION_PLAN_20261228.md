@@ -7,8 +7,16 @@ private physical-run fingerprints in documentation. The clean integration
 branch returned to its pinned main base and now has the sanitized single-parent
 projection `2ed030225d880f0ab5f786474ce50ce027170920`, retained with qualification
 tip `6aaf495f0de9ef9e877892a1e983abb144b291a3`. Main has merged that tested
-source at `c1ec30311d34acf81bbbbb07c59931d0c9dc3fdc`; publication still needs its
-exact outgoing-history/server-ref audit. Installed runtimes are not replaced.
+source at `c1ec30311d34acf81bbbbb07c59931d0c9dc3fdc`. Normal main-only push is
+independently server-verified at `f9ff025b2f`; installed runtimes are not replaced.
+
+The later human-authorized ESP8266-only policy at `70d28931af` accepts plus/minus
+10% for this delay observation. Main independently checks eight pure boundaries
+and reassesses the immutable captured markers/UART: all eleven intervals meet
+that policy, while the retained 3% reference fails and normal reset/full Hello
+remain unaccepted. No new guest, emulator build, shared clock or other-chip
+tolerance changes. The focused policy merge/documentation follows the first
+publication and receives its own exact outgoing audit before normal main push.
 
 ## Exact sources and checkout
 

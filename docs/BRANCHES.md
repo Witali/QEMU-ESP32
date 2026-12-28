@@ -1,5 +1,14 @@
 # Branch catalog
 
+28 December 2026 publication/policy snapshot: the tested ESP8266 main-only push
+is independently server-verified at `f9ff025b2f`. A subsequent explicit human
+policy accepts +/-10% only for ESP8266 delay observations; merged source
+`70d28931af` passes independent pure boundary/saved-data checks without a new
+guest. All eleven retained intervals meet 10%; the original 3% negative and
+unconfirmed normal reset remain separate. Calibration is future technical debt.
+The following documentation/policy checkpoint gets its own outgoing audit;
+no runtime or consumer is replaced and no unrelated ref is pushed.
+
 28 December 2026 ESP8266 integration is committed on main at `c1ec30311d` from
 clean qualification tip `6aaf495f0d`. Independent collection confirms the
 six-target compiler and all fourteen four-chip compatibility controllers pass.
@@ -584,7 +593,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote integration branch; independently server-verified on 2026-12-27 at `ffa22d8a24c6980471614dc76431cd8cf0d0e7a9`, unchanged by ESP8266 topic publication. Other rows retain their dated snapshots. |
+| `origin/main` | Remote main implementation publication independently verified on 2026-12-28 at `f9ff025b2fdab90a9cdccf1726cfedf4a9f4f7df`, before this subsequent ESP8266 policy/documentation checkpoint. Tested chip-local model is integrated; installed/consumer runtimes are unchanged. This is the dated server snapshot, not a claim that later documentation has already been pushed. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |

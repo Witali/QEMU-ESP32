@@ -45,7 +45,8 @@ and consumer-pinned runtimes have not been replaced.
 
 Next work is to diagnose guest-time delay behavior using the default-off UART
 line timestamps, resolve the reset helper's DPORT/WDT clock-gate contract, and
-observe two normal unmodified SDK greetings with the strict delay controls.
+observe two normal unmodified SDK greetings with the current ESP8266-only
+10% policy, retaining the 3% calibration reference separately.
 Our ESP8266 yoRadio build follows that Hello World milestone, with separately
 reviewed networking/audio/peripheral boundaries. Matching ESP32 peripheral
 names do not establish matching ESP8266 register behavior.
