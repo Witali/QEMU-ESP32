@@ -28,7 +28,7 @@ def registers(stream):
 
 
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
-          rtc_power_approx=False, flash_writable=False):
+          rtc_power_approx=False, flash_writable=False, sdk_observer=None):
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -61,7 +61,7 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
         result["argv"] = argv
         vm = StoppedQTest(argv, out)
-        vm.deadline = time.monotonic() + 15
+        vm.deadline = time.monotonic() + max(15, seconds + 10)
         quit_ok = False
         try:
             expected = int.from_bytes(rom.read_bytes()[0x80:0x84], "little")
@@ -81,6 +81,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 result["stopReason"] = "declared-run-bound"
                 while time.monotonic() < deadline:
                     need(vm.proc.poll() is None, "Guest exited during trace")
+                    if sdk_observer and sdk_observer.poll(vm):
+                        result["stopReason"] = "second-sdk-greeting"
+                        break
                     if log.exists() and log.stat().st_size >= 4 * 1024 * 1024:
                         result["stopReason"] = "log-stop-threshold"
                         break
