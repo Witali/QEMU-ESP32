@@ -1,6 +1,15 @@
 # Full-game BLE QEMU source preparation
 
-Status: explicit next-stage preparation after the collected
+Current status: Original and Compact16 SDKs are independently collected;
+Compact16's 64-byte target slot and 3,200-byte pool payload reduction are
+established. The production comparison's first actual compiler fails on an omitted generated
+star-frame include; no native equivalence or gameplay acceptance follows.
+Its owner prepares a fresh closure correction. The physical host-work hold
+has ended. A stronger initial HIDS game-movement case remains unreleased.
+The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md) supersedes the older
+preparation checkpoints below and records the shared four-guest ceiling.
+
+Historical source preparation: explicit next-stage preparation after the collected
 [minimal-host baseline](BT_BLE_KEYBOARD_QUALIFICATION_RESULT_20261227.md).
 Source/image checkpoint `e7afc3f0a48961ad9eb15d9836a0d1c75a0502ed` is reviewed.
 The owner has subsequently authorized one conditional SDK build and one initial
@@ -19,7 +28,7 @@ stay frozen; installation, publication and physical actions remain excluded.
   and qualified Build07 products are dependencies, not installed replacements.
 - Firmware owner proposes UI runtime `9d9fbbd4edb6d8e10b1c56a99030b1828df0273a`,
   documentation/source tip `46d29306db6e813d2f7faadc73a61279c5829666`, on the
-  immutable installed-source ancestor `fdf1de5e394df60f8323868c817f115116d3748c`.
+  immutable firmware ancestor `fdf1de5e394df60f8323868c817f115116d3748c`.
   Native UI checks and the owner's separate internal-controller hardware SDK
   build are collected. That hardware image is not the unbuilt external-HCI
   diagnostic image.

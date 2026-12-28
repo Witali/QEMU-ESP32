@@ -1,9 +1,10 @@
 # Full-game BLE QEMU validation
 
-The external-HCI full-game SDK build passes. The first full-game input case is
-**negative** after a positive secure-menu and engine-loading prefix. A separate
-observation identifies a failed 28,800-byte shot-buffer allocation, followed by
-normal engine shutdown. Game input and gameplay remain unaccepted.
+Original and Compact16 external-HCI SDK builds pass. The actual Compact16
+target slot is 64 bytes, preserving 400 shots and saving 3,200 payload bytes.
+Game allocation/input remain unaccepted. Original stops at a failed 28,800-byte
+shot allocation; the current production-comparison case stops at its first
+compiler because a required generated include was omitted from that fixture.
 
 ## Frozen scope
 
@@ -125,7 +126,92 @@ Job0 are collected without timeout or forced cleanup. Main independently
 rechecked all 66,548 inputs and the complete SDK inventory. The clean topic
 evidence checkpoint is `2c4c78074c6014432f7e56003f93dc9e0df63405`.
 
-## Repair gate and protection
+## Current Compact16 result and functional gate
+
+Firmware source `df470c231c08dde29f78b3e00c85edd16de85251` is exported by
+`3fb33fd9e68949c224246773d6d44eb6bc6f0c46`; the reviewed metadata reader is
+`1f7cfb33a350a31a1fbf328090aae5a52b120558`. The sanitized topic result is at
+`22dffbaacc7230778173e7d72e49702d13cbb589`.
+
+One compiler-only experiment was explicitly admitted while the production
+comparison was pending. Main independently rehashed all 51,406 inputs, the
+complete 31,837-file SDK and eight products. SDK and owner terminals are zero,
+with natural Job0, no timeout or forced cleanup. All 1,008 selected compiler
+operands/semantic flags match Original after fresh paths, version and actual
+object destinations are accounted for. Of 92 checked generated files, only
+`shots.h` and `manifest.json` change. Full sound, resources, security/store,
+Float32, two CPUs and model RAM capacity remain unchanged.
+
+| Actual target/collection evidence | Compact16 |
+| --- | --- |
+| Target | Little-endian Xtensa32, four-byte pointers |
+| Complete header-bound definitions | 22, including selected `shots.c` |
+| Shot slot / curve index | 64 bytes / signed two-byte index |
+| Alignment | Four, enforced by active guards in successful fresh compilation; no DWARF alignment inference |
+| Float32 fields | `angle`, `velocity`, `spr.xcoord`, `spr.ycoord`, `spr.speed` |
+| Payload for 400 shots | 25,600 versus 28,800 bytes; reduction 3,200 excluding allocator overhead |
+| Application / factory spare | 3,920,880 / 207,888 bytes |
+| Allocated ELF DRAM / IRAM | 99,196 / 62,604 bytes, unchanged |
+| Static audio / Bluetooth stack | 6,016 / 4,096 bytes, unchanged |
+
+Original's measured target size remains 72 bytes. Bitfields still has an
+unmeasured 68-byte target expectation. The pinned source/loader
+audit bounds declared curve-index stores to 0..2000 including the terminal
+value; current shot curves contain 118 points. This supports the declared
+current source/data domain, not arbitrary future packs/callers. Available heap,
+largest block and successful initialization remain unmeasured.
+
+The current Full comparison uses source
+`400a2b6c353fc6abc87e3101a3f4358ec044a68e`, always-on checks and current
+production resources/RNG/raster/audio. Six Original/Bitfields/Compact16
+ordinary/NDEBUG arms preserve strict state, pixels, palette and complete PCM.
+Only the attributed live shot-block byte difference is canonicalized, with
+separate raw/liveness CSV evidence. Host ABI/heap observations are separate
+from target ABI and heap.
+
+Earlier unexecuted drafts remain immutable. Revision03 fixes complete
+controller/owner budget accounting and CSV digest binding. After independent
+review of 33,376 inputs and six 71-translation-unit graphs, it actually runs
+once: the first Original compiler returns one at `pm_star_view.c:37`, unable
+to find `pm_star_view_frames.inc`. No native child or later arm runs. The
+independent collector records a valid negative, unchanged inputs and natural
+Job0 without timeout, forced cleanup or budget overrun. The fixture's generated
+input copy omitted the required table; the production helper already requires
+its real authorities. The research owner prepares a fresh exact materialization
+case, with no dummy data, fallback or unchanged retry. Full comparison remains
+unaccepted.
+
+The first prepared Compact16 guest was withdrawn unrun: its inherited oracle
+did not require actual gameplay movement. Its replacement must start Play via
+HIDS Enter/release, require real movie/menu/section gameplay state, then observe
+advancing ticks, Right-driven ship movement and release. It requires the actual
+Full comparison and its own exact source/resource/owner review. No UART ASCII
+or direct engine-state injection qualifies. Full-game reset/reconnect and
+wider game coverage remain later scopes.
+
+The physical owner has closed the standalone keyboard-screen window and
+cleared independent host work. Human-confirmed physical typing is separate
+from a retained controlled-key timeout and from this game test. The board now
+contains the standalone diagnostic, not the old game image; device authority
+stays with its owner.
+
+Firmware rule `be7b7d340cfb8cda501b7ae61a6a295b459fe17c` establishes shared
+`configs/testing/qemu.json` ceiling `QEMU_MAX_CONCURRENT=4` across chats. It
+counts actual functional/qtest guests, not SDK or native host compilers.
+Independent reviewed cases may use available slots with separate owners,
+sockets and outputs; acceptance, headroom and capture checks remain required.
+
+After Compact16 collection, all 28 installed QEMU files, both complete ten-file
+rollback snapshots, FIFO binary and clean pinned C3 consumer still match the
+protected baseline. No runtime installation, implementation merge, push or
+physical action occurred in this lane.
+
+## Historical repair preparation and protection
+
+The following paragraphs retain earlier preparation and physical-hold
+checkpoints. Current compiler/ABI acceptance, actual comparison failure and
+host-window status are stated above; these historical gates are not new
+execution grants.
 
 The human requests a genuine allocation repair agreed with the firmware owner,
 preserving full sound and security, then successful full-game QEMU input

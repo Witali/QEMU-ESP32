@@ -1,5 +1,24 @@
 # Branch catalog
 
+28 December 2026 current BLE game status: independent Compact16 SDK collection
+passes at firmware `df470c231c` / reviewed reader `1f7cfb33a3`; the clean topic
+result is `22dffbaacc`. Actual 64-byte shots, two-byte signed indices,
+four-byte pointers/alignment and Float32 preserve 400 slots, saving 3,200
+payload bytes. All 51,406 inputs, eight products, full SDK inventory and
+natural closure are verified. Installed/consumer runtimes
+remain unchanged. Current production Full revision03 actually stops at its
+first Original compiler: missing `pm_star_view_frames.inc` in fixture input
+materialization. No native arm runs; valid negative collection and unchanged
+33,376 inputs are retained. Research owns a fresh exact closure correction.
+The old unrun guest proposal is withdrawn in favor of a real HIDS-driven Play/
+ship-movement oracle, still gated on actual Full acceptance and exact review.
+The physical owner has ended the host hold. Firmware's committed shared
+`QEMU_MAX_CONCURRENT=4` counts actual guests across chats, not compiler cases;
+case/source/resource/ownership prerequisites remain. This is a local catalog
+snapshot with no fetch, implementation merge, installation or publication.
+The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md) supersedes historical
+hold and pre-SDK expectations in older dated entries below.
+
 28 December 2026 full-game diagnostic collection: SDK03 passes; Guest01 retains
 its secure-menu/loading prefix and input-observation negative. Observe02 proves
 `malloc` NULL in `shots_once_init`, followed by engine shutdown. Existing ELF
