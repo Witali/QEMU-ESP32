@@ -1,5 +1,16 @@
 # Branch catalog
 
+28 December 2026 further Full host observation: the exact star-table correction
+compiles successfully. Its first Original native executes 5,434 complete
+updates, then fails the legacy additional cold-read predicate; the actual
+mapped views survive its capacity mutation. Main independently verifies all
+34,941 inputs, 11 products and the retained trace prefix, with natural closure
+and no candidate comparison. Research prepares a narrowly labeled production
+bounded-reader/mapped-view witness, retaining all state/pixel/PCM checks.
+The stronger Compact16 gameplay guest has a 66,560-input conditional source/
+resource pass, but remains unreleased until actual production comparison and
+fresh slot admission. No runtime or device change follows.
+
 28 December 2026 ESP8266 owner-collected milestone: local topic and tracking
 ref now both resolve to `d3c7c03f31e90e764a37a8db614bfa59139c661f`.
 Qualified implementation `bdc47132ca` adds private WDEV TSF0 and UART byte
@@ -425,7 +436,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/ble-game-qemu` | Active full-game/menu BLE comparison lane; physical host hold has ended. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, exporter `3fb33fd9e6`. Original SDK03 passes; its guest retains the 28,800-byte shot-allocation failure. Firmware `df470c231c` Compact16 SDK now independently passes real 64-byte ABI/all-consumer compilation, saving 3,200 payload bytes for 400 shots. Result tip `22dffbaacc`; native02's lost target-spawn error/invalid collection is preserved. Actual current Full revision03 stops at the first compiler's omitted star include; research owns a fresh exact materialization case. A stronger HIDS Play/ship-movement guest remains gated on actual production equivalence and exact review. Full sound/security/Float32/provider/installed consumers preserved; no physical authority, runtime merge or push. |
+| `codex/ble-game-qemu` | Active full-game/menu BLE comparison lane; physical host hold has ended. Compliant worktree `.worktree/ble-game-qemu`, base `99433f487f`, exporter `3fb33fd9e6`. Original SDK03 passes; its guest retains the 28,800-byte shot-allocation failure. Firmware `df470c231c` Compact16 SDK independently passes real 64-byte ABI/all-consumer compilation, saving 3,200 payload bytes for 400 shots. Result tip `22dffbaacc`; earlier lost target-spawn error/invalid collection is preserved. Full revision03's missing table is fixed in fresh native02, which compiles and runs 5,434 Original updates before a legacy cold-read fixture predicate fails. Research owns a narrowly labeled reader/mapped-view correction. Stronger HIDS Play/ship-movement guest source/resources pass conditionally; execution still needs actual production equivalence and slot review. Full sound/security/Float32/provider/installed consumers preserved; no physical authority, runtime merge or push. |
 | `codex/ble-keyboard-qemu` | Bounded BLE/HIDS restored-store milestone qualified at implementation `5bbe63e7b5`, clean docs tip `99433f487f`; base `d6ba7293aa`, compliant worktree. Build07/71 accepted regression selections and nine real-NimBLE guest cases pass, preserving source-bound UART2, host policies and old profiles. First pairing/RF/privacy/full game/virtual air remain separate; no installed promotion, main implementation merge or push. |
 | `codex/qemu-qualification-checkpoint` | Documentation-only publication/resume lane from clean main `e7b25388b4`, preserving completed Bluetooth qualification/catalog work at the human-requested pause. No new implementation, workload, main push or runtime promotion. |
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |

@@ -2,9 +2,11 @@
 
 Current status: Original and Compact16 SDKs are independently collected;
 Compact16's 64-byte target slot and 3,200-byte pool payload reduction are
-established. The production comparison's first actual compiler fails on an omitted generated
-star-frame include; no native equivalence or gameplay acceptance follows.
-Its owner prepares a fresh closure correction. The physical host-work hold
+established. After the omitted star include is corrected, the production
+comparison compiles and executes 5,434 Original updates, then fails a legacy
+cold-read coverage predicate. No candidate equivalence or gameplay acceptance
+follows. Its owner prepares a narrowly labeled reader/mapped-view witness
+correction under the unchanged full production recipe. The physical host-work hold
 has ended. A stronger initial HIDS game-movement case remains unreleased.
 The [current result](BT_BLE_FULL_GAME_RESULT_20261228.md) supersedes the older
 preparation checkpoints below and records the shared four-guest ceiling.

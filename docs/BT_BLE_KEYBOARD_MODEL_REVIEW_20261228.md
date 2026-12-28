@@ -153,10 +153,12 @@ Original reaches the real secure menu and engine loading, then fails a
 28,800-byte production shot allocation. Compact16 now has independently
 collected target compilation/ABI evidence for a 25,600-byte payload, with
 unchanged sound/security/resources and 400 shots. Actual allocation and
-keyboard-driven gameplay remain unaccepted. The current host Full comparison
-first fails because its preparation omitted `pm_star_view_frames.inc`; that
-fixture closure is the immediate correction, without changing production
-star data or the QEMU provider. The
+keyboard-driven gameplay remain unaccepted. The first host Full compile fails
+on an omitted `pm_star_view_frames.inc`. The corrected fixture compiles and
+executes 5,434 Original updates before its legacy cold-read fault expectation
+fails: mapped views survive the chosen capacity mutation. A precisely labeled
+bounded-reader/mapped-view witness is being prepared with full state/pixel/PCM
+checks retained. Neither failure establishes a QEMU model defect. The
 [game result](BT_BLE_FULL_GAME_RESULT_20261228.md) records these stages.
 
 The useful next functional guest must pass the current production-equivalence

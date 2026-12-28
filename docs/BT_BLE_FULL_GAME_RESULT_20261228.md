@@ -2,9 +2,10 @@
 
 Original and Compact16 external-HCI SDK builds pass. The actual Compact16
 target slot is 64 bytes, preserving 400 shots and saving 3,200 payload bytes.
-Game allocation/input remain unaccepted. Original stops at a failed 28,800-byte
-shot allocation; the current production-comparison case stops at its first
-compiler because a required generated include was omitted from that fixture.
+Game allocation/input remain unaccepted. The Original target guest stops at a
+failed 28,800-byte shot allocation. The corrected host comparison compiles and
+executes 5,434 Original updates, then stops at an obsolete cold-read fault
+expectation; cross-mode comparison is still unaccepted.
 
 ## Frozen scope
 
@@ -180,6 +181,38 @@ input copy omitted the required table; the production helper already requires
 its real authorities. The research owner prepares a fresh exact materialization
 case, with no dummy data, fallback or unchanged retry. Full comparison remains
 unaccepted.
+
+The fresh case02 adds only the exact production star table. Main independently
+checks 34,941 inputs, 1,510 byte-exact copies and unchanged actor/semantic flags
+before its one execution. The first Original compiler returns zero; its native
+run returns three at `full_raster.c:315`. No later arm runs. Independent negative
+collection and main's repeated input/11-product checks retain natural Job0,
+no timeout, cleanup or budget overrun.
+
+Read-only parsing of the 573,158,538-byte failed Original prefix establishes
+5,434 complete updates, 37,283 RNG calls, 102,786 frame references and 5,439
+complete PCM jobs including five warmups. Maximum active voices are 14;
+49 shots and 15 enemies are observed. This is useful executed-prefix evidence,
+not all-capacity, target-heap or cross-mode equivalence. Exactly one failed
+read event is present, with no registered failed frame or audio-failure
+transition.
+
+The fixture first performs one explicit invalid-span read, then zeroes pack
+capacity for one game update and restores it for three recovery updates. Its
+old predicate demands another cold engine read failure. In the actual source,
+`pm_resource_view` deliberately uses already validated mapped/used/payload
+bounds rather than that mutable capacity field; resident views survive, so
+the extra failure has not been exercised. This establishes a fixture coverage
+mismatch, without an inferred game/layout/QEMU defect.
+
+The narrowly reviewed next source proposal retains every state/RNG/frame/pixel/
+palette/PCM event and all four updates. It would explicitly test production
+bounded-reader rejection and restored success/byte equality on a real
+nonempty file-backed SD resource, while preserving mapped-view results. A
+capacity rejection before `fread` must not be called a card/I/O failure;
+cold-engine cache failure remains a separate gap. No counter fabrication,
+broader output mask, reduced provider or execution grant is implied. A fresh
+exact source/control/capsule review is required.
 
 The first prepared Compact16 guest was withdrawn unrun: its inherited oracle
 did not require actual gameplay movement. Its replacement must start Play via
