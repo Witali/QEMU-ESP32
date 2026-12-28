@@ -23,6 +23,29 @@ review RTC interrupt semantics, implement a justified per-instance subset,
 test pending/mask/acknowledgement/reset and repeat the stock SDK trace.
 Keep all later Hello World, yoRadio and compatibility gates below active.
 
+## Collected RTC interrupt checkpoint and next boundary
+
+Source `39c07595b73dd624ed0871aeca1f83710eb12980` corrects the RTC header's
+interrupt bindings against actual retained-ROM instructions, with a source
+comment explaining the reversal in community labels. ENABLE/CLEAR/STATUS are
+`0x60000720/724/728`. [RTC IRQ Build01](validation/esp8266-rtc-irq-build01-20261227.json)
+and [Smoke01](validation/esp8266-rtc-irq-smoke01-20261227.json) passed without
+warnings: twenty-four C tests, the252-transfer SPI matrix and all thirteen
+controller cases. All33 local/20,637 external compiler pins and all functional
+pins stayed unchanged; every Job closed naturally without cleanup.
+
+[Trace16](validation/esp8266-rom-trace16-20261227.json) passes the RTC clear
+write and advances to `sleep_opt_bb_on_8266`. Its first unsupported write is
+zero to `0x60000740`, PC `0x4022814b`; the following instruction would write
+another word at `0x60000744`. Disassembly and actual ELF literal words bind
+these addresses. Their complete behavior is not established. Review the
+RTC sleep/baseband configuration contract next; do not acknowledge unknown
+analog writes or synthesize ready events merely to bypass initialization.
+The watchdog read remains a secondary panic fault. Full Hello World/countdown/
+restart, production RTC events and existing-model integration regressions
+remain open. The corrected bindings and model policies are covered by tests;
+the provisional raw-status/pulse/reset behavior is not a silicon qualification.
+
 ## Historical paused DPORT checkpoint
 
 New direct human priority pauses implementation, research, compilers and
