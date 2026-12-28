@@ -1,0 +1,56 @@
+{
+  "sourceOnly": true,
+  "sdkLabel": "local ESP-IDF v6.1.1, file-pinned, no independent Git identity inferred",
+  "files": [
+    {
+      "path": "components/bt/host/nimble/Kconfig.in",
+      "sha256": "ca665471f9ebc76b4b1cbcc6878b1ff4eae45fcc3473a72339f6459ce412632b",
+      "bytes": 65304
+    },
+    {
+      "path": "components/bt/host/nimble/CMakeLists.txt",
+      "sha256": "13fd127496834c02f3b1f120e73902bbd50bf6caf856e75bfb18df1c83c09444",
+      "bytes": 15059
+    },
+    {
+      "path": "components/bt/host/nimble/port/include/esp_nimble_cfg.h",
+      "sha256": "8f30517605c773514025a9e824953e4e4c5caa49ff3f507fcf5aab0384d6e5c8",
+      "bytes": 69326
+    },
+    {
+      "path": "components/bt/host/nimble/nimble/porting/nimble/src/nimble_port.c",
+      "sha256": "da06b59f6354dc564444b1cb259692170b2b52716fdfa9df3d1b692aabc82d61",
+      "bytes": 14023
+    },
+    {
+      "path": "components/bt/host/nimble/nimble/porting/nimble/src/hal_uart.c",
+      "sha256": "363932a073cad07e8171ef349e7d5de07f554b2fecb5d51e01b715eb0e2ff960",
+      "bytes": 6142
+    },
+    {
+      "path": "components/bt/host/nimble/nimble/nimble/host/src/ble_hs_startup.c",
+      "sha256": "18ad00c11d52f22aa8bf948ba01d8e06feb7172ba319d6acee5f047df2403ea5",
+      "bytes": 17189
+    },
+    {
+      "firmwareCommit": "d44a6b4076dda9e999485e06324d925e6c54d21d",
+      "path": "components/pm_bt_keyboard/controller/pm_ble_game.c",
+      "sha256": "79d1a904fd67dd1c53bb139efc89ef4c866c416127e146eadcab5c4f6c7d9ab3",
+      "bytes": 12863
+    },
+    {
+      "firmwareCommit": "d44a6b4076dda9e999485e06324d925e6c54d21d",
+      "path": "tools/prepare_ble_hid.py",
+      "sha256": "edc5020c0789990ebb24ad789e61fb53d5332c81a1a377e03ca4052e456409c5",
+      "bytes": 2962
+    }
+  ],
+  "scope": "Read-only independent review of the real firmware and SDK external H4/UART selection; no compile, SDK configuration or guest result",
+  "firmwareCommit": "d44a6b4076dda9e999485e06324d925e6c54d21d",
+  "openGates": [
+    "Review the exact generated external-controller SDK configuration with the firmware owner before compilation",
+    "Pin and execute a genuine ordinary-ROM/MTD firmware guest",
+    "Retain the real host security and application callback admission",
+    "Collect new HIDS/model/ESP32/C3/S3 results and unchanged protected runtimes"
+  ]
+}
