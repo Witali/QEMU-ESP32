@@ -1,9 +1,37 @@
-# Paused BLE keyboard roadmap
+# BLE keyboard implementation and qualification plan
 
-Status: **plan only**. The human explicitly requests adding BLE keyboard
-support to the roadmap while implementation, experiments, builds and guests
-remain paused. This checkpoint authorizes none of those workloads, no runtime
-replacement and no device/COM action. PowerManga main retains physical ownership.
+Status: **resumed for BLE only** by a new explicit human implementation/test
+request. The original plan-only checkpoint is `7379bd043e50f38684e7cb533dc35c1fd8405e3d`.
+Implement and test an opt-in virtual BLE keyboard, including an actual ordinary
+ROM/MTD firmware guest, while preserving installed/consumer QEMU. New jobs need
+their own finite source/pin/argv and resource assessment. Unrelated paused
+Classic SDP, ESP8266, RAM/ASM and game-performance work remains paused.
+PowerManga main retains all physical/COM ownership. No push is requested.
+
+## Resumed execution and ownership
+
+The proposed isolated branch is `codex/ble-keyboard-qemu` at exact qualified
+profile dependency `d6ba7293aaf068bcefbc821200d52b88f5c09290`, worktree
+`.worktree/ble-keyboard-qemu`. It excludes the unresolved Classic SDP changes.
+The dedicated QEMU model lane owns implementation and is the sole test/build/
+guest launcher. QEMU main owns independent contract/evidence review, catalog
+and final result. The PowerManga owner supplies the actual firmware/NimBLE
+transport seam and resource compatibility. No duplicated workload.
+
+- [x] Read live instructions/catalog, qualified profile source and paused
+  checkpoints; acknowledge new authorization and preserve unrelated work.
+- [ ] Freeze actual current NimBLE/internal-controller versus named external
+  UART2 H4 firmware configuration with its owner; record SDK/library/source pins.
+- [ ] Implement bounded opt-in HIDS and independent wire/security negatives,
+  preserving the existing four profiles and unsupported/default paths.
+- [ ] Collect strict native proof and a newly admitted candidate build.
+- [ ] Exercise actual UART2/QMP BLE keyboard behavior and meaningful existing
+  ESP32/ESP32-C3/ESP32-S3/default/profile regressions on exact products.
+- [ ] Collect a separately frozen actual firmware ordinary-ROM/MTD boot and
+  input/disconnect/reset witness using the real host/library/application seam.
+  A native trace, stopped qtest or manufactured initialization is insufficient.
+- [ ] Verify source/product/evidence identities and protected runtimes, retain
+  first negatives and actual closure, then commit the source-bound result.
 
 ## Evidence and present capability
 
@@ -30,7 +58,7 @@ Its native baseline/expected-negative proof is retained; Classic SDP Boot
 declaration/acceptance defects remain unresolved. A BLE roadmap does not
 convert those results into an accepted SDK/controller release.
 
-## Separate implementation stages after explicit resume
+## Separate implementation stages
 
 1. **Freeze the LE transport/discovery contract.** Review standard advertising,
    scanning, duplicate handling, event masks and connection HCI operations
@@ -93,8 +121,11 @@ plus the exact installed SDK host/example sources. Verify required properties,
 permissions, Report Reference/CCCD/Protocol Mode behavior and security rules
 before implementation; no full-conformance claim is made by this roadmap.
 
-After an explicit human resume, first read current instructions, owner pause
-receipts and this plan, freeze the HCI/GATT/security/firmware contracts, then
-prepare finite source-bound proposals. Preserve first failures and actual
-terminal/pin/Job closure. No implementation, compiler, native/guest execution,
-host Bluetooth or hardware operation starts from this plan-only update.
+For this explicitly resumed scope, freeze the HCI/GATT/security/firmware
+contracts before changing their corresponding paths, and prepare new finite
+source-bound workload proposals. Preserve first failures and actual terminal/
+pin/Job closure. The initial physical reference is the owner's BLE game image
+`d44a6b4076dda9e999485e06324d925e6c54d21d`, which boots but has not yet paired;
+it must not be silently replaced with an internal-controller substitute.
+No hardware, host Bluetooth, installed-runtime promotion or unrelated task
+resumption follows from this BLE work.
