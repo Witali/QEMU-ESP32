@@ -48,8 +48,13 @@ ESP8266's owner reports the separate SDK goal blocked on independent RTC
 not complete or human-paused. Latest qualified selection is 31 C tests,
 252 SPI transfers and 17 controller cases; no SDK greeting is observed.
 Local branch and tracking ref both resolve to
-`efea25d9aa74b135972e517fe276db22609f5966`. This is a local ref read plus the
-owner's server-verification report, without a fetch or main integration.
+`5587cda4d5fbf1e807fec7a26ad335905a35be62`. The latest documentation-only
+research checkpoint records the owner's review of seven repositories and 22
+selected source/license files. It finds no independent RTC `0x740/0x744`
+power/clock contract; software write-pattern associations do not resolve that
+behavior. No implementation was imported or workload started. This is a local
+ref read plus the owner's server-verification report, without a fetch or main
+integration. Local snapshot remains 33 branches, 30 tracking refs, 21 worktrees.
 Older dated milestones below remain historical snapshots.
 
 BLE qualification milestone: corrected Build05 at `1b38e18a3d` passed all 71
@@ -353,7 +358,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/esp-hid-host-qemu` | Paused/published source checkpoint `556fefb425`, based on qualified profile tip `d6ba7293aa`. Native baseline/expected-negative proof collected; Boot metadata/acceptance defects unresolved, HIDS and SDK/guest/full-QEMU qualification incomplete. Preserve resume record, old evidence, installed runtimes and physical security. |
 | `codex/bluetooth-device-profiles` | Isolated synthetic profile source `642099902c` from `ffa22d8a24`; qualified two-target candidate, strict keyboard18/profile15 groups per mode and 69 functional invocations including ESP32/C3/S3. Classic Boot mouse and public LE/GATT sensor/data fixtures; no installed-runtime promotion or physical/radio qualification. Implementation and evidence retained on this branch; main result is documentation only. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
-| `codex/esp8266-bringup` | Experimental SDK bring-up, original base `e6f1dbf7f4`; blocked on independent RTC `0x60000740` evidence. Owner reports 31 C tests/252 SPI transfers/17 controller cases qualified and docs checkpoint `efea25d9aa`. Three stock SDK traces retain that first fault and no greeting; full Hello World/yoRadio and existing-model integration remain open. No main/runtime promotion. |
+| `codex/esp8266-bringup` | Experimental SDK bring-up, original base `e6f1dbf7f4`; blocked on independent RTC `0x60000740` evidence. Owner reports 31 C tests/252 SPI transfers/17 controller cases qualified. Clean documentation/research checkpoint `5587cda4d5` adds source comparisons without an independent power/clock contract or code import. Three stock SDK traces retain the first fault and no greeting; full Hello World/yoRadio and existing-model integration remain open. No main/runtime promotion. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
@@ -388,7 +393,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/HEAD` | Symbolic default: `refs/remotes/origin/main`. |
 | `origin/codex/esp-hid-host-qemu` | Published pause/resume checkpoint, independently server-verified on 2026-12-27 at `556fefb4255a94ea4ff82ee5ec2644b816a10cae`. Native baseline/expected-negative proof only; unresolved Boot semantics and unrun SDK/guest/full-model qualification. |
 | `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
-| `origin/codex/esp8266-bringup` | Owner-verified server publication at `efea25d9aa74b135972e517fe276db22609f5966` on 2026-12-28, independently matched by this local tracking-ref read. No fetch or independent server query by this catalog update. Experimental SDK startup is blocked on RTC behavioral evidence; SAR/ROM provenance limits remain explicit. No complete application or main integration claim. |
+| `origin/codex/esp8266-bringup` | Owner-verified server publication at `5587cda4d5fbf1e807fec7a26ad335905a35be62` on 2026-12-28, independently matched by this local tracking-ref read. Latest change is documentation-only RTC research; no fetch or independent server query by this catalog update. Experimental SDK startup remains blocked on RTC behavioral evidence; SAR/ROM provenance limits remain explicit. No complete application or main integration claim. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
