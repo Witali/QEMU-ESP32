@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Annotate a complete local GNU objdump listing of the retained ESP8266 ROM.
+
+This tool contains no ROM bytes, downloads nothing and executes no firmware.
+The generated listing retains the input ROM's provenance/license boundary.
+Use inspect_esp8266_rom.py to wrap the local ROM, then objdump -d -z on the ELF.
+"""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import struct
+
+from inspect_esp8266_rom import ROM_BASE, ROM_SIZE
+
+
+# Reviewed purposes concern the cited accesses, not every path in each body.
+REVIEWED = {
+    "_ResetVector": "Reset entry; transfers control to _ResetHandler.",
+    "_ResetHandler": "Initializes LX106 processor state before ROM startup.",
+    "SelectSpiFunction": "Selects flash pin functions; reaches the unresolved SAR zero write.",
+    "Cache_Read_Enable": "Configures flash mapping/cache allocation; see ESP8266 cache tests.",
+    "Cache_Read_Disable": "Disables the flash instruction mapping/cache access.",
+    "Enable_QMode": "Sets SPI CTRL.bit22 and requests two-byte WRSR value 0x0200 (SR2.QE).",
+    "SPI_write_status": "Loads SPI RD_STATUS and starts dedicated flash status-write command.",
+    "SPI_read_status": "Starts dedicated flash status-read command and retrieves the result.",
+    "SPIRead": "Reads external flash into a caller buffer through the SPI frontend.",
+    "rtc_get_reset_reason": "Reads RTC reset/wakeup state and the control bit21 latch.",
+    "rtc_set_sleep_mode": "Reads RTC counter, programs wake alarm/control; sleep is unimplemented.",
+    "rtc_intr_handler": "Reads RTC causes at 0x60000728, W1C at 0x60000724, disables at 0x60000720.",
+    "ets_rtc_int_register": "Disables RTC enables 0..2, installs ISR3, clears causes, unmasks CPU IRQ3.",
+}
+
+PORTS = {
+    0x3ff00000: "DPORT NMI enable: bit0 gates WDEV events to LX106 NMI14",
+    0x3ff00004: "DPORT edge-source gates; implemented WDT bit0/FRC1 bit1",
+    0x3ff0000c: "DPORT flash-cache mapping/flush control",
+    0x3ff00014: "DPORT CPU clock selection: bit0 selects 80/160 MHz",
+    0x3ff00024: "DPORT cache/IRAM allocation: bits4/3 control the two 16 KiB banks",
+    0x3ff00050: "eFuse word0; model uses a synthetic chip identifier",
+    0x3ff00054: "eFuse word1; model uses a synthetic chip identifier",
+    0x3ff00058: "eFuse word2; chip/package fields (model subset)",
+    0x3ff0005c: "eFuse word3; model value 0, not physical OTP data",
+    0x3ff20c18: "WDEV event-enable mask, also used by SDK critical sections/panic",
+    0x60000600: "FRC1 load register; also a ROM base pointer for RTC offsets+0x100",
+    0x60000604: "FRC1 current count",
+    0x60000608: "FRC1 divider/enable/interrupt control",
+    0x6000060c: "FRC1 interrupt acknowledgement",
+    0x60000620: "FRC2 load register",
+    0x60000624: "FRC2 current count",
+    0x60000628: "FRC2 divider/enable/interrupt control",
+    0x6000062c: "FRC2 interrupt acknowledgement",
+    0x60000630: "FRC2 alarm value",
+    0x60000700: "RTC control; bit31 used for software reset, not implemented yet",
+    0x60000704: "RTC counter wake alarm; sleep is unimplemented",
+    0x60000708: "RTC control/reset helper latch; only bit21 currently modeled",
+    0x60000714: "RTC hardware reset cause",
+    0x60000718: "RTC wakeup cause fields",
+    0x6000071c: "RTC counter; not implemented yet",
+    0x60000720: "CORRECTED RTC interrupt ENABLE (ROM base+0x120)",
+    0x60000724: "RTC interrupt CLEAR, W1C (ROM base+0x124)",
+    0x60000728: "CORRECTED RTC interrupt STATUS (ROM base+0x128)",
+    0x60000730: "RTC retained scratch0",
+    0x60000734: "RTC retained scratch1",
+    0x60000738: "RTC retained scratch2",
+    0x6000073c: "RTC retained scratch3",
+    0x60000768: "RTC GPIO16 output register; not implemented yet",
+    0x60000774: "RTC GPIO16 output-enable register; not implemented yet",
+    0x6000078c: "RTC GPIO16 input register; not implemented yet",
+    0x60000800: "IOMUX configuration; includes flash clock selection",
+    0x60000900: "Watchdog control; later SDK panic/restart dependency, unimplemented",
+    0x60000904: "Watchdog timeout/configuration register1; unimplemented",
+    0x60000908: "Watchdog timeout/configuration register2; unimplemented",
+    0x60000914: "Watchdog feed register; unimplemented",
+    0x60000d48: "SAR unknown register; only observed zero clear accepted by explicit experiment",
+    0x60009d74: "PHY configuration word; only source-reviewed SDK helper values modeled",
+}
+
+# Register offsets are from the frozen official SDK headers and this model's
+# reviewed frontend. Address identification does not assert timing/defaults.
+for base, name in [(0x60000000, "UART0"), (0x60000f00, "UART1")]:
+    for offset, field in {
+        0x00: "FIFO data", 0x04: "raw interrupt status",
+        0x08: "masked interrupt status", 0x0c: "interrupt enable",
+        0x10: "W1C interrupt clear", 0x14: "clock divider",
+        0x18: "autobaud control", 0x1c: "FIFO/status counts",
+        0x20: "configuration0", 0x24: "configuration1",
+    }.items():
+        PORTS[base + offset] = f"{name} {field}"
+for base, name in [(0x60000100, "SPI1"), (0x60000200, "SPI0/flash")]:
+    for offset, field in {
+        0x00: "command/start bits", 0x04: "address and dedicated-read length",
+        0x08: "mode/status-width control", 0x0c: "control1",
+        0x10: "read/write-status staging", 0x14: "control2 timing fields",
+        0x18: "clock divider", 0x1c: "USER transaction phases",
+        0x20: "USER1 address/dummy/data lengths", 0x24: "USER2 opcode/length",
+        0x28: "write-status staging", 0x2c: "CS/pin configuration",
+        0x30: "slave/status/interrupt fields",
+    }.items():
+        PORTS[base + offset] = f"{name} {field}"
+    for index in range(16):
+        PORTS[base + 0x40 + index * 4] = f"{name} data buffer W{index}"
+
+REGIONS = [
+    (0x3ffe8000, 0x40000000, "DRAM (includes ROM/SDK system data); not MMIO"),
+    (0x40000000, 0x40010000, "mask ROM address/literal; not MMIO"),
+    (0x40100000, 0x40110000, "IRAM, upper banks depend on cache allocation; not MMIO"),
+    (0x40200000, 0x40400000, "flash instruction mapping, subject to cache controls; not MMIO"),
+    (0x60000000, 0x60000080, "UART0; exact register depends on offset"),
+    (0x60000100, 0x60000200, "SPI1 controller; exact register depends on offset"),
+    (0x60000200, 0x60000300, "SPI0/flash controller; exact register depends on offset"),
+    (0x60000300, 0x60000374, "GPIO0..15 register bank"),
+    (0x60000700, 0x600007b8, "RTC bank; exact field/effect not established here"),
+    (0x60000800, 0x60000844, "IOMUX/pad function configuration"),
+    (0x60000d00, 0x60000d60, "internal analog I2C/SAR region; exact behavior requires chip evidence"),
+    (0x60000f00, 0x60000f80, "UART1, TX-only on ESP8266"),
+    (0x60001000, 0x60001400, "retained RTC RAM; not a peripheral command register"),
+]
+
+# Explicit access annotations were checked at real function boundaries.
+ACCESSES = {
+    0x400029f7: ("read", 0x60000728),
+    0x40002a14: ("read", 0x60000724),
+    0x40002a1d: ("write W1C", 0x60000724),
+    0x40002a25: ("read enables", 0x60000720),
+    0x40002a2e: ("disable cause bits0..2", 0x60000720),
+    0x40002a4f: ("read enables", 0x60000720),
+    0x40002a5b: ("disable cause bits0..2", 0x60000720),
+    0x40002a6d: ("read", 0x60000724),
+    0x40002a76: ("acknowledge cause bits0..2", 0x60000724),
+}
+
+
+def location(value):
+    if value in PORTS:
+        return PORTS[value]
+    return next((name for start, stop, name in REGIONS
+                 if start <= value < stop), None)
+
+
+def purpose(name):
+    if name in REVIEWED:
+        return REVIEWED[name], "reviewed access subset"
+    standard = {
+        "memcpy": "Copy the requested number of memory bytes",
+        "memmove": "Copy memory bytes allowing overlap",
+        "memset": "Fill memory with a repeated byte value",
+        "bzero": "Zero a memory range",
+        "memcmp": "Compare two byte ranges",
+        "strcmp": "Compare two zero-terminated strings",
+        "strncmp": "Compare up to a bounded number of string bytes",
+        "strcpy": "Copy a zero-terminated string",
+        "strncpy": "Copy/pad a bounded string range",
+        "strlen": "Return zero-terminated string length",
+        "strstr": "Locate a substring",
+        "printf": "Format and emit console output",
+        "vprintf": "Format console output using a variadic argument list",
+    }
+    short_name = name.removeprefix("ets_")
+    if short_name in standard:
+        return standard[short_name] + "; body not reviewed", "name-derived only"
+    if name.startswith(("ets_", "rtc_", "dtm_")):
+        group = "ROM event/timer/console, RTC or sleep helper"
+    elif name.startswith(("SPI", "Wait_SPI", "spi_")):
+        group = "SPI flash helper"
+    elif name.startswith(("Uart", "uart", "Rcv", "Send", "File", "Mem")):
+        group = "UART, loader/message or memory helper"
+    elif name.startswith(("rom_i2c", "phy_", "register_chipv", "ram_")):
+        group = "internal analog/RF helper; no radio compatibility claim"
+    elif name.startswith(("xthal", "xth_", "_")):
+        group = "architecture/compiler/runtime helper or absolute linker symbol"
+    else:
+        group = "runtime/library helper or named data"
+    return f"{group}: {name.replace('_', ' ')}; body not reviewed", "name-derived only"
+
+
+def annotate(rom, symbol_text, listing):
+    if len(rom) != ROM_SIZE:
+        raise ValueError("ROM must contain exactly 65536 bytes")
+    symbols = sorted((int(value, 16), name) for name, value in re.findall(
+        r"PROVIDE\s*\(\s*(\w+)\s*=\s*(0x[0-9a-fA-F]+)\s*\)\s*;",
+        symbol_text))
+    by_address = {}
+    for address, name in symbols:
+        by_address.setdefault(address, []).append(name)
+    rows = []
+    covered = set()
+    annotations = 0
+    registers = {}
+    reviewed_seen = set()
+    for line in listing.splitlines():
+        match = re.match(r"^\s*([0-9a-f]{8}):\s+([0-9a-f]+)\s+(\S+)(.*)", line)
+        if not match:
+            continue
+        address, raw, opcode, operands = match.groups()
+        address = int(address, 16)
+        if not ROM_BASE <= address < ROM_BASE + ROM_SIZE:
+            continue
+        payload = bytes.fromhex(raw)[::-1]
+        offset = address - ROM_BASE
+        if rom[offset:offset + len(payload)] != payload:
+            raise ValueError(f"Listing bytes do not match ROM at{address:#x}")
+        span = set(range(offset, offset + len(payload)))
+        if covered & span:
+            raise ValueError("Overlapping disassembly rows")
+        covered.update(span)
+        if address in by_address:
+            registers.clear()
+            for name in by_address[address]:
+                text, confidence = purpose(name)
+                rows.extend(["", f"; SYMBOL {address:08x} {name}",
+                             f"; {confidence}: {text}"])
+        comment = None
+        args = [part.strip() for part in operands.split(",")]
+        destination = args[0] if args else ""
+        known_value = None
+        if opcode in ("movi", "movi.n") and len(args) == 2:
+            known_value = int(args[1], 0) & 0xffffffff
+        elif opcode in ("mov", "mov.n") and len(args) == 2:
+            known_value = registers.get(args[1])
+        if address in ACCESSES:
+            reviewed_seen.add(address)
+            action, target = ACCESSES[address]
+            comment = f"REVIEWED {action} {target:#010x}: {PORTS[target]}"
+        elif opcode == "l32r":
+            literal = re.search(r",\s*([0-9a-f]{8})", operands)
+            if literal:
+                index = int(literal[1], 16) - ROM_BASE
+                if 0 <= index <= len(rom) - 4:
+                    value, = struct.unpack_from("<I", rom, index)
+                    known_value = value
+                    desc = location(value)
+                    comment = f"literal[{index + ROM_BASE:#010x}]={value:#010x}"
+                    if desc:
+                        comment += f": {desc} (reference, not proof of an MMIO access)"
+        if opcode.startswith(("l32i", "s32i", "l16ui", "s16i", "l8ui", "s8i")):
+            if len(args) == 3 and args[1] in registers:
+                target = (registers[args[1]] + int(args[2], 0)) & 0xffffffff
+                desc = location(target)
+                if desc and address not in ACCESSES:
+                    comment = f"STATIC CANDIDATE address {target:#010x}: {desc}; path not proven"
+        if re.fullmatch(r"a\d+", destination) and not opcode.startswith(
+                ("s32i", "s16i", "s8i")):
+            registers.pop(destination, None)
+            if known_value is not None:
+                registers[destination] = known_value
+        if opcode.startswith(("b", "j", "call", "ret")) or opcode in ("ill", "excw"):
+            registers.clear()
+        if comment:
+            annotations += 1
+            rows.append("; " + comment)
+        rows.append(line.rstrip())
+    if covered != set(range(ROM_SIZE)):
+        raise ValueError("Listing is incomplete; regenerate using objdump -d -z")
+    if reviewed_seen != set(ACCESSES):
+        raise ValueError("Listing lost a reviewed RTC instruction boundary")
+    return symbols, rows, annotations
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for option in ["rom", "symbols", "listing", "out"]:
+        parser.add_argument("--" + option, type=Path, required=True)
+    args = parser.parse_args()
+    rom, symbols_raw, listing_raw = (args.rom.read_bytes(),
+                                     args.symbols.read_bytes(),
+                                     args.listing.read_bytes())
+    symbols, rows, count = annotate(rom, symbols_raw.decode("ascii"),
+                                   listing_raw.decode("utf-8"))
+    args.out.mkdir()  # Refuse to overwrite an earlier research result.
+    sha = lambda data: hashlib.sha256(data).hexdigest()
+    heading = [
+        "; ESP8266 mask ROM: complete byte-verified linear disassembly",
+        f"; ROM SHA256 {sha(rom)}",
+        f"; Symbols SHA256 {sha(symbols_raw)}",
+        "; All 65536 input bytes are represented; no bytes are patched.",
+        "; Linear decoding includes literals/strings/data and is not a control-flow proof.",
+        "; Linker symbols have no function/data type; inferred purposes are marked.",
+        "; Only REVIEWED comments assert a checked instruction/access contract.",
+        "; Unknown/unreviewed bodies and silicon behavior remain explicitly unqualified.",
+        "; Corrected RTC: 0x60000720=ENABLE, 0x60000724=CLEAR, 0x60000728=STATUS.",
+        "; See docs/ESP8266_ROM.md and pc-bios/esp8266-rom-provenance.json.",
+        "; No explicit blob license identified; this listing does not relicense the ROM.",
+        "; Original SDK symbol-table conditions remain in esp8266-nonos-license.txt.",
+        "", "; REGISTER/ADDRESS INDEX (bank membership does not prove behavior)",
+    ]
+    heading += [f"; {address:08x}: {desc}" for address, desc in sorted(PORTS.items())]
+    content = "\n".join(heading + [""] + rows) + "\n"
+    (args.out / "esp8266-rom.annotated.txt").write_text(
+        content, encoding="utf-8", newline="\n")
+    index = ["# ESP8266 ROM symbol and address index", "",
+             "Complete official NONOS symbol table, including seven non-ROM absolute symbols.",
+             "Types are unavailable. Name-derived descriptions are navigation aids, not reviewed behavior.",
+             "See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.annotated.txt).", "",
+             "| Address | Symbol | Purpose / confidence |", "| --- | --- | --- |"]
+    for address, name in symbols:
+        desc, confidence = purpose(name)
+        index.append(f"| `0x{address:08x}` | `{name}` | {desc} ({confidence}) |")
+    (args.out / "esp8266-rom-functions.md").write_text(
+        "\n".join(index) + "\n", encoding="utf-8", newline="\n")
+    report = {"romSHA256": sha(rom), "symbolsSHA256": sha(symbols_raw),
+              "inputListingSHA256": sha(listing_raw), "romBytesVerified": ROM_SIZE,
+              "symbolCount": len(symbols), "symbolsInRom": sum(
+                  ROM_BASE <= a < ROM_BASE + ROM_SIZE for a, _ in symbols),
+              "reviewedSymbolDescriptions": len(REVIEWED),
+              "reviewedAccesses": len(ACCESSES), "annotationCount": count,
+              "romExecuted": False, "allFunctionsReviewed": False,
+              "generatedFiles": {p.name: sha(p.read_bytes())
+                                 for p in sorted(args.out.iterdir())}}
+    (args.out / "esp8266-rom-annotations.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()

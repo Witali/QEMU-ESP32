@@ -76,3 +76,59 @@ The application goal remains unchanged: ordinary RTOS SDK Hello World first,
 our ESP8266 yoRadio second. Next model work uses the actual chip-local memory,
 cache/SPI, reset and interrupt contracts. Finding ROM bytes does not supply
 those devices, and call addresses do not justify host-side SDK interception.
+
+## Retained annotated disassembly
+
+The human subsequently requested retaining the complete disassembled ROM,
+comments explaining functions and ports/addresses, and an explicit source
+note for corrected RTC bindings. The derived research artifacts are now:
+
+* [Complete annotated listing](rom/esp8266-rom.annotated.txt), approximately
+  1.2 MB. Every one of the 65,536 source bytes is matched against the ROM;
+  omitted zero runs, changed bytes and overlapping instruction rows are
+  rejected by the generator.
+* [All 350 official symbols](rom/esp8266-rom-functions.md), including 343 in
+  ROM and seven other absolute addresses. This index is the entry point for
+  looking up a named routine or data symbol.
+* [Generation hashes and coverage](rom/esp8266-rom-annotations.json) and
+  [collected validation](validation/esp8266-rom-annotations-20261227.json).
+
+Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO regions and exact
+registers where established. There are 13 reviewed function-purpose subsets,
+nine explicitly reviewed RTC instructions and 1,381 annotated references.
+Other symbol descriptions are clearly marked as name-derived navigation
+aids; their bodies have not all been reviewed. Literal-derived addresses are
+static candidates, not proof that the instruction is on an executed path.
+Linear decoding also includes embedded pools, strings and data. Complete
+byte coverage must not be confused with complete code/behavior analysis.
+
+The corrected source header and listing both document:
+
+| Address | Meaning confirmed by the retained ROM |
+| --- | --- |
+| `0x60000720` | Interrupt-enable word; ROM clears the low three enables. |
+| `0x60000724` | Interrupt clear; ROM acknowledges the selected causes. |
+| `0x60000728` | Interrupt-cause status read by the ROM ISR. |
+
+`ets_rtc_int_register` (`0x40002a40`) and `rtc_intr_handler` (`0x400029ec`)
+use the base literal `0x60000600` at ROM `0x4000115c`, with offsets
+`0x120/0x124/0x128`. The correction note prevents reintroducing community
+headers' reversed ENABLE/STATUS labels. The ROM supports these address and
+acknowledgement findings; full hardware reset values, masked-versus-raw
+status and sleep/analog event timing still require independent qualification.
+
+The reproducible pipeline uses the existing
+[ELF wrapper](../tools/inspect_esp8266_rom.py), GNU LX106 objdump `-d -z`
+and [annotation generator](../tools/annotate_esp8266_rom.py). Capture objdump's
+stdout as bytes, then run the generator against the same local ROM and table:
+
+```text
+python -B tools/annotate_esp8266_rom.py --rom pc-bios/esp8266-rom.bin --symbols pc-bios/esp8266-rom-symbols.ld --listing <complete-objdump-output> --out <new-output-directory>
+```
+
+The tool refuses to overwrite prior output. Its actual negative checks reject
+a truncated ROM, a changed ROM and an incomplete listing. No ROM execution,
+compiler, network access, installation or other-model change is part of this
+generation. The original inputs, original SDK license and recorded lack of
+an explicit upstream ROM-blob license remain unchanged. These derived files
+do not claim to relicense the ROM under the generator's GPL license.

@@ -1,0 +1,17 @@
+{
+  "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+  "symbolsSHA256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+  "inputListingSHA256": "b5300e8e06490c6d616a37fefead834bec077ec47e8d4f091a68553abfa366a0",
+  "romBytesVerified": 65536,
+  "symbolCount": 350,
+  "symbolsInRom": 343,
+  "reviewedSymbolDescriptions": 13,
+  "reviewedAccesses": 9,
+  "annotationCount": 1381,
+  "romExecuted": false,
+  "allFunctionsReviewed": false,
+  "generatedFiles": {
+    "esp8266-rom-functions.md": "2ed330f7d6c9cf5c1201fbad14e194e10a0d18685cbe4ffb72bc1c778a8e3b37",
+    "esp8266-rom.annotated.txt": "f32e32a7356d26e4e8b87235d122328fe10cdc7ed7c917ea3bc158af364390f9"
+  }
+}

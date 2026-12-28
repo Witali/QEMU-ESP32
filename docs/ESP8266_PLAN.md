@@ -30,8 +30,8 @@ interrupt bindings against actual retained-ROM instructions, with a source
 comment explaining the reversal in community labels. ENABLE/CLEAR/STATUS are
 `0x60000720/724/728`. [RTC IRQ Build01](validation/esp8266-rtc-irq-build01-20261227.json)
 and [Smoke01](validation/esp8266-rtc-irq-smoke01-20261227.json) passed without
-warnings: twenty-four C tests, the252-transfer SPI matrix and all thirteen
-controller cases. All33 local/20,637 external compiler pins and all functional
+warnings: twenty-four C tests, the 252-transfer SPI matrix and all thirteen
+controller cases. All 33 local/20,637 external compiler pins and all functional
 pins stayed unchanged; every Job closed naturally without cleanup.
 
 [Trace16](validation/esp8266-rom-trace16-20261227.json) passes the RTC clear
