@@ -1,0 +1,39 @@
+{
+  "schema": "esp8266-sdk-delay-policy-reassessment-v1",
+  "witnessedCode": "2ed030225d880f0ab5f786474ce50ce027170920",
+  "controllerSHA256": "e867bb7736ee140129fb77b91852602fbdffafe6abd7fb50ac8625a856fe13a1",
+  "assessmentOnly": true,
+  "newGuestRun": false,
+  "originalWitnessUnchanged": true,
+  "policyScope": "ESP8266 stock-SDK one-second delay observation only",
+  "expectedDelayUs": 1000000,
+  "tolerancePercent": 10,
+  "toleranceUs": 100000,
+  "acceptedBoundsUs": [
+    900000,
+    1100000
+  ],
+  "intervals": 11,
+  "acceptedIntervals": 11,
+  "timingAccepted": true,
+  "strictReferenceToleranceUs": 30000,
+  "strictReferenceAccepted": false,
+  "guestApplicationResetVerified": false,
+  "fullSdkHelloAccepted": false,
+  "observedLowerUsMin": 1038521,
+  "observedUpperUsMax": 1097151,
+  "meanMidpointSkewPercent": 6.697,
+  "measurement": "WDEV virtual-time brackets around UART markers; physical reference used host UART timestamps",
+  "calibrationDebt": "Separate WDEV rate, timer expiry, IRQ service and FreeRTOS wake-up; skew is not a CPU-throughput measurement",
+  "nominalWdevTickUs": 1,
+  "nominalRateAuthority": "SDK microsecond usage, not a new physical calibration",
+  "emulatorClockChanged": false,
+  "otherModelToleranceChanged": false,
+  "exactTimerUnitTestsChanged": false,
+  "boundaryChecks": 8,
+  "boundaryChecksPassed": true,
+  "sources": [
+    "https://github.com/espressif/ESP8266_RTOS_SDK/blob/89a3f254b63819035f65d9c5dcdae8864f1a6a8a/components/esp8266/source/task_wdt.c#L65-L78",
+    "https://www.fdi.ucm.es/profesor/mendias/TFE/recursos/NodeMCU/2c-esp8266_non_os_sdk_api_reference_en.pdf#page=25"
+  ]
+}

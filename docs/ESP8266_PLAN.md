@@ -5,6 +5,14 @@ stage, a saved forward plan, and a commit/push of this topic branch.
 
 ## Current-main integration qualification
 
+The current human-authorized **ESP8266 application-delay tolerance is +/-10%**.
+All eleven saved brackets pass the
+[separate reassessment](validation/esp8266-delay-policy-20261228.json).
+The strict +/-3% witness below is historical and stays immutable. This policy
+changes no clock/counter implementation, other-model tolerance or exact timer
+unit check. Calibration remains explicit future technical debt; normal SDK
+application reset and full Hello World/yoRadio acceptance remain open.
+
 Candidate code `2ed030225d880f0ab5f786474ce50ce027170920`, based on main
 `01e54b88f8`, has now built both system emulators and all four test executables.
 The [fresh integration qualification](ESP8266_INTEGRATION_QUALIFICATION.md)
@@ -12,7 +20,7 @@ passes all fourteen functional controllers for ESP8266, ESP32, ESP32-C3 and
 ESP32-S3, including 52 ESP8266 C tests and the 252-transfer SPI matrix. All
 input guards remain unchanged and every Job collected naturally at zero.
 
-The unchanged stock SDK cycle is still **negative**: one greeting and complete
+The retained strict stock SDK cycle is still **negative**: one greeting and complete
 countdown, but all eleven one-second delay brackets exceed the fixed +/-30 ms
 criterion. Their aggregate observed bounds are 1,038,521..1,097,151 us. Normal
 application restart is unconfirmed; the first invalid read remains DPORT
@@ -21,9 +29,10 @@ there was no patched code, injected host reset or changed tolerance. The
 [collected report](validation/esp8266-current-main-integration-20261228.json)
 separates component compatibility from this incomplete application goal.
 
-Final main review/merge/publication remains a separate step. Installed and
-consumer-pinned runtimes have not been replaced; full SDK Hello World and
-yoRadio acceptance remain open.
+The main owner reports model integration published at `f9ff025b2f`; the
+ESP8266-only delay policy is a follow-up. Installed and consumer-pinned
+runtimes have not been replaced; full SDK Hello World and yoRadio acceptance
+remain open.
 
 ## Retained-base and physical-reference checkpoint
 
@@ -59,14 +68,15 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 
 ## Next finite steps
 
-1. Complete final source/history/privacy review and the authorized main
-   merge/push of the experimentally qualified source. Preserve every installed
-   and consumer-pinned runtime. The fresh compatibility positives do not
-   replace the retained stock-SDK timing/reset negative.
+1. Complete final source/history/privacy review and publication of the
+   ESP8266-only +/-10% observation policy. Preserve every installed and
+   consumer-pinned runtime and the immutable strict negative. The new timing
+   assessment does not establish normal SDK application reset.
 2. Use the [default-off UART diagnostics](ESP8266_UART_DIAGNOSTICS.md) to compare
    line virtual time without counter polling. Inspect fixed icount host-sleep
-   versus deterministic no-sleep under separate frozen cases. Do not rescale
-   counters or relax the original tolerance to make a case pass.
+   versus deterministic no-sleep under separate frozen cases. Keep the human's
+   ESP8266-only +/-10% acceptance policy and the original +/-3% calibration
+   reference distinct. Do not silently rescale counters to hide the mismatch.
 3. Derive the private DPORT watchdog/reset contract. The bound SDK helper uses
    bit 3 of 0x3ff00018; full fields/reset/clock effects are still unverified.
    Add meaningful clock/IRQ/reset tests without a silent NOP, skipped SDK call
