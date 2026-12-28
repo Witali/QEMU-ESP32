@@ -1,11 +1,12 @@
 # BLE keyboard qualification progress
 
-Status: corrected Build06 at `ee17c37c9f` passed all 71 functional invocations.
-Genuine firmware reaches stored-key restoration, then fails in H4 reception
-before HID input; overall firmware acceptance remains open. Candidate
-`5bbe63e7b5` now passes the focused Native11 flow-setup confirmation; its
-fresh Windows provider, full regressions and firmware differential remain
-pending. Historical
+Status: corrected Build07 at `5bbe63e7b5` compiles all six products. Guest06
+observes five genuinely decoded HID reports and remote-disconnect clearing
+on the unchanged Strict SDK06 image. Its overall case remains negative only
+for TCP console EOF after successful owned quit. Fresh full regression
+completion, pipe closure, reset/reconnect and policy-specific guests remain
+open. Previous Build06 at `ee17c37c9f` passed all 71 functional invocations;
+those results are not relabelled as Build07 qualification. Historical
 native-positive implementation
 `1b38e18a3d9d24d18148da1b1223a77969d92806`; the compiled limited baseline
 is `03818b0d5a6359f5482257c893b2fe80333257eb`.
@@ -167,3 +168,25 @@ negative is not a valid Compatible lower-keysize positive.
 First pairing/SMP/RPA/RF remain unsupported or unqualified. The virtual-air
 layer follows baseline milestones. Installed QEMU, rollback snapshots and
 consumer runtimes remain protected; no merge or push is selected.
+
+Build07 is independently collected at exact Native11 source `5bbe63e7b5`:
+all 15128 inputs and six products rehashed, owner 0/no timeout/final Job 0.
+Xtensa is `31d19f20f999f484a80c50e90a5cb22c3e56f58f1404c315e2de813d219cd3f5`.
+Installed files, both rollback snapshots, FIFO and clean C3 source remain
+unchanged. Runtime03 is a fresh 71-invocation selection with three HIDS VM
+subcases. Its new final flow-subcase cleanup incorrectly requested a live
+disconnect after an intentional HCI reset; retain that controller negative
+and the earlier positives, then qualify a fresh HIDS-only correction.
+
+Guest06 keeps SDK06 Strict, the same pristine image and normal ROM/raw MTD.
+It reaches CONNECTED and decodes four paced key/release/modifier reports,
+then a fifth held key/modifier. Real remote disconnect returns READY and
+clears held and modifier state. Reports are 5, bad/error counters 0. All 51
+numbered console queries complete; owned QMP quit succeeds, QEMU exits 0,
+no forced cleanup occurs and the reader joins. TCP reset 10054/EOF false
+alone preserves the overall negative. Full 65500 inputs and SDK inventory
+are unchanged, final Job 0. This is a positive protocol/input differential,
+not full game, reset/reconnect, first-pair/SMP/RF or final case acceptance.
+The new log contains whitelisted aggregates only. A separately frozen owned
+stdio-pipe UART0 console is the next collection scope; keep the original
+TCP evidence and SDK/model/security bytes unchanged.

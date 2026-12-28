@@ -801,7 +801,8 @@
     "oldWireProofPending": false,
     "sharedLegacyBehaviorChangeAuthorized": false,
     "globalSDKChange": false,
-    "nativeCorrectionPositive": true
+    "nativeCorrectionPositive": true,
+    "providerRuntimeInputDifferentialPositive": true
   },
   "SDK07Admission": {
     "source": "6838564cf3bf209e9fe2b87089fba4947e64ee06",
@@ -920,12 +921,170 @@
     "fullCandidateRuntimePending": true
   },
   "candidateImplementation": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
-  "candidateProviderAndFirmwareDifferential": "pending",
+  "candidateProviderAndFirmwareDifferential": "compiled provider PASS; genuine five-report/remote-clear positive; overall TCP console EOF negative",
   "runtimeTestFollowup": {
     "source": "d0a453a2736af3cbb03cf3622e1a807c2cbc058f",
     "freshHIDSVMSubcases": 3,
     "controllerInvocationsInFullSelection": 71,
     "sourceReviewed": true,
     "runtimePending": true
+  },
+  "Build07Qualification": {
+    "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "manifestSHA256": "dce0b5555fec6a211b12ff8fd677e0f7e6a882bc007131673357c9b7e66cc12d",
+    "receiptSHA256": "9303514073f73b3fffc597bac0d4efdfd836909e527d59000269c50655df6b2e",
+    "logSHA256": "0bbeb5ef0853b8ea69be08b23a463849789b2e44bf2721d29ab089306af4bf5b",
+    "mainPinsRehashed": 15128,
+    "products": {
+      "qemu-system-xtensa.exe": "31d19f20f999f484a80c50e90a5cb22c3e56f58f1404c315e2de813d219cd3f5",
+      "qemu-system-riscv32.exe": "2f0719abb725815d6eed597bd18e262724767351b4b800a95f9b86d3d80ea77c",
+      "tests/qtest/esp/esp-qtest.exe": "a1972f4ee1cbab1a7e5ec4535ce6becb67ebab8c78f55cd76ef66ad76b3f316e",
+      "tests/unit/test-bt-test.exe": "49213e2de699244faec5501977ac5297582f8167e6ccc502f540d539f35ebf33",
+      "tests/unit/test-bt-profiles.exe": "f5197b4065dd1261b206b407e73aba7bcd57cb473b5826d73015b28b4fa5a7bb",
+      "tests/unit/test-bt-hids.exe": "5193bc69ff44604866d94649ca27340d19bff80aa753b3aa5ea27ca68af80b10"
+    },
+    "naturalJobZero": true,
+    "compiledOnly": true,
+    "installedFilesUnchanged": 28,
+    "rollbackSnapshotsUnchanged": 2,
+    "fifoUnchanged": true,
+    "c3SourceAndClean": true
+  },
+  "guest06": {
+    "input": [
+      {
+        "phase": "CONNECTED",
+        "error": "0",
+        "peers": "1",
+        "reports": "1",
+        "bad": "0",
+        "press": "1",
+        "release": "0",
+        "modifier": "1",
+        "healthy": "1",
+        "held": "1",
+        "held_modifier": "1",
+        "query": "41"
+      },
+      {
+        "phase": "CONNECTED",
+        "error": "0",
+        "peers": "1",
+        "reports": "2",
+        "bad": "0",
+        "press": "1",
+        "release": "1",
+        "modifier": "1",
+        "healthy": "1",
+        "held": "0",
+        "held_modifier": "0",
+        "query": "43"
+      },
+      {
+        "phase": "CONNECTED",
+        "error": "0",
+        "peers": "1",
+        "reports": "3",
+        "bad": "0",
+        "press": "1",
+        "release": "1",
+        "modifier": "2",
+        "healthy": "1",
+        "held": "0",
+        "held_modifier": "1",
+        "query": "45"
+      },
+      {
+        "phase": "CONNECTED",
+        "error": "0",
+        "peers": "1",
+        "reports": "4",
+        "bad": "0",
+        "press": "1",
+        "release": "1",
+        "modifier": "2",
+        "healthy": "1",
+        "held": "0",
+        "held_modifier": "0",
+        "query": "47"
+      }
+    ],
+    "heldBeforeRemoteDisconnect": {
+      "phase": "CONNECTED",
+      "error": "0",
+      "peers": "1",
+      "reports": "5",
+      "bad": "0",
+      "press": "2",
+      "release": "1",
+      "modifier": "3",
+      "healthy": "1",
+      "held": "1",
+      "held_modifier": "1",
+      "query": "49"
+    },
+    "disconnected": {
+      "phase": "READY",
+      "error": "0",
+      "peers": "1",
+      "reports": "5",
+      "bad": "0",
+      "press": "2",
+      "release": "1",
+      "modifier": "3",
+      "healthy": "0",
+      "held": "0",
+      "held_modifier": "0",
+      "query": "51"
+    },
+    "model": "synthetic-v3 scenario=confirm resets=4 commands=26 acl=30 reports=5 errors=0 linked=0 authenticated=0 encrypted=0 boot=0 fault=0 event_queue=0 acl_queue=0 host_pending=0",
+    "childExitCode": 0,
+    "processNaturalExit": true,
+    "forcedCleanup": false,
+    "quitSucceeded": true,
+    "consoleActualEof": false,
+    "consoleReaderError": {
+      "type": "ConnectionResetError",
+      "errno": 10054,
+      "winerror": 10054
+    },
+    "consoleReaderJoined": true,
+    "consoleQueriesSent": 51,
+    "consoleQueriesCompleted": 51,
+    "consoleLogScope": "whitelisted aggregate receipts only",
+    "initialFlashSHA256": "758169e03fc3a12f912e16007d29a3df1247b9e812f91e8458edec29c1d4dde1",
+    "modelSource": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "SDKSource": "dccf108b692cc869cf475f63802706c2cfdc4322",
+    "firmware": "73f363fc77f4444f5af191dbf1f4d0dd5a7b39f0",
+    "policy": "Strict",
+    "testSource": "486a4f1d67bf4514a36431e83027d45809703f55",
+    "manifestSHA256": "75f08cae76834f9a6371fbc6526e04c3737b384fb3236bdcfc1fb45b9b0090d3",
+    "receiptSHA256": "eb0415197b35525db97e9ef3debd7f5135497eac547390f29166951b24a5764d",
+    "workerReportSHA256": "3e147061d41569490f89697833d6cef97b31b2676a1408fb83db5cf1390688a9",
+    "controllerReportSHA256": "351dec339428e00317c28bedd77b6ccd469187ea84cbb55979a33380f028e79d",
+    "protocolInputObservedPositive": true,
+    "decodedReports": 5,
+    "casePassed": false,
+    "soleFailure": "Actual console EOF after natural QMP quit",
+    "producerPinsUnchanged": 65500,
+    "SDKInventoriesEqual": true,
+    "naturalJobZero": true,
+    "firstPairingQualified": false,
+    "resetReconnectQualified": false,
+    "fullGameQualified": false
+  },
+  "functionalQualification03": {
+    "source": "5bbe63e7b576296ce420e7f15223beaab8ed19fb",
+    "plannedInvocations": 71,
+    "HIDSVMSubcases": 3,
+    "status": "in progress; first HIDS cleanup-oracle negative retained",
+    "providerRebuildRequiredForCleanupFix": false
+  },
+  "nextConsoleScope": {
+    "kind": "explicit owned stdio anonymous pipe UART0",
+    "sourceReviewPending": true,
+    "TCPDefaultPreserved": true,
+    "oldTCPResultsReclassified": false,
+    "SDKModelSecurityChanged": false
   }
 }
