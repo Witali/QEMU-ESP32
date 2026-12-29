@@ -36,6 +36,13 @@ linker hash is
 `0d083f67e07c4f0c1aa75679dba85ca4b5360e769c1f54a0927d9d3608ec9be2`.
 These three hashes are **not** a complete toolchain/dependency freeze.
 
+Source preparation retained an unexecuted capsule metadata negative: a
+PowerShell array expression flattened the four proposed argument vectors.
+Static JSON inspection rejected it before any owner/compiler/test execution.
+Preserve that first capsule. The corrected capsule uses explicit nested arrays;
+the owner independently requires all four complete argument vectors before
+creating the run directory. This is a preparation failure, not a model result.
+
 Before admission, pin the complete actual compiler subprocess/dependency,
 CRT/header/library and DLL namespaces, environment/PATH and process owner
 implementation, independently validate output leaf safety, and choose a fresh

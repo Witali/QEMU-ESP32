@@ -275,16 +275,28 @@ def main():
     need(sha(__file__) == plan['owner_sha256'], 'Owner source changed')
     need(Path(sys.executable).resolve() == Path(plan['python']).resolve(),
          'Unreviewed interpreter')
+    output = capsule / 'run'
+    source = capsule / 'src'
+    compiler = str(Path(plan['python']).with_name('gcc.exe'))
+    common = ['-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
+              '-I', str(source / 'tests/unit/esp32-timing-standalone'),
+              '-I', str(source / 'include'),
+              str(source / 'hw/xtensa/esp32_flash_cache.c'),
+              str(source / 'tests/unit/test-esp32-flash-cache.c')]
+    expected_commands = [
+        [compiler] + common + ['-o', str(output / 'ordinary.exe')],
+        [compiler, '-DNDEBUG'] + common + ['-o', str(output / 'ndebug.exe')],
+        [str(output / 'ordinary.exe')], [str(output / 'ndebug.exe')],
+    ]
+    need(plan['commands'] == expected_commands, 'Exact four-child argv mismatch')
     begin = time.monotonic()
     deadline = begin + 120
     check_pins(plan, deadline)
     need(time.monotonic() < deadline, 'Preflight deadline')
     for p in (capsule, *capsule.parents):
         need(not (p.lstat().st_file_attributes & 0x400), 'Reparse output ancestor')
-    output = capsule / 'run'
     output.mkdir(exist_ok=False)
     (output / 'tmp').mkdir()
-    need(len(plan['commands']) == 4, 'Expected four exact children')
     expected_output = b'1..9\n' + b''.join(f'ok {i}\n'.encode() for i in range(1, 10))
     report = {'source': plan['source'], 'manifest_sha256': sys.argv[2],
               'children': [], 'passed': False, 'before_pins': True,
