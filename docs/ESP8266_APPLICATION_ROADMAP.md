@@ -115,6 +115,9 @@ is not proved, save the observations and keep this stage open.
 2. Derive reset values, read/write behavior, clock gating, pending IRQ and
    counter retention from official ESP8266 material and the bound SDK/ROM.
    Clearly label any explicitly authorized approximation and its limitations.
+   Where those sources are insufficient, use separately bounded physical
+   UART/RAM probes. The [physical reference plan](ESP8266_PHYSICAL_REFERENCE.md)
+   also retains Pico-based external JTAG as a possible later, unqualified route.
 3. Add chip-private state/wiring and meaningful reset/gate/IRQ tests. A silent
    NOP, forced-ready result, skipped SDK call or injected host reset cannot
    establish the application's normal restart.
