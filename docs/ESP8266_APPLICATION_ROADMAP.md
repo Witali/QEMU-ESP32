@@ -23,6 +23,7 @@ replacement is separately authorized.
 | Stock Hello World | One greeting and the complete 10..0 countdown | Normal application restart and a second greeting remain unproved |
 | Saved delay observation | Eleven brackets were 1,038,521..1,097,151 us; their mean midpoint was about +6.7% | Diagnose and reduce the error rather than rescale a counter to fit this run |
 | Earlier policies | The immutable +/-3% witness failed; the separately published +/-10% reassessment passed the saved brackets | Preserve both historical results |
+| Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Qualify the corrected SDK helper in a fresh complete-cycle test; reset remains false |
 | Reset path | First invalid access was DPORT `0x3ff00018`, PC `0x401049e9`, `clockgate_watchdog` +9 | Derive the clock-gate/reset chain and its actual effects |
 | Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
@@ -57,7 +58,8 @@ completed execution, and passing one milestone does not complete the full goal.
       application and 2 MiB flash products using pinned read-only SDK components.
 - [x] Detailed roadmap saved and referenced by the human in the active goal;
       the new corrected-delay target is +/-2%.
-- [ ] Fresh paired timing diagnostic collected and the actual error localized.
+- [x] Fresh paired timing diagnostic collected; the observed excess is localized
+      to host-paced icount idle/interrupt delivery, without frequency rescaling.
 - [ ] Timing correction passes exact affected unit tests and fresh +/-2% SDK
       application-delay checks.
 - [ ] Normal SDK application restart and a second Hello World greeting proved.
@@ -69,6 +71,12 @@ completed execution, and passing one milestone does not complete the full goal.
 - [ ] Final affected-model regressions and integration evidence complete.
 
 ## 1. Diagnose and correct the timer discrepancy
+
+Current evidence selects explicit `sleep=off` for deterministic SDK virtual-
+time validation and accepted UART LF timestamps for +/-2% assessment. The
+[collected comparison and limits](ESP8266_DELAY_DIAGNOSIS.md) preserve the
+host-sleep negative, unchanged clocks and incomplete reset. The new helper's
+fresh SDK-cycle test is the next gate; no chip-clock compensation is introduced.
 
 1. Bind the actual SDK ELF/config, ROM and emulator product. Confirm CPU clock,
    `g_esp_ticks_per_us`, `_xt_tick_divisor`, tick frequency and timer source.
