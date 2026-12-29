@@ -238,6 +238,8 @@ def child(job, argv, cwd, env, index, deadline):
         need(accounting(job).active == 0, 'Child descendants remain')
         for thread in threads:
             thread.join(max(0, close_end - time.monotonic()))
+        need(not any(thread.is_alive() for thread in threads),
+             'Reader threads remain after join')
         need(all(c['eof'] and not c['error'] for c in captures), 'Missing actual EOF')
         need(terminal.value == 0, 'Nonzero child terminal')
     except BaseException as error:
@@ -256,6 +258,10 @@ def child(job, argv, cwd, env, index, deadline):
             null.close()
         for thread in threads:
             thread.join(2)
+        record['reader_threads_closed'] = not any(
+            thread.is_alive() for thread in threads)
+        if not record['reader_threads_closed']:
+            record['error'] = 'Reader threads did not terminate'
         for handle in (pi.thread, pi.process):
             if handle:
                 checked(K.CloseHandle(handle))
@@ -312,7 +318,8 @@ def main():
         for index, argv in enumerate(plan['commands']):
             record = child(job, argv, output, plan['environment'], index, deadline)
             report['children'].append(record)
-            need(not record.get('error') and record['active_after'] == 0,
+            need(not record.get('error') and record['active_after'] == 0 and
+                 record['reader_threads_closed'],
                  'Child family failed; no retry')
             stdout = (output / f'{index}-stdout.log').read_bytes().replace(b'\r\n', b'\n')
             stderr = (output / f'{index}-stderr.log').read_bytes()

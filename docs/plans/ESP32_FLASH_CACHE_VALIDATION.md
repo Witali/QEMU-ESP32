@@ -43,6 +43,13 @@ Preserve that first capsule. The corrected capsule uses explicit nested arrays;
 the owner independently requires all four complete argument vectors before
 creating the run directory. This is a preparation failure, not a model result.
 
+Independent owner review also withheld the third, still unexecuted capsule:
+EOF flags alone did not explicitly prove that reader threads terminated, and
+selected source pins did not exclude additional files in compiler include
+directories. The revised owner checks `is_alive()` after joins in both success
+and cleanup paths; the capsule freezes the complete source-directory namespace
+as well as complete tool/DLL namespaces. Retain all withheld capsules.
+
 Before admission, pin the complete actual compiler subprocess/dependency,
 CRT/header/library and DLL namespaces, environment/PATH and process owner
 implementation, independently validate output leaf safety, and choose a fresh
