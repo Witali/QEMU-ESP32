@@ -1,8 +1,11 @@
-# ESP8266 delay diagnosis: paused checkpoint
+# ESP8266 delay diagnosis: retained pause checkpoint
 
 The human paused this work on 28 December 2026 before the proposed comparison
-was launched. No compiler, QEMU or serial actor remains. Resume only after a
-new human instruction; no timing correction is claimed.
+was launched. On 29 December the human explicitly resumed timer diagnosis and
+delegated the acceptable accuracy. The [active roadmap](ESP8266_APPLICATION_ROADMAP.md)
+selects +/-2% for fresh corrected one-second tests and exact affected counter
+unit checks. The old prepared comparison remains withdrawn and never run;
+new experiments require new frozen cases. No timing correction is claimed yet.
 
 ## Completed and published stage
 
