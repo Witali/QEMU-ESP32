@@ -1,5 +1,16 @@
 # Branch catalog
 
+29 December 2026 SDK metadata repair is integrated through `ae1b90a16a` from
+`676bcb8e79`. The strict deprecated-alias reader passes fifteen pure controls
+in both Python modes. Separate same-image target qualification and independent
+collection pass: 43 products, 59,723 unchanged inputs and 31,837 SDK members;
+no compiler, SDK build, guest or device runs. Original producer metadata-negative
+status is preserved. The [sanitized result](validation/media-sdk-target-requalification-20261229.json)
+distinguishes target qualification from runtime acceptance. Consumer/System
+remains unmerged until the genuine NimBLE-to-LCD gate passes. Installed and
+pinned runtimes remain unchanged. Snapshot: 39 local branches, 30 tracking refs,
+26 worktrees; no remote refresh is implied by this catalog.
+
 29 December 2026 SDK validator repair lane: `codex/sdkconfig-validation` was
 created from main `fed6ed42ce` in `.worktree/sdkconfig-validation`. It preserves
 the strict SDK deprecated-alias reader and negative controls used for file-only
@@ -615,7 +626,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/sdkconfig-validation` | Active strict ESP-IDF deprecated-alias reader and pure negative controls from `fed6ed42ce`, isolated in `.worktree/sdkconfig-validation`. Requalifies an existing image without a rebuild; original producer status remains distinct. Main integration/publication requires completed checks. |
+| `codex/sdkconfig-validation` | Completed strict SDK deprecated-alias reader/test/report source `676bcb8e79`, integrated through `ae1b90a16a`. Fifteen pure controls per mode and separate unchanged-image target qualification/independent collection pass without rebuild. Original producer negative and pending firmware runtime/LCD gate remain distinct. Retained compliant worktree; no installed-runtime promotion. |
 | `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls source at `1b5aaca689`; not merged. Native qualification, seven-product provider build and 54 model/profile compatibility selections pass on matching source. The genuine current-firmware NimBLE-to-LCD press/release/disconnect/reconnect witness is still pending. Existing five profiles/defaults and installed/pinned runtimes remain preserved. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
@@ -678,7 +689,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Last independently verified server snapshot before this integration: `4afd1b316d4294a04ec19c3441fb4b6a9f91f32b`, 2026-12-29, including qualified ESP8266/Bluetooth source and current branch catalogs. The following confirmed ESP8266 validation merge gets its own exact outgoing audit and main-only push; this dated row does not attest that later publication. Installed/consumer runtimes remain unchanged. |
+| `origin/main` | Last independently verified server snapshot before this SDK-validator integration: `fed6ed42ce33d5affeb90a6ed41993c1b01468ba`, 2026-12-29, including the qualified ESP8266 virtual-delay validation. The following focused metadata-reader merge gets its own outgoing-history audit and main-only push; this dated row does not attest later publication. Installed/consumer runtimes remain unchanged. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
