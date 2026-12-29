@@ -24,7 +24,7 @@ replacement is separately authorized.
 | Saved delay observation | Eleven brackets were 1,038,521..1,097,151 us; their mean midpoint was about +6.7% | Diagnose and reduce the error rather than rescale a counter to fit this run |
 | Earlier policies | The immutable +/-3% witness failed; the separately published +/-10% reassessment passed the saved brackets | Preserve both historical results |
 | Reset path | First invalid access was DPORT `0x3ff00018`, PC `0x401049e9`, `clockgate_watchdog` +9 | Derive the clock-gate/reset chain and its actual effects |
-| Official station example | Unchanged app compiled and linked with read-only SDK components; new ELF/app/2 MiB flash products collected naturally | First dependency-flag failure retained; no guest or Wi-Fi result yet |
+| Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -61,7 +61,8 @@ completed execution, and passing one milestone does not complete the full goal.
 - [ ] Timing correction passes exact affected unit tests and fresh +/-2% SDK
       application-delay checks.
 - [ ] Normal SDK application restart and a second Hello World greeting proved.
-- [ ] Official station guest initialization boundary actually observed.
+- [x] Official station guest startup boundary actually observed: application
+      entry followed by a missing RNG-register fault, not Wi-Fi startup success.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.
@@ -147,9 +148,13 @@ as evidence; do not alter it just to obtain a passing log.
    failure and the metadata-macro warning; verify the selected descriptor bytes.
 2. Require a real new ELF, application image and composed flash image, with
    correct metadata/layout and unchanged shared SDK/tool inputs.
-3. Freeze a separate bounded guest using those products and no host networking.
-   Observe boot, application entry, `esp_wifi_init`, `esp_wifi_start`, events,
-   retry behavior and the first unsupported access/function.
+3. The [actual bounded guest](validation/esp8266-sdk-station-20261229.json)
+   collected ten seconds with no host networking: it reached application entry
+   and panicked reading `0x3ff20e44`, PC `0x4024397a`, `esp_random` +6. Initialization
+   completion, connection/retry events and IP acquisition were not reached.
+   The SDK's `hw_random.c` reads `WDEV_RAND`; this is a concrete missing-device
+   dependency. Preserve it while continuing timer correction; do not replace
+   the SDK call with a success/zero stub.
 4. Classify startup/driver progress separately from association, IP acquisition
    and packet exchange. Do not invent a successful network result.
 

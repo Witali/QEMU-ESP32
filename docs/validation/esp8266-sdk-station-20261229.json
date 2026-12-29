@@ -1,0 +1,72 @@
+{
+  "schema": "esp8266-official-station-startup-v1",
+  "modelCodeSource": "2ed030225d880f0ab5f786474ce50ce027170920",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "example": "examples/wifi/getting_started/station",
+  "appSourceModified": false,
+  "appSourceSha256": "e9cf7d92d764e2eba9e1f1fb9a126eb65a91f384c138121eb245e808ac62df1f",
+  "build": {
+    "passed": true,
+    "scope": "New official station app and descriptor linked with pinned read-only SDK components; not a full fresh SDK rebuild",
+    "serialCommands": 6,
+    "maxCompilerJobs": 1,
+    "elfMachine": 94,
+    "elfEntry": "0x40211964",
+    "elfBytes": 4290620,
+    "appBytes": 429008,
+    "flashBytes": 2097152,
+    "flashOffsets": [0, 32768, 65536],
+    "stationFunctionsAndDescriptorVerified": true,
+    "firstDependencyGenerationFailureRetained": true,
+    "warning": "PROJECT_NAME redefined; selected wifi-station descriptor bytes verified"
+  },
+  "observation": {
+    "runBoundSeconds": 10,
+    "maxConcurrentVms": 1,
+    "logStopThresholdBytes": 4194304,
+    "hostNetworking": false,
+    "syntheticCredentialsOnly": true,
+    "experimentalRomZeroClear": true,
+    "experimentalRtcPowerApprox": true,
+    "privateWritableFlash": true,
+    "diagnosticCollectionPassed": true,
+    "guestExitCode": 0,
+    "ownerExitCode": 0,
+    "qmpQuit": true,
+    "eof": true,
+    "controllerErrors": 0,
+    "timeout": false,
+    "jobCleanupRequired": false,
+    "naturalFinalJobProcesses": 0,
+    "changedFrozenInputs": 0,
+    "changedPrivateFlashSectors": [36864]
+  },
+  "firmwareResult": {
+    "wifiStartupPassed": false,
+    "stationAppEntered": true,
+    "stationInitFinished": false,
+    "sdkReportedIp": false,
+    "sdkReportedConnection": false,
+    "retriesObserved": 0,
+    "panicTextObserved": true,
+    "firstInvalidAccess": {
+      "operation": "read",
+      "address": "0x3ff20e44",
+      "bytes": 4,
+      "followingExceptionPc": "0x4024397a",
+      "linkedFunction": "esp_random",
+      "functionOffset": 6
+    }
+  },
+  "limits": {
+    "networkFrontendImplemented": false,
+    "associationQualified": false,
+    "dhcpQualified": false,
+    "packetExchangeQualified": false,
+    "radioQualified": false,
+    "fullHelloOrYoRadioAccepted": false,
+    "sdkCallsSkippedOrStubbed": false,
+    "physicalDeviceAccessed": false,
+    "installedRuntimeReplaced": false
+  }
+}
