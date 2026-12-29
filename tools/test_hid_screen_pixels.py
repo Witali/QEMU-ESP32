@@ -2,6 +2,7 @@
 """Pure preflight of every media-controller label; no process/device access."""
 import argparse
 import ast
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -44,13 +45,26 @@ def expected_labels(controller):
     return sorted(set(labels))
 
 
-def preflight(glyph_source, glyph_sha256, controller):
+def preflight(glyph_source, glyph_sha256, controller, keyboard_names, names_sha256,
+              keyboard_text, text_sha256):
     glyphs = Glyphs(glyph_source, glyph_sha256)
     source = re.sub(r'\s+', '', Path(glyph_source).read_text(encoding='ascii'))
     check("case'(':returnx==1?62:x==2?65:0;" in source and
           "case')':returnx==3?62:x==2?65:0;" in source,
           'Exact parenthesis definitions in the pinned compiled firmware glyph source')
     labels = expected_labels(controller)
+    names = Path(keyboard_names).read_bytes()
+    text = Path(keyboard_text).read_bytes()
+    check(hashlib.sha256(names).hexdigest() == names_sha256 and
+          hashlib.sha256(text).hexdigest() == text_sha256,
+          'Exact compiled keyboard naming and row-formatter sources')
+    names = re.sub(r'\s+', '', names.decode('ascii'))
+    text = re.sub(r'\s+', '', text.decode('ascii'))
+    check('if(u>=4&&u<=29)snprintf(b,16,"%c(US)",\'A\'+u-4);' in names and
+          'snprintf(item,sizeof(item),"%02X:%s",u,kb_name(u,name));' in text,
+          'Selected keyboard formatter retains the explicit US-layout suffix')
+    check('04:A(US) ' in labels and '04:A ' not in labels,
+          'Controller keyboard rows match the source-bound usage-name format')
     characters = set(''.join(labels))
     check({'(', ')'} <= characters, 'Keyboard rows exercise parentheses')
     for label in labels:
@@ -80,7 +94,8 @@ def preflight(glyph_source, glyph_sha256, controller):
     else:
         raise AssertionError('Unsupported non-scenario glyph must still fail closed')
     return dict(passed=True, expectedLabels=len(labels), expectedCharacters=len(characters),
-                completeLabelCoverage=True, exactParenthesisPixels=True, corruptPixelRejected=True,
+                completeLabelCoverage=True, keyboardFormatterBound=True,
+                exactParenthesisPixels=True, corruptPixelRejected=True,
                 vmRuns=0, deviceRuns=0)
 
 
@@ -88,9 +103,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--glyph', type=Path, required=True)
     parser.add_argument('--glyph-sha256', required=True)
+    parser.add_argument('--keyboard-names', type=Path, required=True)
+    parser.add_argument('--names-sha256', required=True)
+    parser.add_argument('--keyboard-text', type=Path, required=True)
+    parser.add_argument('--text-sha256', required=True)
     args = parser.parse_args()
     result = preflight(args.glyph, args.glyph_sha256,
-                       Path(__file__).with_name('test_bt_media_lcd_guest.py'))
+                       Path(__file__).with_name('test_bt_media_lcd_guest.py'),
+                       args.keyboard_names, args.names_sha256, args.keyboard_text, args.text_sha256)
     print(json.dumps(result))
     return 0
 

@@ -270,9 +270,9 @@ def run(args):
             result['systemPairs'] += 1
         stage = 'existing-keyboard-control'
         inject('keys', '00 04 00 00 00 00 00')
-        screen('keyboard-press', {3:'HELD KEYBOARD (1)', 4:'04:A '})
+        screen('keyboard-press', {3:'HELD KEYBOARD (1)', 4:'04:A(US) '})
         inject('keys', '00 00 00 00 00 00 00')
-        screen('keyboard-release', {3:'HELD KEYBOARD (0)', 9:'LAST KEY RELEASE (1)', 10:'04:A '})
+        screen('keyboard-release', {3:'HELD KEYBOARD (0)', 9:'LAST KEY RELEASE (1)', 10:'04:A(US) '})
         final = reports_after(start, baseline + result['injectedReports'])
         need(final['reports'] == baseline + result['injectedReports'], 'Exact genuine HID report delta')
         result['decodedReportDelta'] = final['reports'] - baseline
