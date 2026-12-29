@@ -1,5 +1,17 @@
 # Branch catalog
 
+29 December 2026 classic Flash-cache pure-model checkpoint: source
+`849dabb012` completed nine ordinary and nine NDEBUG host cases through one
+four-child native family. Independent collection joins exact source/products,
+output, input membership and natural reader/process/Job closure. Earlier
+unexecuted preparation negatives remain preserved. This qualifies only the
+pure tag/refill algorithm for those cases. QOM/CPU integration, whole-machine
+builds, ESP32/C3/S3 runtime compatibility, overhead and physical latency remain
+unqualified. The optional implementation is not merged into main and the
+installed runtime is unchanged. This local catalog update grants no workload
+or publication. Snapshot: 40 local branches, 31 tracking refs and 27 worktrees;
+no fetch or server query was performed.
+
 29 December 2026 paused topic publication: the human requested publishing
 only `codex/esp8266-integration`. Its owner audited and pushed exact source
 `095ce70cea` and verified the server topic afterward; local branch and tracking
@@ -723,7 +735,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
-| `codex/esp32-flash-cache-timing` | Active source-only classic ESP32 Flash-cache timing experiment from main `d21b4bcba6`, audit/design `71774085e0`. Named default-off approximation with explicit refill service parameter; source preparation is authorized, while native/build/guest/benchmark and ESP32/C3/S3 compatibility require later exact review. No hardware timing or installed-runtime acceptance. |
+| `codex/esp32-flash-cache-timing` | Active named/default-off classic ESP32 cache timing experiment from main `d21b4bcba6`. Pure source `849dabb012` passed nine ordinary and nine NDEBUG native cases with independent collection and natural closure. Machine-owner cleanup is source-corrected; QOM/CPU integration, system build, guest/cross-model compatibility, host overhead and hardware latency remain unqualified. No candidate main merge, installed replacement or broader execution grant. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
