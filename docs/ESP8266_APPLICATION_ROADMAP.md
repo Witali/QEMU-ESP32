@@ -1,0 +1,258 @@
+# ESP8266 SDK to yoRadio execution roadmap
+
+Updated 29 December 2026. This is the detailed execution plan for the active
+goal; it does not replace or narrow that goal.
+
+## Required end state
+
+Run the unmodified official ESP8266 RTOS SDK Hello World in this QEMU ESP8266
+model through real ROM/flash startup, SDK/FreeRTOS initialization, UART output,
+delays and application-requested restart. Then run our actual ESP8266 yoRadio
+application in the same model. Preserve existing ESP32, ESP32-C3, ESP32-S3 and
+other model behavior, defaults and supported workflows throughout.
+
+Work stays in the established QEMU tree and the existing isolated integration
+branch. Installed and consumer-pinned emulators remain unchanged unless their
+replacement is separately authorized.
+
+## Evidence at this checkpoint
+
+| Area | Actual result | Remaining requirement |
+| --- | --- | --- |
+| Integrated model | Code `2ed030225d` built; fourteen compatibility controllers passed, including 52 ESP8266 C tests and 252 SPI transfers | Qualify each subsequent affected change against its actual new product |
+| Stock Hello World | One greeting and the complete 10..0 countdown | Normal application restart and a second greeting remain unproved |
+| Saved delay observation | Eleven brackets were 1,038,521..1,097,151 us; their mean midpoint was about +6.7% | Diagnose and reduce the error rather than rescale a counter to fit this run |
+| Earlier policies | The immutable +/-3% witness failed; the separately published +/-10% reassessment passed the saved brackets | Preserve both historical results |
+| Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
+| Fresh corrected SDK test | Source `8b98fd325c` reproduces all eleven accepted intervals at +/-2% | Controller correctly fails the full-cycle gate: one greeting, DPORT reset fault and no normal restart |
+| Reset path | First invalid access was DPORT `0x3ff00018`, PC `0x401049e9`, `clockgate_watchdog` +9 | Derive the clock-gate/reset chain and its actual effects |
+| Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
+| ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
+| yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
+
+The earlier paired delay diagnostic remains withdrawn and **NEVER RUN**. The
+human has now explicitly resumed timer diagnosis, so new experiments need fresh
+inputs, outputs, bounds and ownership; the old packet is not silently reused.
+
+## Accuracy policy selected for the correction
+
+The target for the corrected one-second application-delay test is **+/-2%**,
+or **980,000..1,020,000 us**. SDK04 uses a 100 Hz FreeRTOS tick: one tick is
+10 ms. This budget allows one tick of scheduling quantization and a further
+10 ms for the observed application/measurement boundary. It is a chosen test
+policy, not a claim about the physical oscillator specification.
+
+Counter arithmetic, divider changes, compare deadlines, wraparound and IRQ
+state must also have exact unit tests in their specified ticks/units. A broad
+application tolerance cannot excuse incorrect register semantics. Report the
+measurement brackets and distinguish virtual time, host time and counter units.
+Do not edit an immutable old receipt or reinterpret its pass/fail criterion.
+
+## Progress ledger
+
+Only completed, evidenced milestones are checked. Prepared cases are not
+completed execution, and passing one milestone does not complete the full goal.
+
+- [x] Initial current-main model integration built and passed the fourteen
+      ESP8266/ESP32/C3/S3 compatibility controllers recorded above.
+- [x] The unchanged official station app compiled/linked into verified ELF,
+      application and 2 MiB flash products using pinned read-only SDK components.
+- [x] Detailed roadmap saved and referenced by the human in the active goal;
+      the new corrected-delay target is +/-2%.
+- [x] Fresh paired timing diagnostic collected; the observed excess is localized
+      to host-paced icount idle/interrupt delivery, without frequency rescaling.
+- [x] Corrected SDK launch/measurement profile passes ten observer unit tests
+      and a fresh eleven-interval +/-2% SDK delay check. Chip clock/IRQ code is
+      unchanged and retains its prior component qualification.
+- [ ] Normal SDK application restart and a second Hello World greeting proved.
+- [x] Official station guest startup boundary actually observed: application
+      entry followed by a missing RNG-register fault, not Wi-Fi startup success.
+- [ ] Required peripheral examples and real modeled network traffic qualified.
+- [ ] Our exact yoRadio handoff boots and operates with its selected network,
+      decoder, DMA/audio and control configuration.
+- [ ] Final affected-model regressions and integration evidence complete.
+
+## 1. Diagnose and correct the timer discrepancy
+
+Current evidence selects explicit `sleep=off` for deterministic SDK virtual-
+time validation and accepted UART LF timestamps for +/-2% assessment. The
+[collected comparison and limits](ESP8266_DELAY_DIAGNOSIS.md) preserve the
+host-sleep negative, unchanged clocks and incomplete reset. The new helper's
+fresh [SDK-cycle timing gate](validation/esp8266-sdk-hello-2pct-20261229.json)
+has passed; full-cycle reset remains negative. No chip-clock compensation is
+introduced. The next implementation gate is the DPORT/WDT/RTC restart chain.
+
+1. Bind the actual SDK ELF/config, ROM and emulator product. Confirm CPU clock,
+   `g_esp_ticks_per_us`, `_xt_tick_divisor`, tick frequency and timer source.
+2. Trace the source relationship between CPU CCOUNT/CCOMPARE, the FreeRTOS tick
+   handler, QEMU virtual time and WDEV_COUNT_REG. A cached interrupt-log CCOUNT
+   value is not an independent frequency measurement.
+3. Prepare finite isolated observations at application-delay boundaries and
+   timer interrupt entry/rearm. Record elapsed CCOUNT, compare value, RTOS tick
+   progress and WDEV/virtual timestamps without patching the SDK's algorithm.
+4. Separate counter-frequency error, missed/late compare delivery, fractional
+   tick loss, idle/sleep scheduling and observer overhead. Compare deterministic
+   virtual execution with host-sleep behavior only in newly frozen cases.
+5. Change the smallest proven faulty contract. Keep an ESP8266 policy private
+   to this model. A shared Xtensa/TCG fix requires explicit contract review and
+   meaningful regressions for existing affected chips before integration.
+6. Test 80/160 MHz selection, a compare already pending, IRQ mask/unmask,
+   wraparound, idle/wakeup and reset as applicable to the actual fault.
+7. Run fresh unmodified SDK delays against the +/-2% target, including repeated
+   intervals and a reset cycle. Retain the original +6.7% observation and all
+   first negatives. A timing pass does not by itself accept SDK restart.
+
+Exit: a source-bound explanation, a qualified correction, exact affected unit
+tests and actual SDK delay brackets meeting the selected policy. If the cause
+is not proved, save the observations and keep this stage open.
+
+## 2. Complete the Hello World reset cycle
+
+1. Inspect the actual `clockgate_watchdog` accesses and their callers. The
+   observed DPORT bit 3 use does not describe every field or reset effect.
+   Follow the complete DPORT/WDT/RTC/software-reset chain rather than treating
+   the first missing address as a reset command by assumption.
+2. Derive reset values, read/write behavior, clock gating, pending IRQ and
+   counter retention from official ESP8266 material and the bound SDK/ROM.
+   Clearly label any explicitly authorized approximation and its limitations.
+3. Add chip-private state/wiring and meaningful reset/gate/IRQ tests. A silent
+   NOP, forced-ready result, skipped SDK call or injected host reset cannot
+   establish the application's normal restart.
+4. Execute the complete official flash image from reset with all experimental
+   machine options recorded. Do not substitute direct ELF entry for ROM boot.
+
+Exit: real SDK/FreeRTOS startup, first greeting, full countdown, accepted delay
+brackets, application-requested restart and a second greeting. Critical-path
+MMIO must have an explained contract, and the finite guest must collect cleanly.
+
+## 3. Use official peripheral examples as executable specifications
+
+Use the official ESP8266 RTOS SDK revision
+`89a3f254b63819035f65d9c5dcdae8864f1a6a8a`, its headers/drivers and the ESP8266
+TRM as the first authorities. Compare other implementations only after source,
+license and behavior review. Similar ESP32 peripheral names are not evidence of
+identical ESP8266 registers or clocks.
+
+| Official example under `examples/peripherals` | Required observations |
+| --- | --- |
+| `uart_echo`, `uart_events`, `uart_select` | FIFO state, RX/TX ordering, configured baud, interrupt acknowledgment and reset |
+| `gpio` | Direction, input/output levels, edge/level interrupts and reset |
+| `hw_timer` | Actual FRC divider, reload/one-shot/periodic deadlines, wrap and IRQ behavior; distinguish it from the CPU RTOS tick |
+| `spi/normal_performance`, `spi/high_performance` | Transfers, command/address/data phases, FIFO lengths, completion/IRQ and reset |
+| `i2c` | Determine whether the example uses software GPIO I2C; test open-drain/ACK behavior separately from internal analog I2C |
+| `i2s` | ESP8266 I2S/SLC register contract, descriptors, ownership, continuous DMA, sample clocks, IRQ and reset |
+| `adc`, `pwm`, `ledc`, `spi_oled` | Add when the selected application configuration actually depends on them |
+
+External SPI flash qualification remains separate from the general SPI-host
+example: retain SPI/DIO/QIO read tests, address/page/sector boundaries, status/QE
+handling and reset/cache mapping. Use standard QEMU SSI/NOR/char/block/device
+infrastructure where its contract matches; keep chip-specific frontends private.
+
+For each selected example, save exact source/config/product, expected behavior,
+actual result and first unsupported access. Preserve a failing official example
+as evidence; do not alter it just to obtain a passing log.
+
+## 4. Finish the current official Wi-Fi station diagnostic
+
+1. Preserve the collected corrected small firmware build and its unchanged
+   station app with synthetic lab credentials. Reuse of pinned SDK components
+   is separate from a full SDK rebuild. Preserve the first dependency-flag
+   failure and the metadata-macro warning; verify the selected descriptor bytes.
+2. Require a real new ELF, application image and composed flash image, with
+   correct metadata/layout and unchanged shared SDK/tool inputs.
+3. The [actual bounded guest](validation/esp8266-sdk-station-20261229.json)
+   collected ten seconds with no host networking: it reached application entry
+   and panicked reading `0x3ff20e44`, PC `0x4024397a`, `esp_random` +6. Initialization
+   completion, connection/retry events and IP acquisition were not reached.
+   The SDK's `hw_random.c` reads `WDEV_RAND`; this is a concrete missing-device
+   dependency. Preserve it while continuing timer correction; do not replace
+   the SDK call with a success/zero stub.
+4. Classify startup/driver progress separately from association, IP acquisition
+   and packet exchange. Do not invent a successful network result.
+
+Exit: an actual official-example startup result and a register/device dependency
+list for the next implementation stage. This diagnostic can expose blockers
+before full networking exists; it does not complete the network requirement.
+
+## 5. Implement the networking required by the actual firmware
+
+1. From the observed official station path, define the required ESP8266 MAC,
+   PHY-control, WDEV IRQ, buffer/descriptor and data-path contracts. Distinguish
+   known fields from unresolved radio behavior and explicit approximations.
+2. Implement the required model-private behavior in normal QEMU hardware
+   categories, with matching `include/hw`, Kconfig/Meson wiring and tests.
+   Reuse QEMU network backends and existing infrastructure where appropriate;
+   do not duplicate the LX106 interpreter or add a parallel emulator framework.
+3. Provide a controlled virtual network/test endpoint. Keep host networking,
+   vendor-controller compatibility and physical RF interoperability as separate
+   claims. Do not force SDK callbacks, return fabricated IP addresses, bypass
+   authentication or replace vendor calls with success stubs.
+4. Test actual station start, connection events, DHCP, addressing, bidirectional
+   packets, timeouts and disconnect/reconnect against the controlled endpoint.
+   Use established security implementations and synthetic test credentials.
+
+Exit: the unchanged official station example demonstrates real modeled network
+traffic at the declared abstraction boundary. If the vendor binary controller
+needs unresolved hardware behavior, record that exact blocker and keep the
+stage incomplete.
+
+## 6. Freeze and bring up our actual ESP8266 yoRadio
+
+1. Obtain an immutable source/config/toolchain/application handoff. The local
+   `esp8266/rtos-sdk-native` project is the current candidate, not a qualified
+   QEMU product. Its documented main profile uses CPU160/QIO40 and I2S-PDM32
+   with SLC DMA; confirm these against the selected handoff before building.
+2. Enumerate its actual dependencies: flash/cache/NVS, FreeRTOS timers, network,
+   UART/control, I2S/SLC/PDM and any selected display, input or storage devices.
+   Do not substitute an easier Arduino demo or a different audio backend.
+3. Build with existing pinned tools and independent outputs. A sustained/full
+   SDK batch needs an aggregate limit covering every nested build, not only
+   the outer Ninja command. No install, dependency update or runtime promotion
+   is implicit.
+4. Boot the actual application, inspect initialization and heap/task health,
+   then exercise the selected controls and storage configuration.
+5. Use a local deterministic non-musical test stream or authorized user-provided
+   audio. Verify network buffering, decoder output, I2S/PDM/DMA continuity and
+   the emitted sample/bitstream behavior, not merely a startup banner.
+   Qualify the playback clock/host-audio pacing profile explicitly: the SDK's
+   deterministic virtual-delay result does not establish wall-clock playback.
+6. Test stop/start, reconnect, reset and repeated playback. Qualify only the
+   configured devices/features actually exercised; record remaining limits.
+
+Exit: our actual selected yoRadio firmware boots and operates in QEMU with its
+real configured network/audio path and declared controls. A mocked UI, decoded
+file alone or substituted sample application is insufficient.
+
+## 7. Regressions, evidence and integration
+
+- Keep each change focused. Review shared contracts before touching common
+  code; qualify affected existing ESP32/C3/S3 and other supported workflows.
+- Reuse unchanged evidence only when its source/product/contract still matches.
+  Run fresh checks for changed behavior and integration products; do not repeat
+  unrelated expensive tests solely to produce another status message.
+- Freeze source, tools, argv, inputs, owner, resource/time/output bounds and
+  fresh namespace for each finite compiler/guest case. Observe actual resource
+  reservations and collect descendants, first negatives and unchanged inputs.
+- Separate executed pass, executed fail, prepared/never run and unresolved
+  dependency in every report. No greeting-only or component-only completion.
+- Commit completed changes after staged privacy review. Coordinate main/catalog
+  ownership and authorized integration/publication; audit exact outgoing
+  content and newly exposed history/refs. Never publish private physical data,
+  Flash backups, real credentials or execution/backup fingerprints.
+
+## Final completion audit
+
+- [ ] Unmodified official Hello World completes ROM/flash/SDK/FreeRTOS startup.
+- [x] UART and one-second delays pass the new +/-2% criterion in deterministic
+      virtual time; the unchanged clock/compare/IRQ implementation retains its
+      prior unit qualification. Host wall-clock/silicon timing is not claimed.
+- [ ] SDK requests its own restart and produces a second greeting.
+- [ ] Necessary peripherals and networking are qualified with official examples.
+- [ ] Our exact ESP8266 yoRadio handoff runs with its configured network/audio
+      behavior, with actual evidence beyond startup.
+- [ ] Existing-chip compatibility, focused commits and integration evidence are
+      complete; installed/consumer runtimes and private data remain protected.
+
+The goal remains active until all end-state requirements are proved. Calibration
+may become more precise later, but an unresolved reset or missing yoRadio/network
+path cannot be relabeled as completed technical debt.

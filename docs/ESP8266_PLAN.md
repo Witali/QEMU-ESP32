@@ -1,27 +1,42 @@
 # ESP8266 application bring-up plan
 
-**Known technical debt — future correction:** retain the collected stock-SDK
-delay mismatch under the unchanged one-second plus/minus 30 ms criterion.
-The human explicitly defers its correction; normal application reset remains
-a separate unresolved limitation. This does not accept full Hello World or
-yoRadio, or replace installed/consumer runtimes.
+Updated 29 December 2026 after the human requested official peripheral examples,
+a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
-Updated 28 December 2026 after the human requested completion of the current
-stage, a saved forward plan, and a commit/push of this topic branch.
+**Known technical debt — future correction (28 December checkpoint):** the
+collected host-paced stock-SDK delay mismatch under the original one-second
+plus/minus 30 ms criterion remains historical evidence. The later deterministic
+virtual-time correction below does not qualify host pacing or silicon timing.
+Normal application reset remains separately unresolved; full Hello World and
+yoRadio are not accepted, and installed/consumer runtimes remain unchanged.
 
-## Human pause checkpoint
+The [active detailed roadmap](ESP8266_APPLICATION_ROADMAP.md) preserves the full
+Hello World to yoRadio objective, defines per-stage evidence and selects +/-2%
+for fresh corrected one-second delay tests. The historical +/-3% negative and
+published +/-10% reassessment below remain unchanged. Current source work and
+new finite cases do not silently reuse the old withdrawn diagnostic.
+
+The [fresh +/-2% SDK timing check](validation/esp8266-sdk-hello-2pct-20261229.json)
+now passes all eleven delays at 0.999600..1.000228 s using explicit deterministic
+virtual time and accepted UART LF timestamps. No clock frequency or model C
+code changed. The full SDK-cycle result remains negative at DPORT `0x3ff00018`:
+normal application restart and a second greeting still need implementation.
+
+## Historical timing-diagnosis pause checkpoint
 
 The human paused the excess-delay diagnosis after the model and ESP8266-only
 +/-10% policy were published on main. The
 [exact resume checkpoint](ESP8266_DELAY_DIAGNOSIS.md) distinguishes confirmed
 CCOUNT/WDEV source facts from the unproved sleep/IRQ-lateness hypothesis.
 The prepared paired diagnostic was never launched and is withdrawn; all
-actors are closed. No further implementation or experiment starts without
-a new human instruction. Calibration and normal SDK reset remain open.
+actors were closed. The human explicitly resumed timer diagnosis on 29 December
+2026; the old prepared case remains withdrawn and never run. Calibration and
+normal SDK reset remain open.
 
 ## Current-main integration qualification
 
-The current human-authorized **ESP8266 application-delay tolerance is +/-10%**.
+The published integration checkpoint used an **ESP8266 application-delay
+tolerance of +/-10%**.
 All eleven saved brackets pass the
 [separate reassessment](validation/esp8266-delay-policy-20261228.json).
 The strict +/-3% witness below is historical and stays immutable. This policy
@@ -84,24 +99,20 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 
 ## Next finite steps
 
-1. Complete final source/history/privacy review and publication of the
-   ESP8266-only +/-10% observation policy. Preserve every installed and
-   consumer-pinned runtime and the immutable strict negative. The new timing
-   assessment does not establish normal SDK application reset.
-2. Use the [default-off UART diagnostics](ESP8266_UART_DIAGNOSTICS.md) to compare
-   line virtual time without counter polling. Inspect fixed icount host-sleep
-   versus deterministic no-sleep under separate frozen cases. Keep the human's
-   ESP8266-only +/-10% acceptance policy and the original +/-3% calibration
-   reference distinct. Do not silently rescale counters to hide the mismatch.
-3. Derive the private DPORT watchdog/reset contract. The bound SDK helper uses
-   bit 3 of 0x3ff00018; full fields/reset/clock effects are still unverified.
-   Add meaningful clock/IRQ/reset tests without a silent NOP, skipped SDK call
-   or forced-ready/reset result, then qualify a fresh complete SDK cycle.
-4. After QEMU timing, guest restart and a second greeting pass, obtain the exact
-   separately owned ESP8266 yoRadio firmware handoff and qualify its actual
-   peripheral/application scope. Wi-Fi abstractions do not establish vendor
-   radio-controller compatibility. Further physical diagnostics use separately
-   frozen ownership and keep the private original flash available for restoration.
+1. Derive the private DPORT/WDT/RTC restart chain and prove a complete unmodified
+   Hello World cycle including the application's own second greeting. Retain
+   the now-qualified +/-2% deterministic virtual-delay gate.
+2. Keep host-paced waiting/audio synchronization and physical-clock calibration
+   separate from that virtual-time correction; the original sleep-on negative
+   remains evidence, not an accepted silicon-timing result.
+3. Use the actual official station startup fault at RNG `0x3ff20e44` and official
+   SDK peripheral examples to define the next private device contracts. Driver
+   startup is not association/DHCP acceptance; networking is still unimplemented.
+4. Freeze and run our actual ESP8266 yoRadio with its selected network/audio
+   configuration. Preserve all existing models, consumers and historical results.
+
+The [detailed roadmap](ESP8266_APPLICATION_ROADMAP.md) defines the implementation
+sequence, selected official examples, exit criteria and final completion audit.
 
 The older records below preserve their actual source-bound negatives and
 limits. No historical unreached-greeting statement replaces this checkpoint.

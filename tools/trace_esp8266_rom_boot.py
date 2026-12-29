@@ -28,7 +28,9 @@ def registers(stream):
 
 
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
-          rtc_power_approx=False, flash_writable=False, sdk_observer=None):
+          rtc_power_approx=False, flash_writable=False, sdk_observer=None,
+          icount_sleep="on", uart_timestamps=False):
+    need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -52,13 +54,16 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 "-bios", str(rom), "-drive",
                 "if=mtd,format=raw," + drive_mode +
                 "file=" + guest_flash.as_posix(),
-                "-accel", "tcg,thread=single", "-icount", "shift=3,sleep=on",
+                "-accel", "tcg,thread=single", "-icount", "shift=3,sleep=" + icount_sleep,
                 "-S", "-nic", "none", "-display", "none", "-monitor", "none",
                 "-chardev", "file,id=uart0,path=" + uart.as_posix(),
                 "-serial", "chardev:uart0", "-serial", "none",
                 "-d", "guest_errors,unimp,int", "-D", str(log),
                 "-qtest", "stdio", "-qtest-log", "none", "-qmp",
                 "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
+        if uart_timestamps:
+            argv += ["-global",
+                     "driver=esp8266.uart,property=trace-timestamps,value=on"]
         result["argv"] = argv
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)
