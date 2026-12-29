@@ -27,6 +27,7 @@ struct Esp8266SarState {
     bool allow_rom_clear;
     bool clock_approx;
     uint32_t observed_clears;
+    uint32_t reset_control;
     uint32_t clock_profile;
     uint32_t i2c_completions;
     Esp8266AnalogHost hosts[3];

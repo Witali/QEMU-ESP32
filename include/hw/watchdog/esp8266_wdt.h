@@ -19,6 +19,8 @@ struct Esp8266WdtState {
     uint32_t control;
     uint32_t period[2];
     unsigned stage;
+    bool clock_gated;
+    int64_t remaining_ns;
 };
 
 #endif

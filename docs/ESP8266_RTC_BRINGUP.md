@@ -1,10 +1,10 @@
 # ESP8266 RTC startup register contract
 
-Current application status: the later private WDEV/UART source `bdc47132ca`
-passes 51 C tests and reaches the first SDK greeting and full countdown text.
-Delay precision and application restart remain negative; see the
-[current checklist](ESP8266_HELLO_WORLD_STATUS.md). The earlier qualified
-source/trace checkpoints below retain their original limits and observations.
+Current application status: source `bd6b73e239` passes the complete unchanged
+SDK Hello World cycle, including eleven +/-2% virtual delays and normal ROM
+re-entry/second greeting; see the [current checklist](ESP8266_HELLO_WORLD_STATUS.md).
+The earlier component/trace checkpoints below retain their original limits;
+analog/PLL behavior remains explicitly approximate and is not silicon-qualified.
 
 Historical source `5a1cb285d2`: [46 C tests and retained regressions](validation/esp8266-rtc-prepared-smoke01-20261228.json)
 pass. The [prepared comparator policy](ESP8266_RTC_PREPARED_ALARM.md) preserves

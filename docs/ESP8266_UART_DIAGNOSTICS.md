@@ -25,7 +25,8 @@ synthetic NMI/W1C/RFI3 path. The added test checks default-off behavior, exact
 loopback. Its first LF-only Windows assertion is retained privately; the
 test-only CRLF normalization preserves all exact timestamp assertions.
 
-Current-main integration needs a fresh build and affected existing-model
-regressions. Neither this synthetic result nor the separately passing physical
-SDK reference establishes complete QEMU SDK, silicon or yoRadio acceptance.
-The known QEMU delay/reset negative remains explicit in the forward plan.
+The later [complete SDK restart qualification](ESP8266_RESTART.md) includes a
+fresh shared-CPU build and affected existing-model regressions. This synthetic
+UART result and the separate physical reference retain their original scopes;
+neither establishes silicon timing or yoRadio acceptance. Historical delay/reset
+negatives remain explicit in the forward plan.

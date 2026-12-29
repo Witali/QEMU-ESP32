@@ -4,7 +4,10 @@
  *
  * The retained ROM's SelectSpiFunction writes zero to 0x60000d48. Public
  * headers do not define this register. Strict mode rejects all accesses;
- * an explicit experimental option admits only that observed write shape.
+ * an explicit experimental option admits that observed write shape.
+ * With BOTH allow-rom-clear and clock-approx, the SDK restart's bit1 pulse
+ * is a readback latch: OUR APPROXIMATION, not a verified analog reset domain.
+ * It does not reset the CPU, create PLL-ready status or erase analog state.
  *
  * ROM 0x40007268/0x400072d8 establishes the command packing and busy bit.
  * The byte storage, zero reset values, independent hosts, 1 us completion,
@@ -24,6 +27,11 @@
 #define I2C_WRITE BIT(24)
 #define I2C_BUSY BIT(25)
 #define I2C_TRANSFER_NS 1000
+/* SDK sequence labels, not verified PLL source/lock bit definitions. */
+#define SAR_PROFILE_BOOTSTRAP 0
+#define SAR_PROFILE_SDK_BBPLL_BEGIN 8
+#define SAR_PROFILE_SDK_BBPLL_END 4
+#define SAR_RESET_SDK_PULSE BIT(1)
 
 static bool esp8266_analog_register(unsigned host, uint32_t command)
 {
@@ -127,8 +135,15 @@ static MemTxResult esp8266_sar_clock_write(void *opaque, hwaddr address,
 {
     Esp8266SarState *s = opaque;
 
-    /* SDK selects 8 with (word & ~0x0c) | 8; no bit names known. */
-    if (!s->clock_approx || (value != 0 && value != 8)) {
+    /*
+     * rtc_init_clk selects 8; bbpll_cal selects 8, waits, then selects 4
+     * using (word & ~0x0c) | profile. OUR APPROXIMATION is readback only:
+     * no PLL-lock event, analog calibration result or CPU clock change.
+     */
+    if (!s->clock_approx ||
+        (value != SAR_PROFILE_BOOTSTRAP &&
+         value != SAR_PROFILE_SDK_BBPLL_BEGIN &&
+         value != SAR_PROFILE_SDK_BBPLL_END)) {
         return MEMTX_ERROR;
     }
     s->clock_profile = value;
@@ -147,7 +162,13 @@ static MemTxResult esp8266_sar_read(void *opaque, hwaddr address,
                                   uint64_t *value, unsigned size,
                                   MemTxAttrs attrs)
 {
+    Esp8266SarState *s = opaque;
+
     *value = 0;
+    if (s->allow_rom_clear && s->clock_approx) {
+        *value = s->reset_control;
+        return MEMTX_OK;
+    }
     return MEMTX_ERROR;
 }
 
@@ -157,14 +178,17 @@ static MemTxResult esp8266_sar_write(void *opaque, hwaddr address,
 {
     Esp8266SarState *s = opaque;
 
-    if (!s->allow_rom_clear || value != 0) {
+    if (!s->allow_rom_clear ||
+        (value != 0 && !(s->clock_approx && value == SAR_RESET_SDK_PULSE))) {
         return MEMTX_ERROR;
     }
-    if (s->observed_clears != UINT32_MAX) {
+    s->reset_control = value;
+    if (value == 0 && s->observed_clears != UINT32_MAX) {
         s->observed_clears++;
     }
     qemu_log_mask(LOG_UNIMP,
-                  "esp8266.sar: observed ROM clear accepted (experimental)\n");
+                  "esp8266.sar: experimental reset-control write 0x%x\n",
+                  (unsigned)value);
     return MEMTX_OK;
 }
 
@@ -181,7 +205,8 @@ static void esp8266_sar_reset(DeviceState *dev)
     Esp8266SarState *s = ESP8266_SAR(dev);
 
     s->observed_clears = 0;
-    s->clock_profile = 0;
+    s->reset_control = 0;
+    s->clock_profile = SAR_PROFILE_BOOTSTRAP;
     s->i2c_completions = 0;
     for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
         timer_del(s->hosts[i].timer);

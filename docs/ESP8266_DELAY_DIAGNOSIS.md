@@ -6,8 +6,9 @@ delegated the acceptable accuracy. The [active roadmap](ESP8266_APPLICATION_ROAD
 selects +/-2% for fresh corrected one-second tests and exact affected counter
 unit checks. The old prepared comparison remains withdrawn and never run.
 The controlled comparison below localizes the excess delay. The new helper
-profile now passes its separate fresh +/-2% timing qualification; normal SDK
-application restart remains a required negative.
+profile passes its fresh +/-2% timing qualification. The later
+[restart qualification](ESP8266_RESTART.md) also proves the complete SDK cycle;
+the timing-only/reset-negative checkpoint below remains historical evidence.
 
 ## First resumed execution: observation-tool negative
 
