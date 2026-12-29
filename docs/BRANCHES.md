@@ -1,5 +1,18 @@
 # Branch catalog
 
+29 December 2026 classic ESP32 Flash-cache timing source lane:
+`codex/esp32-flash-cache-timing` was created from published main `d21b4bcba6`
+in the compliant `.worktree/esp32-flash-cache-timing` checkout. The audit/design
+checkpoint is `71774085e0`; reversible source preparation is active for named,
+default-off `esp32-approx-v1` refill timing. Hardware indexing/replacement and
+service time remain explicit approximations. Pre-effect stalls, timer ordering,
+applied MMU mappings and default-off compatibility require later exact evidence.
+No candidate build, guest, hardware-fidelity result or runtime promotion is
+established by this catalog. Existing source lanes retain their ownership.
+Local snapshot: 40 branches, 30 known tracking refs and 27 worktrees;
+no fetch or server refresh was performed. The preceding main publication was
+independently verified at `d21b4bcba6`; this entry is local source coordination.
+
 29 December 2026 SDK restart qualification is integrated through `aa2d9f4ac5`
 from immutable source `73aacb2c24`. The unchanged official SDK completes two
 greetings and two actual ROM entries, with all eleven virtual-time delays
@@ -686,6 +699,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
+| `codex/esp32-flash-cache-timing` | Active source-only classic ESP32 Flash-cache timing experiment from main `d21b4bcba6`, audit/design `71774085e0`. Named default-off approximation with explicit refill service parameter; source preparation is authorized, while native/build/guest/benchmark and ESP32/C3/S3 compatibility require later exact review. No hardware timing or installed-runtime acceptance. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
