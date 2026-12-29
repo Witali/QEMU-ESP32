@@ -1497,7 +1497,7 @@ static void esp32_machine_set_flash_refill(Object *obj, Visitor *visitor,
 
 static void esp32_machine_instance_finalize(Object *obj)
 {
-    esp32_cycles_free_flash();
+    esp32_cycles_free_flash(obj);
 }
 
 /* Initialize machine type */

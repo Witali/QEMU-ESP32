@@ -13,7 +13,7 @@ typedef bool (*Esp32FlashResolver)(void *opaque, unsigned core,
     MemoryRegion **region);
 void esp32_cycles_init_flash(Object *machine, Esp32FlashCache *model,
     uint64_t *generation, void *opaque, Esp32FlashResolver resolve);
-void esp32_cycles_free_flash(void);
+void esp32_cycles_free_flash(Object *owner);
 /* Upper bit of the translator's length/class argument. */
 #define ESP32_CYCLE_LOCAL (1u << 16)
 bool esp32_cycles_local_op(const char *name);

@@ -122,9 +122,17 @@ Source contract review for this candidate:
 | Shared Xtensa build | Cycle integration uses a resolver callback, not a link dependency on the classic DPORT implementation; non-ESP32 Xtensa configurations need not link that device. |
 | Other ESP chips | Only the classic ESP32 machine registers these properties. No C3/S3 register, reset, clock or IRQ code is edited. Actual compatibility regressions remain required. |
 | Required behavior | New calls, parameter/overflow/error checks, transitions and tests use ordinary always-on code, including under NDEBUG. |
-| Ownership | DPORT owns optional tag/applied-map storage; the machine owns optional instruction-progress state. Finalizers free their respective allocations. Installed binaries and other worktrees are untouched. |
+| Ownership | DPORT owns optional tag/applied-map storage; the exact initialized machine object owns optional instruction-progress state. Its identity must match before the finalizer frees global execution state; destroying another ESP32 object leaves the active model intact. Installed binaries and other worktrees are untouched. |
 
 ## Validation status
+
+Source review retained a negative at `dae6b5e69e`: the original machine
+finalizer freed global optional state without checking object ownership.
+QOM temporary instances can therefore disable an active model in that source.
+The correction records the initialized owner and checks its identity before
+freeing execution state. This is a source correction, not a runtime pass.
+The pure-module tests do not exercise QOM finalization; the later integration
+oracle must do so while model counters remain observable and advance.
 
 Only source and Git metadata inspection has occurred. Nine new pure C test
 cases are prepared with explicit always-on checks; no compiler/test/guest has

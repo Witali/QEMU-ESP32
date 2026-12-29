@@ -121,7 +121,7 @@ This count does not admit additional retries or performance samples.
 
 | Scenario | Required oracle |
 | --- | --- |
-| 1. Mapped instruction hot/cold and TB reuse | Real code results identical; cold fill only once, repeated TB execution still contributes hits. |
+| 1. Mapped instruction hot/cold, TB reuse and QOM ownership | Real code results identical; cold fill only once, repeated TB execution still contributes hits. In the same paused model guest, call `qom-list-properties` for `esp32-machine` (which creates/releases a temporary instance), confirm counters survive, then resume more mapped work and confirm counters still advance. Destroying a non-owner must not disable the active model. |
 | 2. DROM ordinary/literal/FPU reads | Exact payload/register values plus independent physical-line hit/miss totals. |
 | 3. IROM/DROM aliases | Same physical line shares the declared per-core pool; virtual addresses alone do not choose tags. |
 | 4. Crossing page/line | Instruction crossing 32 bytes and noncontiguous 64 KiB pages produces the computed fills without wrong bytes. |

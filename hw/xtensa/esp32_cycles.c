@@ -26,6 +26,7 @@ typedef struct FlashInstruction {
 } FlashInstruction;
 
 typedef struct FlashRun {
+    Object *owner;
     Esp32FlashCache *model;
     uint64_t *generation;
     void *opaque;
@@ -188,6 +189,7 @@ void esp32_cycles_init_flash(Object *machine, Esp32FlashCache *model,
         exit(1);
     }
     flash = g_new0(FlashRun, 1);
+    flash->owner = machine;
     flash->model = model;
     flash->generation = generation;
     flash->opaque = opaque;
@@ -202,9 +204,11 @@ void esp32_cycles_init_flash(Object *machine, Esp32FlashCache *model,
     }
 }
 
-void esp32_cycles_free_flash(void)
+void esp32_cycles_free_flash(Object *owner)
 {
-    g_clear_pointer(&flash, g_free);
+    if (flash && flash->owner == owner) {
+        g_clear_pointer(&flash, g_free);
+    }
 }
 
 void esp32_cycles_init(Object *machine)
