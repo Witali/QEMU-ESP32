@@ -7,6 +7,22 @@ selects +/-2% for fresh corrected one-second tests and exact affected counter
 unit checks. The old prepared comparison remains withdrawn and never run;
 new experiments require new frozen cases. No timing correction is claimed yet.
 
+## First resumed execution: observation-tool negative
+
+The first new comparison stopped before `cont` and before ROM execution. Its
+`qom-get` of `qtest-clock-period` was rejected in the actual TCG guest. The
+property is conditionally registered under `qtest_enabled()` in
+`hw/core/clock.c`; availability in accelerator-qtest component tests did not
+prove availability in this TCG observation.
+
+The first profile failed; the second profile was never run. All frozen inputs
+stayed unchanged, there was no owner timeout or remaining Job descendant, and
+this result establishes no timer frequency, delay or reset conclusion. The
+failed evidence is retained. A new, separately frozen correction removes only
+the unavailable QOM getter and uses the already bound SDK accumulated CCOUNT,
+kernel ticks/microseconds, DPORT state, WDEV and accepted UART virtual timestamps.
+The emulator, SDK algorithm, clocks, +/-2% target and bounds stay unchanged.
+
 ## Completed and published stage
 
 The main owner verified publication at `68b97dacb3eb0218800d19fa1aba71a29d291afe`:
