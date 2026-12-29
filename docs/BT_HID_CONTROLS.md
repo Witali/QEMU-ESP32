@@ -41,7 +41,7 @@ provider are unchanged. A pre-provisioned store witness is host-admission
 evidence, not proof of first pairing or real link-layer cryptography.
 
 Normative references: [HOGP1.0 sections4.6.1.2,4.8,4.8.1](https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/HOGP_v1.0/out/en/index-en.html)
-for discovery, subscriptions and Report-ID translation; [USB-IF HUT1.12](https://www.usb.org/sites/default/files/hut1_12.pdf) for Consumer and System
+for discovery, subscriptions and Report-ID translation; [USB-IF HUT1.7](https://www.usb.org/sites/default/files/hut1_7.pdf) for Consumer and System
 usage definitions. These are implementation references, not a qualification.
 
 Native and UART/QMP tests, a separate candidate provider build, existing-profile
