@@ -1,10 +1,22 @@
 # Branch catalog
 
+29 December 2026 Consumer/System source lane: the human explicitly requests
+an opt-in HID-controls fixture and matched firmware/QEMU screen testing.
+`codex/consumer-system-qemu` was created at main `54592ef1cf` in the compliant
+`.worktree/consumer-system-qemu` checkout. The model owner retains implementation,
+native/provider and media-guest ownership; firmware transport and the separate
+RAM lane keep their own owners. Existing profiles and installed/pinned runtimes
+remain protected. No compiler or guest has started at this catalog update.
+Snapshot: 38 local branches, 30 tracking refs, 25 worktrees; no fetch/server
+refresh or implementation qualification is implied.
+
 29 December 2026 scoped ESP8266 resumption: the human requests testing the
 official SDK Wi-Fi station/client example on the existing emulator. Reuse
 `codex/esp8266-integration` at clean checkpoint `1153151c51` for local source
 preparation and bounded example qualification, with public synthetic lab
-configuration. The paired timing experiment remains withdrawn. This scope
+configuration. Subsequent human steering also resumes official peripheral
+examples and source diagnosis of the timer discrepancy. The old prepared paired
+timing experiment remains withdrawn; new execution needs a fresh bounded case. This scope
 preserves the model, installed runtimes and pinned consumers; no station,
 DHCP or network acceptance is established by preparation. The owner reports
 no compiler or guest started at this catalog update. Snapshot: 37 local
@@ -583,6 +595,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls fixture source lane, created from main `54592ef1cf` in `.worktree/consumer-system-qemu`. Owns model/native/provider and the future media-screen guest; existing five profiles/defaults and installed/pinned runtimes are preserved. Source, wire/report-map and real NimBLE screen acceptance require their own matched finite tests. No implementation or runtime qualification at creation. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
 | `codex/ble-game-qemu` | Retained full-game source/evidence lane and export helpers. Compact16 target ABI and strict six-arm host comparison pass; the separate normal-ROM gameplay attempt retains a shot-allocation failure and measured after-return heap snapshot. Combined RAM SDK/VM execution is owned by the firmware root on canonical source `a14315a734`; this lane holds RAM launches. No full-game fit or physical acceptance is implied. |
@@ -592,7 +605,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active only for the explicitly resumed official SDK Wi-Fi station/client example test (2026-12-29), reusing clean qualification/policy/docs checkpoint `1153151c51` and compliant worktree `.worktree/esp8266-integration`. Tested clean projection `2ed030225d` is merged/published on main; six-target build and fourteen-controller four-chip regressions pass. ESP-only 10% reassessment accepts all retained delay intervals; original 3% evidence and unresolved reset remain, with calibration debt. Prepared sleep comparison is withdrawn/never run. Private imported ancestry remains excluded; installed/consumer runtimes unchanged. |
+| `codex/esp8266-integration` | Active for the explicitly resumed official SDK station/client and peripheral examples, plus timer diagnosis (2026-12-29), reusing clean qualification/policy/docs checkpoint `1153151c51` and compliant worktree `.worktree/esp8266-integration`. Tested clean projection `2ed030225d` is merged/published on main; six-target build and fourteen-controller four-chip regressions pass. ESP-only 10% reassessment accepts all retained delay intervals; original 3% evidence and unresolved reset remain, with calibration debt. The old prepared sleep comparison remains withdrawn/never run; new executions require fresh bounded cases. Private imported ancestry remains excluded; installed/consumer runtimes unchanged. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
