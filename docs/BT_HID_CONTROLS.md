@@ -49,3 +49,22 @@ regressions and a genuine current-firmware NimBLE-to-LCD guest are distinct
 gates. Source preparation alone does not pass any of them. The old minimal
 NimBLE guest adapter cannot be relabelled as a current standalone LCD test.
 Installed and consumer-pinned runtimes remain unchanged.
+
+## Transport modes and the same-image goal
+
+The external HCI/H4 connection on the emulated ESP32 UART2 remains an explicit
+diagnostic option. UART0 is the management console; an unused UART1 slot keeps
+the Bluetooth backend attached to UART2. This does not create a host COM port.
+The current fixture must be selected with `-chardev bt-test,...`; it is not an
+automatically enabled radio or a model of the internal ESP32 controller.
+
+The next hardware-model goal is one unchanged Hardware firmware image running
+on both the board and QEMU through the internal controller and the SDK's VHCI
+callbacks. Acceptance requires actual controller initialization, register and
+interrupt behavior, and end-to-end host/input evidence. The current UART test
+does not establish that compatibility.
+
+After the internal-controller path is implemented and qualified, it becomes
+the normal path. Retain the UART diagnostic as an opt-in mode, disabled by
+default, with no automatic fallback when internal-controller initialization
+fails. Preserve existing profile selection and installed consumer runtimes.
