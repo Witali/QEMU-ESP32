@@ -1,0 +1,63 @@
+{
+  "schema": "standalone-media-sdk-target-requalification-v1",
+  "firmwareSource": "fed537bd6c5e2a936607e7aea3118b3e9259da45",
+  "sdkVersion": "6.1.1",
+  "profile": {
+    "application": "ble-keyboard-screen-test",
+    "environment": "Qemu",
+    "hid": "Extended",
+    "consoleBaud": 115200,
+    "transport": "external HCI on UART2",
+    "physical": false
+  },
+  "originalProducer": {
+    "passed": false,
+    "controllerExitCode": 1,
+    "metadataError": "Unique effective SDK config entries",
+    "compilerAndToolExitCodes": [0, 0, 0, 0],
+    "naturalProcessClosure": true,
+    "timeout": false,
+    "verdictPreserved": true
+  },
+  "readerCorrections": {
+    "deprecatedAliasGroups": 17,
+    "equalAssignmentsPerAlias": 2,
+    "pinnedSdkRenameAndGeneratedHeaderJoined": true,
+    "unknownConflictingPrimaryAndCriticalDuplicatesRejected": true,
+    "aliasControlsPerPythonMode": 15,
+    "responseOrderDerivedFromPinnedSdkGenerators": true,
+    "extraMissingReorderedAndWrongSpecsTokensRejected": true,
+    "responseControlsPerPythonMode": 8,
+    "ordinaryAndOptimizedControlsPassed": true
+  },
+  "separateTargetQualification": {
+    "passed": true,
+    "independentCollectionPassed": true,
+    "unchangedInputs": 59723,
+    "unchangedSdkMembers": 31837,
+    "products": 43,
+    "applicationBytes": 393120,
+    "applicationImageUnchanged": true,
+    "compileCommandRows": 862,
+    "projectTranslationUnits": 19,
+    "projectDependencyObjects": 19,
+    "uniqueProjectHeaders": 232,
+    "stackUsageFunctions": 118,
+    "maximumFunctionStackBytes": 1248,
+    "configurationSecurityAbiSourceAndPartitionChecksPassed": true,
+    "nativeSourceJoinsPassed": true,
+    "compilerRuns": 0,
+    "sdkBuilds": 0,
+    "guestRuns": 0,
+    "deviceRuns": 0
+  },
+  "limits": {
+    "runtimeAcceptance": false,
+    "genuineNimbleToLcdAcceptance": false,
+    "physicalAcceptance": false,
+    "wholeStackAcceptance": false,
+    "internalBluetoothControllerModeled": false,
+    "installedRuntimeReplaced": false,
+    "earlierNegativeEvidenceRetained": true
+  }
+}
