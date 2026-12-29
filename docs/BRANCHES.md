@@ -1,5 +1,14 @@
 # Branch catalog
 
+29 December 2026 SDK validator repair lane: `codex/sdkconfig-validation` was
+created from main `fed6ed42ce` in `.worktree/sdkconfig-validation`. It preserves
+the strict SDK deprecated-alias reader and negative controls used for file-only
+qualification of the existing media-screen image. The original SDK controller
+negative and all firmware products remain immutable; no compiler rerun, guest,
+physical or installed-runtime promotion follows. Integration waits for the
+required qualification and current-firmware LCD evidence. Snapshot: 39 local
+branches, 30 tracking refs, 26 worktrees; local inventory only.
+
 29 December 2026 confirmed ESP8266 validation: main merges source `e9ec7e598e`
 through `f58011429e`. Ten pure observer tests and a fresh stock-SDK observation
 confirm all eleven virtual delays within +/-2% using explicit sleep-off and
@@ -606,6 +615,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/sdkconfig-validation` | Active strict ESP-IDF deprecated-alias reader and pure negative controls from `fed6ed42ce`, isolated in `.worktree/sdkconfig-validation`. Requalifies an existing image without a rebuild; original producer status remains distinct. Main integration/publication requires completed checks. |
 | `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls source at `1b5aaca689`; not merged. Native qualification, seven-product provider build and 54 model/profile compatibility selections pass on matching source. The genuine current-firmware NimBLE-to-LCD press/release/disconnect/reconnect witness is still pending. Existing five profiles/defaults and installed/pinned runtimes remain preserved. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
