@@ -51,6 +51,10 @@ class Glyphs:
             return 36 if x == 2 else 0
         if char == '/':
             return 32 >> x
+        if char == '(':
+            return 62 if x == 1 else 65 if x == 2 else 0
+        if char == ')':
+            return 62 if x == 3 else 65 if x == 2 else 0
         raise ValueError('Unsupported oracle glyph')
 
     def white_row(self, text):
