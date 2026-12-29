@@ -787,6 +787,8 @@ struct Esp32MachineState {
     DeviceState *flash_dev;
     bool sdspi;
     bool sdspi_timing;
+    bool flash_cache_timing;
+    uint64_t flash_cache_refill_ns;
     bool st7789;
     bool st7789_square;
     bool ili9341;
@@ -1012,6 +1014,21 @@ static void esp32_machine_init_cyd_panel(Esp32MachineState *ms)
 
 static void esp32_machine_init(MachineState *machine)
 {
+    Esp32MachineState *ms = ESP32_MACHINE(machine);
+
+    if (ms->flash_cache_timing) {
+        if (!esp32_cycles_enabled || qemu_tcg_mttcg_enabled() ||
+            machine->ram_size || !ms->flash_cache_refill_ns) {
+            error_report("esp32-approx-v1 requires cycle-timing=on, "
+                         "TCG thread=single, no PSRAM and an explicit "
+                         "flash-cache-refill-ns in 1..1000000000");
+            exit(1);
+        }
+    } else if (ms->flash_cache_refill_ns) {
+        error_report("flash-cache-refill-ns requires "
+                     "flash-cache-timing=esp32-approx-v1");
+        exit(1);
+    }
     if (esp32_cycles_realtime && !esp32_cycles_enabled) {
         error_report("cycle-realtime requires cycle-timing=on");
         exit(1);
@@ -1038,9 +1055,18 @@ static void esp32_machine_init(MachineState *machine)
         qemu_log("Not initializing SPI Flash\n");
     }
 
-    Esp32MachineState *ms = ESP32_MACHINE(machine);
+    if (ms->flash_cache_timing && !blk) {
+        error_report("esp32-approx-v1 requires a Flash MTD drive");
+        exit(1);
+    }
     object_initialize_child(OBJECT(ms), "soc", &ms->esp32, TYPE_ESP32_SOC);
     Esp32SocState *ss = ESP32_SOC(&ms->esp32);
+    if (ms->flash_cache_timing) {
+        esp32_dport_init_flash_timing(&ss->dport, ms->flash_cache_refill_ns);
+        esp32_cycles_init_flash(OBJECT(machine), &ss->dport.flash_timing->model,
+            ss->dport.flash_timing->generation, &ss->dport,
+            esp32_dport_resolve_flash);
+    }
 
     if (ms->pcf8574_buttons && ms->pcf8575_buttons) {
         error_report("pcf8574-buttons and pcf8575-buttons are mutually exclusive");
@@ -1422,6 +1448,58 @@ static void esp32_machine_set_realtime(Object *obj, bool value, Error **errp)
     esp32_cycles_realtime = value;
 }
 
+static char *esp32_machine_get_flash_timing(Object *obj, Error **errp)
+{
+    return g_strdup(ESP32_MACHINE(obj)->flash_cache_timing ?
+                    "esp32-approx-v1" : "off");
+}
+
+static void esp32_machine_set_flash_timing(Object *obj, const char *value,
+                                          Error **errp)
+{
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "flash-cache-timing must be set at machine creation");
+        return;
+    }
+    if (strcmp(value, "off") && strcmp(value, "esp32-approx-v1")) {
+        error_setg(errp, "flash-cache-timing must be off or esp32-approx-v1");
+        return;
+    }
+    ESP32_MACHINE(obj)->flash_cache_timing = !strcmp(value, "esp32-approx-v1");
+}
+
+static void esp32_machine_get_flash_refill(Object *obj, Visitor *visitor,
+    const char *name, void *opaque, Error **errp)
+{
+    uint64_t value = ESP32_MACHINE(obj)->flash_cache_refill_ns;
+
+    visit_type_uint64(visitor, name, &value, errp);
+}
+
+static void esp32_machine_set_flash_refill(Object *obj, Visitor *visitor,
+    const char *name, void *opaque, Error **errp)
+{
+    uint64_t value;
+
+    if (current_machine && current_machine->accelerator) {
+        error_setg(errp, "flash-cache-refill-ns must be set at machine creation");
+        return;
+    }
+    if (!visit_type_uint64(visitor, name, &value, errp)) {
+        return;
+    }
+    if (!value || value > ESP32_FLASH_CACHE_MAX_SERVICE_NS) {
+        error_setg(errp, "flash-cache-refill-ns must be in 1..1000000000");
+        return;
+    }
+    ESP32_MACHINE(obj)->flash_cache_refill_ns = value;
+}
+
+static void esp32_machine_instance_finalize(Object *obj)
+{
+    esp32_cycles_free_flash();
+}
+
 /* Initialize machine type */
 static void esp32_machine_class_init(ObjectClass *oc, void *data)
 {
@@ -1432,6 +1510,16 @@ static void esp32_machine_class_init(ObjectClass *oc, void *data)
     mc->default_cpus = 2;
     mc->default_ram_size = 0;
     mc->fixup_ram_size = esp32_fixup_ram_size;
+    object_class_property_add_str(oc, "flash-cache-timing",
+                                  esp32_machine_get_flash_timing,
+                                  esp32_machine_set_flash_timing);
+    object_class_property_set_description(oc, "flash-cache-timing",
+        "off (default) or esp32-approx-v1; uncalibrated external Flash cache");
+    object_class_property_add(oc, "flash-cache-refill-ns", "uint64",
+        esp32_machine_get_flash_refill, esp32_machine_set_flash_refill,
+        NULL, NULL);
+    object_class_property_set_description(oc, "flash-cache-refill-ns",
+        "Explicit approximate 32-byte refill service, 1..1000000000 virtual ns");
     object_class_property_add_bool(oc, "cycle-timing",
                                    esp32_machine_get_cycles,
                                    esp32_machine_set_cycles);
@@ -1515,6 +1603,7 @@ static const TypeInfo esp32_info = {
     .parent = TYPE_MACHINE,
     .instance_size = sizeof(Esp32MachineState),
     .instance_init = esp32_machine_instance_init,
+    .instance_finalize = esp32_machine_instance_finalize,
     .class_init = esp32_machine_class_init,
 };
 

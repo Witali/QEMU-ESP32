@@ -44,6 +44,86 @@ static void esp32_cache_state_update(Esp32CacheState* cs);
 static void esp32_cache_data_sync(Esp32CacheRegionState* crs);
 static void esp32_cache_invalidate_all_entries(Esp32CacheRegionState* crs);
 
+static void flash_timing_changed(Esp32CacheState *cs, bool flush)
+{
+    Esp32DportFlashTiming *t = cs->dport->flash_timing;
+    unsigned core = cs->core_id;
+
+    if (!t) {
+        return;
+    }
+    if (t->generation[core] == UINT64_MAX) {
+        error_report("ESP32 Flash timing generation overflow");
+        exit(1);
+    }
+    t->generation[core]++;
+    if (flush) {
+        if (esp32_flash_cache_flush(&t->model, core) != ESP32_FLASH_CACHE_READY) {
+            error_report("ESP32 Flash timing invalidation failed");
+            exit(1);
+        }
+    } else {
+        /* Changing accessibility cancels a suspended request, not hot tags. */
+        t->model.pending[core].active = false;
+    }
+}
+
+void esp32_dport_init_flash_timing(Esp32DportState *s, uint64_t service_ns)
+{
+    if (s->flash_timing) {
+        error_report("ESP32 Flash timing initialized twice");
+        exit(1);
+    }
+    s->flash_timing = g_new0(Esp32DportFlashTiming, 1);
+    if (esp32_flash_cache_init(&s->flash_timing->model, service_ns) !=
+        ESP32_FLASH_CACHE_READY) {
+        error_report("Invalid ESP32 Flash refill service duration");
+        exit(1);
+    }
+    for (unsigned core = 0; core < ESP32_CPU_COUNT; core++) {
+        for (unsigned port = 0; port < 2; port++) {
+            for (unsigned page = 0; page < ESP32_CACHE_PAGES_PER_REGION; page++) {
+                s->flash_timing->applied[core][port][page] =
+                    ESP32_CACHE_MMU_INVALID_VAL;
+            }
+        }
+    }
+}
+
+bool esp32_dport_resolve_flash(void *opaque, unsigned core,
+    uint32_t address, uint32_t *physical, unsigned *available,
+    MemoryRegion **region)
+{
+    Esp32DportState *s = opaque;
+    Esp32CacheRegionState *crs;
+    unsigned port, offset, entry;
+
+    if (!s->flash_timing || core >= ESP32_CPU_COUNT || !s->flash_blk) {
+        return false;
+    }
+    if (address >= 0x3f400000 && address < 0x3f800000) {
+        crs = &s->cache_state[core].drom0;
+        port = 0;
+    } else if (address >= 0x40000000 && address < 0x40400000) {
+        crs = &s->cache_state[core].iram0;
+        port = 1;
+    } else {
+        return false;
+    }
+    if (!crs->mem.enabled) {
+        return false;
+    }
+    offset = address - crs->base;
+    entry = s->flash_timing->applied[core][port][offset / ESP32_CACHE_PAGE_SIZE];
+    if (entry & ESP32_CACHE_MMU_INVALID_VAL) {
+        return false;
+    }
+    *physical = entry * ESP32_CACHE_PAGE_SIZE + offset % ESP32_CACHE_PAGE_SIZE;
+    *available = ESP32_CACHE_PAGE_SIZE - offset % ESP32_CACHE_PAGE_SIZE;
+    *region = &crs->mem;
+    return true;
+}
+
 static inline uint32_t get_mmu_entry(Esp32CacheRegionState* crs, hwaddr base, hwaddr addr)
 {
     return crs->mmu_table[(addr - base)/sizeof(uint32_t)] & MMU_ENTRY_MASK;
@@ -186,6 +266,7 @@ static void esp32_dport_write(void *opaque, hwaddr addr,
         break;
     case A_DPORT_PRO_CACHE_CTRL:
         if (FIELD_EX32(value, DPORT_PRO_CACHE_CTRL, CACHE_FLUSH_ENA)) {
+            flash_timing_changed(&s->cache_state[0], true);
             value |= R_DPORT_PRO_CACHE_CTRL_CACHE_FLUSH_DONE_MASK;
             value &= ~R_DPORT_PRO_CACHE_CTRL_CACHE_FLUSH_ENA_MASK;
             esp32_cache_invalidate_all_entries(&s->cache_state[0].drom0);
@@ -208,6 +289,7 @@ static void esp32_dport_write(void *opaque, hwaddr addr,
         break;
     case A_DPORT_APP_CACHE_CTRL:
         if (FIELD_EX32(value, DPORT_APP_CACHE_CTRL, CACHE_FLUSH_ENA)) {
+            flash_timing_changed(&s->cache_state[1], true);
             value |= R_DPORT_APP_CACHE_CTRL_CACHE_FLUSH_DONE_MASK;
             value &= ~R_DPORT_APP_CACHE_CTRL_CACHE_FLUSH_ENA_MASK;
             esp32_cache_invalidate_all_entries(&s->cache_state[1].drom0);
@@ -272,6 +354,8 @@ static void esp32_cache_data_sync(Esp32CacheRegionState* crs)
     Esp32FlashEncryptionState * flash_enc = esp32_flash_encryption_find();
     bool decrypt = (flash_enc != NULL && esp32_flash_decryption_enabled(flash_enc));
 
+    Esp32DportFlashTiming *timing = crs->cache->dport->flash_timing;
+    bool changed = false;
     uint8_t* cache_data = (uint8_t*) memory_region_get_ram_ptr(&crs->mem);
     for (int i = 0; i < ESP32_CACHE_PAGES_PER_REGION; ++i) {
         uint32_t* cache_page = (uint32_t*) (cache_data + i * ESP32_CACHE_PAGE_SIZE);
@@ -280,6 +364,12 @@ static void esp32_cache_data_sync(Esp32CacheRegionState* crs)
             continue;
         }
         mmu_entry &= MMU_ENTRY_MASK;
+        if (timing) {
+            unsigned port = crs->type == ESP32_ICACHE_FLASH;
+
+            timing->applied[crs->cache->core_id][port][i] = mmu_entry;
+            changed = true;
+        }
         if (mmu_entry & ESP32_CACHE_MMU_INVALID_VAL) {
             uint32_t fill_val = crs->illegal_access_retval;
             for (int word = 0; word < ESP32_CACHE_PAGE_SIZE / sizeof(uint32_t); ++word) {
@@ -294,6 +384,10 @@ static void esp32_cache_data_sync(Esp32CacheRegionState* crs)
         }
         crs->mmu_table[i] &= ~ESP32_CACHE_MMU_ENTRY_CHANGED;
     }
+    if (changed) {
+        /* A backing refresh conservatively invalidates this core's tags. */
+        flash_timing_changed(crs->cache, true);
+    }
     memory_region_flush_rom_device(&crs->mem, 0, ESP32_CACHE_REGION_SIZE);
 }
 
@@ -306,6 +400,8 @@ static void esp32_cache_invalidate_all_entries(Esp32CacheRegionState* crs)
 
 static void esp32_cache_state_update(Esp32CacheState* cs)
 {
+    bool old_drom = cs->drom0.mem.enabled;
+    bool old_iram = cs->iram0.mem.enabled;
     bool cache_enabled = FIELD_EX32(cs->cache_ctrl_reg, DPORT_PRO_CACHE_CTRL, CACHE_ENA) != 0;
 
     bool drom0_enabled = cache_enabled &&
@@ -321,6 +417,9 @@ static void esp32_cache_state_update(Esp32CacheState* cs)
         esp32_cache_data_sync(&cs->iram0);
     }
     memory_region_set_enabled(&cs->iram0.mem, iram0_enabled);
+    if (old_drom != drom0_enabled || old_iram != iram0_enabled) {
+        flash_timing_changed(cs, false);
+    }
 
     if (cs->dport->has_psram) {
         bool dram1_enabled = cache_enabled &&
@@ -339,6 +438,7 @@ static void esp32_cache_region_reset(Esp32CacheRegionState *crs)
 
 static void esp32_cache_reset(Esp32CacheState *cs)
 {
+    flash_timing_changed(cs, true);
     esp32_cache_region_reset(&cs->drom0);
     esp32_cache_region_reset(&cs->iram0);
 }
@@ -496,11 +596,17 @@ static void esp32_dport_class_init(ObjectClass *klass, void *data)
     device_class_set_props(dc, esp32_dport_properties);
 }
 
+static void esp32_dport_finalize(Object *obj)
+{
+    g_free(ESP32_DPORT(obj)->flash_timing);
+}
+
 static const TypeInfo esp32_dport_info = {
     .name = TYPE_ESP32_DPORT,
     .parent = TYPE_SYS_BUS_DEVICE,
     .instance_size = sizeof(Esp32DportState),
     .instance_init = esp32_dport_init,
+    .instance_finalize = esp32_dport_finalize,
     .class_init = esp32_dport_class_init
 };
 

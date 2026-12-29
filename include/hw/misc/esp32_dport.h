@@ -5,6 +5,7 @@
 #include "hw/sysbus.h"
 #include "sysemu/block-backend.h"
 #include "hw/misc/esp32_flash_enc.h"
+#include "hw/xtensa/esp32_flash_cache.h"
 
 typedef struct Esp32DportState Esp32DportState;
 typedef struct Esp32CacheState Esp32CacheState;
@@ -51,6 +52,14 @@ typedef struct Esp32CacheState {
     Esp32CacheRegionState dram1;  /* PSRAM */
 } Esp32CacheState;
 
+/* Allocated only for the explicitly selected timing mode. Programmed MMU
+ * entries can differ from the pages actually copied into ROMD backing. */
+typedef struct Esp32DportFlashTiming {
+    Esp32FlashCache model;
+    uint16_t applied[ESP32_CPU_COUNT][2][ESP32_CACHE_PAGES_PER_REGION];
+    uint64_t generation[ESP32_CPU_COUNT];
+} Esp32DportFlashTiming;
+
 typedef struct Esp32DportState {
     SysBusDevice parent_obj;
 
@@ -60,6 +69,7 @@ typedef struct Esp32DportState {
     Esp32CacheState cache_state[ESP32_CPU_COUNT];
     MemoryRegion psram;         /* Shared between the CPUs: the actual memory region for PSRAM */
     BlockBackend *flash_blk;
+    Esp32DportFlashTiming *flash_timing;
     qemu_irq appcpu_stall_req;
     qemu_irq appcpu_reset_req;
     qemu_irq clk_update_req;
@@ -82,6 +92,10 @@ typedef struct Esp32DportState {
 } Esp32DportState;
 
 void esp32_dport_clear_ill_trap_state(Esp32DportState* s);
+void esp32_dport_init_flash_timing(Esp32DportState *s, uint64_t service_ns);
+bool esp32_dport_resolve_flash(void *opaque, unsigned core,
+    uint32_t address, uint32_t *physical, unsigned *available,
+    MemoryRegion **region);
 
 #define ESP32_DPORT_APPCPU_STALL_GPIO   "appcpu-stall"
 #define ESP32_DPORT_APPCPU_RESET_GPIO   "appcpu-reset"

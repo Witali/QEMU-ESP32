@@ -39,6 +39,7 @@ tests = {
   'test-qtree': [],
   'test-bitops': [],
   'test-esp32-timing': [meson.project_source_root() / 'hw/xtensa/esp32_timing.c'],
+  'test-esp32-flash-cache': [meson.project_source_root() / 'hw/xtensa/esp32_flash_cache.c'],
   'test-bt-test': [meson.project_source_root() / 'chardev/bt-test.c',
                    meson.project_source_root() / 'chardev/bt-test-profile.c',
                    meson.project_source_root() / 'chardev/bt-test-le.c',

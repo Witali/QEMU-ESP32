@@ -3,6 +3,7 @@ xtensa_ss.add(files(
   'mx_pic.c',
   'pic_cpu.c',
   'esp32_timing.c',
+  'esp32_flash_cache.c',
   'esp32_cycles.c',
   'xtensa_memory.c',
 ))

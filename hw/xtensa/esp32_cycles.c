@@ -12,6 +12,30 @@
 #include "qemu/timer.h"
 #include "accel/tcg/tcg-accel-ops.h"
 #include "hw/xtensa/esp32_cycles.h"
+#include "exec/address-spaces.h"
+
+typedef struct FlashInstruction {
+    uint64_t generation;
+    uint64_t request_id;
+    uint64_t due_ns;
+    uint32_t pc;
+    unsigned fetched;
+    unsigned loaded;
+    bool active;
+    bool waiting;
+} FlashInstruction;
+
+typedef struct FlashRun {
+    Esp32FlashCache *model;
+    uint64_t *generation;
+    void *opaque;
+    Esp32FlashResolver resolve;
+    FlashInstruction instruction[ESP32_TIMING_CORES];
+    uint64_t next_id;
+} FlashRun;
+
+/* No optional state allocation, lookup or new generated helpers when off. */
+static FlashRun *flash;
 
 /* Bit positions are cycles relative to the common clock at dispatch. */
 typedef struct MemoryGrant {
@@ -137,6 +161,50 @@ static void reset_core(CycleCore *s)
 void esp32_cycles_reset(CPUState *cpu)
 {
     reset_core(&cores[cpu->cpu_index]);
+    if (flash) {
+        memset(&flash->instruction[cpu->cpu_index], 0, sizeof(FlashInstruction));
+        if (esp32_flash_cache_flush(flash->model,
+                                   cpu->cpu_index) != ESP32_FLASH_CACHE_READY) {
+            error_report("ESP32 Flash timing reset failed");
+            exit(1);
+        }
+    }
+}
+
+void esp32_cycles_init_flash(Object *machine, Esp32FlashCache *model,
+    uint64_t *generation, void *opaque, Esp32FlashResolver resolve)
+{
+    static const char *const hit_name[] = {
+        "flash-cache-hits-pro", "flash-cache-hits-app",
+    };
+    static const char *const miss_name[] = {
+        "flash-cache-misses-pro", "flash-cache-misses-app",
+    };
+    static const char *const wait_name[] = {
+        "flash-cache-wait-ns-pro", "flash-cache-wait-ns-app",
+    };
+    if (flash || !model || !generation || !resolve) {
+        error_report("Invalid ESP32 Flash timing initialization");
+        exit(1);
+    }
+    flash = g_new0(FlashRun, 1);
+    flash->model = model;
+    flash->generation = generation;
+    flash->opaque = opaque;
+    flash->resolve = resolve;
+    for (unsigned i = 0; i < ESP32_TIMING_CORES; i++) {
+        object_property_add_uint64_ptr(machine, hit_name[i], &model->hits[i],
+                                       OBJ_PROP_FLAG_READ);
+        object_property_add_uint64_ptr(machine, miss_name[i], &model->misses[i],
+                                       OBJ_PROP_FLAG_READ);
+        object_property_add_uint64_ptr(machine, wait_name[i], &model->wait_ns[i],
+                                       OBJ_PROP_FLAG_READ);
+    }
+}
+
+void esp32_cycles_free_flash(void)
+{
+    g_clear_pointer(&flash, g_free);
 }
 
 void esp32_cycles_init(Object *machine)
@@ -242,6 +310,134 @@ static void defer_issue(CPUXtensaState *env, uint32_t pc, uint64_t ready)
     cpu_loop_exit(env_cpu(env));
 }
 
+static bool direct_access(CPUXtensaState *env, uint32_t addr, int type);
+
+/* Pure translation/FlatView lookup, never a probe load or MMIO read. The
+ * active MemoryRegion test excludes all on-chip overlays, including RTC RAM.
+ */
+static bool resolve_flash(CPUXtensaState *env, uint32_t addr, unsigned bytes,
+                          int type, uint32_t *physical, unsigned *available)
+{
+    MemoryRegion *expected, *actual;
+    hwaddr translated, length = bytes;
+
+    if (!direct_access(env, addr, type) ||
+        !flash->resolve(flash->opaque, env_cpu(env)->cpu_index,
+                         addr, physical, available, &expected)) {
+        return false;
+    }
+    actual = address_space_translate(env_cpu(env)->as, addr, &translated,
+                                      &length, false, MEMTXATTRS_UNSPECIFIED);
+    *available = MIN(*available, length);
+    return actual == expected && *available;
+}
+
+static void flash_access(CPUXtensaState *env, uint32_t address, unsigned bytes,
+                         bool fetch)
+{
+    unsigned core = env_cpu(env)->cpu_index;
+    FlashInstruction *i = &flash->instruction[core];
+    Esp32FlashCache *model = flash->model;
+    unsigned *done = fetch ? &i->fetched : &i->loaded;
+    uint32_t physical;
+    unsigned available, offset = 0;
+
+    if (!bytes || bytes > 8 || bytes - 1 > UINT32_MAX - address) {
+        error_report("Invalid ESP32 Flash timing access width");
+        exit(1);
+    }
+    /* Do not invent a successful fill for an invalid/disabled/denied access.
+     * Check the complete access before reserving even its first segment. */
+    while (offset < bytes) {
+        if (!resolve_flash(env, address + offset, bytes - offset,
+                            fetch ? 2 : 0, &physical, &available)) {
+            *done = bytes;
+            return;
+        }
+        offset += MIN(available, bytes - offset);
+    }
+    while (*done < bytes) {
+        uint64_t due;
+        Esp32FlashCacheResult result;
+
+        if (!resolve_flash(env, address + *done, bytes - *done,
+                            fetch ? 2 : 0, &physical, &available)) {
+            error_report("ESP32 Flash mapping changed within an issue");
+            exit(1);
+        }
+        available = MIN(available, bytes - *done);
+        if (!i->request_id) {
+            if (flash->next_id == UINT64_MAX) {
+                error_report("ESP32 Flash timing request overflow");
+                exit(1);
+            }
+            i->request_id = ++flash->next_id;
+        }
+        result = esp32_flash_cache_access(model, core, i->request_id,
+                                           physical, available, elapsed.ns, &due);
+        if (result == ESP32_FLASH_CACHE_WAIT) {
+            uint64_t delta = until_event(due - elapsed.ns,
+                                         clock_get_hz(env_archcpu(env)->clock));
+
+            if (delta > UINT64_MAX - ticks) {
+                error_report("ESP32 Flash timing issue overflow");
+                exit(1);
+            }
+            i->due_ns = due;
+            i->waiting = true;
+            defer_issue(env, i->pc, ticks + delta);
+        }
+        if (result != ESP32_FLASH_CACHE_READY) {
+            error_report("ESP32 Flash timing access failed (%u)", result);
+            exit(1);
+        }
+        i->request_id = 0;
+        i->waiting = false;
+        *done += available;
+    }
+}
+
+static void flash_fetch(CPUXtensaState *env, uint32_t pc, unsigned len)
+{
+    unsigned core = env_cpu(env)->cpu_index;
+    FlashInstruction *i = &flash->instruction[core];
+    uint64_t generation = flash->generation[core];
+
+    if (!i->active || i->pc != pc || i->generation != generation) {
+        *i = (FlashInstruction) {
+            .pc = pc, .generation = generation, .active = true,
+        };
+    }
+    flash_access(env, pc, len, true);
+}
+
+/* Recompute against the absolute service deadline at every coordinator turn.
+ * A peer can change CPU Hz while this core waits; a one-time cycle conversion
+ * would incorrectly stretch or shrink Flash service after that change. */
+static void flash_ready_edge(CPUState *cpu)
+{
+    unsigned core = cpu->cpu_index;
+    FlashInstruction *i = &flash->instruction[core];
+
+    if (i->waiting) {
+        uint64_t delta = 0;
+
+        if (flash->model->pending[core].active &&
+            i->due_ns > elapsed.ns) {
+            delta = until_event(i->due_ns - elapsed.ns,
+                                 clock_get_hz(XTENSA_CPU(cpu)->clock));
+        }
+        if (delta > UINT64_MAX - ticks) {
+            error_report("ESP32 Flash timing deadline overflow");
+            exit(1);
+        }
+        state(cpu_env(cpu))->model.core[0].next_issue = ticks + delta;
+        if (!delta) {
+            i->waiting = false;
+        }
+    }
+}
+
 /* The address helper precedes the actual TCG load/store. Publish only
  * after that instruction retired, including at a TB boundary. A slot is
  * encoded as its index plus one, leaving zero for an untouched word. */
@@ -278,8 +474,6 @@ static bool word_ready(CycleCore *s, uint64_t slot)
     }
     return true;
 }
-
-static bool direct_access(CPUXtensaState *env, uint32_t addr, int type);
 
 /* Only the first instruction in a solo dispatch can observe the shared
  * clock or change the set of runnable cores. Retry at its own issue edge. */
@@ -352,6 +546,10 @@ void HELPER(esp32_issue)(CPUXtensaState *env, uint32_t pc, uint32_t encoded,
     uint64_t regs = insn.read_regs | insn.write_regs;
     uint64_t at;
     uint64_t slot = 0;
+
+    if (flash) {
+        flash_fetch(env, pc, len);
+    }
 
     if (s->solo_end) {
         if (m->pending) {
@@ -430,6 +628,10 @@ void HELPER(esp32_address)(CPUXtensaState *env, uint32_t addr, uint32_t size)
     Esp32TimingInstruction *insn = &m->instruction;
     bool io = (addr >= 0x3ff00000 && addr < 0x3ff80000) ||
               (addr >= 0x60000000 && addr < 0x60100000);
+
+    if (flash && insn->op == ESP32_TIMING_LOAD) {
+        flash_access(env, addr, size, false);
+    }
 
     if (s->solo_end) {
         bool store = insn->op == ESP32_TIMING_STORE;
@@ -551,6 +753,9 @@ static void execute(CPUState *cpu)
             insn->taken = cpu_env(cpu)->pc != s->sequential_pc;
         }
         checked(esp32_timing_finish(m, outcome));
+        if (flash) {
+            flash->instruction[cpu->cpu_index].active = false;
+        }
         if (outcome == ESP32_TIMING_RETIRED) {
             publish_access(s);
         }
@@ -1187,7 +1392,7 @@ void esp32_cycles_run(CPUState *owner)
         CPUState *peer;
         unsigned ready = 0;
         unsigned runnable = 0;
-        unsigned limit = MAX_LOCAL;
+        unsigned limit = flash ? 1 : MAX_LOCAL;
         uint64_t next = UINT64_MAX;
         uint32_t hz;
         int64_t ns;
@@ -1222,7 +1427,12 @@ void esp32_cycles_run(CPUState *owner)
         }
         CPU_FOREACH(cpu) {
             CycleCore *s = &cores[cpu->cpu_index];
-            uint64_t at = MAX(ticks, s->model.core[0].next_issue);
+            uint64_t at;
+
+            if (flash) {
+                flash_ready_edge(cpu);
+            }
+            at = MAX(ticks, s->model.core[0].next_issue);
 
             if (!cpu_can_run(cpu) || cpu_thread_is_idle(cpu)) {
                 continue;
