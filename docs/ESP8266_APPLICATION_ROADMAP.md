@@ -46,6 +46,27 @@ application tolerance cannot excuse incorrect register semantics. Report the
 measurement brackets and distinguish virtual time, host time and counter units.
 Do not edit an immutable old receipt or reinterpret its pass/fail criterion.
 
+## Progress ledger
+
+Only completed, evidenced milestones are checked. Prepared cases are not
+completed execution, and passing one milestone does not complete the full goal.
+
+- [x] Initial current-main model integration built and passed the fourteen
+      ESP8266/ESP32/C3/S3 compatibility controllers recorded above.
+- [x] The unchanged official station app compiled/linked into verified ELF,
+      application and 2 MiB flash products using pinned read-only SDK components.
+- [x] Detailed roadmap saved and referenced by the human in the active goal;
+      the new corrected-delay target is +/-2%.
+- [ ] Fresh paired timing diagnostic collected and the actual error localized.
+- [ ] Timing correction passes exact affected unit tests and fresh +/-2% SDK
+      application-delay checks.
+- [ ] Normal SDK application restart and a second Hello World greeting proved.
+- [ ] Official station guest initialization boundary actually observed.
+- [ ] Required peripheral examples and real modeled network traffic qualified.
+- [ ] Our exact yoRadio handoff boots and operates with its selected network,
+      decoder, DMA/audio and control configuration.
+- [ ] Final affected-model regressions and integration evidence complete.
+
 ## 1. Diagnose and correct the timer discrepancy
 
 1. Bind the actual SDK ELF/config, ROM and emulator product. Confirm CPU clock,
