@@ -130,6 +130,9 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 0, ESP8266_DPORT_IRQ_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 1, ESP8266_DPORT_CLOCK_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 2, ESP8266_WDEV_ENABLE_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 3,
+                    ESP8266_DPORT_PERIPHERAL_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->dport), 4, ESP8266_DPORT_PIN_SWAP_BASE);
     /* LX106 external inputs 12/6/7 map to NMI14/WDT8/FRC1 IRQ9. */
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->dport), 0,
                        xtensa_get_extints(&s->cpu.env)[12]);
@@ -177,6 +180,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
     qdev_realize(DEVICE(&s->wdt), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdt), 0, ESP8266_WDT_BASE);
+    qdev_connect_gpio_out_named(DEVICE(&s->dport), "wdt-clock-gated", 0,
+        qdev_get_gpio_in_named(DEVICE(&s->wdt), "clock-gated", 0));
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdt), 0,
                        qdev_get_gpio_in_named(DEVICE(&s->dport), "edge", 0));
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdt), 1,
@@ -307,6 +312,8 @@ static void esp8266_machine_init(MachineState *machine)
                        ESP8266_MACHINE(machine)->rom_zero_clear);
     qdev_prop_set_bit(DEVICE(&s->sar), "clock-approx",
                        ESP8266_MACHINE(machine)->rtc_power_approx);
+    qdev_prop_set_bit(DEVICE(&s->dport), "reset-approx",
+                       ESP8266_MACHINE(machine)->rtc_power_approx);
     qdev_prop_set_bit(DEVICE(&s->cache), "flash-writable",
                        ESP8266_MACHINE(machine)->flash_writable);
     qdev_prop_set_bit(DEVICE(&s->rtc), "power-approx",
@@ -423,7 +430,7 @@ static void esp8266_machine_class_init(ObjectClass *klass, void *data)
                                    esp8266_get_rtc_power_approx,
                                    esp8266_set_rtc_power_approx);
     object_class_property_set_description(klass, "rtc-power-approx",
-        "Our unverified RTC power-profile approximation, not silicon behavior");
+        "Our unverified RTC/analog/DPORT reset approximation, not silicon behavior");
 }
 
 static const TypeInfo esp8266_types[] = {

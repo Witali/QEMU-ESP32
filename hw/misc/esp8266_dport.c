@@ -10,10 +10,79 @@
 #include "hw/misc/esp8266_dport.h"
 #include "hw/irq.h"
 #include "hw/qdev-clock.h"
+#include "hw/qdev-properties.h"
 #include "migration/vmstate.h"
 #include "qemu/bitops.h"
 #include "qemu/log.h"
 #include "qemu/module.h"
+
+#define WDT_CLOCK_GATED BIT(3)
+#define UART0_PIN_SWAP BIT(2)
+
+/*
+ * SDK04 clockgate_watchdog(0) sets bit3; its nonzero path clears bit3.
+ * esp_restart also writes 0xffff00ff and __esp_soc_restart pulses 0x7700.
+ * The remaining fields/domains are not established by public documentation.
+ * Their readback latch and zero bootstrap are OUR APPROXIMATION, admitted
+ * only with the existing opt-in power/reset approximation. In particular,
+ * 0x7700 is NOT a manufactured system-reset request: the SDK itself jumps
+ * into ROM at 0x40000080 after completing the register sequence.
+ */
+static uint64_t esp8266_dport_peripheral_read(void *opaque, hwaddr address,
+                                            unsigned size)
+{
+    return ESP8266_DPORT(opaque)->peripheral_control;
+}
+
+static MemTxResult esp8266_dport_peripheral_write(void *opaque, hwaddr address,
+                                                 uint64_t value, unsigned size,
+                                                 MemTxAttrs attrs)
+{
+    Esp8266DportState *s = opaque;
+
+    if (!s->reset_approx && (value & ~WDT_CLOCK_GATED)) {
+        return MEMTX_ERROR;
+    }
+    s->peripheral_control = value;
+    qemu_set_irq(s->wdt_clock_gated, !!(value & WDT_CLOCK_GATED));
+    return MEMTX_OK;
+}
+
+static uint64_t esp8266_dport_pin_swap_read(void *opaque, hwaddr address,
+                                          unsigned size)
+{
+    return ESP8266_DPORT(opaque)->pin_swap;
+}
+
+static MemTxResult esp8266_dport_pin_swap_write(void *opaque, hwaddr address,
+                                               uint64_t value, unsigned size,
+                                               MemTxAttrs attrs)
+{
+    Esp8266DportState *s = opaque;
+
+    /* SDK HOST_INF_SEL bit2 selects UART0 pads; char transport has no pads. */
+    if (value & ~UART0_PIN_SWAP) {
+        return MEMTX_ERROR;
+    }
+    s->pin_swap = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_dport_peripheral_ops = {
+    .read = esp8266_dport_peripheral_read,
+    .write_with_attrs = esp8266_dport_peripheral_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static const MemoryRegionOps esp8266_dport_pin_swap_ops = {
+    .read = esp8266_dport_pin_swap_read,
+    .write_with_attrs = esp8266_dport_pin_swap_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static void esp8266_dport_update_irq(Esp8266DportState *s)
 {
@@ -152,6 +221,9 @@ static void esp8266_dport_reset(DeviceState *dev)
     s->edge_enable = 0;
     s->wdev_enable = 0;
     s->clock_control = 0;
+    s->peripheral_control = 0;
+    s->pin_swap = 0;
+    qemu_set_irq(s->wdt_clock_gated, 0);
     clock_update_hz(s->cpu_clock, 80000000);
     esp8266_dport_update_irq(s);
 }
@@ -172,6 +244,15 @@ static void esp8266_dport_init(Object *obj)
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->irq_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->clock_mmio);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->wdev_mmio);
+    memory_region_init_io(&s->peripheral_mmio, obj,
+                          &esp8266_dport_peripheral_ops, s,
+                          "esp8266.dport.peripheral", 4);
+    memory_region_init_io(&s->pin_swap_mmio, obj,
+                          &esp8266_dport_pin_swap_ops, s,
+                          "esp8266.dport.pin-swap", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->peripheral_mmio);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->pin_swap_mmio);
+    qdev_init_gpio_out_named(dev, &s->wdt_clock_gated, "wdt-clock-gated", 1);
     for (int i = 0; i < ARRAY_SIZE(s->irq); i++) {
         sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq[i]);
     }
@@ -184,11 +265,17 @@ static const VMStateDescription esp8266_dport_vmstate = {
     .unmigratable = true,
 };
 
+static const Property esp8266_dport_properties[] = {
+    DEFINE_PROP_BOOL("reset-approx", Esp8266DportState, reset_approx, false),
+    DEFINE_PROP_END_OF_LIST(),
+};
+
 static void esp8266_dport_class_init(ObjectClass *klass, void *data)
 {
     DeviceClass *dc = DEVICE_CLASS(klass);
 
     device_class_set_legacy_reset(dc, esp8266_dport_reset);
+    device_class_set_props(dc, esp8266_dport_properties);
     dc->vmsd = &esp8266_dport_vmstate;
     dc->user_creatable = false;
 }

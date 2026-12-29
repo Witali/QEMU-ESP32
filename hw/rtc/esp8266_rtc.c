@@ -147,7 +147,9 @@ static MemTxResult esp8266_rtc_clock_write(void *opaque, hwaddr addr,
             return MEMTX_OK;
         }
         if (addr == 4 && (value == 0 || value == 0xf0000000 ||
-                         value == 0xd6000000 || value == 0x50000000)) {
+                         value == 0xd6000000 || value == 0x50000000 ||
+                         value == 0xfe000000)) {
+            /* SDK esp_restart's FE profile is a latch, not a CPU reset. */
             s->clock_power_profile = value;
             return MEMTX_OK;
         }

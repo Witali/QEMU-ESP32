@@ -28,13 +28,42 @@ static void esp8266_wdt_arm(Esp8266WdtState *s)
 {
     int64_t delay = WDT_TICK_NS << s->period[s->stage];
 
-    timer_mod(s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + delay);
+    s->remaining_ns = delay;
+    if (!s->clock_gated) {
+        timer_mod(s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + delay);
+    }
+}
+
+/*
+ * DPORT bit3 gates the WDT independently of its enable/IRQ controls.
+ * OUR APPROXIMATION: retain the remaining stage duration and pending IRQ,
+ * then resume at that duration. The physical counter phase/fraction and
+ * feed-during-gate behavior have not been measured. Do not reload merely
+ * because the same gate level is written again.
+ */
+static void esp8266_wdt_clock_gate(void *opaque, int n, int level)
+{
+    Esp8266WdtState *s = opaque;
+    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
+
+    if (s->clock_gated == !!level) {
+        return;
+    }
+    if (level && timer_pending(s->timer)) {
+        s->remaining_ns = MAX((int64_t)timer_expire_time_ns(s->timer) - now, 0);
+        timer_del(s->timer);
+    }
+    s->clock_gated = !!level;
+    if (!level && (s->control & WDT_ENABLE) && s->stage < 2) {
+        timer_mod(s->timer, now + s->remaining_ns);
+    }
 }
 
 static void esp8266_wdt_reload(Esp8266WdtState *s)
 {
     timer_del(s->timer);
     s->stage = 0;
+    s->remaining_ns = 0;
     qemu_set_irq(s->irq, 0);
     if (s->control & WDT_ENABLE) {
         esp8266_wdt_arm(s);
@@ -142,6 +171,8 @@ static void esp8266_wdt_init(Object *obj)
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->mmio);
     sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
     sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->reset_request);
+    qdev_init_gpio_in_named(DEVICE(obj), esp8266_wdt_clock_gate,
+                            "clock-gated", 1);
 }
 
 static void esp8266_wdt_finalize(Object *obj)

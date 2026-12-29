@@ -24,6 +24,16 @@
 #define RTC_CLOCK_WAIT 0x6000070c
 #define RTC_CLOCK_POWER 0x60000710
 #define RTC_WAKE_PAD 0x600007a8
+/* Independent SDK address/sequence oracle; opaque fields stay unnamed. */
+#define DPORT_PERIPHERAL_CONTROL 0x3ff00018
+#define DPORT_UART_PIN_SWAP 0x3ff00028
+#define DPORT_WDT_CLOCK_GATED (1U << 3)
+#define UART0_PIN_SWAP (1U << 2)
+#define DPORT_SDK_RESTART_PROFILE 0xffff00ffU
+#define DPORT_SDK_RESTART_PULSE 0x7700U
+#define SAR_CLOCK_PROFILE 0x60000d40
+#define SAR_SDK_BBPLL_BEGIN 8
+#define SAR_SDK_BBPLL_END 4
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -844,6 +854,7 @@ static void test_rtc_clock_profiles(void)
     qtest_writel(s, RTC_POWER_CONTROL, 0x800000);
     qtest_writel(s, RTC_CLOCK_WAIT, 0x3203c);
     qtest_writel(s, RTC_CLOCK_POWER, 0xf0000000);
+    qtest_writel(s, RTC_CLOCK_POWER, 0xfe000000);
     g_assert_cmphex(qom_uint(s, "/machine/soc/rtc",
                             "power-control-profile"), ==, 0);
     g_assert_cmphex(qom_uint(s, "/machine/soc/rtc",
@@ -871,6 +882,9 @@ static void test_rtc_clock_profiles(void)
         g_assert_cmphex(qtest_readl(s, RTC_CLOCK_WAIT), ==, 0x640c8);
         g_assert_cmphex(qtest_readl(s, RTC_CLOCK_POWER), ==, 0xf0000000);
         g_assert_cmphex(qtest_readl(s, RTC_WAKE_PAD), ==, 0);
+        g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
+        qtest_writel(s, RTC_CLOCK_POWER, 0xfe000000);
+        g_assert_cmphex(qtest_readl(s, RTC_CLOCK_POWER), ==, 0xfe000000);
         g_assert_cmphex(qtest_readl(s, RTC_INT_STATUS), ==, 0);
         qtest_quit(s);
     }
@@ -1613,6 +1627,124 @@ static void test_wdt_feed_gate(void)
     qtest_quit(s);
 }
 
+static void test_dport_restart_registers(void)
+{
+    QTestState *s = start_dport();
+
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==, 0);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    /* Unknown domains require opt-in. */
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL,
+                 DPORT_SDK_RESTART_PULSE | DPORT_WDT_CLOCK_GATED);
+    qtest_writeb(s, DPORT_PERIPHERAL_CONTROL, 0);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL),
+                   ==, DPORT_WDT_CLOCK_GATED);
+    qtest_writel(s, DPORT_UART_PIN_SWAP, UART0_PIN_SWAP);
+    /* Only the SDK UART0 swap bit is modeled. */
+    qtest_writel(s, DPORT_UART_PIN_SWAP, 8);
+    g_assert_cmphex(qtest_readl(s, DPORT_UART_PIN_SWAP), ==, UART0_PIN_SWAP);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==, 0);
+    g_assert_cmphex(qtest_readl(s, DPORT_UART_PIN_SWAP), ==, 0);
+    qtest_quit(s);
+
+    s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                    "-serial null -serial null");
+    qtest_writel(s, 0x60000730, 0x12345678);
+    qtest_writel(s, 0x3ff00014, 1);
+    qtest_clock_step(s, 1000);
+    /* Exact bound SDK sequence; no manufactured CPU/peripheral reset. */
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_SDK_RESTART_PROFILE);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL,
+                 qtest_readl(s, DPORT_PERIPHERAL_CONTROL) |
+                 DPORT_SDK_RESTART_PULSE);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==,
+                   DPORT_SDK_RESTART_PROFILE | DPORT_SDK_RESTART_PULSE);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL,
+                 qtest_readl(s, DPORT_PERIPHERAL_CONTROL) &
+                 ~DPORT_SDK_RESTART_PULSE);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL),
+                   ==, DPORT_SDK_RESTART_PROFILE);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00014), ==, 1);
+    g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 1);
+    g_assert_cmphex(qtest_readl(s, 0x60000730), ==, 0x12345678);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_wdt_clock_gate(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_writel(s, WDT + 4, 2);
+    qtest_writel(s, WDT + 8, 1);
+    qtest_writel(s, 0x3ff00004, 1);
+    qtest_writel(s, WDT, 0x39);
+    qtest_clock_step(s, 2 * WDT_UNIT_NS);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    /* Same level must not reload the timer. */
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    g_assert_false(qtest_get_irq(s, 1));
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0x39);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, 0);
+    qtest_clock_step(s, 2 * WDT_UNIT_NS - 1);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_clock_step(s, WDT_UNIT_NS);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    /* A clock gate does not clear the IRQ. */
+    g_assert_true(qtest_get_irq(s, 1));
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 1);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, 0);
+    qtest_clock_step(s, WDT_UNIT_NS - 1);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0x39);
+    qtest_clock_step(s, 1);
+    qtest_qmp_eventwait(s, "WATCHDOG");
+    qtest_qmp_eventwait(s, "RESET");
+    g_assert_cmphex(qtest_readl(s, 0x60000714), ==, 4);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_wdt_gated_feed_disable(void)
+{
+    QTestState *s = start_dport();
+
+    qtest_writel(s, WDT + 4, 2);
+    qtest_writel(s, WDT + 8, 1);
+    qtest_writel(s, 0x3ff00004, 1);
+    qtest_writel(s, WDT, 0x39);
+    qtest_clock_step(s, WDT_UNIT_NS);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    qtest_writel(s, WDT + 0x14, 0x73);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, 0);
+    qtest_clock_step(s, 4 * WDT_UNIT_NS - 1);
+    g_assert_false(qtest_get_irq(s, 1));
+    qtest_clock_step(s, 1);
+    g_assert_true(qtest_get_irq(s, 1));
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    qtest_writel(s, WDT, 0x38);
+    qtest_writel(s, WDT + 0x14, 0x73);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, 0);
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    g_assert_false(qtest_get_irq(s, 1));
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0x38);
+    qtest_writel(s, DPORT_PERIPHERAL_CONTROL, DPORT_WDT_CLOCK_GATED);
+    qtest_writel(s, WDT, 0x39);
+    gpio_reset(s); /* Reset releases the gate and leaves the WDT disabled. */
+    qtest_clock_step(s, 100 * WDT_UNIT_NS);
+    g_assert_cmphex(qtest_readl(s, DPORT_PERIPHERAL_CONTROL), ==, 0);
+    g_assert_cmphex(qtest_readl(s, WDT), ==, 0);
+    qtest_quit(s);
+}
+
 static void test_wdt_reset_retention(void)
 {
     QTestState *s = start_dport();
@@ -2125,6 +2257,60 @@ static void test_sar_clock_approx(void)
     qtest_quit(s);
 }
 
+static void test_sar_bbpll_restart_profile(void)
+{
+    QTestState *s = start();
+
+    qtest_writel(s, SAR_CLOCK_PROFILE, SAR_SDK_BBPLL_END);
+    g_assert_cmphex(qom_uint(s, "/machine/soc/sar", "clock-profile"), ==, 0);
+    qtest_quit(s);
+
+    s = start_analog();
+    qtest_writel(s, 0x60000730, 0x12345678);
+    /* Exact SDK bbpll_cal(1) profile order; latch only, not a PLL model. */
+    qtest_writel(s, SAR_CLOCK_PROFILE, SAR_SDK_BBPLL_BEGIN);
+    qtest_clock_step(s, 1000000);
+    qtest_writel(s, SAR_CLOCK_PROFILE, SAR_SDK_BBPLL_END);
+    g_assert_cmphex(qtest_readl(s, SAR_CLOCK_PROFILE), ==, SAR_SDK_BBPLL_END);
+    qtest_writel(s, SAR_CLOCK_PROFILE, 12);
+    qtest_writel(s, SAR_CLOCK_PROFILE, 1);
+    qtest_writeb(s, SAR_CLOCK_PROFILE, 0);
+    qtest_clock_step(s, 1000);
+    g_assert_cmphex(qtest_readl(s, SAR_CLOCK_PROFILE), ==, SAR_SDK_BBPLL_END);
+    g_assert_cmphex(qtest_readl(s, 0x3ff00014), ==, 0);
+    g_assert_cmphex(qtest_readl(s, 0x60000730), ==, 0x12345678);
+    g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==, 0);
+    gpio_reset(s);
+    g_assert_cmphex(qtest_readl(s, SAR_CLOCK_PROFILE), ==, 0);
+    qtest_quit(s);
+}
+
+static void test_sar_restart_pulse(void)
+{
+    for (int flags = 0; flags < 4; flags++) {
+        QTestState *s = qtest_initf("-machine esp8266,rom-zero-clear=%s,"
+            "rtc-power-approx=%s -serial null -serial null",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off");
+
+        qtest_writel(s, 0x60000d48, 2);
+        g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, flags == 3 ? 2 : 0);
+        /* Unreviewed bit remains unsupported. */
+        qtest_writel(s, 0x60000d48, 1);
+        qtest_writeb(s, 0x60000d48, 0);
+        g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, flags == 3 ? 2 : 0);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, 0);
+        qtest_writel(s, 0x60000d48, 0);
+        g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, 0);
+        g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
+                          ==, !!(flags & 1));
+        qtest_writel(s, 0x60000d48, 2);
+        gpio_reset(s);
+        g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, 0);
+        qtest_quit(s);
+    }
+}
+
 static uint32_t analog_read_byte(QTestState *s, uint32_t host, uint32_t select)
 {
     qtest_writel(s, host, select);
@@ -2446,6 +2632,11 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
     qtest_add_func("/esp8266/wdt/feed-gate-deadlines", test_wdt_feed_gate);
+    qtest_add_func("/esp8266/dport/restart-registers",
+                   test_dport_restart_registers);
+    qtest_add_func("/esp8266/wdt/clock-gate-remainder", test_wdt_clock_gate);
+    qtest_add_func("/esp8266/wdt/gated-feed-disable",
+                   test_wdt_gated_feed_disable);
     qtest_add_func("/esp8266/wdt/reset-retention-policy",
                    test_wdt_reset_retention);
     qtest_add_func("/esp8266/spi/flash-read-status-reset", test_spi_flash);
@@ -2456,6 +2647,9 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/spi/shared-irq", test_spi_shared_irq);
     qtest_add_func("/esp8266/sar/observed-clear", test_sar_observed_clear);
     qtest_add_func("/esp8266/sar/clock-approx", test_sar_clock_approx);
+    qtest_add_func("/esp8266/sar/bbpll-restart-profile",
+                   test_sar_bbpll_restart_profile);
+    qtest_add_func("/esp8266/sar/restart-pulse", test_sar_restart_pulse);
     qtest_add_func("/esp8266/sar/i2c-transfer", test_sar_i2c_transfer);
     qtest_add_func("/esp8266/sar/i2c-reject", test_sar_i2c_reject);
     qtest_add_func("/esp8266/sar/i2c-reset", test_sar_i2c_reset);
