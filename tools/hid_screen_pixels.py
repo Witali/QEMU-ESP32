@@ -80,7 +80,7 @@ def read_surface(path, expected_height=284):
 def compare_rows(surface, glyphs, expected):
     """Return mismatch counts only, without persisting arbitrary screen text."""
     require(len(surface) in (320 * 240 * 3, 320 * 284 * 3), 'Complete declared surface')
-    require(expected and all(isinstance(row, int) and 3 <= row < 30
+    require(expected and all(isinstance(row, int) and 0 <= row < 30 and row != 2
                              for row in expected), 'White panel rows only')
     result = {}
     for row, text in expected.items():
