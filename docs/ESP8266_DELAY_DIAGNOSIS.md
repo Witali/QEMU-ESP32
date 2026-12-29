@@ -5,8 +5,9 @@ was launched. On 29 December the human explicitly resumed timer diagnosis and
 delegated the acceptable accuracy. The [active roadmap](ESP8266_APPLICATION_ROADMAP.md)
 selects +/-2% for fresh corrected one-second tests and exact affected counter
 unit checks. The old prepared comparison remains withdrawn and never run.
-The controlled comparison below now localizes the excess delay; the new helper
-profile still needs its separate fresh SDK-cycle qualification.
+The controlled comparison below localizes the excess delay. The new helper
+profile now passes its separate fresh +/-2% timing qualification; normal SDK
+application restart remains a required negative.
 
 ## First resumed execution: observation-tool negative
 
@@ -69,8 +70,20 @@ is a deterministic virtual-time validation correction, not wall-clock pacing,
 CPU-cycle calibration or a claim that Windows host wakeups became exact.
 `python -B tests/unit/test-esp8266-sdk-observer.py` passes ten pure observer tests
 covering bounds, missing/reordered data and false full-cycle acceptance.
-Reassessment of saved data reproduces both profile results;
-the new helper's fresh SDK-cycle guest is still required.
+Reassessment of saved data reproduces both profile results.
+
+## Fresh corrected SDK-cycle result
+
+The [fresh stock SDK check](validation/esp8266-sdk-hello-2pct-20261229.json) runs
+the committed helper source `8b98fd325c` and reproduces all eleven intervals:
+999,600.170..1,000,228.245 us, mean +0.017009%, all within +/-2%. UART/timestamp
+join, guest QMP quit/EOF and unchanged-input guards pass.
+
+The full-cycle controller correctly exits **1**: only one greeting is observed,
+panic text is present and normal application restart is false. The first fault
+is still the DPORT read at `0x3ff00018`, PC `0x401049e9`. The QEMU process exits
+0, all Job descendants collect naturally, and no timeout or cleanup occurs.
+This qualifies the virtual-delay correction, not a complete Hello World cycle.
 
 ## Completed and published stage
 

@@ -23,7 +23,8 @@ replacement is separately authorized.
 | Stock Hello World | One greeting and the complete 10..0 countdown | Normal application restart and a second greeting remain unproved |
 | Saved delay observation | Eleven brackets were 1,038,521..1,097,151 us; their mean midpoint was about +6.7% | Diagnose and reduce the error rather than rescale a counter to fit this run |
 | Earlier policies | The immutable +/-3% witness failed; the separately published +/-10% reassessment passed the saved brackets | Preserve both historical results |
-| Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Qualify the corrected SDK helper in a fresh complete-cycle test; reset remains false |
+| Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
+| Fresh corrected SDK test | Source `8b98fd325c` reproduces all eleven accepted intervals at +/-2% | Controller correctly fails the full-cycle gate: one greeting, DPORT reset fault and no normal restart |
 | Reset path | First invalid access was DPORT `0x3ff00018`, PC `0x401049e9`, `clockgate_watchdog` +9 | Derive the clock-gate/reset chain and its actual effects |
 | Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
@@ -60,8 +61,9 @@ completed execution, and passing one milestone does not complete the full goal.
       the new corrected-delay target is +/-2%.
 - [x] Fresh paired timing diagnostic collected; the observed excess is localized
       to host-paced icount idle/interrupt delivery, without frequency rescaling.
-- [ ] Timing correction passes exact affected unit tests and fresh +/-2% SDK
-      application-delay checks.
+- [x] Corrected SDK launch/measurement profile passes ten observer unit tests
+      and a fresh eleven-interval +/-2% SDK delay check. Chip clock/IRQ code is
+      unchanged and retains its prior component qualification.
 - [ ] Normal SDK application restart and a second Hello World greeting proved.
 - [x] Official station guest startup boundary actually observed: application
       entry followed by a missing RNG-register fault, not Wi-Fi startup success.
@@ -76,7 +78,9 @@ Current evidence selects explicit `sleep=off` for deterministic SDK virtual-
 time validation and accepted UART LF timestamps for +/-2% assessment. The
 [collected comparison and limits](ESP8266_DELAY_DIAGNOSIS.md) preserve the
 host-sleep negative, unchanged clocks and incomplete reset. The new helper's
-fresh SDK-cycle test is the next gate; no chip-clock compensation is introduced.
+fresh [SDK-cycle timing gate](validation/esp8266-sdk-hello-2pct-20261229.json)
+has passed; full-cycle reset remains negative. No chip-clock compensation is
+introduced. The next implementation gate is the DPORT/WDT/RTC restart chain.
 
 1. Bind the actual SDK ELF/config, ROM and emulator product. Confirm CPU clock,
    `g_esp_ticks_per_us`, `_xt_tick_divisor`, tick frequency and timer source.
@@ -210,6 +214,8 @@ stage incomplete.
 5. Use a local deterministic non-musical test stream or authorized user-provided
    audio. Verify network buffering, decoder output, I2S/PDM/DMA continuity and
    the emitted sample/bitstream behavior, not merely a startup banner.
+   Qualify the playback clock/host-audio pacing profile explicitly: the SDK's
+   deterministic virtual-delay result does not establish wall-clock playback.
 6. Test stop/start, reconnect, reset and repeated playback. Qualify only the
    configured devices/features actually exercised; record remaining limits.
 
@@ -237,8 +243,9 @@ file alone or substituted sample application is insufficient.
 ## Final completion audit
 
 - [ ] Unmodified official Hello World completes ROM/flash/SDK/FreeRTOS startup.
-- [ ] UART and real one-second delays pass the new +/-2% application criterion;
-      affected counter/compare/IRQ unit contracts also pass.
+- [x] UART and one-second delays pass the new +/-2% criterion in deterministic
+      virtual time; the unchanged clock/compare/IRQ implementation retains its
+      prior unit qualification. Host wall-clock/silicon timing is not claimed.
 - [ ] SDK requests its own restart and produces a second greeting.
 - [ ] Necessary peripherals and networking are qualified with official examples.
 - [ ] Our exact ESP8266 yoRadio handoff runs with its configured network/audio

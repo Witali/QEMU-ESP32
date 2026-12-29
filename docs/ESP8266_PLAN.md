@@ -9,6 +9,12 @@ for fresh corrected one-second delay tests. The historical +/-3% negative and
 published +/-10% reassessment below remain unchanged. Current source work and
 new finite cases do not silently reuse the old withdrawn diagnostic.
 
+The [fresh +/-2% SDK timing check](validation/esp8266-sdk-hello-2pct-20261229.json)
+now passes all eleven delays at 0.999600..1.000228 s using explicit deterministic
+virtual time and accepted UART LF timestamps. No clock frequency or model C
+code changed. The full SDK-cycle result remains negative at DPORT `0x3ff00018`:
+normal application restart and a second greeting still need implementation.
+
 ## Historical timing-diagnosis pause checkpoint
 
 The human paused the excess-delay diagnosis after the model and ESP8266-only
@@ -86,14 +92,15 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 
 ## Next finite steps
 
-1. Diagnose the actual CCOUNT/CCOMPARE/FreeRTOS/WDEV relationship and qualify a
-   correction against the new +/-2% target, with exact affected timer tests.
-2. Derive the private DPORT/WDT/RTC restart chain and prove a complete unmodified
-   Hello World cycle including the application's own second greeting.
-3. Collect the prepared official station build and its separately frozen startup
-   diagnostic when the actual host window permits. Use official ESP8266
-   peripheral examples to define necessary device contracts and the networking
-   boundary; startup is not association/DHCP acceptance.
+1. Derive the private DPORT/WDT/RTC restart chain and prove a complete unmodified
+   Hello World cycle including the application's own second greeting. Retain
+   the now-qualified +/-2% deterministic virtual-delay gate.
+2. Keep host-paced waiting/audio synchronization and physical-clock calibration
+   separate from that virtual-time correction; the original sleep-on negative
+   remains evidence, not an accepted silicon-timing result.
+3. Use the actual official station startup fault at RNG `0x3ff20e44` and official
+   SDK peripheral examples to define the next private device contracts. Driver
+   startup is not association/DHCP acceptance; networking is still unimplemented.
 4. Freeze and run our actual ESP8266 yoRadio with its selected network/audio
    configuration. Preserve all existing models, consumers and historical results.
 
