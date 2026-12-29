@@ -50,9 +50,9 @@ void bt_test_le_defaults(BtTest *s)
 
 int bt_test_le_command_length(const BtTest *s, uint16_t opcode)
 {
-    if (s->profile == BT_TEST_BLE_KEYBOARD && opcode == 0x2019) { return 28; }
-    if (s->profile == BT_TEST_BLE_KEYBOARD && opcode == 0x2018) { return 0; }
-    if (s->profile == BT_TEST_BLE_KEYBOARD && opcode == 0x041d) { return 2; }
+    if (bt_test_is_hids(s) && opcode == 0x2019) { return 28; }
+    if (bt_test_is_hids(s) && opcode == 0x2018) { return 0; }
+    if (bt_test_is_hids(s) && opcode == 0x041d) { return 2; }
     switch (opcode) {
     case H_VERSION: case H_SUPPORTED: case H_FEATURES: case H_ADDRESS:
     case LE_BUFFER: case LE_FEATURES: return 0;
@@ -75,13 +75,13 @@ static void advertising(BtTest *s)
     ad[n++] = 2;
     ad[n++] = 1;
     ad[n++] = 6; /* General discoverable, BR/EDR not supported. */
-    if (s->profile == BT_TEST_BLE_KEYBOARD) {
+    if (bt_test_is_hids(s)) {
         ad[n++] = 7;
         ad[n++] = 3;
         put16(ad + n, 0x1812); put16(ad + n + 2, 0x180f);
         put16(ad + n + 4, 0x180a); n += 6;
         ad[n++] = 3; ad[n++] = 0x19; /* Keyboard appearance. */
-        put16(ad + n, 0x03c1); n += 2;
+        put16(ad + n, s->profile == BT_TEST_BLE_CONTROLS ? 0x03c0 : 0x03c1); n += 2;
     } else if (s->profile == BT_TEST_BLE_SENSOR) {
         ad[n++] = 5;
         ad[n++] = 3; /* Complete list of 16-bit service UUIDs. */
@@ -127,7 +127,7 @@ void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p)
         result[25] = 7; /* LE mask, buffer, features. */
         result[26] = 0x1c; /* LE scan parameters/enable/create. */
         result[27] = 0x20; /* LE Read Remote Features. */
-        if (s->profile == BT_TEST_BLE_KEYBOARD) {
+        if (bt_test_is_hids(s)) {
             result[2] = 0x80; /* Read Remote Version Information. */
             result[27] |= 0x80; /* LE Rand. */
             result[28] = 1; /* LE Start Encryption. */
@@ -176,7 +176,7 @@ void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p)
         bt_test_complete(s, opcode, 0, result, 3);
         return;
     case LE_FEATURES:
-        if (s->profile == BT_TEST_BLE_KEYBOARD) { result[0] = 1; } /* Simulated encryption. */
+        if (bt_test_is_hids(s)) { result[0] = 1; } /* Simulated encryption. */
         bt_test_complete(s, opcode, 0, result, 8);
         return;
     case LE_MASK:
@@ -245,7 +245,7 @@ void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p)
         bt_test_status(s, opcode, s->linked && get16(p) == BT_TEST_HANDLE ? 0 : 2);
         if (s->linked && get16(p) == BT_TEST_HANDLE) {
             uint8_t features[12] = { 4, 0, BT_TEST_HANDLE, 0 };
-            if (s->profile == BT_TEST_BLE_KEYBOARD) { features[4] = 1; }
+            if (bt_test_is_hids(s)) { features[4] = 1; }
             bt_test_meta(s, features, sizeof(features));
         }
         return;
@@ -257,7 +257,7 @@ void bt_test_le_command(BtTest *s, uint16_t opcode, const uint8_t *p)
             0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x38,
             0x39,0x3a,0x3b,0x3c,0x3d,0x3e,0x3f,0x40 };
         uint8_t encrypted[] = { 0, BT_TEST_HANDLE, 0, 1 };
-        if (s->profile != BT_TEST_BLE_KEYBOARD) {
+        if (!bt_test_is_hids(s)) {
             bt_test_complete(s, opcode, 1, NULL, 0); return;
         }
         if (!s->linked || get16(p) != BT_TEST_HANDLE || s->encrypted) {
@@ -470,7 +470,7 @@ void bt_test_att(BtTest *s, const uint8_t *p, unsigned n)
     unsigned op, handle = 0, end = 0, used = 0, error = 0;
     Attribute a;
 
-    if (s->profile == BT_TEST_BLE_KEYBOARD) {
+    if (bt_test_is_hids(s)) {
         bt_test_hids_att(s, p, n);
         return;
     }

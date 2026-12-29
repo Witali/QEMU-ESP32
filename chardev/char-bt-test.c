@@ -166,7 +166,8 @@ static void bt_chr_keys_set(Object *obj, const char *value, Error **errp)
         keys[i] = (high << 4) | low;
     }
     if (!bt_test_keys(&s->model, keys[0], keys + 1)) {
-        if (s->model.profile == BT_TEST_BLE_KEYBOARD) {
+        if (s->model.profile == BT_TEST_BLE_KEYBOARD ||
+            s->model.profile == BT_TEST_BLE_CONTROLS) {
             error_setg(errp, "Synthetic HIDS report rejected: require encrypted fixture, selected CCCD, active protocol, queue space and valid usages");
             return;
         }
@@ -195,6 +196,34 @@ static bool bt_chr_hex(const char *value, uint8_t *data,
     }
     *length = n;
     return true;
+}
+
+static void bt_chr_consumer_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+    uint8_t data[2];
+    unsigned n;
+
+    if (!bt_chr_hex(value, data, 2, &n) || n != 2 ||
+        !bt_test_consumer(&s->model, data[0] | ((unsigned)data[1] << 8))) {
+        error_setg(errp, "Synthetic Consumer report rejected: require two little-endian bytes, selector0..03ff and subscribed secure HID-controls fixture");
+        return;
+    }
+    bt_chr_flush(CHARDEV(obj));
+}
+
+static void bt_chr_system_set(Object *obj, const char *value, Error **errp)
+{
+    BtTestChardev *s = CHARDEV_BT_TEST(obj);
+    uint8_t data[1];
+    unsigned n;
+
+    if (!bt_chr_hex(value, data, 1, &n) || n != 1 ||
+        !bt_test_system(&s->model, data[0])) {
+        error_setg(errp, "Synthetic System report rejected: require one mask byte0..07 and subscribed secure HID-controls fixture");
+        return;
+    }
+    bt_chr_flush(CHARDEV(obj));
 }
 
 static void bt_chr_mouse_set(Object *obj, const char *value, Error **errp)
@@ -253,6 +282,7 @@ static char *bt_chr_status_get(Object *obj, Error **errp)
         " errors=%" PRIu64 " linked=%u authenticated=%u encrypted=%u boot=%u"
         " fault=%u event_queue=%u acl_queue=%u host_pending=%u",
         s->profile == BT_TEST_KEYBOARD ? "synthetic-v1" :
+        s->profile == BT_TEST_BLE_CONTROLS ? "synthetic-v4" :
         s->profile == BT_TEST_BLE_KEYBOARD ? "synthetic-v3" : "synthetic-v2",
         bt_test_scenario_name(s->scenario), s->resets, s->commands,
         s->acl_packets, s->reports, s->errors, s->linked, s->authenticated,
@@ -340,6 +370,8 @@ static void bt_chr_class_init(ObjectClass *oc, void *data)
     object_class_property_add_str(oc, "x-synthetic-scenario",
                                   bt_chr_scenario_get, bt_chr_scenario_set);
     object_class_property_add_str(oc, "x-synthetic-keys", NULL, bt_chr_keys_set);
+    object_class_property_add_str(oc, "x-synthetic-consumer", NULL, bt_chr_consumer_set);
+    object_class_property_add_str(oc, "x-synthetic-system", NULL, bt_chr_system_set);
     object_class_property_add_str(oc, "x-synthetic-profile",
                                   bt_chr_profile_get, bt_chr_profile_set);
     object_class_property_add_str(oc, "x-synthetic-capabilities",

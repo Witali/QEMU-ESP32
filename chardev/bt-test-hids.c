@@ -21,11 +21,12 @@ static const uint8_t report_map[] = {
     0x75,8, 0x95,6, 0x81,0, 0xc0,
 };
 
-typedef struct Attribute {
-    unsigned uuid, end, length;
-    uint8_t value[80];
-    bool readable, encrypted;
-} Attribute;
+typedef BtTestHidAttribute Attribute;
+
+static const uint8_t *attribute_value(const Attribute *a)
+{
+    return a->long_value ? a->long_value : a->value;
+}
 
 static bool attribute(const BtTest *s, unsigned h, Attribute *a)
 {
@@ -35,6 +36,9 @@ static bool attribute(const BtTest *s, unsigned h, Attribute *a)
         {24,6,0x2a4e}, {26,0x12,0x2a4d}, {30,0x0e,0x2a4d},
         {33,0x12,0x2a22}, {36,0x0e,0x2a32},
     };
+    if (s->profile == BT_TEST_BLE_CONTROLS) {
+        return bt_test_controls_attribute(s, h, a);
+    }
     memset(a, 0, sizeof(*a));
     a->end = h; a->readable = true; a->encrypted = h >= 9;
     if (!h || h > 37) { return false; }
@@ -115,6 +119,9 @@ static bool uuid(const uint8_t *p, unsigned n, unsigned wanted)
 static unsigned hids_write(BtTest *s, unsigned h, const uint8_t *p, unsigned n, bool response)
 {
     Attribute a;
+    if (s->profile == BT_TEST_BLE_CONTROLS) {
+        return bt_test_controls_write(s, h, p, n, response);
+    }
     if (!attribute(s, h, &a)) { return 1; }
     if (h != 12 && h != 23 && h != 25 && h != 28 && h != 31 && h != 35 && h != 37) {
         return 3;
@@ -173,7 +180,7 @@ void bt_test_hids_att(BtTest *s, const uint8_t *p, unsigned n)
             else {
                 unsigned count = a.length - offset;
                 if (count > 22) { count = 22; }
-                memcpy(reply + 1, a.value + offset, count);
+                memcpy(reply + 1, attribute_value(&a) + offset, count);
                 bt_test_sdu(s, 4, reply, count + 1);
             }
         }
@@ -189,7 +196,8 @@ void bt_test_hids_att(BtTest *s, const uint8_t *p, unsigned n)
         hids_error(s, op, start, 0x10); return;
     }
     if (op == 6) { used = 1; }
-    for (unsigned h = start; h <= end && h <= 37; h++) {
+    unsigned last = s->profile == BT_TEST_BLE_CONTROLS ? BT_TEST_CONTROLS_LAST_HANDLE : 37;
+    for (unsigned h = start; h <= end && h <= last; h++) {
         unsigned count, reason;
         if (!attribute(s, h, &a)) { continue; }
         if (op == 4) {
@@ -206,7 +214,7 @@ void bt_test_hids_att(BtTest *s, const uint8_t *p, unsigned n)
             break;
         }
         if (op == 6) {
-            if (a.length != n - 7 || memcmp(a.value, p + 7, a.length)) { continue; }
+            if (a.length != n - 7 || memcmp(attribute_value(&a), p + 7, a.length)) { continue; }
             if (used + 4 > sizeof(reply)) { break; }
             wr(reply + used, h); wr(reply + used + 2, a.end); used += 4;
             continue;
@@ -217,7 +225,7 @@ void bt_test_hids_att(BtTest *s, const uint8_t *p, unsigned n)
         if ((used > 2 && reply[1] != size) || used + size > sizeof(reply)) { break; }
         reply[1] = size; wr(reply + used, h);
         if (op == 0x10) { wr(reply + used + 2, a.end); }
-        memcpy(reply + used + prefix, a.value, count); used += size;
+        memcpy(reply + used + prefix, attribute_value(&a), count); used += size;
     }
     if (used == (op == 6 ? 1u : 2u)) { hids_error(s, op, start, 0x0a); }
     else { bt_test_sdu(s, 4, reply, used); }

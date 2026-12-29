@@ -22,6 +22,7 @@ typedef enum BtTestProfile {
     BT_TEST_BLE_SENSOR,
     BT_TEST_BLE_DATA,
     BT_TEST_BLE_KEYBOARD,
+    BT_TEST_BLE_CONTROLS,
     BT_TEST_PROFILES
 } BtTestProfile;
 
@@ -38,6 +39,8 @@ typedef struct BtTestLe {
     uint8_t battery, data[BT_TEST_DATA_MAX], data_length;
     bool scan_parameters, scanning;
     uint16_t hid_cccd[2]; /* Report and Boot input, independent subscriptions. */
+    uint16_t controls_cccd[3], consumer;
+    uint8_t system;
     uint8_t protocol, leds;
     bool suspended;
 } BtTestLe;
@@ -113,6 +116,9 @@ bool bt_test_mouse(BtTest *s, unsigned buttons, int dx, int dy);
 /* Public unencrypted GATT fixtures; no SMP, pairing or cryptography. */
 bool bt_test_sensor(BtTest *s, unsigned battery, int temperature);
 bool bt_test_data(BtTest *s, const uint8_t *data, size_t length);
+/* Report-only generic HID controls; selector0/mask0 are release states. */
+bool bt_test_consumer(BtTest *s, unsigned selector);
+bool bt_test_system(BtTest *s, unsigned mask);
 bool bt_test_disconnect(BtTest *s);
 bool bt_test_set_scenario(BtTest *s, BtTestScenario scenario);
 const char *bt_test_scenario_name(BtTestScenario scenario);

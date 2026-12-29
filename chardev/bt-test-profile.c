@@ -21,6 +21,9 @@ static const BtTestProfileInfo profiles[] = {
     { "ble-keyboard", "QEMU BLE Keys",
       "synthetic-v3 le att23 hids keyboard boot fixture-security qcrypto-entropy no-smp no-radio",
       { 5, 0, 0, 0, 0, 2 }, true },
+    { "ble-hid-controls", "QEMU HID Ctrl",
+      "synthetic-v4 le att23 hids report-only keyboard consumer16 system3 fixture-security qcrypto-entropy no-smp no-radio",
+      { 6, 0, 0, 0, 0, 2 }, true },
 };
 
 const BtTestProfileInfo *bt_test_profile_info(BtTestProfile profile)
