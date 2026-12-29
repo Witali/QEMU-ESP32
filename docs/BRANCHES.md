@@ -1,5 +1,16 @@
 # Branch catalog
 
+29 December 2026 paused topic publication: the human requested publishing
+only `codex/esp8266-integration`. Its owner audited and pushed exact source
+`095ce70cea` and verified the server topic afterward; local branch and tracking
+ref independently match that checkpoint. The owner reports server main still
+at `d21b4bcba6`. The RNG candidate remains compiled-only, its three prepared
+runtime families and new C test remain NEVER RUN, and the lane stays paused.
+This catalog records publication, without integrating the candidate into main
+or resuming tests. No main push or installed-runtime replacement is implied.
+Local snapshot: 40 branches, 31 known tracking refs and 27 worktrees;
+this catalog update performed no fetch, server query or push.
+
 29 December 2026 explicit human pause: `codex/esp8266-integration` is clean
 at `095ce70cea`, based on published main `d21b4bcba6`. The private ESP8266 RNG
 mapping/source-selection change compiled in one four-call candidate case.
@@ -707,7 +718,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Paused by the human on 2026-12-29 at clean `095ce70cea`, base published main `d21b4bcba6`. The separate RNG mapping/build selection candidate compiled only; new 58th C test, compatibility, Hello World and station successor remain NEVER RUN. Existing qualified SDK restart `73aacb2c24` remains integrated through `aa2d9f4ac5`; the original station RNG fault is the last executed station observation. No new source merge, network/runtime acceptance, push or installed replacement. Explicit human resumption required. |
+| `codex/esp8266-integration` | Paused by the human on 2026-12-29 at clean `095ce70cea`, published to the exact same origin topic and based on main `d21b4bcba6`. Separate RNG mapping/build selection compiled only; the new 58th C test, compatibility, Hello World and station successor remain NEVER RUN. Earlier qualified SDK restart `73aacb2c24` remains integrated through `aa2d9f4ac5`; original station RNG fault is the last actual station observation. No candidate main merge, runtime/network acceptance or installed replacement. Explicit human resumption required. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
@@ -745,6 +756,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/esp-hid-host-qemu` | Published pause/resume checkpoint, independently server-verified on 2026-12-27 at `556fefb4255a94ea4ff82ee5ec2644b816a10cae`. Native baseline/expected-negative proof only; unresolved Boot semantics and unrun SDK/guest/full-model qualification. |
 | `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
 | `origin/codex/esp8266-bringup` | Owner-verified server publication at `d3c7c03f31e90e764a37a8db614bfa59139c661f` on 2026-12-28, independently matched by local tracking-ref read. Includes private WDEV/UART results, first Hello World and the retained negative countdown/restart cycle. Earlier approximation and provenance limits remain explicit. No fetch/server query by this catalog update, complete application acceptance, main integration or runtime promotion. |
+| `origin/codex/esp8266-integration` | Owner-verified server publication on 2026-12-29 at `095ce70cea17668a6c4619e691ac6ccf87f78dbd`; local topic and tracking ref match. Human-requested topic-only push, with work still paused. RNG candidate compiled only; three runtime families/new C test remain NEVER RUN. No main integration, station/network acceptance or runtime promotion. This catalog made no new server query. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
