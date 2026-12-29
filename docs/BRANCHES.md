@@ -1,5 +1,15 @@
 # Branch catalog
 
+29 December 2026 Consumer/System source lane: the human explicitly requests
+an opt-in HID-controls fixture and matched firmware/QEMU screen testing.
+`codex/consumer-system-qemu` was created at main `54592ef1cf` in the compliant
+`.worktree/consumer-system-qemu` checkout. The model owner retains implementation,
+native/provider and media-guest ownership; firmware transport and the separate
+RAM lane keep their own owners. Existing profiles and installed/pinned runtimes
+remain protected. No compiler or guest has started at this catalog update.
+Snapshot: 38 local branches, 30 tracking refs, 25 worktrees; no fetch/server
+refresh or implementation qualification is implied.
+
 29 December 2026 scoped ESP8266 resumption: the human requests testing the
 official SDK Wi-Fi station/client example on the existing emulator. Reuse
 `codex/esp8266-integration` at clean checkpoint `1153151c51` for local source
@@ -583,6 +593,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
+| `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls fixture source lane, created from main `54592ef1cf` in `.worktree/consumer-system-qemu`. Owns model/native/provider and the future media-screen guest; existing five profiles/defaults and installed/pinned runtimes are preserved. Source, wire/report-map and real NimBLE screen acceptance require their own matched finite tests. No implementation or runtime qualification at creation. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
 | `codex/ble-game-qemu` | Retained full-game source/evidence lane and export helpers. Compact16 target ABI and strict six-arm host comparison pass; the separate normal-ROM gameplay attempt retains a shot-allocation failure and measured after-return heap snapshot. Combined RAM SDK/VM execution is owned by the firmware root on canonical source `a14315a734`; this lane holds RAM launches. No full-game fit or physical acceptance is implied. |
