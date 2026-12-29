@@ -1,0 +1,89 @@
+{
+  "schema": "consumer-system-hid-qualification-v1",
+  "integrationMerge": "6f6ee372c121696702b93f461fab3e6c9f5fa7d3",
+  "implementationSource": "2f0aa0b74e1c0de12fd2164fc8fc8334e3a78314",
+  "testedProviderSource": "3572b7994ed16dc79f0f9790f3b2fac3577f8f5f",
+  "controllerSource": "3766da41ecb3d5236228bada84c248d01b52352e",
+  "firmwareSource": "fed537bd6c5e2a936607e7aea3118b3e9259da45",
+  "profile": "ble-hid-controls",
+  "optInOnly": true,
+  "existingProfilesAndDefaultsPreserved": true,
+  "native": {
+    "positiveStages": 19,
+    "syntaxStages": 3,
+    "compileStages": 8,
+    "executionStages": 8,
+    "ordinaryAndNdebugPassed": true
+  },
+  "provider": {
+    "windowsSystemsBuilt": 2,
+    "collectedProducts": 7,
+    "passed": true,
+    "productionAndBuildBlobsEqualTestedProvider": 12
+  },
+  "compatibility": {
+    "backendSelections": 8,
+    "twoArchitectureSmokeSelections": 46,
+    "totalSelections": 54,
+    "allPassed": true,
+    "independentlyCollected": true,
+    "rerunForReport": false
+  },
+  "firmwareTarget": {
+    "separateQualificationPassed": true,
+    "originalProducerMetadataNegativePreserved": true,
+    "rebuildForRequalification": false,
+    "applicationBytes": 393120,
+    "externalHciUart": 2,
+    "internalControllerEnabled": false
+  },
+  "genuineNimbleLcd": {
+    "passed": true,
+    "normalRomAndRawFlash": true,
+    "disposableFlashBytes": 4194304,
+    "uart0ManagementOnly": true,
+    "inputViaGattNotificationsOnly": true,
+    "consumerPressReleasePairs": 12,
+    "systemPressReleasePairs": 3,
+    "keyboardPressReleasePassed": true,
+    "decodedReportDeltaBeforeLifecycle": 32,
+    "totalSyntheticReports": 36,
+    "snapshots": 38,
+    "pixelScope": "Exact RGB pixels in each declared 320-pixel panel text row; QEMU surface 320x284",
+    "allDeclaredRowsZeroMismatches": true,
+    "allSnapshotsIndependentlyHashedAndCompared": true,
+    "heldDisconnectClearsMediaRows": true,
+    "realStoreReconnectStartsClear": true,
+    "reconnectedPressReleasePassed": true,
+    "controllerExitCode": 0,
+    "guestExitCode": 0,
+    "ownerExitCode": 0,
+    "actualConsoleEof": true,
+    "readerJoined": true,
+    "forcedCleanup": false,
+    "timeout": false,
+    "finalOwnedProcesses": 0,
+    "unchangedInputs": 71811,
+    "unchangedSdkMembers": 31837
+  },
+  "oracleCorrections": {
+    "earlierNegativeAttemptsPreserved": 2,
+    "firstCause": "Host pixel oracle omitted parentheses already implemented by firmware font",
+    "secondCause": "Expected keyboard label omitted the production US-layout suffix",
+    "firmwareAndProviderRebuilt": false,
+    "correctedPreflightLabels": 42,
+    "correctedPreflightCharacters": 38,
+    "ordinaryAndOptimizedPreflightPassed": true,
+    "pinnedFontAndKeyboardFormatterChecked": true,
+    "retainedActualFrameReplayed": true
+  },
+  "limits": {
+    "firstPairingAccepted": false,
+    "radioOrCipherInteroperabilityAccepted": false,
+    "internalEsp32BluetoothControllerModeled": false,
+    "unchangedHardwareImageQualified": false,
+    "physicalDeviceAccessed": false,
+    "installedOrConsumerRuntimeReplaced": false,
+    "wholeGameOrRamFitAccepted": false
+  }
+}

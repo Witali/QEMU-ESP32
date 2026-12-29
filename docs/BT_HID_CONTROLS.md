@@ -50,6 +50,29 @@ gates. Source preparation alone does not pass any of them. The old minimal
 NimBLE guest adapter cannot be relabelled as a current standalone LCD test.
 Installed and consumer-pinned runtimes remain unchanged.
 
+## Collected qualification
+
+The [source-bound qualification](validation/consumer-system-hid-20261229.json)
+passes nineteen native/syntax stages, the two-system Windows provider build,
+all fifty-four model/profile compatibility selections, and the genuine current
+NimBLE-to-LCD guest. The unchanged firmware image passes its separate corrected
+metadata qualification without a rebuild.
+
+The guest verifies twelve Consumer and three System press/release pairs, an
+existing keyboard press/release, held-input disconnect cleanup, and a fresh
+store-backed reconnect with cleared state and another press/release. All
+thirty-eight snapshots match their declared text rows; independent collection
+rechecks the raw pixels and input/product identities. Guest/controller/owner
+exit zero with actual console EOF, reader join and natural process closure.
+
+Two earlier oracle negatives remain recorded: missing parenthesis glyphs in
+the Python comparator and an expected keyboard label missing its production
+US-layout suffix. Only host expectations changed; the model and firmware were
+not rebuilt. A pure preflight now binds the real font/formatter and covers all
+forty-two expected labels and thirty-eight characters. This result remains an
+external-HCI diagnostic qualification; first-pair SMP, RF/cipher, internal
+controller and physical acceptance stay outside its scope.
+
 ## Transport modes and the same-image goal
 
 The external HCI/H4 connection on the emulated ESP32 UART2 remains an explicit
