@@ -13,3 +13,12 @@ ESP32-S3 when shared Xtensa/ESP infrastructure is touched.
 
 Preserve installed and consumer-pinned runtimes unless their replacement is
 separately authorized by the human.
+
+# Required behavior and assertions
+
+Never place required behavior inside an assertion. Required I/O, state
+transitions, input/protocol checks, deadlines, recovery and process/transport
+closure checks must use ordinary always-on code and explicit failure handling.
+Use assertions only for side-effect-free debugging invariants. Disabling
+assertions or enabling optimization must not change required behavior or
+remove a safety, correctness or collection gate.
