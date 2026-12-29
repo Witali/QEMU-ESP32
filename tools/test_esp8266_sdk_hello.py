@@ -88,6 +88,56 @@ def apply_uart_timing(result, uart, log):
         result.get("exitCode") == 0)
 
 
+def apply_restart_trace(result, uart, log):
+    """Prove the SDK's ROM re-entry without inventing a WDEV counter reset.
+
+    The bound SDK jumps to 0x40000080 after its register sequence. WDEV_COUNT
+    need not reset when the CPU executes that software branch. Preserve the
+    historical epoch observation, then require actual cold/warm ROM execution
+    ordered around UART markers and reject QMP reset/watchdog interventions.
+    """
+    timing = assess_uart_timing(uart, log)
+    log_lines = log.splitlines()
+    stamps = [i for i, line in enumerate(log_lines) if re.search(
+        r"esp8266\.uart: diagnostic line tx-only=0 virtual-ns=\d+", line)]
+    entries = []
+    for i, line in enumerate(log_lines):
+        match = re.match(r"^Trace 0: \S+ \[[0-9a-fA-F]+/"
+                         r"([0-9a-fA-F]+)/[0-9a-fA-F]+/[0-9a-fA-F]+\]", line)
+        if match and int(match[1], 16) == 0x40000080:
+            entries.append(i)
+    greetings, restarts = [], []
+    if timing["uartTimestampJoinValid"]:
+        for line, position in zip(uart.split(b"\n")[:-1], stamps):
+            text = line.rstrip(b"\r")
+            if text == b"Hello world!":
+                greetings.append(position)
+            elif text == b"Restarting now.":
+                restarts.append(position)
+    ordered = (len(greetings) >= 2 and restarts and
+               greetings[0] < restarts[0] < greetings[1])
+    cold = bool(ordered and any(i < greetings[0] for i in entries))
+    warm = bool(ordered and any(restarts[0] < i < greetings[1] for i in entries))
+    events = result.get("qmpLifecycleEvents")
+    lifecycle = bool(result.get("qmpLifecycleCollected") and
+                     isinstance(events, list) and
+                     all(isinstance(e, str) for e in events) and
+                     not any(e in ("RESET", "WATCHDOG", "GUEST_PANICKED")
+                             for e in events))
+    no_invalid_mmio = not re.search(r"Invalid (?:read|write) at addr", log)
+    result["counterEpochResetVerified"] = result.get(
+        "guestApplicationResetVerified", False)
+    result.update(romEntryExecutionCount=len(entries), coldRomEntryVerified=cold,
+                  warmRomEntryAfterRestartVerified=warm,
+                  noResetOrWatchdogEvent=lifecycle,
+                  noInvalidMmioObserved=no_invalid_mmio,
+                  resetProof="ordered ROM execution and UART lifecycle; no host reset",
+                  guestApplicationResetVerified=bool(
+                      result.get("romEntryTraceEnabled") and
+                      timing["countdownSequenceComplete"] and cold and warm and
+                      lifecycle and no_invalid_mmio and result.get("noPanicText")))
+
+
 class SdkObserver:
     def __init__(self, uart):
         self.uart = uart
@@ -195,10 +245,12 @@ def main():
     try:
         trace(args.qemu.resolve(), args.rom.resolve(), args.flash.resolve(),
               out, 18, result, True, True, True, observer,
-              icount_sleep="off", uart_timestamps=True)
+              icount_sleep="off", uart_timestamps=True, restart_trace=True)
         observer.assess(out, result)
-        apply_uart_timing(result, (out / "uart.bin").read_bytes(),
-                          (out / "mmio.log").read_text(errors="replace"))
+        uart = (out / "uart.bin").read_bytes()
+        log = (out / "mmio.log").read_text(errors="replace")
+        apply_restart_trace(result, uart, log)
+        apply_uart_timing(result, uart, log)
     finally:
         (out / "report.json").write_text(json.dumps(result, indent=2) + "\n",
                                          encoding="utf-8")

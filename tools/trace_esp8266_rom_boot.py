@@ -27,9 +27,28 @@ def registers(stream):
                **{"command-line": "info registers"})
 
 
+class LifecycleStream:
+    """Keep lifecycle events that the synchronous QMP helper otherwise skips."""
+
+    def __init__(self, stream, events):
+        self.stream = stream
+        self.events = events
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+    def readline(self, *args):
+        raw = self.stream.readline(*args)
+        if raw:
+            message = json.loads(raw)
+            if "event" in message:
+                self.events.append(message["event"])
+        return raw
+
+
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
-          icount_sleep="on", uart_timestamps=False):
+          icount_sleep="on", uart_timestamps=False, restart_trace=False):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     uart = out / "uart.bin"
     log = out / "mmio.log"
@@ -50,6 +69,13 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             shutil.copyfile(flash, guest_flash)
             drive_mode = ""
             result["guestFlashBeforeSHA256"] = digest(guest_flash)
+        log_mask = "guest_errors,unimp,int"
+        if restart_trace:
+            # CPU exec records are address-filtered. Disable direct TB linking:
+            # its EXEC linking records are unfiltered, and a chained entry can
+            # otherwise escape an execution record. Guest instructions, clocks
+            # and reset requests remain untouched.
+            log_mask += ",exec,nochain"
         argv = [str(qemu), "-name", name, "-machine", machine,
                 "-bios", str(rom), "-drive",
                 "if=mtd,format=raw," + drive_mode +
@@ -58,9 +84,13 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 "-S", "-nic", "none", "-display", "none", "-monitor", "none",
                 "-chardev", "file,id=uart0,path=" + uart.as_posix(),
                 "-serial", "chardev:uart0", "-serial", "none",
-                "-d", "guest_errors,unimp,int", "-D", str(log),
+                "-d", log_mask, "-D", str(log),
                 "-qtest", "stdio", "-qtest-log", "none", "-qmp",
                 "tcp:127.0.0.1:" + str(listener.getsockname()[1])]
+        if restart_trace:
+            argv += ["-dfilter", "0x40000080..0x40000080"]
+            result["romEntryTraceEnabled"] = True
+            result["qmpLifecycleEvents"] = []
         if uart_timestamps:
             argv += ["-global",
                      "driver=esp8266.uart,property=trace-timestamps,value=on"]
@@ -73,6 +103,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             need(vm.read(0x40000080) == expected, "Loaded reset bytes differ")
             conn, _ = listener.accept()
             with conn, conn.makefile("rwb") as stream:
+                if restart_trace:
+                    stream = LifecycleStream(stream, result["qmpLifecycleEvents"])
                 conn.settimeout(3)
                 need("QMP" in json.loads(stream.readline(65536)), "QMP greeting")
                 qmp(stream, "qmp_capabilities")
@@ -80,6 +112,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 result["registersBefore"] = registers(stream)
                 need(re.search(r"PC=40000080\b", result["registersBefore"]),
                      "CPU is not at the expected reset vector")
+                if restart_trace:
+                    result["qmpLifecycleEvents"].clear()
                 qmp(stream, "cont")
                 result["romExecutionStarted"] = True
                 deadline = time.monotonic() + seconds
@@ -118,6 +152,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             vm.close(expected_exit=quit_ok)
             result.update(exitCode=vm.proc.returncode, qmpQuit=quit_ok,
                           eof=vm.eof.is_set(), controllerErrors=len(vm.errors))
+            if restart_trace:
+                result["qmpLifecycleCollected"] = quit_ok
         need(quit_ok and not vm.errors and vm.eof.is_set(), "Guest collection")
     if flash_writable:
         result["guestFlashAfterSHA256"] = digest(guest_flash)

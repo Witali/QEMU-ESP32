@@ -7,7 +7,10 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from test_esp8266_sdk_hello import apply_uart_timing, assess_uart_timing
+from test_esp8266_sdk_hello import (
+    apply_restart_trace, apply_uart_timing, assess_uart_timing,
+)
+from trace_esp8266_rom_boot import LifecycleStream
 
 
 def fixture(intervals=None, crlf=False):
@@ -97,6 +100,96 @@ class UartTiming(unittest.TestCase):
                     result[key] = 1 if key == "exitCode" else False
                 apply_uart_timing(result, *fixture())
                 self.assertEqual(result["sdkHelloCyclePassed"], key is None)
+
+
+ROM_ENTRY = "Trace 0: 0x1234 [00000000/0000000040000080/00000000/00000200]"
+
+
+def restart_fixture():
+    uart, log = fixture()
+    uart += b"Hello world!\n"
+    log = (ROM_ENTRY + "\n" + log + "\n" + ROM_ENTRY + "\n" +
+           "esp8266.uart: diagnostic line tx-only=0 virtual-ns=11000500200")
+    result = dict(romEntryTraceEnabled=True, qmpLifecycleCollected=True,
+                  qmpLifecycleEvents=["RESUME", "STOP"], noPanicText=True,
+                  guestApplicationResetVerified=False, diagnosticCollected=True,
+                  qmpQuit=True, exitCode=0)
+    return result, uart, log
+
+
+class RestartProof(unittest.TestCase):
+    def test_rom_reentry_proves_restart_without_a_counter_reset(self):
+        result, uart, log = restart_fixture()
+        apply_restart_trace(result, uart, log)
+        apply_uart_timing(result, uart, log)
+        self.assertFalse(result["counterEpochResetVerified"])
+        self.assertTrue(result["guestApplicationResetVerified"])
+        self.assertTrue(result["sdkHelloCyclePassed"])
+
+    def test_greeting_or_two_early_rom_entries_do_not_prove_restart(self):
+        for placement in ("missing", "early"):
+            result, uart, log = restart_fixture()
+            head, tail = log.rsplit(ROM_ENTRY, 1)
+            changed = head + tail
+            if placement == "early":
+                changed = ROM_ENTRY + "\n" + changed
+            apply_restart_trace(result, uart, changed)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_missing_cold_entry_or_wrong_warm_address_rejected(self):
+        for cold in (False, True):
+            result, uart, log = restart_fixture()
+            if cold:
+                head, tail = log.rsplit(ROM_ENTRY, 1)
+                log = head + ROM_ENTRY.replace("40000080", "40000084") + tail
+            else:
+                log = log.replace(ROM_ENTRY + "\n", "", 1)
+            apply_restart_trace(result, uart, log)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_watchdog_host_reset_or_panic_event_cannot_pass(self):
+        for event in ("WATCHDOG", "RESET", "GUEST_PANICKED"):
+            result, uart, log = restart_fixture()
+            result["qmpLifecycleEvents"].append(event)
+            apply_restart_trace(result, uart, log)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_missing_trace_or_event_capture_rejected(self):
+        for key in ("romEntryTraceEnabled", "qmpLifecycleCollected"):
+            result, uart, log = restart_fixture()
+            result[key] = False
+            apply_restart_trace(result, uart, log)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_missing_or_malformed_lifecycle_list_rejected(self):
+        for events in (None, "WATCHDOG", [None]):
+            result, uart, log = restart_fixture()
+            result["qmpLifecycleEvents"] = events
+            apply_restart_trace(result, uart, log)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_panic_invalid_mmio_or_invalid_uart_join_rejected(self):
+        for fault in ("panic", "mmio", "join"):
+            result, uart, log = restart_fixture()
+            if fault == "panic":
+                result["noPanicText"] = False
+            elif fault == "mmio":
+                log += "\nInvalid read at addr 0x3FF00018, size 4"
+            else:
+                log = log.rsplit("\n", 1)[0]
+            apply_restart_trace(result, uart, log)
+            self.assertFalse(result["guestApplicationResetVerified"])
+
+    def test_event_wrapper_observes_events_without_consuming_responses(self):
+        from io import BytesIO
+        events = []
+        raw = BytesIO(b'{"event":"WATCHDOG"}\n{"return":{}}\n')
+        stream = LifecycleStream(raw, events)
+        first = stream.readline()
+        second = stream.readline()
+        self.assertEqual(first, b'{"event":"WATCHDOG"}\n')
+        self.assertEqual(second, b'{"return":{}}\n')
+        self.assertEqual(events, ["WATCHDOG"])
 
 
 if __name__ == "__main__":
