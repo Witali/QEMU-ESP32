@@ -282,7 +282,8 @@ def run(args):
         screen('held-before-disconnect', {17:'CONSUMER PAGE 000C / HELD 1',
             18:'PRESS 000C:00E9 VOLUME UP', 20:'SYSTEM PAGE 0001 / HELD 1', 21:'PRESS 0001:0081 POWER DOWN'})
         monitor.call('qom-set', path='/chardevs/bt', property='x-synthetic-disconnect', value=True)
-        screen('disconnected-menu', {0:'BLUETOOTH LE / SELECT KEYBOARD'}, 30)
+        screen('disconnected-menu', {0:'BLUETOOTH LE / SELECT KEYBOARD',
+            17:'', 18:'', 19:'', 20:'', 21:'', 22:''}, 30)
         need(model_state(monitor).get('linked') == 0, 'Actual remote-disconnect model state')
         # The disconnected application clears its models and displays the menu.
         # Reconnection must start with no stale Consumer/System edge or hold.
