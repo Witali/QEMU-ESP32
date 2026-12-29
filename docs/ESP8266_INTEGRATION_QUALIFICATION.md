@@ -1,6 +1,16 @@
 # ESP8266 current-main integration qualification
 
-## Current ESP8266 delay policy
+## Current SDK restart qualification
+
+The [29 December collected result](validation/esp8266-sdk-restart-20261229.json)
+qualifies the unchanged official SDK cycle in the explicit approximation and
+deterministic virtual-time profile: two greetings, two actual ROM entries and
+all eleven delays within +/-2%, with maximum absolute error 0.039983%.
+The same tested product passes 58 focused CPU cases and fourteen compatibility
+controllers. See [the restart contract](ESP8266_RESTART.md) for the exact scope,
+preserved negatives and remaining hardware, Wi-Fi and yoRadio limits.
+
+## Historical 28 December delay policy
 
 The human authorizes **+/-10%** for the ESP8266 stock-SDK one-second delay
 observation only: 900,000..1,100,000 us. A separate
@@ -43,7 +53,7 @@ See [the collected report](validation/esp8266-current-main-integration-20261228.
 for the actual outcome. This source candidate remains experimental; installed
 and consumer-pinned runtimes have not been replaced.
 
-Next work is to diagnose guest-time delay behavior using the default-off UART
+At that checkpoint, next work was to diagnose guest-time delay behavior using the default-off UART
 line timestamps, resolve the reset helper's DPORT/WDT clock-gate contract, and
 observe two normal unmodified SDK greetings with the current ESP8266-only
 10% policy, retaining the 3% calibration reference separately.

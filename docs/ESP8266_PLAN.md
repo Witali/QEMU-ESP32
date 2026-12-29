@@ -3,12 +3,13 @@
 Updated 29 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
-**Known technical debt — future correction (28 December checkpoint):** the
+**Historical technical debt (28 December checkpoint):** the
 collected host-paced stock-SDK delay mismatch under the original one-second
 plus/minus 30 ms criterion remains historical evidence. The later deterministic
 virtual-time correction below does not qualify host pacing or silicon timing.
-Normal application reset remains separately unresolved; full Hello World and
-yoRadio are not accepted, and installed/consumer runtimes remain unchanged.
+At that checkpoint normal application reset was unresolved and full Hello World
+was not accepted. The later qualified restart below supersedes that status;
+yoRadio and physical timing remain open, with installed runtimes unchanged.
 
 The [active detailed roadmap](ESP8266_APPLICATION_ROADMAP.md) preserves the full
 Hello World to yoRadio objective, defines per-stage evidence and selects +/-2%
