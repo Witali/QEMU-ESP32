@@ -74,6 +74,21 @@ static bool xtensa_cpu_has_work(CPUState *cs)
 #endif
 }
 
+#ifndef CONFIG_USER_ONLY
+static bool xtensa_debug_check_watchpoint(CPUState *cs, CPUWatchpoint *wp)
+{
+    CPUXtensaState *env = cpu_env(cs);
+
+    /*
+     * Use the same effective mask as instruction breaks and debug delivery.
+     * Reject a masked architectural hit before the generic before-access
+     * stop; suppressing only the later exception would repeat the access.
+     * This hook is BP_CPU-only, leaving debugger watchpoints independent.
+     */
+    return xtensa_get_cintlevel(env) < env->config->debug_level;
+}
+#endif
+
 static int xtensa_cpu_mmu_index(CPUState *cs, bool ifetch)
 {
     return xtensa_get_cring(cpu_env(cs));
@@ -241,6 +256,7 @@ static const TCGCPUOps xtensa_tcg_ops = {
     .do_transaction_failed = xtensa_cpu_do_transaction_failed,
     .do_unaligned_access = xtensa_cpu_do_unaligned_access,
     .debug_check_breakpoint = xtensa_debug_check_breakpoint,
+    .debug_check_watchpoint = xtensa_debug_check_watchpoint,
 #endif /* !CONFIG_USER_ONLY */
 };
 
