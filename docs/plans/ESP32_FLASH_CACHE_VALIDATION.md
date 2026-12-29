@@ -5,6 +5,12 @@ executable workload is admitted or run by this document.** The QEMU main
 reviewer must review an exact immutable source/tool/resource capsule before
 each admitted execution family. Ordinary tool approval still applies.
 
+N1 is now completed and independently collected as the exact native-04 family;
+see the [source-bound result](../validation/esp32-flash-cache-native-20261229.md).
+The initially proposed command snippets below are retained planning history,
+not the final executable capsule or permission to rerun it. B1, G1 and overhead
+families remain unrun and require their own exact review.
+
 ## Candidate and unchanged controls
 
 Base: `d21b4bcba6453b3f12d22bf254282f800f6c749f`. Audit checkpoint:

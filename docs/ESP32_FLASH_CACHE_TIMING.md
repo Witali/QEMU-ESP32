@@ -1,6 +1,7 @@
 # Classic ESP32 approximate Flash-cache timing
 
-Source candidate, 29 December 2026. **Not compiled or executed yet.** The
+Source candidate, 29 December 2026. The pure module passes nine ordinary and
+nine NDEBUG native cases; **full QEMU integration is not compiled or run**. The
 [source audit](validation/esp32-flash-cache-source-20261229.md) identifies the
 installed runtime and immutable baseline. This branch does not replace it.
 
@@ -134,8 +135,9 @@ freeing execution state. This is a source correction, not a runtime pass.
 The pure-module tests do not exercise QOM finalization; the later integration
 oracle must do so while model counters remain observable and advance.
 
-Only source and Git metadata inspection has occurred. Nine new pure C test
-cases are prepared with explicit always-on checks; no compiler/test/guest has
-run. See the [finite validation proposal](plans/ESP32_FLASH_CACHE_VALIDATION.md).
-Compilation, functional equivalence, pre-effect behavior, timer ordering,
-cross-model compatibility and host overhead are all **unqualified**.
+The separately admitted N1 family passes all nine explicit-check pure C cases
+in ordinary and NDEBUG builds, with natural child/EOF/reader/Job closure and
+complete unchanged inputs. See the [source-bound result](validation/esp32-flash-cache-native-20261229.md)
+and [finite validation proposal](plans/ESP32_FLASH_CACHE_VALIDATION.md).
+Full-QEMU compilation, integrated functional equivalence, pre-effect behavior,
+timer ordering, cross-model compatibility and host overhead remain **unqualified**.
