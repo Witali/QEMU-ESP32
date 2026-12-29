@@ -1,5 +1,20 @@
 # Branch catalog
 
+29 December 2026 Consumer/System qualification is integrated through
+`6f6ee37` from immutable source `3766da41ec`. Nineteen native/syntax stages,
+the two-system seven-product Windows provider build and all 54 compatibility
+selections pass. The same already-built firmware now passes the complete real
+NimBLE-to-LCD witness: 12 Consumer pairs, three System pairs, keyboard
+press/release, held disconnect clear, fresh reconnect and 38 matching declared
+text-row snapshots. Independent collection rechecks every actual frame and all
+71,811 inputs/31,837 SDK members. Two earlier host-oracle negatives remain
+preserved; no firmware, SDK or provider rebuild was needed. See the
+[source-bound result](validation/consumer-system-hid-20261229.json). Defaults,
+existing profiles and installed/pinned runtimes remain unchanged. The future
+internal-controller Hardware-image goal is still unqualified. Snapshot:
+39 local branches, 30 tracking refs, 26 worktrees; main-only publication gets
+its own exact outgoing-history/server audit.
+
 29 December 2026 SDK metadata repair is integrated through `ae1b90a16a` from
 `676bcb8e79`. The strict deprecated-alias reader passes fifteen pure controls
 in both Python modes. Separate same-image target qualification and independent
@@ -627,7 +642,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | Branch | Purpose / known status |
 | --- | --- |
 | `codex/sdkconfig-validation` | Completed strict SDK deprecated-alias reader/test/report source `676bcb8e79`, integrated through `ae1b90a16a`. Fifteen pure controls per mode and separate unchanged-image target qualification/independent collection pass without rebuild. Original producer negative and pending firmware runtime/LCD gate remain distinct. Retained compliant worktree; no installed-runtime promotion. |
-| `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls source at `1b5aaca689`; not merged. Native qualification, seven-product provider build and 54 model/profile compatibility selections pass on matching source. The genuine current-firmware NimBLE-to-LCD press/release/disconnect/reconnect witness is still pending. Existing five profiles/defaults and installed/pinned runtimes remain preserved. |
+| `codex/consumer-system-qemu` | Qualified opt-in Consumer/System source `3766da41ec` integrated through `6f6ee37`. Native19 stages, seven-product/two-system provider, 54 compatibility selections and full genuine NimBLE/LCD lifecycle pass; all 38 declared text-row snapshots independently rechecked. Earlier two host-oracle negatives retained; existing defaults/profiles and installed/pinned consumers unchanged. Retain exact source/evidence. Internal-controller Hardware-image work remains a separate unqualified next stage, not implemented by this UART fixture. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
 | `codex/ble-game-qemu` | Retained full-game source/evidence lane and export helpers. Compact16 target ABI and strict six-arm host comparison pass; the separate normal-ROM gameplay attempt retains a shot-allocation failure and measured after-return heap snapshot. Combined RAM SDK/VM execution is owned by the firmware root on canonical source `a14315a734`; this lane holds RAM launches. No full-game fit or physical acceptance is implied. |
@@ -664,7 +679,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
 | `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Historical topic ref retained. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
-| `main` | Integration branch, including qualified Espressif upstream work, runtime rollback tooling, the tested ESP8266 projection and clean opt-in Bluetooth profile/BLE HIDS projection `f43818ae0c`. Fresh Windows build, compatibility and matching-host lifecycle results are recorded above; installed and pinned consumers remain unchanged. |
+| `main` | Integration branch with qualified Espressif upstream work, runtime rollback tooling, ESP8266 virtual-delay validation, strict SDK metadata-reader correction and the qualified opt-in Consumer/System HID diagnostic source `6f6ee37`. Current reports separate genuine LCD behavior from physical/RF/internal-controller and game-RAM acceptance; installed and pinned consumers remain unchanged. |
 
 ## Remote-tracking refs
 
@@ -689,7 +704,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Last independently verified server snapshot before this SDK-validator integration: `fed6ed42ce33d5affeb90a6ed41993c1b01468ba`, 2026-12-29, including the qualified ESP8266 virtual-delay validation. The following focused metadata-reader merge gets its own outgoing-history audit and main-only push; this dated row does not attest later publication. Installed/consumer runtimes remain unchanged. |
+| `origin/main` | Last independently verified server snapshot before Consumer/System integration: `84135d3d3fca042f679f5bfadb03b7a8c21b51ff`, 2026-12-29, including the strict SDK metadata repair and unchanged-image target qualification. The following qualified fixture merge gets its own outgoing-history audit and main-only push; this dated row does not attest later publication. Installed/consumer runtimes remain unchanged. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
