@@ -1,5 +1,16 @@
 # Branch catalog
 
+29 December 2026 confirmed ESP8266 validation: main merges source `e9ec7e598e`
+through `f58011429e`. Ten pure observer tests and a fresh stock-SDK observation
+confirm all eleven virtual delays within +/-2% using explicit sleep-off and
+accepted UART timestamps. Generic ROM-trace defaults and all emulator C/model
+code remain unchanged. Normal SDK restart/full Hello World and official station
+startup remain negative; their source-bound reports are retained. Installed and
+consumer-pinned runtimes are unchanged. Consumer/System model/native tests are
+positive, but that branch remains unmerged pending the genuine NimBLE-to-LCD
+witness. Exact outgoing history/privacy and server checks precede main-only
+publication. Snapshot: 38 local branches, 30 tracking refs, 25 worktrees.
+
 29 December 2026 Consumer/System source lane: the human explicitly requests
 an opt-in HID-controls fixture and matched firmware/QEMU screen testing.
 `codex/consumer-system-qemu` was created at main `54592ef1cf` in the compliant
@@ -595,7 +606,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 
 | Branch | Purpose / known status |
 | --- | --- |
-| `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls fixture source lane, created from main `54592ef1cf` in `.worktree/consumer-system-qemu`. Owns model/native/provider and the future media-screen guest; existing five profiles/defaults and installed/pinned runtimes are preserved. Source, wire/report-map and real NimBLE screen acceptance require their own matched finite tests. No implementation or runtime qualification at creation. |
+| `codex/consumer-system-qemu` | Active opt-in Consumer/System HID-controls source at `1b5aaca689`; not merged. Native qualification, seven-product provider build and 54 model/profile compatibility selections pass on matching source. The genuine current-firmware NimBLE-to-LCD press/release/disconnect/reconnect witness is still pending. Existing five profiles/defaults and installed/pinned runtimes remain preserved. |
 | `codex/bluetooth-integration-private-history` | Renamed former integration branch; retained local-only in `.worktree/bluetooth-integration`. Preserves the unpublished ancestry and withheld, never-run first build. Contains private execution metadata and must remain outside the publishable graph and pushed refs. |
 | `codex/bluetooth-publication` | Completed sanitized Bluetooth/keyboard publication source at `f43818ae0c`, clean code `feed54414c`, now integrated into main by fast-forward. Fresh two-target build, 71 regression selections and one real-NimBLE Strict matching lifecycle guest independently pass; original socket-launch negative preserved. Private topic history, unresolved SDP and installed/consumer runtime replacement remain excluded. |
 | `codex/ble-game-qemu` | Retained full-game source/evidence lane and export helpers. Compact16 target ABI and strict six-arm host comparison pass; the separate normal-ROM gameplay attempt retains a shot-allocation failure and measured after-return heap snapshot. Combined RAM SDK/VM execution is owned by the firmware root on canonical source `a14315a734`; this lane holds RAM launches. No full-game fit or physical acceptance is implied. |
@@ -605,7 +616,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active for the explicitly resumed official SDK station/client and peripheral examples, plus timer diagnosis (2026-12-29), reusing clean qualification/policy/docs checkpoint `1153151c51` and compliant worktree `.worktree/esp8266-integration`. Tested clean projection `2ed030225d` is merged/published on main; six-target build and fourteen-controller four-chip regressions pass. ESP-only 10% reassessment accepts all retained delay intervals; original 3% evidence and unresolved reset remain, with calibration debt. The old prepared sleep comparison remains withdrawn/never run; new executions require fresh bounded cases. Private imported ancestry remains excluded; installed/consumer runtimes unchanged. |
+| `codex/esp8266-integration` | Active official SDK/peripheral and reset/network development lane. Confirmed virtual-delay validation source `e9ec7e598e` is merged through `f58011429e`: explicit deterministic SDK timing passes ten observer tests and eleven +/-2% intervals. Original 3%/10% and sleep-on evidence remain; normal reset/full Hello World and station driver startup remain negative. Emulator model code and generic trace defaults are unchanged; existing four-chip build/regression qualification is retained. Old withdrawn cases and private imported ancestry remain excluded; installed/consumer runtimes unchanged. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
@@ -657,7 +668,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/small-tv-apsta` | Keep APSTA Wi-Fi peers independent through the shared radio. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/small-tv-wifi-link` | Wait for synchronized guest state after Small TV reset. Fetched without pruning on 2026-12-12; remote ref retained. |
 | `origin/codex/spi-lcd-handoff-diagnosis` | Published and directly server-verified on 2026-12-10 at `8359cb19b05236ccc002eabd4af785993d73cb25`: SPI source diagnosis, unchanged candidate/baseline functional pair and frozen Xtensa timing audit. Raw logs/binaries excluded; original failure and calibration limits retained. |
-| `origin/main` | Remote main independently verified on 2026-12-28 at `b3f2621c9d48266a3d884540b9784ea43e525bd6`: tested ESP8266 model, chip-local 10% delay policy and paused diagnosis checkpoint. Installed/consumer runtimes remain unchanged. This is the dated server snapshot before the subsequent Bluetooth catalog entry; no later publication is implied. |
+| `origin/main` | Last independently verified server snapshot before this integration: `4afd1b316d4294a04ec19c3441fb4b6a9f91f32b`, 2026-12-29, including qualified ESP8266/Bluetooth source and current branch catalogs. The following confirmed ESP8266 validation merge gets its own exact outgoing audit and main-only push; this dated row does not attest that later publication. Installed/consumer runtimes remain unchanged. |
 | `upstream/HEAD` | Symbolic default: `refs/remotes/upstream/esp-develop`. |
 | `upstream/bugfix/ci_github` | debug mingw build. Tracking snapshot; current remote state not checked. |
 | `upstream/ci/update-actions-node24` | ci: consolidate Jira sync workflows and update to sync-jira-actions@v1. Tracking snapshot; current remote state not checked. |
