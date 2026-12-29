@@ -19,13 +19,13 @@ replacement is separately authorized.
 
 | Area | Actual result | Remaining requirement |
 | --- | --- | --- |
-| Integrated model | Code `2ed030225d` built; fourteen compatibility controllers passed, including 52 ESP8266 C tests and 252 SPI transfers | Qualify each subsequent affected change against its actual new product |
-| Stock Hello World | One greeting and the complete 10..0 countdown | Normal application restart and a second greeting remain unproved |
+| Initial integrated model | Code `2ed030225d` built; fourteen compatibility controllers passed, including 52 ESP8266 C tests and 252 SPI transfers | Later qualifications below bind their actual new products |
+| Stock Hello World | Complete unchanged SDK cycle, eleven +/-2% delays and two greetings on `bd6b73e239` | Physical timing/calibration and broader SDK coverage remain separate |
 | Saved delay observation | Eleven brackets were 1,038,521..1,097,151 us; their mean midpoint was about +6.7% | Diagnose and reduce the error rather than rescale a counter to fit this run |
 | Earlier policies | The immutable +/-3% witness failed; the separately published +/-10% reassessment passed the saved brackets | Preserve both historical results |
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
-| Fresh corrected SDK test | Source `8b98fd325c` reproduces all eleven accepted intervals at +/-2% | Controller correctly fails the full-cycle gate: one greeting, DPORT reset fault and no normal restart |
-| Reset path | First invalid access was DPORT `0x3ff00018`, PC `0x401049e9`, `clockgate_watchdog` +9 | Derive the clock-gate/reset chain and its actual effects |
+| Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
+| Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
 | Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
@@ -64,7 +64,10 @@ completed execution, and passing one milestone does not complete the full goal.
 - [x] Corrected SDK launch/measurement profile passes ten observer unit tests
       and a fresh eleven-interval +/-2% SDK delay check. Chip clock/IRQ code is
       unchanged and retains its prior component qualification.
-- [ ] Normal SDK application restart and a second Hello World greeting proved.
+- [x] Normal SDK application restart and a second Hello World greeting proved
+      with eleven +/-2% delays and no host reset or guest patch.
+- [x] Shared masked-watchpoint correction passes 58 CPU cases/61 passes and
+      fresh fourteen-controller ESP8266/ESP32/C3/S3 compatibility.
 - [x] Official station guest startup boundary actually observed: application
       entry followed by a missing RNG-register fault, not Wi-Fi startup success.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
@@ -77,10 +80,11 @@ completed execution, and passing one milestone does not complete the full goal.
 Current evidence selects explicit `sleep=off` for deterministic SDK virtual-
 time validation and accepted UART LF timestamps for +/-2% assessment. The
 [collected comparison and limits](ESP8266_DELAY_DIAGNOSIS.md) preserve the
-host-sleep negative, unchanged clocks and incomplete reset. The new helper's
+host-sleep negative, unchanged clocks and the earlier incomplete reset. The new helper's
 fresh [SDK-cycle timing gate](validation/esp8266-sdk-hello-2pct-20261229.json)
-has passed; full-cycle reset remains negative. No chip-clock compensation is
-introduced. The next implementation gate is the DPORT/WDT/RTC restart chain.
+has passed; the later [restart correction](ESP8266_RESTART.md) also completes
+the full SDK cycle. No chip-clock compensation was introduced. Physical clock
+calibration and host-paced execution remain separate future work.
 
 1. Bind the actual SDK ELF/config, ROM and emulator product. Confirm CPU clock,
    `g_esp_ticks_per_us`, `_xt_tick_divisor`, tick frequency and timer source.
@@ -107,6 +111,9 @@ tests and actual SDK delay brackets meeting the selected policy. If the cause
 is not proved, save the observations and keep this stage open.
 
 ## 2. Complete the Hello World reset cycle
+
+Completed on source `bd6b73e239`; the retained steps below describe its evidence
+contract. Approximate silicon behavior and later yoRadio remain unqualified.
 
 1. Inspect the actual `clockgate_watchdog` accesses and their callers. The
    observed DPORT bit 3 use does not describe every field or reset effect.
@@ -245,11 +252,11 @@ file alone or substituted sample application is insufficient.
 
 ## Final completion audit
 
-- [ ] Unmodified official Hello World completes ROM/flash/SDK/FreeRTOS startup.
+- [x] Unmodified official Hello World completes ROM/flash/SDK/FreeRTOS startup.
 - [x] UART and one-second delays pass the new +/-2% criterion in deterministic
       virtual time; the unchanged clock/compare/IRQ implementation retains its
       prior unit qualification. Host wall-clock/silicon timing is not claimed.
-- [ ] SDK requests its own restart and produces a second greeting.
+- [x] SDK requests its own restart and produces a second greeting.
 - [ ] Necessary peripherals and networking are qualified with official examples.
 - [ ] Our exact ESP8266 yoRadio handoff runs with its configured network/audio
       behavior, with actual evidence beyond startup.
@@ -257,5 +264,5 @@ file alone or substituted sample application is insufficient.
       complete; installed/consumer runtimes and private data remain protected.
 
 The goal remains active until all end-state requirements are proved. Calibration
-may become more precise later, but an unresolved reset or missing yoRadio/network
-path cannot be relabeled as completed technical debt.
+may become more precise later, but a missing yoRadio/network path cannot be
+relabeled as completed technical debt.

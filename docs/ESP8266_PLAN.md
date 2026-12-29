@@ -11,9 +11,14 @@ new finite cases do not silently reuse the old withdrawn diagnostic.
 
 The [fresh +/-2% SDK timing check](validation/esp8266-sdk-hello-2pct-20261229.json)
 now passes all eleven delays at 0.999600..1.000228 s using explicit deterministic
-virtual time and accepted UART LF timestamps. No clock frequency or model C
-code changed. The full SDK-cycle result remains negative at DPORT `0x3ff00018`:
-normal application restart and a second greeting still need implementation.
+virtual time and accepted UART LF timestamps. The timing correction did not
+rescale a clock. The later private restart controls and shared Xtensa watchpoint
+correction now pass the
+[complete SDK cycle](validation/esp8266-sdk-restart-20261229.json), including
+normal ROM re-entry and a second greeting. Source `bd6b73e239` passes 57 C tests,
+58 CPU cases/61 passes and fresh fourteen-controller compatibility. Explicit
+approximations and deterministic virtual-time limits remain; see
+[the restart contract](ESP8266_RESTART.md). No installed runtime was replaced.
 
 ## Historical timing-diagnosis pause checkpoint
 
@@ -23,10 +28,10 @@ The human paused the excess-delay diagnosis after the model and ESP8266-only
 CCOUNT/WDEV source facts from the unproved sleep/IRQ-lateness hypothesis.
 The prepared paired diagnostic was never launched and is withdrawn; all
 actors were closed. The human explicitly resumed timer diagnosis on 29 December
-2026; the old prepared case remains withdrawn and never run. Calibration and
-normal SDK reset remain open.
+2026; the old prepared case remains withdrawn and never run. At that historical
+checkpoint calibration and normal SDK reset remained open.
 
-## Current-main integration qualification
+## Historical initial main integration qualification
 
 The published integration checkpoint used an **ESP8266 application-delay
 tolerance of +/-10%**.
@@ -92,9 +97,9 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 
 ## Next finite steps
 
-1. Derive the private DPORT/WDT/RTC restart chain and prove a complete unmodified
-   Hello World cycle including the application's own second greeting. Retain
-   the now-qualified +/-2% deterministic virtual-delay gate.
+1. Completed: the private DPORT/WDT/RTC/SAR chain and shared masked-watchpoint
+   correction qualify a complete unchanged Hello World cycle and second greeting.
+   Preserve its +/-2% deterministic virtual-delay and actual ROM-entry gates.
 2. Keep host-paced waiting/audio synchronization and physical-clock calibration
    separate from that virtual-time correction; the original sleep-on negative
    remains evidence, not an accepted silicon-timing result.

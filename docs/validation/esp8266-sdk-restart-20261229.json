@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-29",
+  "scope": "Unchanged official ESP8266 RTOS SDK Hello World: complete application-requested restart and virtual-time delay acceptance",
+  "sourceCommit": "bd6b73e239cc80f6b0decbfa416302a82b57f8a8",
+  "privateModelCommit": "a765f17ab8bce3954a6214f34232982ddd6fff2f",
+  "observerCommit": "4fe0a5a9e8669fc4810e6928eec36eade47ffb84",
+  "sdkCommit": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "profile": {
+    "machine": "esp8266,rom-zero-clear=on,rtc-power-approx=on,flash-writable=on",
+    "icount": "shift=3,sleep=off",
+    "uartTimestampProperty": "explicitly on; default remains off",
+    "romEntryExecutionTrace": "exec,nochain filtered to 0x40000080",
+    "flash": "fresh private writable copy; original unchanged"
+  },
+  "sdk": {
+    "sdkHelloCyclePassed": true,
+    "greetingCount": 2,
+    "romEntryExecutionCount": 2,
+    "coldRomEntryVerified": true,
+    "warmRomEntryAfterRestartVerified": true,
+    "noResetOrWatchdogEvent": true,
+    "noInvalidMmioObserved": true,
+    "noPanicText": true,
+    "hostResetInjected": false,
+    "guestCodePatched": false,
+    "qmpQuit": true,
+    "eof": true,
+    "exitCode": 0,
+    "controllerErrors": 0,
+    "timingToleranceUs": 20000,
+    "timingTolerancePercent": 2,
+    "expectedDelayUs": 1000000
+  },
+  "delayIntervalsNs": [
+    999600170,
+    1000228219,
+    1000228180,
+    1000228193,
+    1000228206,
+    1000228167,
+    1000228232,
+    1000228154,
+    1000228245,
+    1000228170,
+    1000217059
+  ],
+  "maximumAbsoluteDelayErrorPercent": 0.039983,
+  "focusedCpuTests": {
+    "cases": 58,
+    "passesIncludingResetReplays": 61,
+    "resetReplays": 3,
+    "gdbCases": 6,
+    "models": [
+      "ESP8266/LX106",
+      "ESP32/LX6",
+      "ESP32-S3/LX7"
+    ],
+    "allPassed": true,
+    "pureControlsOrdinary": 10,
+    "pureControlsOptimized": 10
+  },
+  "compatibility": {
+    "controllers": 14,
+    "esp8266CTests": 57,
+    "spiTransfers": 252,
+    "esp8266ControllerCases": 17,
+    "c3ReadConfigurations": 12,
+    "c3Checks": 476,
+    "c3InvalidInputCases": 5,
+    "s3GuestRemaps": 64,
+    "allPassed": true
+  },
+  "finalCollection": {
+    "allInputsUnchanged": true,
+    "allFinalFamiliesNaturalJobZero": true,
+    "timeout": false,
+    "forcedOuterCleanup": false,
+    "remainingOwnedActors": 0
+  },
+  "preservedNegatives": [
+    "Historical host-paced delay witness",
+    "Initial missing DPORT read",
+    "Missing SAR clock profile 4",
+    "Warm-start masked watchpoint stall",
+    "First reset test incorrectly assumed DEBUGCAUSE was cleared"
+  ],
+  "limits": [
+    "Explicit RTC/analog/DPORT and watchdog gate approximations remain; no silicon/PLL accuracy claim",
+    "Accepted UART LF virtual timing is not host UART, oscillator or instruction-cycle calibration",
+    "No ROM or SDK patch and no injected host reset in the SDK witness",
+    "Wi-Fi association, DHCP, radio and yoRadio remain unqualified",
+    "No installed or consumer-pinned runtime replacement"
+  ]
+}

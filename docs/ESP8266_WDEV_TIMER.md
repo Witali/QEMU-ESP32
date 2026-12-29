@@ -14,8 +14,9 @@ This supports the nominal unit, not a measured physical clock-tree or
 sleep-coupling contract. The model currently advances WDEV by one tick per
 1,000 QEMU virtual nanoseconds. Calibration must independently check counter
 rate, comparator expiry, IRQ delivery/handling and FreeRTOS wake-up. The SDK
-delay observation's new ESP8266-only +/-10% acceptance policy changes none of
-those mechanisms; the original +/-3% witness remains a calibration reference.
+historical +/-10% delay reassessment changed none of those mechanisms. The
+current accepted-LF virtual-time policy is +/-2%; the original +/-3% witness
+remains a calibration reference. See the [current checklist](ESP8266_HELLO_WORLD_STATUS.md).
 
 ## Retained implementation qualification
 
@@ -25,9 +26,9 @@ Qualified on 28 December 2026 at source `a5da0fa6473ed1dfc81a38a76497cdf9ba39ee2
 and the [actual NMI/RFI3 guest](validation/esp8266-wdev-nmi01-20261228.json)
 passed. The later private UART FIFO correction `bdc47132ca` passed 51 C tests
 and brought the unchanged SDK to its first greeting and full countdown text.
-See the [current remaining gates](ESP8266_HELLO_WORLD_STATUS.md): precise delay
-timing and guest application restart remain negative, with next first DPORT
-read 0x3ff00018. This is an explicit software model, not RF/silicon validation.
+That historical checkpoint still failed delay/restart. The later
+[current qualification](ESP8266_HELLO_WORLD_STATUS.md) passes the complete SDK
+cycle at +/-2%. This remains an explicit software model, not RF/silicon validation.
 
 ## Source-bound contract
 

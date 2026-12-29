@@ -1,17 +1,17 @@
-# Stock ESP8266 SDK Hello World: remaining-work checklist
+# Stock ESP8266 SDK Hello World: acceptance and remaining work
 
-Current emulator code `2ed030225d` has a fresh successful two-system build and
-[fourteen-controller ESP8266/ESP32/C3/S3 qualification](ESP8266_INTEGRATION_QUALIFICATION.md).
-The human now accepts **+/-10% for ESP8266 SDK delay observations only**.
-The [saved-data reassessment](validation/esp8266-delay-policy-20261228.json)
-passes all eleven brackets; the original +/-3% negative below is preserved.
-Normal SDK application reset remains unconfirmed, so full Hello World and
-yoRadio acceptance remain open. No guest clock, timer frequency, other-model
-tolerance or installed runtime changes with this observation policy.
+Current source `bd6b73e239` completes the unchanged official SDK Hello World
+cycle: greeting, all eleven +/-2% delays, application-requested ROM re-entry
+and a second greeting. The [collected result](validation/esp8266-sdk-restart-20261229.json)
+records a maximum virtual-delay error of **0.039983%**, 57 C tests, 252 SPI
+transfers, 58 focused CPU cases and fresh fourteen-controller ESP8266/ESP32/C3/S3
+compatibility. See the [restart contract and limits](ESP8266_RESTART.md).
 
-Future calibration must separate counter frequency, timer expiry, IRQ service
-and FreeRTOS wake-up from UART observation. The physical reference remains a
-separate host-UART measurement. See the [current plan](ESP8266_PLAN.md).
+The SDK uses the explicit approximation options and deterministic `sleep=off`
+profile. No ROM/SDK patch, injected host reset or installed-runtime replacement
+was used. Physical oscillator/PLL/instruction-cycle calibration, Wi-Fi and
+our yoRadio remain open. The old +/-3% negative, +/-10% reassessment and all
+first failures below retain their original meaning and immutable evidence.
 
 ## Historical strict observation
 

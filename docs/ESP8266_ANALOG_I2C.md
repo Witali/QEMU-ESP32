@@ -1,10 +1,10 @@
 # ESP8266 internal analog I2C approximation
 
-Current application status: the later private WDEV/UART source `bdc47132ca`
-passes 51 C tests and reaches the first SDK greeting and full countdown text.
-Delay precision and application restart remain negative; see the
-[current checklist](ESP8266_HELLO_WORLD_STATUS.md). The earlier qualified
-source/trace checkpoints below retain their original limits and observations.
+Current application status: source `bd6b73e239` passes the complete unchanged
+SDK Hello World cycle, including eleven +/-2% virtual delays and normal ROM
+re-entry/second greeting; see the [current checklist](ESP8266_HELLO_WORLD_STATUS.md).
+The earlier component/trace checkpoints below retain their original limits;
+analog/PLL behavior remains explicitly approximate and is not silicon-qualified.
 
 The human authorized an explicitly labeled approximation of undocumented
 startup registers. `rtc-power-approx=on` now also selects the private SAR
@@ -71,18 +71,20 @@ is a separate mechanism. No third-party implementation code is imported.
 - These zero defaults, latency, host independence and byte-storage behavior
   are our approximation. They do not establish an analog bus clock,
   arbitration, power-domain coupling, physical register defaults or RF output.
-- `0x60000d40` accepts only profiles0 and8, initially0, as a retained readback
+- `0x60000d40` accepts only profiles 0, 4 and 8, initially 0, as a retained readback
   latch until digital reset. Bit names, actual clock routing and a PLL lock
   signal are unverified and are not fabricated. The existing DPORT CPU clock
   remains the source of the CPU's modeled 80/160 MHz selection.
 - Digital reset cancels pending transfers and clears all candidate state;
   analog retention across real digital resets remains unqualified. The
-  independent `rom-zero-clear` option and its zero-only `0x60000d48` contract
-  are preserved.
+  independent `rom-zero-clear` option alone still admits only zero writes at
+  `0x60000d48`; selecting both it and the power approximation additionally
+  admits the SDK's bit-1 pulse as an explicitly approximate readback latch.
 - No ready/calibration bit is forced, and no RF/radio or external GPIO I2C
   compatibility is claimed. Strict mode continues to reject these accesses.
 
 The finite qualification must cover exact busy deadlines, byte readback and
 masked writes, host/block isolation, malformed and partial accesses, reset
 cancellation, all retained ESP8266 cases, then one unchanged SDK04 ROM trace.
-Full Hello World, countdown, application restart and yoRadio remain open.
+The later Hello World qualification is linked above; yoRadio, radio and physical
+analog/PLL accuracy remain open.
