@@ -463,7 +463,8 @@
 #
 # Explicit synthetic Bluetooth device fixture; no host radio or cryptography.
 #
-# @profile: keyboard (default), mouse, ble-sensor, ble-data, or ble-keyboard.
+# @profile: keyboard (default), mouse, ble-sensor, ble-data, ble-keyboard, or
+#     ble-hid-controls.
 #     Local experimental profiles; see docs/BT_DEVICE_PROFILES.md for the subset.
 #
 # Since: 9.2

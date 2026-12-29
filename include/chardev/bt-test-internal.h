@@ -4,6 +4,27 @@
 
 #include "chardev/bt-test.h"
 
+static inline bool bt_test_is_hids(const BtTest *s)
+{
+    return s->profile == BT_TEST_BLE_KEYBOARD || s->profile == BT_TEST_BLE_CONTROLS;
+}
+
+/* Borrowed long_value, when set, points to immutable lifetime-static bytes.
+ * Small dynamically assembled values remain owned by this stack record. */
+typedef struct BtTestHidAttribute {
+    unsigned uuid, end, length;
+    uint8_t value[80];
+    bool readable, encrypted;
+    const uint8_t *long_value;
+} BtTestHidAttribute;
+
+#define BT_TEST_CONTROLS_LAST_HANDLE 38
+bool bt_test_controls_attribute(const BtTest *s, unsigned handle,
+                                BtTestHidAttribute *attribute);
+unsigned bt_test_controls_write(BtTest *s, unsigned handle, const uint8_t *data,
+                                unsigned length, bool response);
+bool bt_test_controls_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6]);
+
 /* Bounded queue emitters shared by the diagnostic profile implementations. */
 void bt_test_complete(BtTest *s, uint16_t opcode, uint8_t status,
                       const uint8_t *data, unsigned length);

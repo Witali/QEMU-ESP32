@@ -200,7 +200,7 @@ bool bt_test_set_scenario(BtTest *s, BtTestScenario scenario)
     if ((unsigned)scenario >= BT_TEST_SCENARIOS || s->linked ||
         (bt_test_profile_info(s->profile)->le &&
          scenario != BT_TEST_CONFIRM && scenario != BT_TEST_REJECT_CONNECTION &&
-         !(s->profile == BT_TEST_BLE_KEYBOARD && scenario == BT_TEST_REJECT_ENCRYPTION)) ||
+         !(bt_test_is_hids(s) && scenario == BT_TEST_REJECT_ENCRYPTION)) ||
         s->input_used || s->events.count || s->acl.count || s->output.length) {
         return false;
     }
@@ -276,6 +276,9 @@ static void link_clear(BtTest *s)
     s->mouse_buttons = 0;
     s->le.cccd = 0;
     memset(s->le.hid_cccd, 0, sizeof(s->le.hid_cccd));
+    memset(s->le.controls_cccd, 0, sizeof(s->le.controls_cccd));
+    s->le.consumer = 0;
+    s->le.system = 0;
     s->le.protocol = 1;
     s->le.leds = 0;
     s->le.suspended = false;
@@ -416,7 +419,7 @@ static void command(BtTest *s, const uint8_t *packet)
         }
     }
     if (expected < 0 || length != (unsigned)expected) {
-        if (s->profile == BT_TEST_BLE_KEYBOARD &&
+        if (bt_test_is_hids(s) &&
             (opcode == 0x2019 || opcode == 0x041d)) {
             status_event(s, opcode, 0x12);
             return;
@@ -482,7 +485,7 @@ static void command(BtTest *s, const uint8_t *packet)
     case H_HOST_BUFFER:
         /* Core 7.3.39: ignore synchronous length when its packet total is0. */
         /* HIDS accepts either setup order, but never discards live credits. */
-        if ((s->profile == BT_TEST_BLE_KEYBOARD ? s->host_pending != 0 :
+        if ((bt_test_is_hids(s) ? s->host_pending != 0 :
              s->flow_control) || !get16(p) || !get16(p + 3) || get16(p + 5)) {
             complete(s, opcode, 0x12, NULL, 0, true);
             return;
@@ -495,7 +498,7 @@ static void command(BtTest *s, const uint8_t *packet)
     case H_FLOW:
         if (p[0] > 1 || s->linked ||
             (p[0] && !s->host_buffer_set &&
-             s->profile != BT_TEST_BLE_KEYBOARD)) {
+             !bt_test_is_hids(s))) {
             complete(s, opcode, 0x12, NULL, 0, true);
             return;
         }
@@ -850,7 +853,7 @@ static void l2cap_in(BtTest *s)
     if (bt_test_profile_info(s->profile)->le) {
         if (cid == 4) {
             bt_test_att(s, p, n);
-        } else if (cid == 6 && s->profile == BT_TEST_BLE_KEYBOARD && n == 7 && p[0] == 1) {
+        } else if (cid == 6 && bt_test_is_hids(s) && n == 7 && p[0] == 1) {
             /* A missing fixture bond cannot turn into simulated pairing. */
             const uint8_t unsupported[] = { 5, 5 }; /* Pairing Failed / Not Supported. */
             bt_test_sdu(s, 6, unsupported, sizeof(unsupported));
@@ -1001,7 +1004,7 @@ static bool next_output(BtTest *s)
         return true;
     }
     if (!s->acl.count || (s->flow_control &&
-        ((s->profile == BT_TEST_BLE_KEYBOARD && !s->host_buffer_set) ||
+        ((bt_test_is_hids(s) && !s->host_buffer_set) ||
          s->host_pending == s->host_buffers))) {
         return false;
     }
@@ -1072,6 +1075,9 @@ bool bt_test_keys(BtTest *s, uint8_t modifiers, const uint8_t usages[6])
 {
     uint8_t report[10] = { 0xa1, 1, modifiers, 0 };
 
+    if (s->profile == BT_TEST_BLE_CONTROLS) {
+        return bt_test_controls_keys(s, modifiers, usages);
+    }
     if (s->profile == BT_TEST_BLE_KEYBOARD) {
         return bt_test_hids_keys(s, modifiers, usages);
     }

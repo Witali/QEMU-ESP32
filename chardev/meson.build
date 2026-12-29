@@ -33,6 +33,7 @@ system_ss.add(files(
     'bt-test-profile.c',
     'bt-test-le.c',
     'bt-test-hids.c',
+    'bt-test-controls.c',
     'char-bt-test.c',
     'char-hmp-cmds.c',
     'msmouse.c',
