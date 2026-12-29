@@ -53,6 +53,7 @@ static void esp8266_machine_reset(void *opaque)
     /* These children are not on an independently resetting peripheral bus. */
     device_cold_reset(DEVICE(&s->dport));
     device_cold_reset(DEVICE(&s->wdev_timer));
+    device_cold_reset(DEVICE(&s->rng));
     device_cold_reset(DEVICE(&s->uart_irq));
     device_cold_reset(DEVICE(&s->cache));
     device_cold_reset(DEVICE(&s->iomux));
@@ -96,6 +97,7 @@ static void esp8266_soc_init(Object *obj)
     object_initialize_child(obj, "wdt", &s->wdt, TYPE_ESP8266_WDT);
     object_initialize_child(obj, "wdev-timer", &s->wdev_timer,
                             TYPE_ESP8266_WDEV_TIMER);
+    object_initialize_child(obj, "rng", &s->rng, TYPE_ESP32_RNG);
     qdev_init_gpio_in_named(DEVICE(obj), esp8266_watchdog_reset,
                             "watchdog-reset", 1);
     object_initialize_child(obj, "sar", &s->sar, TYPE_ESP8266_SAR);
@@ -147,6 +149,14 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->wdev_timer), 3, ESP8266_WDEV_TSF_BASE);
     sysbus_connect_irq(SYS_BUS_DEVICE(&s->wdev_timer), 0,
         qdev_get_gpio_in_named(DEVICE(&s->dport), "wdev", 27));
+    /*
+     * SDK WDEV_RAND has the same 32-bit random-word contract as this device.
+     * Reuse a separate instance, not ESP32 Wi-Fi registers or reset domains.
+     * OUR APPROXIMATION: QEMU guest entropy, without analog/RF timing or
+     * entropy-source health/status modeling. QEMU's -seed/replay modes apply.
+     */
+    qdev_realize(DEVICE(&s->rng), &s->periph_bus, &error_fatal);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->rng), 0, ESP8266_WDEV_RANDOM_BASE);
     memory_region_init_ram(&s->dram, OBJECT(s), "esp8266.dram",
                            ESP8266_DRAM_SIZE, &error_fatal);
     memory_region_add_subregion(memory, ESP8266_DRAM_BASE, &s->dram);

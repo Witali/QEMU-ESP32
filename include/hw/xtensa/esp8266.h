@@ -10,6 +10,7 @@
 #include "hw/misc/esp8266_iomux.h"
 #include "hw/misc/esp8266_phy.h"
 #include "hw/misc/esp8266_sar.h"
+#include "hw/misc/esp32_rng.h"
 #include "hw/nvram/esp8266_efuse.h"
 #include "hw/or-irq.h"
 #include "hw/rtc/esp8266_rtc.h"
@@ -29,6 +30,7 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266SocState, ESP8266_SOC)
 #define ESP8266_IRAM_SIZE 0x8000
 #define ESP8266_UART0_BASE 0x60000000
 #define ESP8266_UART1_BASE 0x60000f00
+#define ESP8266_WDEV_RANDOM_BASE 0x3ff20e44
 
 struct Esp8266SocState {
     DeviceState parent_obj;
@@ -43,6 +45,7 @@ struct Esp8266SocState {
     Esp8266RtcState rtc;
     Esp8266WdtState wdt;
     Esp8266WdevTimerState wdev_timer;
+    Esp32RngState rng;
     Esp8266SarState sar;
     Esp8266EfuseState efuse;
     Esp8266PhyConfigState phy_config;

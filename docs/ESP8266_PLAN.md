@@ -3,6 +3,12 @@
 Updated 29 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
+The later official station continuation is now **paused by the human** at a
+[compiled RNG mapping checkpoint](ESP8266_WIFI.md). Its new runtime checks
+remain prepared and never run; the last actual station fault is still the
+original `WDEV_RAND` read. Resume with affected-model qualification before the
+new Hello World and station diagnostics. No installed runtime was replaced.
+
 **Historical technical debt (28 December checkpoint):** the
 collected host-paced stock-SDK delay mismatch under the original one-second
 plus/minus 30 ms criterion remains historical evidence. The later deterministic

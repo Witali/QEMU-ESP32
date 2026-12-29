@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-29",
+  "status": "paused-by-human",
+  "scope": "ESP8266 official SDK station: compiled WDEV_RAND mapping candidate, not runtime acceptance",
+  "baseSource": "d21b4bcba6453b3f12d22bf254282f800f6c749f",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "register": "0x3ff20e44",
+  "implementation": {
+    "separateExistingEsp32RngInstance": true,
+    "sharedRngBodyChanged": false,
+    "qemuGuestRandomApiReused": true,
+    "customRandomAlgorithm": false,
+    "fixedEntropyStub": false,
+    "romOrSdkPatched": false,
+    "otherChipModelBodiesChanged": false,
+    "analogRfEntropyTimingQualified": false
+  },
+  "build": {
+    "passed": true,
+    "translationUnits": 2,
+    "orderedLinks": 2,
+    "maxCompilerJobs": 1,
+    "products": ["qemu-system-xtensa.exe", "esp8266-test.exe"],
+    "productsAreAmd64Pe": true,
+    "allFrozenInputsUnchanged": true,
+    "naturalFinalJobZero": true,
+    "timeout": false,
+    "forcedCleanup": false,
+    "fullMainRebuild": false
+  },
+  "sourceSelection": {
+    "pinnedMesonVersion": "1.5.0",
+    "fourEsp32Esp8266CombinationsPassed": true,
+    "bothEnabledRngObjectCount": 1,
+    "existingEsp32SelectionOrderPreserved": true
+  },
+  "preparedNeverRun": {
+    "affectedModelCompatibility": true,
+    "newCTestNumber": 58,
+    "newCTestExecuted": false,
+    "helloWorldRestartRegressionAtTwoPercent": true,
+    "officialStationSuccessor": true
+  },
+  "lastExecutedStationObservation": {
+    "firstInvalidRead": "0x3ff20e44",
+    "linkedFunction": "esp_random",
+    "functionOffset": 6,
+    "candidateShownToResolveFault": false
+  },
+  "remaining": {
+    "runtimeCandidateQualified": false,
+    "wifiDriverInitializationQualified": false,
+    "associationQualified": false,
+    "dhcpQualified": false,
+    "packetExchangeQualified": false,
+    "networkFrontendImplemented": false
+  },
+  "closure": {
+    "remainingOwnedActors": 0,
+    "installedRuntimeReplaced": false,
+    "physicalDeviceAccessed": false,
+    "networkAccessedByGuest": false
+  },
+  "resume": "After explicit resumption, qualify the actual product with affected-model tests, unchanged Hello World restart and a bounded unmodified station trace; preserve the first actual negative."
+}

@@ -15,6 +15,12 @@ Work stays in the established QEMU tree and the existing isolated integration
 branch. Installed and consumer-pinned emulators remain unchanged unless their
 replacement is separately authorized.
 
+Current work is paused by the human after the
+[Wi-Fi RNG source/build checkpoint](ESP8266_WIFI.md). The new mapping has
+compiled; its prepared compatibility, Hello World and station reruns have
+never executed. The previously accepted Hello World result below remains
+bound to its original product and is not relabeled against this candidate.
+
 ## Evidence at this checkpoint
 
 | Area | Actual result | Remaining requirement |
@@ -26,7 +32,7 @@ replacement is separately authorized.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Unchanged app built and actually reached `app_main`; the bounded guest collected cleanly | Driver initialization panicked on RNG read `0x3ff20e44` in `esp_random` +6; no association/IP/packet acceptance |
+| Official station example | Unchanged app built and actually reached `app_main`; a later separate RNG-device mapping candidate has compiled | Last executed guest panicked on RNG read `0x3ff20e44` in `esp_random` +6; the candidate rerun is prepared but never run; no association/IP/packet acceptance |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -70,6 +76,10 @@ completed execution, and passing one milestone does not complete the full goal.
       fresh fourteen-controller ESP8266/ESP32/C3/S3 compatibility.
 - [x] Official station guest startup boundary actually observed: application
       entry followed by a missing RNG-register fault, not Wi-Fi startup success.
+- [x] Candidate WDEV_RAND mapping reuses the existing ESP32 RNG implementation;
+      two C units/two links and four Meson source-selection controls passed.
+- [ ] Execute the candidate's prepared affected-model, Hello World and station
+      checks after explicit resumption; no runtime qualification is inferred.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.

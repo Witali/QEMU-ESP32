@@ -1252,6 +1252,8 @@ static QTestState *start_dport(void)
 #define WDEV_RUN (1U << 31)
 #define WDEV_EVENT (1U << 27)
 #define WDEV_TICK_NS 1000ULL
+#define WDEV_RANDOM 0x3ff20e44 /* Independent official SDK WDEV_RAND address. */
+#define WDEV_RANDOM_SAMPLES 32
 
 static void test_wdev_counter(void)
 {
@@ -1414,6 +1416,60 @@ static void test_wdev_timer_wrap_access(void)
     g_assert_cmphex(qtest_readl(s, WDEV_TSF_LOW), ==, 1);
     g_assert_cmphex(qtest_readl(s, WDEV_COUNT), ==, 3);
     qtest_quit(s);
+}
+
+static void test_wdev_random(void)
+{
+    uint32_t reference[WDEV_RANDOM_SAMPLES];
+    uint32_t observed[WDEV_RANDOM_SAMPLES];
+    uint32_t different = 0;
+    uint32_t value;
+    bool irq;
+    QTestState *s;
+
+    /* Explicit test-only seed; ordinary station runs keep default entropy. */
+    s = qtest_init("-machine esp8266 -serial null -serial null -seed 0x8266");
+    for (unsigned i = 0; i < WDEV_RANDOM_SAMPLES; i++) {
+        reference[i] = qtest_readl(s, WDEV_RANDOM);
+        different |= reference[i] ^ reference[0];
+    }
+    qtest_quit(s);
+    g_assert_cmphex(different, !=, 0); /* Reject a constant register stub. */
+
+    s = qtest_init("-machine esp8266 -serial null -serial null -seed 0x8266");
+    qtest_irq_intercept_out(s, "/machine/soc/wdev-timer");
+    qtest_writel(s, WDEV_CONF, WDEV_RUN);
+    qtest_writel(s, WDEV_TARGET_LOW, 10);
+    qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
+    for (unsigned i = 0; i < WDEV_RANDOM_SAMPLES / 2; i++) {
+        qtest_writel(s, WDEV_RANDOM, ~reference[i]); /* Read-only device. */
+        observed[i] = qtest_readl(s, WDEV_RANDOM);
+    }
+    value = qtest_readl(s, WDEV_COUNT);
+    g_assert_cmphex(value, ==, 0);
+    value = qtest_readl(s, WDEV_PENDING);
+    g_assert_cmphex(value, ==, 0);
+    irq = qtest_get_irq(s, 0);
+    g_assert_false(irq);
+    qtest_clock_step(s, 10 * WDEV_TICK_NS);
+    value = qtest_readl(s, WDEV_PENDING);
+    g_assert_cmphex(value, ==, WDEV_EVENT);
+    irq = qtest_get_irq(s, 0);
+    g_assert_true(irq);
+
+    /* Digital reset clears the timer, without reseeding guest entropy. */
+    qtest_qmp_assert_success(s, "{ 'execute': 'system_reset' }");
+    for (unsigned i = WDEV_RANDOM_SAMPLES / 2; i < WDEV_RANDOM_SAMPLES; i++) {
+        observed[i] = qtest_readl(s, WDEV_RANDOM);
+    }
+    value = qtest_readl(s, WDEV_COUNT);
+    g_assert_cmphex(value, ==, 0);
+    value = qtest_readl(s, WDEV_PENDING);
+    g_assert_cmphex(value, ==, 0);
+    irq = qtest_get_irq(s, 0);
+    g_assert_false(irq);
+    qtest_quit(s);
+    g_assert_cmpmem(reference, sizeof(reference), observed, sizeof(observed));
 }
 
 static void test_rtc_gpio16(void)
@@ -2629,6 +2685,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/wdev/timer-reprogram", test_wdev_timer_reprogram);
     qtest_add_func("/esp8266/wdev/timer-wrap-access",
                    test_wdev_timer_wrap_access);
+    qtest_add_func("/esp8266/wdev/random-reset-isolation", test_wdev_random);
     qtest_add_func("/esp8266/dport/edge-gates-reset", test_dport_edge);
     qtest_add_func("/esp8266/dport/cpu-clock-reset", test_dport_clock);
     qtest_add_func("/esp8266/wdt/feed-gate-deadlines", test_wdt_feed_gate);
