@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""ESP32-C3 SPI1 Flash register tests; TCP QTest, no firmware required."""
+"""ESP32-C3 SPI1 Flash register tests; TCP QTest, no firmware required.
+
+Required transfers and protocol/value checks remain active under Python -O.
+"""
 import argparse
 import json
 import os
@@ -82,7 +85,8 @@ class Machine:
             reply = self.stream.readline().decode().strip()
             if reply.startswith('IRQ '):
                 continue
-            assert reply.startswith('OK'), (text, reply)
+            if not (reply.startswith('OK')):
+                raise RuntimeError((text, reply))
             return reply.split()[1:]
 
     def write(self, reg, value):
@@ -111,42 +115,57 @@ class Machine:
         return b''.join(self.read(W0+i).to_bytes(4, 'little') for i in range(0, rx, 4))[:rx]
 
     def run(self, expected_id, modes):
-        assert self.transfer(0x9f, rx=3) == bytes.fromhex(expected_id), 'JEDEC ID'
+        if not (self.transfer(0x9f, rx=3) == bytes.fromhex(expected_id)):
+            raise RuntimeError('JEDEC ID')
         count = 1
-        assert self.transfer(0x9f, tx=b'\xff', rx=3) == bytes.fromhex(expected_id), 'unequal duplex'
+        if not (self.transfer(0x9f, tx=b'\xff', rx=3) == bytes.fromhex(expected_id)):
+            raise RuntimeError('unequal duplex')
         count += 1
         if modes:
-            assert self.transfer(0x35, rx=1)[0] & 2 == 0, 'initial QE'
-            assert self.transfer(0xeb, rx=64, addr=0, mode='qio') == b'\xff' * 64, 'QIO requires QE'
-            assert self.transfer(0x6b, rx=64, addr=0, mode='qout') == b'\xff' * 64, 'QOUT requires QE'
+            if not (self.transfer(0x35, rx=1)[0] & 2 == 0):
+                raise RuntimeError('initial QE')
+            if not (self.transfer(0xeb, rx=64, addr=0, mode='qio') == b'\xff' * 64):
+                raise RuntimeError('QIO requires QE')
+            if not (self.transfer(0x6b, rx=64, addr=0, mode='qout') == b'\xff' * 64):
+                raise RuntimeError('QOUT requires QE')
             self.transfer(0x31, tx=b'\x02')
-            assert self.transfer(0x35, rx=1)[0] & 2 == 0, 'WEL required'
+            if not (self.transfer(0x35, rx=1)[0] & 2 == 0):
+                raise RuntimeError('WEL required')
             self.transfer(0x06)
-            assert self.transfer(0x05, rx=1)[0] & 2, 'WREN'
+            if not (self.transfer(0x05, rx=1)[0] & 2):
+                raise RuntimeError('WREN')
             self.transfer(0x31, tx=b'\x02')
-            assert self.transfer(0x35, rx=1)[0] & 2, 'QE enable'
-            assert self.transfer(0x05, rx=1)[0] & 2 == 0, 'WEL cleared'
+            if not (self.transfer(0x35, rx=1)[0] & 2):
+                raise RuntimeError('QE enable')
+            if not (self.transfer(0x05, rx=1)[0] & 2 == 0):
+                raise RuntimeError('WEL cleared')
             count += 7
         for addr in (0, 0x12340, self.size - 64):
             for mode in MODES if modes else ('slow',):
                 for special in (False, True):
                     actual = self.transfer(MODES[mode][0], rx=64, addr=addr,
                                            mode=mode, special=special)
-                    assert actual == self.contents[addr], (mode, addr, special, actual.hex())
+                    if not (actual == self.contents[addr]):
+                        raise RuntimeError((mode, addr, special, actual.hex()))
                     count += 1
-        assert self.transfer(0x03, rx=64, addr=self.size-16) == (
-            self.contents[self.size-64][-16:] + self.contents[0][:48]), 'capacity wrap'
+        if not (self.transfer(0x03, rx=64, addr=self.size-16) == (
+            self.contents[self.size-64][-16:] + self.contents[0][:48])):
+            raise RuntimeError('capacity wrap')
         count += 1
         # Page program and sector erase near the end, protecting the next sector.
         addr = self.size - 8192
         self.transfer(0x06)
         self.transfer(0x02, tx=self.pattern, addr=addr)
-        assert self.transfer(0x03, rx=64, addr=addr) == self.pattern, 'program'
+        if not (self.transfer(0x03, rx=64, addr=addr) == self.pattern):
+            raise RuntimeError('program')
         self.transfer(0x06)
         self.transfer(0x20, addr=addr)
-        assert self.transfer(0x03, rx=64, addr=addr) == b'\xff' * 64, 'erase'
-        assert self.transfer(0x03, rx=64, addr=self.size-64) == self.contents[self.size-64], 'erase boundary'
-        assert self.transfer(0x03, rx=64, addr=0) == self.contents[0], 'no address alias'
+        if not (self.transfer(0x03, rx=64, addr=addr) == b'\xff' * 64):
+            raise RuntimeError('erase')
+        if not (self.transfer(0x03, rx=64, addr=self.size-64) == self.contents[self.size-64]):
+            raise RuntimeError('erase boundary')
+        if not (self.transfer(0x03, rx=64, addr=0) == self.contents[0]):
+            raise RuntimeError('no address alias')
         count += 4
         if modes:
             # Special two-byte status write must update QE and clear WEL.
@@ -154,13 +173,16 @@ class Machine:
             self.write(CTRL, 1 << 22)
             self.write(STATUS, 0)
             self.write(CMD, WRSR)
-            assert self.transfer(0x35, rx=1)[0] & 2 == 0, 'WRSR_2B clear QE'
+            if not (self.transfer(0x35, rx=1)[0] & 2 == 0):
+                raise RuntimeError('WRSR_2B clear QE')
             self.write(CMD, WREN)
             self.write(CTRL, 1 << 22)
             self.write(STATUS, 0x200)
             self.write(CMD, WRSR)
-            assert self.transfer(0x35, rx=1)[0] & 2, 'WRSR_2B set QE'
-            assert self.transfer(0x05, rx=1)[0] & 2 == 0, 'WRSR_2B clear WEL'
+            if not (self.transfer(0x35, rx=1)[0] & 2):
+                raise RuntimeError('WRSR_2B set QE')
+            if not (self.transfer(0x05, rx=1)[0] & 2 == 0):
+                raise RuntimeError('WRSR_2B clear WEL')
             count += 3
         return count
 
