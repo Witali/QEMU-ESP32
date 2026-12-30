@@ -1,5 +1,9 @@
 # ROM source, reconstruction and driver references
 
+The ordered follow-up and pause/resume checkpoint are saved in the
+[repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md). This catalog
+records inspected sources; it does not mark the deeper review as complete.
+
 This source review did not establish a complete, original vendor C source
 release for the ESP8266 mask ROM. It found useful partial reconstructions,
 annotated assembly and independent peripheral drivers. These categories must

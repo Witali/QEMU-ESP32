@@ -3,7 +3,10 @@
 Updated 30 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
-The official station continuation is **active after explicit resumption**.
+The official station continuation is **paused at the human's request**.
+The [saved repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md) defines
+the next source/license/register pass and finite validation gates. Resume only
+on explicit instruction; the completed qualification below remains unchanged.
 The [current RF-init field qualification](validation/esp8266-rf-init-field.json)
 passes 70 C tests, eighteen compatibility controllers and complete Hello World
 with eleven +/-2% virtual delays, two ordered ROM entries and two greetings.

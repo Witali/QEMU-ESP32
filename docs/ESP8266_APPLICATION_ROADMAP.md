@@ -3,6 +3,12 @@
 Updated 30 December 2026. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
+**Current status: paused at the human's request.** The next activity is the
+[ordered external-repository review](ESP8266_REPOSITORY_REVIEW_PLAN.md).
+The tested `0x60000598` milestone is retained; source reuse assessment and
+the next `0x3ff20c70` implementation await explicit resumption. No new compiler,
+guest or physical case is running in this lane.
+
 The previous pause was explicitly superseded by the human's physical Wi-Fi
 comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md):
 twenty physical and six QEMU checkpoints, full original-firmware restoration,
