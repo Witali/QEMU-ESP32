@@ -128,6 +128,9 @@ Live readdressing is outside this startup configuration stage.
 These requirements postdate the frozen PCF07 source and are not established by
 its successful original PCF behavior suites. Define and review the exact shared
 I2C/property/wrapper scope before implementation and affected-model execution.
+The [concrete startup address contract](I2C_STARTUP_ADDRESS_CONTRACT.md) records
+the proposed hook, per-chip defaults/ranges, alias/general-call boundary,
+wrapper ownership, exact file scope and required regressions for that review.
 
 ## Existing constraints
 
