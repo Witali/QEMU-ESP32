@@ -10,7 +10,7 @@ immutable. No association, DHCP or packet exchange was accepted.
 
 | Existing implementation | Reuse boundary for ESP8266 |
 | --- | --- |
-| `hw/misc/esp32_rng.c` | A separate sysbus instance supplies the same reviewed 32-bit random-word contract at the ESP8266 address. Its implementation and existing instances are unchanged. |
+| `hw/misc/esp32_rng.c` | A separate sysbus instance supplies the reviewed 32-bit random-word contract at the ESP8266 address. Reads retain the existing implementation; the shared write endpoint now safely rejects unsupported writes without consuming entropy. |
 | `hw/xtensa/esp32.c` | Its `open_eth` Ethernet device is a different guest interface; it does not implement the ESP8266 SDK Wi-Fi controller. |
 | `hw/net/esp32c3_wifi.c` | MAC MMIO, DMA descriptors and IRQs are chip-specific. The C3 descriptor reconstruction uses a different RAM region; RX metadata and cause bits need independent ESP8266 evidence. |
 | C3 frame/AP/interface/link helpers | Existing 802.11 frame construction, virtual peer state, queues, link scheduling and QEMU `NetClient` transport are useful future shared infrastructure after the ESP8266 frontend contract is established. Current helpers still depend on C3 state types. |
@@ -49,7 +49,7 @@ ESP8266-only configuration does not depend on enabling ESP32. Meson's pinned
 source set uses an ordered set: enabling both chips retains one identical
 source/object, with the existing ESP32 ordering unchanged.
 
-## Collected build stage; execution paused
+## Collected mapping build and historical pause
 
 The human paused this continuation after the source/build stage. Both changed
 C translation units and both ordered links completed successfully, with
@@ -58,19 +58,61 @@ cleanup. The actual pinned Meson source-set check passed all four ESP32/ESP8266
 selection combinations. The [saved build-only checkpoint](validation/esp8266-wifi-rng-checkpoint-20261229.json)
 does not qualify the model at runtime. Installed emulators remain unchanged.
 
-Three successor packets were prepared but **NEVER RUN**: the fresh affected-model
-compatibility graph with the new 58th C test, the unchanged Hello World restart
+At that pause, three successor packets were prepared but **NEVER RUN**: the
+fresh affected-model compatibility graph with the new 58th C test, the unchanged Hello World restart
 regression at +/-2%, and the new official station diagnostic. The new C test
 covers deterministic seeded words, read-only writes, RNG continuity across
-digital reset and WDEV timer/IRQ isolation; it has compiled but has not executed.
+digital reset and WDEV timer/IRQ isolation. At that point it had compiled but
+had not executed.
 
-Resume with the affected-model tests against the actual collected product, then
-the unchanged Hello World regression and the station diagnostic. The latter
-must use the original station image, private Flash and synthetic configuration,
-normal unseeded entropy and no host network or physical radio. Record the next
-actual invalid access and its linked SDK function, separately from clean
-diagnostic collection. The old RNG fault remains the last executed station
-observation; it has not yet been shown resolved by this candidate.
+## Resumed qualification: RNG and complete Hello World pass
+
+After explicit resumption, the first C-test attempt rejected an unnamed IRQ
+interception request. The WDEV timer exports the named `sysbus-irq` output;
+the fixture now requests that exact output. The next attempt reached the RNG
+write checks and exposed a host access violation: the existing shared device
+had a read callback, but neither supported write callback. These two negative
+attempts remain retained; neither is relabeled as a successful run.
+
+The focused shared correction adds only an error-returning `write_with_attrs`
+endpoint. It returns `MEMTX_ERROR` without changing state or drawing random
+bytes. Read, seed, replay, access-width policy, reset and mapping contracts
+remain unchanged. A new classic ESP32 test compares two identical seeded read
+streams, inserting unsupported writes into one of them. QTest discards the
+transaction result: this test proves survival and stream preservation, not
+observation of `MEMTX_ERROR` or guest CPU exception delivery.
+
+The [new qualification](validation/esp8266-wifi-rng-write-20261230.json)
+passed both translation units/two links and all fifteen runtime controllers:
+the new classic ESP32 test followed by the original fourteen ESP8266/ESP32/C3/S3
+controllers. All 58 ESP8266 C tests, 252 SPI transfers and seventeen controller
+cases passed. A separate unchanged Hello World run passed actual cold/warm
+ROM entry, two greetings and all eleven +/-2% virtual-time delay checks;
+maximum absolute error was 0.039983%. No installed emulator was replaced.
+
+## Current station boundary: SAR control and incomplete collection
+
+The new unmodified station guest progressed beyond the original RNG fault
+and reached `phy_get_bb_evm +16`, PC `0x40104bc8`. The saved register dump and
+linked instruction identify a 32-bit store of `1` to `0x60000d48`. The SDK
+reads that word, sets bit 0, then reads it again and clears bit 0. The current
+opt-in SAR approximation accepts zero and the previously observed restart
+bit-1 pulse; it rejects this new bit-0 write. The function name and observed
+sequence do not establish a silicon EVM-capture contract or measurement value.
+
+The guest repeatedly panicked and rebooted. Collection then failed at the
+unchanged QMP helper's sixteen-event boundary; QMP quit was not accepted and
+the inner guest exited 1. The outer owner collected naturally with unchanged
+inputs and no remaining processes. This is an actual negative diagnostic,
+not a clean station run, association, DHCP or connectivity result. No identical
+retry was made. The panic prefix and collection failure remain separate facts.
+
+Next: establish the bit-0 control and following data-read contracts from the
+actual SDK/ROM and public references, label any model assumptions explicitly,
+and prepare a bounded observer that handles this expected reboot prefix
+without removing protocol, deadline or closure checks. Qualify a fresh source
+and product successor before another guest; retain the original station image,
+private Flash, synthetic configuration, normal entropy and no host NIC/radio.
 
 Implementing this register alone cannot establish Wi-Fi driver initialization,
 scanning, association, DHCP or connectivity. Those require an actual ESP8266

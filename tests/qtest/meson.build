@@ -273,7 +273,7 @@ qtests_riscv32 = \
   (config_all_devices.has_key('CONFIG_SIFIVE_E_AON') ? ['sifive-e-aon-watchdog-test'] : [])
 
 qtests_xtensa = \
-  (config_all_devices.has_key('CONFIG_XTENSA_ESP32') ? ['esp32-intmatrix-test'] : []) + \
+  (config_all_devices.has_key('CONFIG_XTENSA_ESP32') ? ['esp32-intmatrix-test', 'esp32-rng-test'] : []) + \
   (config_all_devices.has_key('CONFIG_XTENSA_ESP8266') ? ['esp8266-test'] : [])
 
 qtests_riscv64 = \

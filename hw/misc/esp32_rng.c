@@ -25,8 +25,17 @@ static uint64_t esp32_rng_read(void *opaque, hwaddr addr, unsigned int size)
     return r;
 }
 
+static MemTxResult esp32_rng_write(void *opaque, hwaddr addr,
+                                  uint64_t value, unsigned size,
+                                  MemTxAttrs attrs)
+{
+    /* Read-only model: reject writes without changing the entropy stream. */
+    return MEMTX_ERROR;
+}
+
 static const MemoryRegionOps esp32_rng_ops = {
     .read =  esp32_rng_read,
+    .write_with_attrs = esp32_rng_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
 };
 
