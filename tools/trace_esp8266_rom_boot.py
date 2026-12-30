@@ -95,10 +95,12 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             argv += ["-global",
                      "driver=esp8266.uart,property=trace-timestamps,value=on"]
         result["argv"] = argv
+        result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)
         quit_ok = False
         try:
+            result["tracePhase"] = "attach"
             expected = int.from_bytes(rom.read_bytes()[0x80:0x84], "little")
             need(vm.read(0x40000080) == expected, "Loaded reset bytes differ")
             conn, _ = listener.accept()
@@ -106,6 +108,7 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 if restart_trace:
                     stream = LifecycleStream(stream, result["qmpLifecycleEvents"])
                 conn.settimeout(3)
+                result["tracePhase"] = "handshake"
                 need("QMP" in json.loads(stream.readline(65536)), "QMP greeting")
                 qmp(stream, "qmp_capabilities")
                 need(qmp(stream, "query-name")["name"] == name, "QMP owner")
@@ -114,21 +117,26 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                      "CPU is not at the expected reset vector")
                 if restart_trace:
                     result["qmpLifecycleEvents"].clear()
+                result["tracePhase"] = "continue"
                 qmp(stream, "cont")
                 result["romExecutionStarted"] = True
                 deadline = time.monotonic() + seconds
                 result["stopReason"] = "declared-run-bound"
+                result["tracePhase"] = "observe"
                 while time.monotonic() < deadline:
                     need(vm.proc.poll() is None, "Guest exited during trace")
                     if sdk_observer and sdk_observer.poll(vm):
-                        result["stopReason"] = "second-sdk-greeting"
+                        result["stopReason"] = getattr(
+                            sdk_observer, "stop_reason", "second-sdk-greeting")
                         break
                     if log.exists() and log.stat().st_size >= 4 * 1024 * 1024:
                         result["stopReason"] = "log-stop-threshold"
                         break
                     time.sleep(0.01)
+                result["tracePhase"] = "stop"
                 qmp(stream, "stop")
                 need(not qmp(stream, "query-status")["running"], "Guest stop")
+                result["tracePhase"] = "inspect"
                 result["registersAfter"] = registers(stream)
                 result["cacheControl"] = vm.read(0x3ff0000c)
                 result["cacheAllocation"] = vm.read(0x3ff00024)
@@ -146,9 +154,15 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                     f"0x{offset:02x}": vm.read(0x60000200 + offset)
                     for offset in (64, 68, 72, 76)
                 }
+                result["tracePhase"] = "quit"
                 qmp(stream, "quit")
                 quit_ok = vm.proc.wait(timeout=3) == 0
+        except Exception as exc:
+            result["traceFailure"] = dict(phase=result["tracePhase"],
+                                         exception=type(exc).__name__)
+            raise
         finally:
+            result["tracePhase"] = "collect"
             vm.close(expected_exit=quit_ok)
             result.update(exitCode=vm.proc.returncode, qmpQuit=quit_ok,
                           eof=vm.eof.is_set(), controllerErrors=len(vm.errors))
@@ -174,6 +188,7 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if line.startswith("xtensa_cpu_do_interrupt(")
     ][:16]
     result["diagnosticCollected"] = True
+    result["tracePhase"] = "complete"
 
 
 def main():

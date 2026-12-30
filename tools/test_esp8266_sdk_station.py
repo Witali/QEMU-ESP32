@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Collect one offline official SDK station startup or complete panic prefix.
+
+Uses separately supplied local ROM/firmware, a fresh private Flash copy and
+no host NIC or radio. A clean diagnostic is not Wi-Fi initialization,
+association, DHCP or packet acceptance. QMP event/deadline/closure gates stay
+unchanged; stop at the first complete panic backtrace instead of collecting
+an avoidable reboot backlog.
+"""
+
+import argparse
+import json
+from pathlib import Path
+import re
+
+from test_esp32_idf6_compat import need
+from trace_esp8266_rom_boot import trace
+
+MAX_PREFIX_BYTES = 4 * 1024 * 1024
+
+
+def read_prefix(path):
+    if not path.exists():
+        return ""
+    with path.open("rb") as stream:
+        data = stream.read(MAX_PREFIX_BYTES + 1)
+    need(len(data) <= MAX_PREFIX_BYTES, "Station prefix exceeded bound")
+    return data.decode("ascii", errors="replace")
+
+
+class PanicObserver:
+    stop_reason = "first-complete-sdk-panic-prefix"
+
+    def __init__(self, uart):
+        self.uart = uart
+
+    def poll(self, vm):
+        text = read_prefix(self.uart)
+        first = text.find("Guru Meditation Error:")
+        return first >= 0 and bool(re.search(
+            r"(?m)^Backtrace:[^\n]*\n", text[first:]))
+
+
+def diagnose(qemu, rom, flash, out, seconds=10):
+    need(1 <= seconds <= 10, "Station observation bound")
+    out.mkdir(parents=True, exist_ok=False)
+    result = dict(diagnosticCollected=False, diagnosticPassed=False,
+                  example="official unmodified SDK station",
+                  runBoundSeconds=seconds, logStopThresholdBytes=MAX_PREFIX_BYTES,
+                  guestCodePatched=False, realCredentialsUsed=False,
+                  networkFrontendImplemented=False, radioHardwareAccessed=False,
+                  associationQualified=False, dhcpQualified=False,
+                  packetExchangeQualified=False)
+    observer = PanicObserver(out / "uart.bin")
+    try:
+        trace(qemu, rom, flash, out, seconds, result, True, True, True,
+              sdk_observer=observer, icount_sleep="off", uart_timestamps=True)
+    except Exception as exc:
+        # Legacy controllerErrors counts its own transport errors only. Keep
+        # that actual value; the failed phase/exception is a separate verdict.
+        result["diagnosticFailure"] = dict(
+            phase=result.get("traceFailure", {}).get(
+                "phase", result.get("tracePhase", "trace")),
+            exception=type(exc).__name__)
+    try:
+        uart = read_prefix(out / "uart.bin")
+        log = read_prefix(out / "mmio.log")
+        result.update(stationAppEntered="ESP_WIFI_MODE_STA" in uart,
+                      stationInitFinished="wifi_init_sta finished." in uart,
+                      sdkReportedIp=bool(re.search(r"got ip:", uart, re.I)),
+                      sdkReportedConnection="connected to ap SSID:" in uart,
+                      panicTextObserved="Guru Meditation Error:" in uart,
+                      completePanicPrefixObserved=observer.poll(None))
+        panic = uart.split("Guru Meditation Error:", 1)
+        if len(panic) == 2:
+            pc = re.search(r"\bPC\s*:\s*(0x[0-9a-fA-F]+)", panic[1])
+            if pc:
+                result["firstPanicPC"] = pc[1].lower()
+        invalid = re.search(
+            r"Invalid (read|write) at addr (0x[0-9a-fA-F]+), size (\d+)", log)
+        if invalid:
+            result["firstInvalidAccess"] = dict(
+                operation=invalid[1], address=invalid[2].lower(),
+                bytes=int(invalid[3]))
+        result["diagnosticPassed"] = bool(
+            result.get("diagnosticCollected") and not result.get("traceFailure")
+            and not result.get("diagnosticFailure") and result.get("qmpQuit")
+            and result.get("eof") and result.get("exitCode") == 0
+            and result.get("controllerErrors") == 0)
+    except Exception as exc:
+        result["prefixFailure"] = dict(phase="prefix", exception=type(exc).__name__)
+        result["diagnosticPassed"] = False
+    finally:
+        (out / "station-report.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("qemu", "rom", "flash", "out"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--seconds", type=int, default=10)
+    args = parser.parse_args()
+    result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
+                      args.flash.resolve(strict=True), args.out.resolve(), args.seconds)
+    print(json.dumps({key: result.get(key) for key in
+                     ("diagnosticPassed", "stopReason", "firstPanicPC",
+                      "firstInvalidAccess", "stationInitFinished",
+                      "diagnosticFailure", "prefixFailure")}))
+    return 0 if result["diagnosticPassed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
