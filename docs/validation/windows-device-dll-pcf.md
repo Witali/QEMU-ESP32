@@ -83,8 +83,8 @@ library/bootstrap header, PCF DLL and QTest runner built successfully.
 | --- | --- | --- |
 | Configure and selected-edge dependency gate | Exit 0 / gate passed | 47.16 s |
 | Initial host/PCF DLL/QTest build | Exit 0 | 838.93 s |
-| Existing PCF8574 oracle | Exit 0, 13 configurations passed | 34.79 s |
-| Existing PCF8575 oracle | Exit 0, 13 configurations passed | 33.31 s |
+| Existing PCF8574 oracle | Exit 0, 13 report cases passed | 34.79 s |
+| Existing PCF8575 oracle | Exit 0, 18 report cases passed | 33.31 s |
 | Additional startup/instance controls | Stopped at a test-vector error | 0.86 s |
 | Implementation edit / DLL-only rebuild | Not reached | — |
 
@@ -106,6 +106,12 @@ readers closed naturally, ten output streams reached EOF, no owner forced
 cleanup occurred, and the final Job active count was zero. The source stayed in its initial state; no
 controlled implementation edit or incremental build was attempted. Retain the
 original report and all per-control outputs unchanged.
+
+The case counts above are the actual populations in the two model reports;
+they are distinct from narrower configuration counts printed by a suite. The
+original oracles use their declared paused-QTest process termination. Successful
+direct helper exits and owner closure do not establish that every inner QEMU
+process used a natural QMP quit.
 
 This is real device/baseline evidence, not no-EXE-relink acceptance. The four
 instance control sequence and module-only rebuild proof remain pending. The
