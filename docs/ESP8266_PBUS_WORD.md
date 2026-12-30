@@ -88,3 +88,8 @@ and optimized Python. Earlier positive runtime families were not replayed or
 relabeled against the corrected helper. A test-only compile also refined the
 new startup-property oracle to use actual JSON booleans before component runs.
 Neither preparation correction changed the compiled model.
+
+The later [independent SDK field profile](ESP8266_RF_INIT_FIELD.md) implements
+the next RMW at `0x60000598` and advances its explicit-input station case to
+`0x3ff20c70`. It does not change this PBUS word, completion/reset assumptions,
+default-off policy or the earlier collected results above.

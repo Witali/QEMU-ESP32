@@ -67,6 +67,13 @@
 #define PHY_PBUS_SDK_FIELD 0x1c000000U
 #define PHY_PBUS_ROM_WAIT_BIT (1U << 31)
 #define PHY_PBUS_FIXTURE_SEED 0xa5234567U
+/* Exact SDK 0x60000598 RMW; physical field meanings are not established. */
+#define PHY_RF_FIELD_WORD 0x60000598
+#define PHY_RF_FIELD_KEEP 0xcfffffffU
+#define PHY_RF_FIELD_VALUE 0x10000000U
+#define PHY_RF_FIELD_MASK 0x30000000U
+#define PHY_RF_FIELD_PRESERVED_HIGH_BITS 0xc0000000U
+#define PHY_RF_FIELD_FIXTURE 0xb5234567U
 #define PHY_RF_INIT_VALUE (1U << 23)
 #define PHY_RF_INIT_CLEAR23_24 0xfe7fffffU
 #define PHY_RF_INIT_CLEAR27 0xf7ffffffU
@@ -3262,9 +3269,125 @@ static void test_phy_pbus_property(void)
     }
 }
 
+static void test_phy_rf_init_field(void)
+{
+    static const uint32_t seeds[] = {
+        0, PHY_RF_FIELD_FIXTURE, PHY_RF_FIELD_MASK, UINT32_MAX,
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+        for (unsigned flags = 0; flags < 4; flags++) {
+            bool enabled = flags & 1;
+            bool others = flags & 2;
+            uint32_t seed = seeds[i];
+            QTestState *s = qtest_initf(
+                "-machine esp8266 -serial null -serial null "
+                "-global driver=esp8266.phy-config,property=rf-init-field-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=sdk-rf-init-field-word,value=%u "
+                "-global driver=esp8266.phy-config,property=rf-init-word-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=ant-init-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=bb-sample-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=pbus-word-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=sdk-pbus-word,value=%u",
+                enabled ? "on" : "off", seed, others ? "on" : "off",
+                others ? "on" : "off", others ? "on" : "off",
+                others ? "on" : "off", PHY_PBUS_FIXTURE_SEED);
+            int64_t before = qtest_clock_step(s, 0);
+            int64_t after;
+            uint32_t expected = enabled ? seed : 0;
+            uint32_t actual;
+
+            check_phy_ant_word(s, PHY_RF_FIELD_WORD, expected);
+            check_phy_ant_word(s, PHY_PBUS_WORD,
+                               others ? PHY_PBUS_FIXTURE_SEED : 0);
+            qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected);
+            check_phy_ant_word(s, PHY_RF_FIELD_WORD, expected);
+            check_phy_ant_word(s, PHY_PBUS_WORD,
+                               others ? PHY_PBUS_FIXTURE_SEED : 0);
+            actual = qtest_readl(s, PHY_RF_FIELD_WORD);
+            qtest_writel(s, PHY_RF_FIELD_WORD,
+                         (actual & PHY_RF_FIELD_KEEP) | PHY_RF_FIELD_VALUE);
+            expected = enabled ? (seed & PHY_RF_FIELD_KEEP) |
+                                 PHY_RF_FIELD_VALUE : 0;
+            check_phy_ant_word(s, PHY_RF_FIELD_WORD, expected);
+            check_phy_ant_word(s, PHY_PBUS_WORD,
+                               others ? PHY_PBUS_FIXTURE_SEED : 0);
+            actual = qtest_readl(s, PHY_RF_FIELD_WORD);
+            g_assert_cmphex(actual & PHY_RF_FIELD_PRESERVED_HIGH_BITS, ==,
+                            enabled ? seed & PHY_RF_FIELD_PRESERVED_HIGH_BITS : 0);
+            /* QTest does not expose MemTxResult. These check nonmutation. */
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected ^ PHY_RF_FIELD_PRESERVED_HIGH_BITS);
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected ^ 1U);
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected ^ (1U << 28));
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected ^ (1U << 29));
+            qtest_writel(s, PHY_RF_FIELD_WORD, expected ^ (1U << 24));
+            qtest_writeb(s, PHY_RF_FIELD_WORD, 0);
+            qtest_writew(s, PHY_RF_FIELD_WORD, 0);
+            qtest_writel(s, PHY_RF_FIELD_WORD + 1, UINT32_MAX);
+            check_phy_ant_word(s, PHY_RF_FIELD_WORD, expected);
+            check_phy_ant_word(s, PHY_PBUS_WORD,
+                               others ? PHY_PBUS_FIXTURE_SEED : 0);
+            actual = qtest_readb(s, PHY_RF_FIELD_WORD);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readw(s, PHY_RF_FIELD_WORD);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, PHY_RF_FIELD_WORD + 1);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+            g_assert_cmphex(actual, ==, PULSE_RESET_GUARD_VALUE);
+            after = qtest_clock_step(s, 0);
+            g_assert_cmpint(after, ==, before);
+            gpio_reset(s);
+            check_phy_ant_word(s, PHY_RF_FIELD_WORD, enabled ? seed : 0);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_rf_field_property(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=rf-init-field-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=sdk-rf-init-field-word,value=%u",
+            enabled ? "on" : "off", PHY_RF_FIELD_FIXTURE);
+        QDict *response;
+
+        /* JSON %s is a string, so use actual booleans to test immutability. */
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'rf-init-field-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'rf-init-field-approx', 'value': true } }");
+        }
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config',"
+            "'property': 'sdk-rf-init-field-word', 'value': 0 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "rf-init-field-approx");
+        uint32_t seed = qom_uint(s, "/machine/soc/phy-config", "sdk-rf-init-field-word");
+        g_assert_cmpint(retained, ==, enabled);
+        g_assert_cmphex(seed, ==, PHY_RF_FIELD_FIXTURE);
+        check_phy_ant_word(s, PHY_RF_FIELD_WORD,
+                           enabled ? PHY_RF_FIELD_FIXTURE : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/rf-init-field", test_phy_rf_init_field);
+    qtest_add_func("/esp8266/phy/rf-init-field-property", test_phy_rf_field_property);
     qtest_add_func("/esp8266/phy/pbus-word", test_phy_pbus_word);
     qtest_add_func("/esp8266/phy/pbus-word-property", test_phy_pbus_property);
     qtest_add_func("/esp8266/uart/fifo-reset", test_uart);

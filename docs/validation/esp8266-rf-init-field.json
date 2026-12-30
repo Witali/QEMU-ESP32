@@ -1,0 +1,91 @@
+{
+  "sourceBase": "3119ebab6277ee79437e4d6766b08822ef92786b",
+  "sourceBodies": {
+    "hw/misc/esp8266_phy.c": "f5ec8c940d81c0e31f58bf50ad5bb0fcacb52417fed80b990ca33d3ff44a384b",
+    "include/hw/misc/esp8266_phy.h": "5211a45aa59f2f9ae6f447e8937d27322e36f42d1c4a445e0b4c4d0fca1a61ff",
+    "hw/xtensa/esp8266.c": "f69331c60ae9579f9d7b644bd1281e4ce25ec24de8721f88b193acb0883d0d5d",
+    "tests/qtest/esp8266-test.c": "809993f6569c567a3edb9761500b47cdf0d6c1c14581ec3233a1e0ca8ae3b3b1"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "fc9ed35c7720ef1e322e757e286dd63b5a124ac981c50a32b2f7127974d23b62",
+    "esp8266-test.exe": "cde513ce720e4f504ce0e706367787865642dd2bb4b0d44860975127089489f6"
+  },
+  "independentReview": false,
+  "collection": "Task-owner source/recipe and actual output collection; no rerun",
+  "compatibility": {
+    "controllers": 18,
+    "passed": true,
+    "esp8266CTests": 70,
+    "skipped": 0,
+    "retainedProducts": 7,
+    "riscvRebuilt": false
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false,
+    "historicalCounterPollWitnessRetained": true
+  },
+  "station": [
+    {
+      "rfInitFieldProfileEnabled": false,
+      "syntheticInitialWord": null,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x60000598",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40257d0e",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "rfInitFieldProfileEnabled": true,
+      "syntheticInitialWord": 0,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x3ff20c70",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40257d24",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureObserverTests": {
+    "ordinary": 27,
+    "optimized": 27,
+    "passed": true
+  },
+  "sourceEvidence": {
+    "sdkRmwKeep": "0xcfffffff",
+    "sdkRmwSet": "0x10000000",
+    "physicalFieldMeaningQualified": false,
+    "directRomBindingEstablished": false
+  },
+  "priorHistoricalNegativesRetained": true,
+  "defaultRfInitFieldProfileEnabled": false,
+  "physicalRfInitFieldBehaviorQualified": false,
+  "physicalBoardAccessed": false,
+  "installedRuntimeChanged": false,
+  "allActorsNaturallyClosed": true
+}

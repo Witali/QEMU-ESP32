@@ -50,7 +50,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
           icount_sleep="on", uart_timestamps=False, restart_trace=False,
           sdk_bb_sample=None, ant_init_approx=False, rf_init_word_approx=False,
-          sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None):
+          sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None,
+          rf_init_field_approx=False, sdk_rf_init_field_word=None):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
@@ -64,6 +65,11 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
     need(sdk_pbus_word is None or
          (type(sdk_pbus_word) is int and 0 <= sdk_pbus_word <= 0xffffffff),
          "Synthetic SDK PBUS initial word must fit 32 bits")
+    need(type(rf_init_field_approx) is bool, "RF-init field approximation must be boolean")
+    need(sdk_rf_init_field_word is None or
+         (type(sdk_rf_init_field_word) is int and
+          0 <= sdk_rf_init_field_word <= 0xffffffff),
+         "Synthetic SDK RF-init field word must fit 32 bits")
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -128,6 +134,12 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if sdk_pbus_word is not None:
             argv += ["-global", "driver=esp8266.phy-config,"
                      f"property=sdk-pbus-word,value={sdk_pbus_word}"]
+        if rf_init_field_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=rf-init-field-approx,value=on"]
+        if sdk_rf_init_field_word is not None:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-rf-init-field-word,value={sdk_rf_init_field_word}"]
         result["argv"] = argv
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)

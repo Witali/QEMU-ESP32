@@ -4,7 +4,17 @@ Updated 30 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
 The official station continuation is **active after explicit resumption**.
-The [current PBUS qualification](validation/esp8266-pbus-word.json) passes
+The [current RF-init field qualification](validation/esp8266-rf-init-field.json)
+passes 70 C tests, eighteen compatibility controllers and complete Hello World
+with eleven +/-2% virtual delays, two ordered ROM entries and two greetings.
+The [0x60000598 approximation](ESP8266_RF_INIT_FIELD.md) accepts the exact SDK
+RMW/idempotence and restores its configured synthetic input on reset. Input
+`0` advances station to a read at `0x3ff20c70`, PC `0x40257d24`; disabling it
+retains `0x60000598`. The next register contract and Wi-Fi initialization and
+networking remain open. No physical or installed-runtime change occurred;
+all finite cases are naturally closed.
+
+The [preceding PBUS qualification](validation/esp8266-pbus-word.json) passes
 68 C tests, eighteen compatibility controllers and complete Hello World
 with eleven +/-2% virtual delays and normal ROM restart. The independent
 [0x600005a0 profile](ESP8266_PBUS_WORD.md) is explicitly our software-latch

@@ -8,7 +8,15 @@ comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_W
 twenty physical and six QEMU checkpoints, full original-firmware restoration,
 and all owners closed. Its strict initial-frame negative and separate offline
 recovery remain explicit. The full application/model goal is still incomplete;
-the newer opt-in model now advances past `0x600005a0` to `0x60000598`.
+the newer opt-in model now advances past `0x60000598` to `0x3ff20c70`.
+
+The [RF-init field word](ESP8266_RF_INIT_FIELD.md) is now collected: 70 C
+tests, eighteen compatibility controllers and full Hello World +/-2% with
+two ROM entries/two greetings. Its independent approximation implements only
+the exact SDK RMW and configured-input reset at `0x60000598`. With explicit
+input `0` it reaches a read at `0x3ff20c70`, PC `0x40257d24`; with the new
+profile off, the earlier `0x60000598` boundary remains. The next WDEV contract
+and Wi-Fi initialization/association/DHCP/packets remain open.
 
 The [PBUS software-word checkpoint](ESP8266_PBUS_WORD.md) is collected:
 68 C tests, eighteen compatibility controllers and another complete Hello
@@ -79,7 +87,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | PBUS software profile passes 68 C tests, 18 controllers and full Hello +/-2%; explicit input `0` advances the SDK RMW | Next actual 32-bit read `0x60000598`, PC `0x40257d0e`; without this profile `0x600005a0` remains; station initialization/association/IP/packets remain open |
+| Official station example | RF-init field profile passes 70 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past `0x60000598` | Next actual 32-bit read `0x3ff20c70`, PC `0x40257d24`; without the new option `0x60000598` remains; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 

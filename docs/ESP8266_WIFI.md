@@ -1,6 +1,16 @@
 # ESP8266 official SDK Wi-Fi station bring-up
 
-Current checkpoint: the [PBUS software word](ESP8266_PBUS_WORD.md) passes
+Current checkpoint: the [SDK RF-init field word](ESP8266_RF_INIT_FIELD.md)
+passes 70 C tests, eighteen compatibility controllers and the full unchanged
+Hello World +/-2% restart cycle. Its independent, default-off profile admits
+only the exact RMW at `0x60000598` and idempotence. With explicit input `0`
+plus the prior profiles, station advances to a 32-bit read at `0x3ff20c70`,
+PC `0x40257d24`. Without the new option it retains `0x60000598`/PC `0x40257d0e`.
+Initialization, association, DHCP and packets remain open. The
+[new collection](validation/esp8266-rf-init-field.json) belongs to the new actual
+products; prior results and negatives are not relabeled.
+
+Previous checkpoint: the [PBUS software word](ESP8266_PBUS_WORD.md) passes
 68 C tests, eighteen compatibility controllers and the full unchanged Hello
 World +/-2% restart cycle. The independent, default-off profile admits only
 the exact SDK RMW at `0x600005a0` and idempotent writes. With explicit synthetic

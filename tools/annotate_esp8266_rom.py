@@ -45,6 +45,7 @@ REVIEWED = {
 
 PORTS = {
     0x60000594: "PBUS command word used by rom_pbus_force_test; hardware effects unmodeled",
+    0x60000598: "SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only",
     0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
     0x600005a4: "PBUS packed read-data base used by rom_pbus_rd; not the status word",
     0x3ff00000: "DPORT NMI enable: bit0 gates WDEV events to LX106 NMI14",

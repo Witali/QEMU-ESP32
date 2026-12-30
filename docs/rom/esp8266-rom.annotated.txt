@@ -91,6 +91,7 @@
 ; 60000278: SPI0/flash data buffer W14
 ; 6000027c: SPI0/flash data buffer W15
 ; 60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; 60000598: SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only
 ; 600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
 ; 600005a4: PBUS packed read-data base used by rom_pbus_rd; not the status word
 ; 60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100

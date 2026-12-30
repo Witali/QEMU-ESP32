@@ -17,6 +17,8 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266PhyConfigState, ESP8266_PHY_CONFIG)
 #define ESP8266_PHY_RF_INIT_WORD_MMIO (2 + ESP8266_PHY_ANT_WORDS)
 #define ESP8266_PHY_SDK_PBUS_WORD_BASE 0x600005a0
 #define ESP8266_PHY_PBUS_WORD_MMIO (ESP8266_PHY_RF_INIT_WORD_MMIO + 1)
+#define ESP8266_PHY_SDK_RF_INIT_FIELD_BASE 0x60000598
+#define ESP8266_PHY_RF_INIT_FIELD_MMIO (ESP8266_PHY_PBUS_WORD_MMIO + 1)
 
 typedef struct Esp8266PhyAntWord {
     MemoryRegion mmio;
@@ -42,6 +44,10 @@ struct Esp8266PhyConfigState {
     uint32_t sdk_pbus_word;
     uint32_t sdk_pbus_initial_word;
     bool pbus_word_approx;
+    MemoryRegion sdk_rf_init_field_mmio;
+    uint32_t sdk_rf_init_field_word;
+    uint32_t sdk_rf_init_field_initial_word;
+    bool rf_init_field_approx;
 };
 
 #endif

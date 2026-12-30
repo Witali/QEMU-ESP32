@@ -197,3 +197,9 @@ the complete local ESP32 PRO/APP and ESP32-S3 listings. It includes the exact
 ESP8266 SDK mask, analogous but differently addressed PBUS loops, and comments
 separating instruction evidence from unverified hardware behavior. The
 ESP8266 instruction/data rows remain unchanged, with all 65,536 bytes checked.
+
+The address index also labels the SDK's [0x60000598 field word](ESP8266_RF_INIT_FIELD.md).
+No direct binding was found in the bounded ROM literal/offset review; its
+entry is an SDK reference, not a newly reviewed ROM access or inferred PBUS
+hardware field. The index-only refresh retains all original instruction/data
+rows and all 65,536 verified ROM bytes.

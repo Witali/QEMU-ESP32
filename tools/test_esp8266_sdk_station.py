@@ -45,7 +45,8 @@ class PanicObserver:
 
 def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              ant_init_approx=False, rf_init_word_approx=False,
-             sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None):
+             sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None,
+             rf_init_field_approx=False, sdk_rf_init_field_word=None):
     need(1 <= seconds <= 10, "Station observation bound")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
@@ -59,6 +60,11 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
     need(sdk_pbus_word is None or
          (type(sdk_pbus_word) is int and 0 <= sdk_pbus_word <= 0xffffffff),
          "Synthetic SDK PBUS initial word must fit 32 bits")
+    need(type(rf_init_field_approx) is bool, "RF-init field approximation must be boolean")
+    need(sdk_rf_init_field_word is None or
+         (type(sdk_rf_init_field_word) is int and
+          0 <= sdk_rf_init_field_word <= 0xffffffff),
+         "Synthetic SDK RF-init field word must fit 32 bits")
     out.mkdir(parents=True, exist_ok=False)
     result = dict(diagnosticCollected=False, diagnosticPassed=False,
                   example="official unmodified SDK station",
@@ -75,6 +81,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   experimentalPbusWordApprox=pbus_word_approx,
                   syntheticPbusWordProvided=sdk_pbus_word is not None,
                   sdkPbusWord=sdk_pbus_word, physicalPbusBehaviorQualified=False,
+                  experimentalRfInitFieldApprox=rf_init_field_approx,
+                  syntheticRfInitFieldWordProvided=sdk_rf_init_field_word is not None,
+                  sdkRfInitFieldWord=sdk_rf_init_field_word,
+                  physicalRfInitFieldBehaviorQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -85,7 +95,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               sdk_bb_sample=sdk_bb_sample, ant_init_approx=ant_init_approx,
               rf_init_word_approx=rf_init_word_approx,
               sdk_rf_init_word=sdk_rf_init_word,
-              pbus_word_approx=pbus_word_approx, sdk_pbus_word=sdk_pbus_word)
+              pbus_word_approx=pbus_word_approx, sdk_pbus_word=sdk_pbus_word,
+              rf_init_field_approx=rf_init_field_approx,
+              sdk_rf_init_field_word=sdk_rf_init_field_word)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -148,6 +160,10 @@ def main():
                         help="Opt into the SDK 0x600005a0 word latch; no busy completion or RF behavior")
     parser.add_argument("--sdk-pbus-word", type=lambda value: int(value, 0),
                         help="Explicit synthetic PBUS initial word, not a hardware reset value")
+    parser.add_argument("--rf-init-field-approx", action="store_true",
+                        help="Opt into the SDK 0x60000598 field-word latch; no hardware RF/clock model")
+    parser.add_argument("--sdk-rf-init-field-word", type=lambda value: int(value, 0),
+                        help="Explicit synthetic initial 0x60000598 word, not a hardware reset value")
     args = parser.parse_args()
     result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
                       args.flash.resolve(strict=True), args.out.resolve(), args.seconds,
@@ -156,7 +172,9 @@ def main():
                       rf_init_word_approx=args.rf_init_word_approx,
                       sdk_rf_init_word=args.sdk_rf_init_word,
                       pbus_word_approx=args.pbus_word_approx,
-                      sdk_pbus_word=args.sdk_pbus_word)
+                      sdk_pbus_word=args.sdk_pbus_word,
+                      rf_init_field_approx=args.rf_init_field_approx,
+                      sdk_rf_init_field_word=args.sdk_rf_init_field_word)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",
