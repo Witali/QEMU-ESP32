@@ -177,7 +177,13 @@ if have_system
     endif
 
     tests += {
-      'test-qdev-global-props': [qom, hwcore]
+      'test-qdev-global-props': [qom, hwcore],
+      'test-i2c-address': [qom, hwcore, migration, io,
+        meson.project_source_root() / 'hw/i2c/core.c',
+        meson.project_source_root() / 'hw/i2c/smbus_slave.c',
+        meson.project_source_root() / 'hw/i2c/i2c_mux_pca954x.c',
+        meson.project_source_root() / 'hw/gpio/pcf8574.c',
+        meson.project_source_root() / 'hw/gpio/pcf8575.c']
     }
   endif
 endif

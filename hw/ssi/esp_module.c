@@ -14,11 +14,15 @@
 #include "qom/qom-qobject.h"
 #include "sysemu/block-backend.h"
 
-static bool module_properties(DeviceState *dev, const char *json, Error **errp)
+static bool module_properties(DeviceState *dev, const char *json,
+                               bool *address_set, Error **errp)
 {
     QObject *obj;
     QDict *dict;
     const QDictEntry *entry;
+    if (address_set) {
+        *address_set = false;
+    }
     if (!json || !*json) return true;
     obj = qobject_from_json(json,errp);
     if (!obj) return false;
@@ -31,6 +35,9 @@ static bool module_properties(DeviceState *dev, const char *json, Error **errp)
         if (!object_property_set_qobject(OBJECT(dev),qdict_entry_key(entry),
                                         qdict_entry_value(entry),errp)) {
             qobject_unref(obj); return false;
+        }
+        if (address_set && !strcmp(qdict_entry_key(entry), "address")) {
+            *address_set = true;
         }
     }
     qobject_unref(obj); return true;
@@ -155,8 +162,10 @@ static void spi_module_realize(SSIPeripheral *dev, Error **errp)
     s->controller = qdev_new(type);
     if (DEVICE(s)->id) s->controller->id = g_strdup_printf("%s-display",DEVICE(s)->id);
     object_property_add_child(OBJECT(s),"controller",OBJECT(s->controller));
-    if (!module_properties(s->controller,s->properties,errp) ||
-        !ssi_realize_and_unref(s->controller,s->socket,errp)) return;
+    if (!module_properties(s->controller, s->properties, NULL, errp) ||
+        !ssi_realize_and_unref(s->controller, s->socket, errp)) {
+        return;
+    }
     qemu_set_irq(qdev_get_gpio_in_named(s->controller,SSI_GPIO_CS,0),s->cs >= 0);
     if (sd) {
         BlockBackend *blk = s->drive ? blk_by_name(s->drive) : NULL;
@@ -214,6 +223,8 @@ struct EspI2cModule {
     I2CSlave parent;
     Esp32GpioState *gpio;
     I2CBus *socket;
+    I2CSlave *controller; /* Borrowed from the owned QOM child property. */
+    char *prepared_properties;
     char *model, *properties;
     int32_t scl, sda;
     uint32_t scl_signal, sda_signal;
@@ -245,21 +256,91 @@ static uint8_t i2c_module_recv(I2CSlave *dev)
     EspI2cModule *s = ESP_I2C_MODULE(dev);
     return i2c_module_wired(s) ? i2c_recv(s->socket) : 0xff;
 }
-static void i2c_module_realize(DeviceState *dev, Error **errp)
+static bool i2c_module_prepare_address(I2CSlave *dev, Error **errp)
 {
     EspI2cModule *s = ESP_I2C_MODULE(dev);
     ObjectClass *klass = s->model ? object_class_by_name(s->model) : NULL;
-    if (!s->gpio || !klass || !object_class_dynamic_cast(klass,TYPE_I2C_SLAVE)) {
-        error_setg(errp,"I2C module requires gpio link and compiled I2C slave model"); return;
+    I2CSlave *child;
+    bool inner_address;
+    bool ok = false;
+
+    if (!s->gpio || !klass || object_class_is_abstract(klass) ||
+        !object_class_dynamic_cast(klass, TYPE_I2C_SLAVE) ||
+        object_class_dynamic_cast(klass, TYPE_ESP_I2C_MODULE)) {
+        error_setg(errp, "I2C module requires gpio link and a physical "
+                   "I2C endpoint");
+        return false;
     }
-    if (!module_pin(s->gpio,s->scl,errp) || !module_pin(s->gpio,s->sda,errp)) return;
-    if (s->scl < 0 || s->sda < 0) { error_setg(errp,"I2C module needs SCL and SDA GPIOs"); return; }
-    s->socket = i2c_init_bus(dev,"socket");
-    DeviceState *child = DEVICE(i2c_slave_new(s->model,I2C_SLAVE(s)->address));
-    if (dev->id) child->id = g_strdup_printf("%s-display",dev->id);
+    if (!module_pin(s->gpio, s->scl, errp) ||
+        !module_pin(s->gpio, s->sda, errp)) {
+        return false;
+    }
+    if (s->scl < 0 || s->sda < 0) {
+        error_setg(errp, "I2C module needs SCL and SDA GPIOs");
+        return false;
+    }
+    /* Repeated checks reuse the same prepared endpoint and apply JSON once. */
+    if (s->controller &&
+        !strcmp(object_get_typename(OBJECT(s->controller)), s->model) &&
+        !g_strcmp0(s->prepared_properties, s->properties) &&
+        (!dev->address_explicit || dev->address == s->controller->address)) {
+        if (dev->address_explicit) {
+            i2c_slave_set_address(s->controller, dev->address);
+        }
+        dev->address = s->controller->address;
+        return true;
+    }
+    /* The public entry skips this hook once the root is realized. */
+    if (s->controller) {
+        object_unparent(OBJECT(s->controller));
+        s->controller = NULL;
+    }
+    g_clear_pointer(&s->prepared_properties, g_free);
+    child = I2C_SLAVE(qdev_new(s->model));
+    if (DEVICE(dev)->id) {
+        DEVICE(child)->id = g_strdup_printf("%s-display", DEVICE(dev)->id);
+    }
+    /* Per-instance outer address keeps precedence over child globals. */
+    if (dev->address_explicit) {
+        qdev_prop_set_uint8(DEVICE(child), "address", dev->address);
+    }
+    if (!module_properties(DEVICE(child), s->properties,
+                           &inner_address, errp)) {
+        goto out;
+    }
+    if (dev->address_explicit && inner_address &&
+        child->address != dev->address) {
+        error_setg(errp, "I2C endpoint address 0x%02x conflicts with outer "
+                   "address 0x%02x", child->address, dev->address);
+        goto out;
+    }
+    if (!i2c_slave_prepare_address(child, errp)) {
+        goto out;
+    }
     object_property_add_child(OBJECT(s),"controller",OBJECT(child));
-    if (!module_properties(child,s->properties,errp)) return;
-    i2c_slave_realize_and_unref(I2C_SLAVE(child),s->socket,errp);
+    s->controller = child;
+    s->prepared_properties = g_strdup(s->properties);
+    dev->address = child->address; /* Derived, not a user assignment. */
+    ok = true;
+out:
+    object_unref(OBJECT(child));
+    return ok;
+}
+
+static void i2c_module_finalize(Object *obj)
+{
+    g_free(ESP_I2C_MODULE(obj)->prepared_properties);
+}
+
+static void i2c_module_realize(DeviceState *dev, Error **errp)
+{
+    EspI2cModule *s = ESP_I2C_MODULE(dev);
+
+    if (!s->controller && !i2c_module_prepare_address(I2C_SLAVE(dev), errp)) {
+        return;
+    }
+    s->socket = i2c_init_bus(dev, "socket");
+    qdev_realize(DEVICE(s->controller), BUS(s->socket), errp);
 }
 static const Property i2c_module_properties[] = {
     DEFINE_PROP_LINK("gpio",EspI2cModule,gpio,TYPE_ESP32_GPIO,Esp32GpioState *),
@@ -276,11 +357,18 @@ static void i2c_module_class_init(ObjectClass *klass, void *data)
     I2CSlaveClass *i2c = I2C_SLAVE_CLASS(klass);
     DeviceClass *dc = DEVICE_CLASS(klass);
     dc->realize = i2c_module_realize; dc->hotpluggable = false;
+    i2c->prepare_address = i2c_module_prepare_address;
     i2c->event = i2c_module_event; i2c->send = i2c_module_send; i2c->recv = i2c_module_recv;
     device_class_set_props(dc,i2c_module_properties);
 }
 static const TypeInfo module_types[] = {
     {.name=TYPE_ESP_SPI_MODULE,.parent=TYPE_SSI_PERIPHERAL,.instance_size=sizeof(EspSpiModule),.class_init=spi_module_class_init},
-    {.name=TYPE_ESP_I2C_MODULE,.parent=TYPE_I2C_SLAVE,.instance_size=sizeof(EspI2cModule),.class_init=i2c_module_class_init},
+    {
+        .name = TYPE_ESP_I2C_MODULE,
+        .parent = TYPE_I2C_SLAVE,
+        .instance_size = sizeof(EspI2cModule),
+        .instance_finalize = i2c_module_finalize,
+        .class_init = i2c_module_class_init,
+    },
 };
 DEFINE_TYPES(module_types)

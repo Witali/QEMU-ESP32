@@ -30,6 +30,7 @@ typedef enum SSD1306AddressMode {
 
 struct SSD1306State {
     I2CSlave parent_obj;
+    OnOffAuto sa0;
 
     QemuConsole *console;
     uint8_t ram[SSD1306_RAM_WIDTH * SSD1306_RAM_PAGES];
@@ -68,6 +69,14 @@ struct SSD1306State {
     uint32_t magnify;
     bool redraw;
 };
+
+static bool ssd1306_prepare_address(I2CSlave *dev, Error **errp)
+{
+    SSD1306State *s = SSD1306(dev);
+    static const char *const names[] = { "sa0" };
+
+    return i2c_slave_resolve_address(dev, 0x3c, &s->sa0, names, 1, errp);
+}
 
 static void ssd1306_mark_redraw(SSD1306State *s)
 {
@@ -468,6 +477,7 @@ static const VMStateDescription vmstate_ssd1306 = {
 };
 
 static const Property ssd1306_properties[] = {
+    DEFINE_PROP_ON_OFF_AUTO("sa0", SSD1306State, sa0, ON_OFF_AUTO_AUTO),
     DEFINE_PROP_UINT32("visible-width", SSD1306State, visible_width, 128),
     DEFINE_PROP_UINT32("visible-height", SSD1306State, visible_height, 64),
     DEFINE_PROP_UINT32("column-offset", SSD1306State, column_offset, 0),
@@ -484,6 +494,7 @@ static void ssd1306_class_init(ObjectClass *klass, void *data)
     dc->vmsd = &vmstate_ssd1306;
     device_class_set_legacy_reset(dc, ssd1306_reset);
     device_class_set_props(dc, ssd1306_properties);
+    isc->prepare_address = ssd1306_prepare_address;
     isc->event = ssd1306_event;
     isc->recv = ssd1306_recv;
     isc->send = ssd1306_send;

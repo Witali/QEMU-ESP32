@@ -1,8 +1,12 @@
 # I2C startup address contract
 
-Status: concrete source contract for review before shared edits. The retained
+Status: reviewed for focused source preparation; runtime acceptance is pending.
+The primary owner's review accepted the six-file scope with the explicit-mark,
+reparenting and remaining-model clarifications below. The retained
 PCF DLL milestone predates this contract. Its successful device evidence does
 not qualify these new address rules.
+The local independent receipt is `windows-i2c-startup-address-contract-review-20261230.json`,
+SHA-256 `7c27f36f7cadee95608e817e2b71643fa82db3b492ccebe22cae1b684dce4d75`.
 
 ## Interface and timing
 
@@ -29,6 +33,16 @@ clear only the initial default mark during I2C instance-init, before globals and
 CLI/board assignments. Mark the established `i2c_slave_set_address` API as an
 assignment too, without adding live validation or changing its signature.
 Do not confuse an explicit zero with an omitted address.
+Publishing a derived address must not set the explicit mark. Re-preparing an
+unrealized device after changing its straps must use the new strap values.
+
+Preparation skips already-realized devices, including socket proxies. Reparent
+checks retain their existing child, private bus, GPIO, frontend, VMState and live
+protocol state. A rejected collision leaves the old bus attachment and address
+unchanged. Only a prior unrealized prepared socket child may be replaced. A
+caller retaining a failed root also retains its owned child; cleanup acceptance
+must release that root and observe actual finalization, not infer it from an
+error return alone.
 
 These internal class/instance header changes require a paired core/provider
 rebuild. The host executable digest does not independently attest that arbitrary
@@ -71,6 +85,10 @@ valid. Include the conflicting device/address/bus in the ordinary error.
 
 Preserve legacy zero/general-call and out-of-7-bit unconfigured/sentinel values
 for models without a new policy. Delivered model policies reject those values.
+Legal-set policies in this change cover PCF8574/PCF8574A, PCF8575 and SSD1306
+only. The remaining I2C model inventory retains its prior range semantics; this
+is not full per-chip address validation across QEMU.
+See the [remaining policy inventory](../i2c-address-policies.md).
 The full current `hw` source search finds only PCA954x overriding
 `match_and_add`: it allocates active-transfer nodes and recurses through enabled
 child buses. Do not call it as a pure configuration predicate. Compare a mux's

@@ -60,6 +60,17 @@ Existing ESP I2C socket properties can provide bus/pin routing as before. Model
 properties remain normal typed QOM properties; unknown settings are errors.
 The PCF module is enabled separately from the instances it supplies.
 
+The prepared startup address policy adds `a0/a1/a2=auto|on|off` to both PCFs,
+`variant=auto|pcf8574|pcf8574a` to PCF8574, and `sa0=auto|on|off` to SSD1306.
+An omitted address resolves from the chip base and selected straps. An explicit
+address must be in that chip's legal set and agree with every specified strap;
+explicit zero is an error. For example, `pcf8575,a0=on,a1=off,a2=on` resolves to
+`0x25`. Equal effective addresses on one actual bus are errors; different buses
+may reuse an address. ESP I2C sockets delegate the chip policy and reject a
+conflicting explicit child/outer address. These startup source changes and
+their tests are prepared; native current-tree acceptance is pending. See the
+[policy inventory](i2c-address-policies.md) for exact ranges and remaining models.
+
 The SSD1306 provider retains the existing `ssd1306` I2C model, display callbacks,
 reset/VMState and geometry properties. For two OLED instances on one bus:
 

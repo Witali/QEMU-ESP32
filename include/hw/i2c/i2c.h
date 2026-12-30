@@ -2,6 +2,7 @@
 #define QEMU_I2C_H
 
 #include "hw/qdev-core.h"
+#include "qapi/qapi-types-common.h"
 #include "qom/object.h"
 
 /* The QEMU I2C implementation only supports simple transfers that complete
@@ -25,6 +26,9 @@ OBJECT_DECLARE_TYPE(I2CSlave, I2CSlaveClass,
 
 struct I2CSlaveClass {
     DeviceClass parent_class;
+
+    /* Resolve/check startup address properties before attachment to a bus. */
+    bool (*prepare_address)(I2CSlave *s, Error **errp);
 
     /* Master to slave. Returns non-zero for a NAK, 0 for success. */
     int (*send)(I2CSlave *s, uint8_t data);
@@ -61,6 +65,7 @@ struct I2CSlave {
 
     /* Remaining fields for internal use by the I2C code.  */
     uint8_t address;
+    bool address_explicit;
 };
 
 #define TYPE_I2C_BUS "i2c-bus"
@@ -212,6 +217,15 @@ bool i2c_slave_realize_and_unref(I2CSlave *dev, I2CBus *bus, Error **errp);
  * @address: I2C address of the slave when put on a bus
  */
 void i2c_slave_set_address(I2CSlave *dev, uint8_t address);
+
+/* Startup preparation is a no-op for already-realized devices. */
+bool i2c_slave_prepare_address(I2CSlave *dev, Error **errp);
+
+/* Resolve low strap bits without marking a derived value explicit. */
+bool i2c_slave_resolve_address(I2CSlave *dev, uint8_t base,
+                               const OnOffAuto *straps,
+                               const char *const *names, size_t count,
+                               Error **errp);
 
 extern const VMStateDescription vmstate_i2c_slave;
 

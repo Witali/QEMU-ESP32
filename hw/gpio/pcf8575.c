@@ -5,6 +5,7 @@
 #include "hw/gpio/pcf8575.h"
 #include "hw/i2c/i2c.h"
 #include "hw/irq.h"
+#include "hw/qdev-properties.h"
 #include "migration/vmstate.h"
 #include "qemu/bitops.h"
 #include "qemu/module.h"
@@ -13,11 +14,29 @@ OBJECT_DECLARE_SIMPLE_TYPE(PCF8575State, PCF8575)
 
 struct PCF8575State {
     I2CSlave parent_obj;
+    OnOffAuto a0, a1, a2;
     uint16_t input;      /* External levels, high when released */
     uint16_t latch;      /* Zero drives low, one releases the pin */
     uint8_t pending;     /* First byte of an incomplete write */
     bool port1;
     qemu_irq pins[16];
+};
+
+static bool pcf8575_prepare_address(I2CSlave *dev, Error **errp)
+{
+    PCF8575State *s = PCF8575(dev);
+    const OnOffAuto straps[] = { s->a0, s->a1, s->a2 };
+    static const char *const names[] = { "a0", "a1", "a2" };
+
+    return i2c_slave_resolve_address(dev, 0x20, straps, names,
+                                     ARRAY_SIZE(straps), errp);
+}
+
+static const Property pcf8575_properties[] = {
+    DEFINE_PROP_ON_OFF_AUTO("a0", PCF8575State, a0, ON_OFF_AUTO_AUTO),
+    DEFINE_PROP_ON_OFF_AUTO("a1", PCF8575State, a1, ON_OFF_AUTO_AUTO),
+    DEFINE_PROP_ON_OFF_AUTO("a2", PCF8575State, a2, ON_OFF_AUTO_AUTO),
+    DEFINE_PROP_END_OF_LIST(),
 };
 
 static void pcf8575_set_levels(PCF8575State *s, uint16_t input, uint16_t latch)
@@ -113,6 +132,8 @@ static void pcf8575_class_init(ObjectClass *klass, void *data)
     DeviceClass *dc = DEVICE_CLASS(klass);
     I2CSlaveClass *i2c = I2C_SLAVE_CLASS(klass);
 
+    i2c->prepare_address = pcf8575_prepare_address;
+    device_class_set_props(dc, pcf8575_properties);
     i2c->event = pcf8575_event;
     i2c->send = pcf8575_send;
     i2c->recv = pcf8575_recv;

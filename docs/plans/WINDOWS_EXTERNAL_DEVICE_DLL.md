@@ -131,6 +131,12 @@ I2C/property/wrapper scope before implementation and affected-model execution.
 The [concrete startup address contract](I2C_STARTUP_ADDRESS_CONTRACT.md) records
 the proposed hook, per-chip defaults/ranges, alias/general-call boundary,
 wrapper ownership, exact file scope and required regressions for that review.
+That review is complete, and the six-file implementation plus always-on unit
+and real-device address oracles are prepared. Derived addresses preserve the
+explicit-user distinction; reparent checks preserve realized state. Native
+current-source, built-in/DLL, wrapper lifecycle and ESP32/C3/S3 acceptance are
+pending. The [remaining policy inventory](../i2c-address-policies.md) explicitly
+limits new silicon range policies to the delivered PCF/SSD models.
 
 ## Existing constraints
 
