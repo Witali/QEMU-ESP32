@@ -94,8 +94,8 @@ note for corrected RTC bindings. The derived research artifacts are now:
   [collected validation](validation/esp8266-rom-annotations-20261227.json).
 
 Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO regions and exact
-registers where established. There are 17 reviewed function-purpose subsets,
-16 explicitly reviewed RTC/I2C instructions and 1,388 annotated references.
+registers where established. There are 20 reviewed function-purpose subsets,
+21 explicitly reviewed RTC/I2C instructions and 1,388 annotated references.
 The [I2C review and label refresh](validation/esp8266-rom-annotations-analog-20261228.json)
 checks the ROM command packing and host address formula. The actual SDK uses
 its separate IRAM I2C replacements; this does not claim that those calls
@@ -152,3 +152,34 @@ compiler, network access, installation or other-model change is part of this
 generation. The original inputs, original SDK license and recorded lack of
 an explicit upstream ROM-blob license remain unchanged. These derived files
 do not claim to relicense the ROM under the generator's GPL license.
+
+### RTC analog/clock word at 0x60000710
+
+The [source-bound RTC review](validation/esp8266-rom-rtc710-20261230.json)
+checks these straight-line access subsets against the retained ROM bytes and
+official NONOS symbol addresses:
+
+| Routine | Verified operation | Limit |
+| --- | --- | --- |
+| `rtc_enter_sleep`, `0x40002870` | Entry writes zero at `0x4000288c` | Later sleep effects are not established by this write |
+| `rom_sar_init`, `0x40006738` | Read at `0x40006749`; OR with `0x02000000`; write at `0x4000675d` | Sets bit 25; subsequent indirect call targets and analog effects are not established here |
+| `rom_phy_reset_req`, `0x40007804` | Read at `0x4000780d`; AND with `0xc3ffffff`; write at `0x40007816` | Clears bits 26 through 29 and **preserves bit 25**; peripheral reset effects remain unknown |
+
+All three use the checked base literal `0x60000600` plus `0x110`. The mask
+literals and instruction boundaries are verified independently of their
+function names. The SDK's observed `chip_v6_rf_init` path also ORs bit 25 into
+this word, but the source cross-reference does not prove that it dynamically
+calls the mask-ROM `rom_sar_init` entry.
+
+**Our hypothesis:** bit 25 may enable or select a SAR-related clock or analog
+path. A single bit need not be a simple on/off gate: source selection, a
+trigger and other controls remain possible. No specific PLL frequency, ready
+signal, ADC conversion, radio operation or CPU clock change follows from these
+instructions alone. ESP8266-specific documentation has priority over ESP32
+implementations and community register names.
+
+This comment-only refresh reuses the previous complete annotated listing as
+the instruction/data carrier. Its recorded input hash identifies that carrier,
+not a new objdump invocation. All instruction/data rows remain identical;
+65,536 ROM bytes and three changed/incomplete-input rejection controls pass.
+It neither executes the ROM nor accesses a physical board.

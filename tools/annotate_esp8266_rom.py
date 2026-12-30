@@ -29,6 +29,9 @@ REVIEWED = {
     "SPI_read_status": "Starts dedicated flash status-read command and retrieves the result.",
     "SPIRead": "Reads external flash into a caller buffer through the SPI frontend.",
     "rtc_get_reset_reason": "Reads RTC reset/wakeup state and the control bit21 latch.",
+    "rtc_enter_sleep": "Entry path writes zero to RTC 0x60000710 before later sleep setup; physical bit effects unverified.",
+    "rom_sar_init": "Reads RTC 0x60000710 and ORs bit25 before later indirect calls; SAR clock/enable meaning is a hypothesis.",
+    "rom_phy_reset_req": "Leaf RMW clears RTC 0x60000710 bits26..29 and preserves bit25; resulting hardware reset effects unverified.",
     "rtc_set_sleep_mode": "Reads RTC counter, programs wake alarm/control; full power/sleep is unimplemented.",
     "rtc_intr_handler": "Reads RTC causes at 0x60000728, W1C at 0x60000724, disables at 0x60000720.",
     "ets_rtc_int_register": "Disables RTC enables 0..2, installs ISR3, clears causes, unmasks CPU IRQ3.",
@@ -61,6 +64,7 @@ PORTS = {
     0x60000700: "RTC control; bit31 used for software reset, not implemented yet",
     0x60000704: "RTC absolute wake alarm; timed-comparator subset modeled",
     0x60000708: "RTC control bit20 wake request and bit21 latch; other fields unmodeled",
+    0x60000710: "RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified",
     0x60000714: "RTC hardware reset cause",
     0x60000718: "RTC wakeup cause fields",
     0x6000071c: "RTC 32-bit counter on an independent virtual reference clock",
@@ -134,6 +138,11 @@ REGIONS = [
 
 # Explicit access annotations were checked at real function boundaries.
 ACCESSES = {
+    0x4000288c: ("write zero on rtc_enter_sleep entry", 0x60000710),
+    0x40006749: ("read before rom_sar_init OR bit25", 0x60000710),
+    0x4000675d: ("write original word OR 0x02000000", 0x60000710),
+    0x4000780d: ("read before rom_phy_reset_req mask", 0x60000710),
+    0x40007816: ("write original word AND 0xc3ffffff; preserves bit25", 0x60000710),
     0x400029f7: ("read", 0x60000728),
     0x40002a14: ("read", 0x60000724),
     0x40002a1d: ("write W1C", 0x60000724),

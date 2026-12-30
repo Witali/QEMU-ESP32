@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "sourceOnly": true,
+  "romExecuted": false,
+  "deviceAccessed": false,
+  "romSHA256": "32f199bf10da9a08c6c4e1b556b29c7606656b8a6d04e4f17d5afa74e5d98c68",
+  "symbolsSHA256": "fd74f6b3c7b84c4fa7b0db2c0496d25ed946f714fd017777834b02219d3e649b",
+  "romBytesVerified": 65536,
+  "carrier": "Previously retained annotated listing; only instruction/data rows are reused",
+  "inputListingSHA256": "00444876e5b8ba2e3e3b2e7b693aa55e456eb3dabaa2ca1d28016af98d38caf6",
+  "instructionAndDataRowsUnchanged": true,
+  "negativeControlsPassed": 3,
+  "reviewedSymbolDescriptions": 20,
+  "reviewedAccesses": 21,
+  "reviewedFunctions": [
+    {
+      "symbol": "rtc_enter_sleep",
+      "entry": "0x40002870",
+      "operation": "Writes zero to 0x60000710 on entry"
+    },
+    {
+      "symbol": "rom_sar_init",
+      "entry": "0x40006738",
+      "operation": "Reads 0x60000710; writes original word OR bit25"
+    },
+    {
+      "symbol": "rom_phy_reset_req",
+      "entry": "0x40007804",
+      "operation": "Leaf RMW original word AND 0xc3ffffff; clears26..29 and preserves25"
+    }
+  ],
+  "hardwareMeaning": "Unknown. SAR clock/enable is a hypothesis, not a demonstrated physical effect.",
+  "dynamicInvocationProved": false,
+  "fullFunctionBehaviorReviewed": false,
+  "generatorSHA256": "a6081d7cb651b4e8f1a1e70890f0701aae230a923cebf63e233ad2a360a27235",
+  "generatedFiles": {
+    "esp8266-rom-annotations.json": "3e6b3553fece64e4b0f68b6b69968f105ab40e6d5a0e3e00d30c3d7bc7b24a3f",
+    "esp8266-rom-functions.md": "4e83b08f71a37a63115ed8837a8d54be1c2ca597aaadcafac847d406c0b6dafb",
+    "esp8266-rom.annotated.txt": "cf5a2be062a96b208e473dcd7b866b0192bc3f245927a38e42b726059683774f"
+  }
+}

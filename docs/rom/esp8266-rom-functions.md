@@ -84,7 +84,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x400027a4` | `save_rxbcn_mactime` | runtime/library helper or named data: save rxbcn mactime; body not reviewed (name-derived only) |
 | `0x400027ac` | `save_tsf_us` | runtime/library helper or named data: save tsf us; body not reviewed (name-derived only) |
 | `0x400027b8` | `ets_enter_sleep` | ROM event/timer/console, RTC or sleep helper: ets enter sleep; body not reviewed (name-derived only) |
-| `0x40002870` | `rtc_enter_sleep` | ROM event/timer/console, RTC or sleep helper: rtc enter sleep; body not reviewed (name-derived only) |
+| `0x40002870` | `rtc_enter_sleep` | Entry path writes zero to RTC 0x60000710 before later sleep setup; physical bit effects unverified. (reviewed access subset) |
 | `0x400029ec` | `rtc_intr_handler` | Reads RTC causes at 0x60000728, W1C at 0x60000724, disables at 0x60000720. (reviewed access subset) |
 | `0x40002a40` | `ets_rtc_int_register` | Disables RTC enables 0..2, installs ISR3, clears causes, unmasks CPU IRQ3. (reviewed access subset) |
 | `0x40002a88` | `ets_strcpy` | Copy a zero-terminated string; body not reviewed (name-derived only) |
@@ -222,7 +222,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x40006550` | `rom_set_rxclk_en` | runtime/library helper or named data: rom set rxclk en; body not reviewed (name-derived only) |
 | `0x400065a4` | `rom_mhz2ieee` | runtime/library helper or named data: rom mhz2ieee; body not reviewed (name-derived only) |
 | `0x40006628` | `rom_rxiq_get_mis` | runtime/library helper or named data: rom rxiq get mis; body not reviewed (name-derived only) |
-| `0x40006738` | `rom_sar_init` | runtime/library helper or named data: rom sar init; body not reviewed (name-derived only) |
+| `0x40006738` | `rom_sar_init` | Reads RTC 0x60000710 and ORs bit25 before later indirect calls; SAR clock/enable meaning is a hypothesis. (reviewed access subset) |
 | `0x4000678c` | `rom_set_ana_inf_tx_scale` | runtime/library helper or named data: rom set ana inf tx scale; body not reviewed (name-derived only) |
 | `0x400067c8` | `rom_set_loopback_gain` | runtime/library helper or named data: rom set loopback gain; body not reviewed (name-derived only) |
 | `0x40006830` | `rom_set_noise_floor` | runtime/library helper or named data: rom set noise floor; body not reviewed (name-derived only) |
@@ -255,7 +255,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x400076fc` | `rom_pbus_xpd_tx_off` | runtime/library helper or named data: rom pbus xpd tx off; body not reviewed (name-derived only) |
 | `0x40007740` | `rom_pbus_xpd_tx_on` | runtime/library helper or named data: rom pbus xpd tx on; body not reviewed (name-derived only) |
 | `0x400077a0` | `rom_pbus_xpd_tx_on__low_gain` | runtime/library helper or named data: rom pbus xpd tx on  low gain; body not reviewed (name-derived only) |
-| `0x40007804` | `rom_phy_reset_req` | runtime/library helper or named data: rom phy reset req; body not reviewed (name-derived only) |
+| `0x40007804` | `rom_phy_reset_req` | Leaf RMW clears RTC 0x60000710 bits26..29 and preserves bit25; resulting hardware reset effects unverified. (reviewed access subset) |
 | `0x4000781c` | `rom_restart_cal` | runtime/library helper or named data: rom restart cal; body not reviewed (name-derived only) |
 | `0x40007868` | `rom_rfpll_reset` | runtime/library helper or named data: rom rfpll reset; body not reviewed (name-derived only) |
 | `0x400078dc` | `rom_write_rfpll_sdm` | runtime/library helper or named data: rom write rfpll sdm; body not reviewed (name-derived only) |

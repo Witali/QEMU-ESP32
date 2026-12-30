@@ -102,6 +102,7 @@
 ; 60000700: RTC control; bit31 used for software reset, not implemented yet
 ; 60000704: RTC absolute wake alarm; timed-comparator subset modeled
 ; 60000708: RTC control bit20 wake request and bit21 latch; other fields unmodeled
+; 60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 ; 60000714: RTC hardware reset cause
 ; 60000718: RTC wakeup cause fields
 ; 6000071c: RTC 32-bit counter on an independent virtual reference clock
@@ -4647,7 +4648,7 @@
 4000286f:	3f          	.byte 0x3f
 
 ; SYMBOL 40002870 rtc_enter_sleep
-; name-derived only: ROM event/timer/console, RTC or sleep helper: rtc enter sleep; body not reviewed
+; reviewed access subset: Entry path writes zero to RTC 0x60000710 before later sleep setup; physical bit effects unverified.
 40002870:	00a042        	movi	a4, 0
 40002873:	d0c112        	addi	a1, a1, -48
 40002876:	076102        	s32i	a0, a1, 28
@@ -4661,7 +4662,7 @@
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40002886:	fa35c1        	l32r	a12, 4000115c <main+0x170>
 40002889:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000710: RTC bank; exact field/effect not established here; path not proven
+; REVIEWED write zero on rtc_enter_sleep entry 0x60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 4000288c:	446c42        	s32i	a4, a12, 0x110
 4000288f:	930c      	movi.n	a3, 9
 40002891:	0020c0        	memw
@@ -11919,7 +11920,7 @@
 40006737:	00          	.byte 00
 
 ; SYMBOL 40006738 rom_sar_init
-; name-derived only: runtime/library helper or named data: rom sar init; body not reviewed
+; reviewed access subset: Reads RTC 0x60000710 and ORs bit25 before later indirect calls; SAR clock/enable meaning is a hypothesis.
 40006738:	f0c112        	addi	a1, a1, -16
 4000673b:	0109      	s32i.n	a0, a1, 0
 ; literal[0x40004170]=0x02000000
@@ -11929,7 +11930,7 @@
 ; literal[0x40006158]=0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
 40006743:	fe8501        	l32r	a0, 40006158 <rom_chip_v5_sense_backoff+0x4c>
 40006746:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000710: RTC bank; exact field/effect not established here; path not proven
+; REVIEWED read before rom_sar_init OR bit25 0x60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 40006749:	442322        	l32i	a2, a3, 0x110
 4000674c:	202240        	or	a2, a2, a4
 4000674f:	0020c0        	memw
@@ -11939,7 +11940,7 @@
 40006758:	170c      	movi.n	a7, 1
 ; STATIC CANDIDATE address 0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO; path not proven
 4000675a:	002002        	l32i	a0, a0, 0
-; STATIC CANDIDATE address 0x60000710: RTC bank; exact field/effect not established here; path not proven
+; REVIEWED write original word OR 0x02000000 0x60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 4000675d:	446322        	s32i	a2, a3, 0x110
 40006760:	6ca022        	movi	a2, 108
 40006763:	272002        	l32i	a0, a0, 156
@@ -13812,17 +13813,17 @@
 40007803:	c3          	.byte 0xc3
 
 ; SYMBOL 40007804 rom_phy_reset_req
-; name-derived only: runtime/library helper or named data: rom phy reset req; body not reviewed
+; reviewed access subset: Leaf RMW clears RTC 0x60000710 bits26..29 and preserves bit25; resulting hardware reset effects unverified.
 ; literal[0x40007800]=0xc3ffffff
 40007804:	ffff41        	l32r	a4, 40007800 <rom_pbus_xpd_tx_on__low_gain+0x60>
 ; literal[0x4000115c]=0x60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100 (reference, not proof of an MMIO access)
 40007807:	e65531        	l32r	a3, 4000115c <main+0x170>
 4000780a:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000710: RTC bank; exact field/effect not established here; path not proven
+; REVIEWED read before rom_phy_reset_req mask 0x60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 4000780d:	442322        	l32i	a2, a3, 0x110
 40007810:	102240        	and	a2, a2, a4
 40007813:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000710: RTC bank; exact field/effect not established here; path not proven
+; REVIEWED write original word AND 0xc3ffffff; preserves bit25 0x60000710: RTC analog/clock software word: ROM SAR init sets bit25; physical meaning/clock effects unverified
 40007816:	446322        	s32i	a2, a3, 0x110
 40007819:	f00d      	ret.n
 4000781b:	00          	.byte 00
