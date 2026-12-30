@@ -1,0 +1,88 @@
+{
+  "sourceBase": "e669a9229b6be9131236604bf39be7af821e6a5b",
+  "sourceBodies": {
+    "hw/misc/esp8266_phy.c": "9003e1cf2f501c7ad44cea030375502e2d099932bdf1cb36cfc7bb84c3ab94be",
+    "include/hw/misc/esp8266_phy.h": "76b6eb6b531f9fe1fd852359afa4fa9b8ae899fb51f3ebf621d367d4255c3d2a",
+    "hw/xtensa/esp8266.c": "0ecf5214dbf82ef32c0070335abdd12bdd01d0147f0015729d91a4518720b934",
+    "tests/qtest/esp8266-test.c": "c8fea2e56949e03c26f855deaaa4e010341830c02b9a4fdf68fd3ee4cd0d760e"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "a1129a956cb95d3d695f5124dad70ba263e3a3a19331f8b213c093167f7f6ff3",
+    "esp8266-test.exe": "8ed9fa022993e110901c81071136e84f22ec26b49fdf7c7c4428753fab0bf06f"
+  },
+  "independentReview": false,
+  "collection": "Task-owner source/recipe and actual output collection; no rerun",
+  "compatibility": {
+    "controllers": 18,
+    "passed": true,
+    "esp8266CTests": 68,
+    "skipped": 0,
+    "retainedProducts": 7,
+    "riscvRebuilt": false
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false,
+    "historicalCounterPollWitnessRetained": true
+  },
+  "station": [
+    {
+      "pbusProfileEnabled": false,
+      "syntheticInitialWord": null,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x600005a0",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40257cf2",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "pbusProfileEnabled": true,
+      "syntheticInitialWord": 0,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x60000598",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40257d0e",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureObserverTests": {
+    "ordinary": 24,
+    "optimized": 24,
+    "passed": true
+  },
+  "preservedPreparationCorrections": [
+    "Compiled property oracle changed to JSON booleans before first component runtime; emulator unchanged.",
+    "First PBUS-enabled observer failed before guest launch; fresh successor changes only two argument-list names. Earlier positive cases were not replayed."
+  ],
+  "defaultPbusProfileEnabled": false,
+  "physicalPbusBehaviorQualified": false,
+  "physicalBoardAccessed": false,
+  "installedRuntimeChanged": false,
+  "allActorsNaturallyClosed": true
+}

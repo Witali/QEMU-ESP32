@@ -61,6 +61,12 @@
 #define PHY_ANT_UNMAPPED_GAP 0x60009b04
 /* Independent SDK RF-init word oracle, without physical field names. */
 #define PHY_RF_INIT_WORD 0x600005e8
+/* Independent ELF/ROM oracle; bit31 is polled by ROM, not auto-completed. */
+#define PHY_PBUS_WORD 0x600005a0
+#define PHY_PBUS_SDK_KEEP 0xe0ffffffU
+#define PHY_PBUS_SDK_FIELD 0x1c000000U
+#define PHY_PBUS_ROM_WAIT_BIT (1U << 31)
+#define PHY_PBUS_FIXTURE_SEED 0xa5234567U
 #define PHY_RF_INIT_VALUE (1U << 23)
 #define PHY_RF_INIT_CLEAR23_24 0xfe7fffffU
 #define PHY_RF_INIT_CLEAR27 0xf7ffffffU
@@ -3155,9 +3161,112 @@ static void test_phy_rf_init_property(void)
     }
 }
 
+static void test_phy_pbus_word(void)
+{
+    static const uint32_t seeds[] = {
+        0, PHY_PBUS_FIXTURE_SEED, PHY_PBUS_ROM_WAIT_BIT, UINT32_MAX,
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+        for (unsigned flags = 0; flags < 4; flags++) {
+            bool enabled = flags & 1;
+            bool others = flags & 2;
+            uint32_t seed = seeds[i];
+            QTestState *s = qtest_initf(
+                "-machine esp8266 -serial null -serial null "
+                "-global driver=esp8266.phy-config,property=pbus-word-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=sdk-pbus-word,value=%u "
+                "-global driver=esp8266.phy-config,property=rf-init-word-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=ant-init-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=bb-sample-approx,value=%s",
+                enabled ? "on" : "off", seed, others ? "on" : "off",
+                others ? "on" : "off", others ? "on" : "off");
+            int64_t before = qtest_clock_step(s, 0);
+            int64_t after;
+            uint32_t expected = enabled ? seed : 0;
+            uint32_t actual;
+
+            check_phy_ant_word(s, PHY_PBUS_WORD, expected);
+            qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+            qtest_writel(s, PHY_PBUS_WORD, expected);
+            check_phy_ant_word(s, PHY_PBUS_WORD, expected);
+            actual = qtest_readl(s, PHY_PBUS_WORD);
+            qtest_writel(s, PHY_PBUS_WORD,
+                         (actual & PHY_PBUS_SDK_KEEP) | PHY_PBUS_SDK_FIELD);
+            expected = enabled ? (seed & PHY_PBUS_SDK_KEEP) |
+                                 PHY_PBUS_SDK_FIELD : 0;
+            check_phy_ant_word(s, PHY_PBUS_WORD, expected);
+            actual = qtest_readl(s, PHY_PBUS_WORD);
+            g_assert_cmphex(actual & PHY_PBUS_ROM_WAIT_BIT, ==,
+                            enabled ? seed & PHY_PBUS_ROM_WAIT_BIT : 0);
+            /* QTest does not expose MemTxResult. These check nonmutation. */
+            qtest_writel(s, PHY_PBUS_WORD, expected ^ PHY_PBUS_ROM_WAIT_BIT);
+            qtest_writel(s, PHY_PBUS_WORD, expected ^ 1U);
+            qtest_writel(s, PHY_PBUS_WORD, expected ^ (1U << 24));
+            qtest_writeb(s, PHY_PBUS_WORD, 0);
+            qtest_writew(s, PHY_PBUS_WORD, 0);
+            qtest_writel(s, PHY_PBUS_WORD + 1, UINT32_MAX);
+            check_phy_ant_word(s, PHY_PBUS_WORD, expected);
+            actual = qtest_readb(s, PHY_PBUS_WORD);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readw(s, PHY_PBUS_WORD);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, PHY_PBUS_WORD + 1);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+            g_assert_cmphex(actual, ==, PULSE_RESET_GUARD_VALUE);
+            after = qtest_clock_step(s, 0);
+            g_assert_cmpint(after, ==, before);
+            gpio_reset(s);
+            check_phy_ant_word(s, PHY_PBUS_WORD, enabled ? seed : 0);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_pbus_property(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=pbus-word-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=sdk-pbus-word,value=%u",
+            enabled ? "on" : "off", PHY_PBUS_FIXTURE_SEED);
+        QDict *response;
+
+        /* JSON %s is a string, so use actual booleans to test immutability. */
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'pbus-word-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'pbus-word-approx', 'value': true } }");
+        }
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config',"
+            "'property': 'sdk-pbus-word', 'value': 0 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "pbus-word-approx");
+        uint32_t seed = qom_uint(s, "/machine/soc/phy-config", "sdk-pbus-word");
+        g_assert_cmpint(retained, ==, enabled);
+        g_assert_cmphex(seed, ==, PHY_PBUS_FIXTURE_SEED);
+        check_phy_ant_word(s, PHY_PBUS_WORD,
+                           enabled ? PHY_PBUS_FIXTURE_SEED : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/pbus-word", test_phy_pbus_word);
+    qtest_add_func("/esp8266/phy/pbus-word-property", test_phy_pbus_property);
     qtest_add_func("/esp8266/uart/fifo-reset", test_uart);
     qtest_add_func("/esp8266/uart/byte-fifo-console", test_uart_byte_fifo);
     qtest_add_func("/esp8266/uart/diagnostic-timestamps", test_uart_timestamps);

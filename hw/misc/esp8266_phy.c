@@ -25,6 +25,18 @@
  * preserving all other input bits. A loader snapshot has nonzero fields;
  * it is not an active-SDK/cold-reset specification and is not hardcoded here.
  * Field, power/clock and RF calibration semantics remain unestablished.
+ *
+ * pbus-word-approx is independent and default-off. OUR APPROXIMATION:
+ * 0x600005a0 is an input-seeded software latch, not a PBUS engine. The v3.4
+ * chip_v6_rf_init instructions at 0x402581c2..0x402581d3 perform exactly
+ * (word & 0xe0ffffff) | 0x1c000000. Accept only that RMW and idempotence.
+ * ROM rom_pbus_force_test (0x4000747c) polls this word's bit31 after writing
+ * 0x60000594. The RMW preserves bit31; this model NEVER clears it to invent
+ * completion. Command 0x60000594 and packed data 0x600005a4 are not modeled.
+ * Local post-start/wait samples support the SDK field, not cold-reset values
+ * or operation timing. Explicit startup input (model default 0) is restored
+ * on reset by model policy. No RF, ready, IRQ, clock or reset side effects.
+ * Similar ESP32/S3 ROM loops use other addresses; see docs/ROM_COMPARISON.md.
  */
 
 #include "qemu/osdep.h"
@@ -46,6 +58,47 @@
 #define SDK_RF_INIT_WORD_BIT23 BIT(23)
 #define SDK_RF_INIT_WORD_CLEAR23_24 0xfe7fffffU
 #define SDK_RF_INIT_WORD_CLEAR27 0xf7ffffffU
+/* Names describe the verified SDK sequence, not physical field meanings. */
+#define SDK_PBUS_WORD_KEEP 0xe0ffffffU
+#define SDK_PBUS_WORD_FIELD 0x1c000000U
+
+static MemTxResult esp8266_phy_pbus_word_read(void *opaque, hwaddr address,
+                                            uint64_t *value, unsigned size,
+                                            MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->pbus_word_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_pbus_word;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_pbus_word_write(void *opaque, hwaddr address,
+                                             uint64_t value, unsigned size,
+                                             MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+    uint32_t previous = s->sdk_pbus_word;
+
+    if (!s->pbus_word_approx || address != 0 || size != 4 ||
+        (value != previous &&
+         value != ((previous & SDK_PBUS_WORD_KEEP) | SDK_PBUS_WORD_FIELD))) {
+        return MEMTX_ERROR;
+    }
+    s->sdk_pbus_word = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_pbus_word_ops = {
+    .read_with_attrs = esp8266_phy_pbus_word_read,
+    .write_with_attrs = esp8266_phy_pbus_word_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_rf_word_read(void *opaque, hwaddr address,
                                           uint64_t *value, unsigned size,
@@ -188,6 +241,7 @@ static void esp8266_phy_reset(DeviceState *dev)
     /* Deterministic model policy; a physical cold value is not established. */
     s->config = 0;
     s->sdk_rf_init_word = s->sdk_rf_init_initial_word;
+    s->sdk_pbus_word = s->sdk_pbus_initial_word;
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -206,6 +260,8 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     memory_region_set_enabled(&s->sdk_bb_sample_mmio, s->bb_sample_approx);
     memory_region_set_enabled(&s->sdk_rf_init_word_mmio,
                               s->rf_init_word_approx);
+    s->sdk_pbus_word = s->sdk_pbus_initial_word;
+    memory_region_set_enabled(&s->sdk_pbus_word_mmio, s->pbus_word_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -239,6 +295,10 @@ static void esp8266_phy_init(Object *obj)
                           &esp8266_phy_rf_word_ops, s,
                           TYPE_ESP8266_PHY_CONFIG ".sdk-rf-init-word", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->sdk_rf_init_word_mmio);
+    memory_region_init_io(&s->sdk_pbus_word_mmio, obj,
+                          &esp8266_phy_pbus_word_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-pbus-word", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->sdk_pbus_word_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -252,6 +312,10 @@ static const Property esp8266_phy_properties[] = {
                      rf_init_word_approx, false),
     DEFINE_PROP_UINT32("sdk-rf-init-word", Esp8266PhyConfigState,
                        sdk_rf_init_initial_word, 0),
+    DEFINE_PROP_BOOL("pbus-word-approx", Esp8266PhyConfigState,
+                     pbus_word_approx, false),
+    DEFINE_PROP_UINT32("sdk-pbus-word", Esp8266PhyConfigState,
+                       sdk_pbus_initial_word, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

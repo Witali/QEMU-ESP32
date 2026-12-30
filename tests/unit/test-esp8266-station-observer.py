@@ -48,7 +48,8 @@ class StationObserverTests(unittest.TestCase):
                 self.observer.poll(None)
 
     def run_fake_trace(self, text="", changes=None, failure=False, name="result",
-                       sample=None, ant=False, rf=False, rf_word=None):
+                       sample=None, ant=False, rf=False, rf_word=None,
+                       pbus=False, pbus_word=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
@@ -56,6 +57,8 @@ class StationObserverTests(unittest.TestCase):
             result["forwardedAntApprox"] = kwargs.get("ant_init_approx")
             result["forwardedRfWordApprox"] = kwargs.get("rf_init_word_approx")
             result["forwardedRfInitialWord"] = kwargs.get("sdk_rf_init_word")
+            result["forwardedPbusApprox"] = kwargs.get("pbus_word_approx")
+            result["forwardedPbusWord"] = kwargs.get("sdk_pbus_word")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -67,7 +70,64 @@ class StationObserverTests(unittest.TestCase):
             return station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
                                     self.root / name, sdk_bb_sample=sample,
                                     ant_init_approx=ant, rf_init_word_approx=rf,
-                                    sdk_rf_init_word=rf_word)
+                                    sdk_rf_init_word=rf_word,
+                                    pbus_word_approx=pbus, sdk_pbus_word=pbus_word)
+
+    def test_pbus_profile_is_explicit_and_not_network_acceptance(self):
+        ordinary = self.run_fake_trace(name="ordinary-pbus")
+        self.assertFalse(ordinary["forwardedPbusApprox"])
+        self.assertIsNone(ordinary["forwardedPbusWord"])
+        supplied = self.run_fake_trace(PANIC, name="pbus", pbus=True,
+                                       pbus_word=0x80000000)
+        self.assertTrue(supplied["experimentalPbusWordApprox"])
+        self.assertTrue(supplied["forwardedPbusApprox"])
+        self.assertEqual(supplied["forwardedPbusWord"], 0x80000000)
+        self.assertFalse(supplied["experimentalRfInitWordApprox"])
+        self.assertFalse(supplied["physicalPbusBehaviorQualified"])
+        self.assertFalse(supplied["associationQualified"])
+        seed_only = self.run_fake_trace(name="pbus-seed-only", pbus_word=0)
+        self.assertFalse(seed_only["forwardedPbusApprox"])
+        self.assertEqual(seed_only["forwardedPbusWord"], 0)
+
+    def test_pbus_arguments_rejected_before_io(self):
+        cases = [dict(pbus_word_approx=v) for v in (None, 0, 1, "on")]
+        cases += [dict(sdk_pbus_word=v) for v in (-1, 0x100000000, True, "0")]
+        for index, arguments in enumerate(cases):
+            out = self.root / ("bad-pbus-" + str(index))
+            with self.subTest(arguments=arguments), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
+                                     out, **arguments)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, **arguments)
+                connection.assert_not_called()
+
+    def test_real_trace_builds_pbus_argv_before_launch(self):
+        for enabled, seed in ((False, None), (True, 0),
+                              (True, 0xffffffff), (False, 0)):
+            with self.subTest(enabled=enabled, seed=seed), \
+                 patch("trace_esp8266_rom_boot.socket.socket") as connection, \
+                 patch("trace_esp8266_rom_boot.StoppedQTest",
+                       side_effect=RuntimeError("synthetic-launch-boundary")) as launch:
+                listener = connection.return_value.__enter__.return_value
+                listener.getsockname.return_value = ("127.0.0.1", 1)
+                with self.assertRaisesRegex(RuntimeError, "synthetic-launch-boundary"):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, pbus_word_approx=enabled,
+                                  sdk_pbus_word=seed)
+                launch.assert_called_once()
+                argv = launch.call_args.args[0]
+                self.assertEqual(
+                    "driver=esp8266.phy-config,property=pbus-word-approx,value=on" in argv,
+                    enabled)
+                selected = [arg for arg in argv if arg.startswith(
+                    "driver=esp8266.phy-config,property=sdk-pbus-word,value=")]
+                self.assertEqual(selected, [] if seed is None else [
+                    "driver=esp8266.phy-config,property=sdk-pbus-word,value=" + str(seed)])
 
     def test_clean_diagnostic_does_not_qualify_network(self):
         result = self.run_fake_trace("ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n")

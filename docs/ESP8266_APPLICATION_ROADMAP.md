@@ -8,7 +8,18 @@ comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_W
 twenty physical and six QEMU checkpoints, full original-firmware restoration,
 and all owners closed. Its strict initial-frame negative and separate offline
 recovery remain explicit. The full application/model goal is still incomplete;
-the next model boundary remains the unsupported `0x600005a0` read.
+the newer opt-in model now advances past `0x600005a0` to `0x60000598`.
+
+The [PBUS software-word checkpoint](ESP8266_PBUS_WORD.md) is collected:
+68 C tests, eighteen compatibility controllers and another complete Hello
+World cycle with all eleven virtual delays within +/-2%. The profile is
+independent and default-off; it preserves the ROM-polled bit31 rather than
+manufacturing completion. With explicit synthetic initial word `0`, the
+official station now reaches a 32-bit read at `0x60000598`, PC `0x40257d0e`.
+Without the new profile, `0x600005a0` remains the observed boundary. Both are
+clean diagnostics, with station initialization/network acceptance still false.
+The [retained ROM listings and commented comparison](ROM_COMPARISON.md)
+preserve the reviewed evidence and its limits for the next step.
 
 ## Required end state
 
@@ -68,7 +79,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | RTC software profile passes 66 C tests, 18 controllers and full Hello +/-2%; two fixed RF-input station profiles collect cleanly | Next actual 32-bit read `0x600005a0`, PC `0x40257cf2`; earlier default-profile faults remain retained; station initialization/association/IP/packets remain open |
+| Official station example | PBUS software profile passes 68 C tests, 18 controllers and full Hello +/-2%; explicit input `0` advances the SDK RMW | Next actual 32-bit read `0x60000598`, PC `0x40257d0e`; without this profile `0x600005a0` remains; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 

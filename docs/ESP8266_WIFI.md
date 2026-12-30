@@ -1,12 +1,15 @@
 # ESP8266 official SDK Wi-Fi station bring-up
 
-Current checkpoint: the [RTC software profile](ESP8266_RTC_CLOCK_PROFILE.md)
-passes 66 C tests, eighteen compatibility controllers and the full unchanged
-Hello World +/-2% restart cycle. Both fixed RF-input station profiles advance
-past `0x60000710` and collect a 32-bit read fault at `0x600005a0`,
-PC `0x40257cf2`. Wi-Fi initialization and association/DHCP/packet exchange are
-still open. The historical boundaries below retain their original evidence;
-they are not relabeled as the latest model's results.
+Current checkpoint: the [PBUS software word](ESP8266_PBUS_WORD.md) passes
+68 C tests, eighteen compatibility controllers and the full unchanged Hello
+World +/-2% restart cycle. The independent, default-off profile admits only
+the exact SDK RMW at `0x600005a0` and idempotent writes. With explicit synthetic
+initial word `0`, the official station advances to a 32-bit read fault at
+`0x60000598`, PC `0x40257d0e`. Without this profile the retained boundary is
+`0x600005a0`, PC `0x40257cf2`. Wi-Fi initialization and association/DHCP/packet
+exchange remain open. The [collected result](validation/esp8266-pbus-word.json)
+retains both the successful diagnostics and the earlier pre-launch observer
+failure; earlier source checkpoints are not relabeled.
 
 The later [physical diagnostic comparison](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md)
 uses an explicitly instrumented derivative of the same official example.

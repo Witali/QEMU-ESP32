@@ -3,8 +3,19 @@
 Updated 30 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
-The later official station continuation is **active after explicit resumption**.
-The [latest qualification](validation/esp8266-sar-station-20261230.json) uses a
+The official station continuation is **active after explicit resumption**.
+The [current PBUS qualification](validation/esp8266-pbus-word.json) passes
+68 C tests, eighteen compatibility controllers and complete Hello World
+with eleven +/-2% virtual delays and normal ROM restart. The independent
+[0x600005a0 profile](ESP8266_PBUS_WORD.md) is explicitly our software-latch
+approximation and preserves the ROM-polled bit31. Its supplied input `0`
+advances station startup to a read at `0x60000598`, PC `0x40257d0e`; ordinary
+disabled-profile behavior remains at `0x600005a0`. The next register contract,
+station initialization and network frontend/association/DHCP/packets remain
+open. The [commented ROM comparison](ROM_COMPARISON.md) is retained for the next
+source-bound step. No new physical test or installed runtime change occurred.
+
+The historical [SAR qualification](validation/esp8266-sar-station-20261230.json) uses a
 fresh full build after the main Wi-Fi security update. All sixteen compatibility
 controllers pass, including 59 ESP8266 C tests and four C2/C3 loopback receive
 tests. A fresh complete Hello World cycle passes eleven +/-2% virtual delays
