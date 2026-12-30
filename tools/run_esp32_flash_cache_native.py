@@ -153,7 +153,7 @@ def accounting(job):
 
 
 def child(job, argv, cwd, env, index, deadline, *, timeout_seconds=30,
-          output_limit=1048576):
+          output_limit=1048576, observer=None):
     record = {'index': index, 'argv': argv, 'started': False,
               'terminal': None, 'timed_out': False, 'forced_cleanup': False}
     pi = Process()
@@ -217,10 +217,18 @@ def child(job, argv, cwd, env, index, deadline, *, timeout_seconds=30,
         for fd in write_fds:
             os.close(fd)
         write_fds.clear()
+        if observer is not None:
+            observer('before_assignment', job, pi)
         checked(K.AssignProcessToJobObject(job, pi.process))
         assigned = True
+        if observer is not None:
+            observer('after_assignment', job, pi)
         record.update(started=True, pid=pi.pid)
+        if observer is not None:
+            observer('before_resume', job, pi)
         need(K.ResumeThread(pi.thread) != 0xffffffff, 'ResumeThread failed')
+        if observer is not None:
+            observer('after_resume', job, pi)
         end = min(deadline, time.monotonic() + timeout_seconds)
         while True:
             state = K.WaitForSingleObject(pi.process, 100)
@@ -230,9 +238,13 @@ def child(job, argv, cwd, env, index, deadline, *, timeout_seconds=30,
             if time.monotonic() >= end or any(c['error'] for c in captures):
                 record['timed_out'] = time.monotonic() >= end
                 raise RuntimeError('Child deadline/output bound')
+        if observer is not None:
+            observer('before_terminal_collection', job, pi)
         terminal = W.DWORD()
         checked(K.GetExitCodeProcess(pi.process, C.byref(terminal)))
         record['terminal'] = terminal.value
+        if observer is not None:
+            observer('after_terminal_collection', job, pi)
         close_end = min(deadline, time.monotonic() + 2)
         while accounting(job).active and time.monotonic() < close_end:
             time.sleep(.02)
