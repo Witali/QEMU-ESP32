@@ -15,6 +15,12 @@ The primary chat owns main and `docs/BRANCHES.md`; this lane owns this plan,
 its implementation, tests and documentation. Keep focused local commits.
 Update the checkboxes and evidence notes after actual completed stages.
 
+Immediate milestone (direct user instruction, 2026-12-30): deliver and validate
+the real PCF8574/PCF8575 DLL first, including an implementation-only rebuild with
+no EXE linker command and identical EXE bytes. ST7789/ILI9341 and bt-test remain
+built in for this milestone; their later conversion is not a PCF acceptance
+dependency. Preserve the full staged plan below for the subsequent work.
+
 Startup loading is the delivery scope. Hot unloading, device removal during a
 transaction and live DLL replacement are excluded. Installed and consumer-pinned
 runtimes stay unchanged. Neither this plan nor a successful build authorizes
@@ -36,12 +42,11 @@ physical hardware actions, automatic publication or replacing installed QEMU.
 
 ## Architecture baseline and decision gate
 
-Use a thin in-process host adapter plus an explicitly versioned C ABI for
-external device libraries as the starting design. Keep QOM, QEMU bus objects,
-main-loop integration and frontend ownership on the host side. Pass opaque
-handles and bounded function tables rather than private QEMU structure layouts
-across the DLL boundary. An ABI-compatible implementation change should require
-only a DLL rebuild and a fresh QEMU process.
+The decision gate selects the existing Linux internal QOM module contract for
+this delivery. See [the concrete contract](WINDOWS_DEVICE_MODULE_CONTRACT.md).
+Models keep TypeInfo, qdev/chardev properties, existing bus callbacks, reset and
+VMState. This is a paired-build interface, not a stable external C ABI. An
+implementation-only change requires a DLL rebuild and a fresh QEMU process.
 
 First compare this with porting the existing QOM module machinery to MinGW.
 Record the actual export/import-library and build-stamp requirements. Reuse
@@ -54,27 +59,27 @@ Do not turn the audit into an open-ended alternative-design phase.
 
 ### 1. Inventory and freeze the shared contract
 
-- [ ] Read applicable AGENTS instructions and relevant C/refactoring guidance.
-- [ ] Inventory current GPIO/I2C/SPI/chardev adapters, machine wiring, model
+- [x] Read applicable AGENTS instructions and relevant C/refactoring guidance.
+- [x] Inventory current GPIO/I2C/SPI/chardev adapters, machine wiring, model
   dependencies, reset/IRQ/timer ownership, settings and VMState behavior.
-- [ ] Select the loader/ABI route using the decision gate above. Document the
+- [x] Select the loader/ABI route using the decision gate above. Document the
   exact public interface, allowed shared files and untouched default paths.
-- [ ] Define startup lifecycle and error unwinding: discover, load, validate,
+- [x] Define startup lifecycle and error unwinding: discover, load, validate,
   register, instantiate, connect, realize, reset, run and orderly shutdown.
-- [ ] Obtain the required shared-code contract review through the primary
+- [x] Obtain the required shared-code contract review through the primary
   owner. The human has already authorized the task; no generic permission loop.
 
 Exit: a concrete reviewed contract, implementation file list and validation map.
 
-### 2. Define the plugin ABI and module build targets
+### 2. Bind the existing QOM contract and module build targets
 
-- [ ] Add the public C header with version, structure sizes, fixed-width fields,
-  calling convention, exported query/initialization entry and capability flags.
-- [ ] Specify who owns every allocation, buffer, callback and error string.
-  Avoid cross-CRT allocation/free pairs and C++/GLib/QEMU types in a narrow ABI.
+- [ ] Add versioned bootstrap metadata with structure size, pointer width,
+  exact paired executable digest, module identity and declared QOM types.
+- [ ] Preserve existing QOM/GLib/CRT ownership by using the same headers,
+  configuration and MinGW toolchain and shared dependency DLLs as the host.
 - [ ] Specify multiple instances, unique module/type/instance identities and
   rejection of duplicate or incompatible registrations.
-- [ ] Specify configuration types, bounds and unknown-property handling.
+- [ ] Retain existing typed QOM settings, bounds and unknown-property rejection.
 - [ ] Add separate Meson DLL targets and a small independent example module.
   Provide an optional feature selection without changing existing defaults.
 - [ ] Keep dependencies and exported symbols explicit. A plugin-only build
@@ -100,13 +105,13 @@ Exit: independently buildable benign test DLL and ABI compatibility tests.
 Exit: enabled, disabled, multiple-instance and invalid-configuration cases work
 with the real Windows executable, not only mocked loader calls.
 
-### 4. Add bus, GPIO and lifecycle host adapters
+### 4. Preserve existing bus, GPIO and lifecycle contracts
 
-- [ ] Implement bounded GPIO input/output and IRQ callbacks and an I2C adapter
+- [ ] Retain GPIO input/output and IRQ callbacks and the existing I2C adapter
   for address selection, events, byte transfers, partial transactions and reset.
-- [ ] Implement an SPI/SSI adapter for CS/DC/reset lines and transfer semantics,
+- [ ] Retain the SPI/SSI adapter for CS/DC/reset lines and transfer semantics,
   retaining required bulk-transfer behavior for displays.
-- [ ] Add a chardev/HCI-H4 adapter for the existing external Bluetooth fixture.
+- [ ] Retain the chardev/HCI-H4 adapter for the external Bluetooth fixture.
   Internal ESP32 controller/VHCI implementation remains a separate task.
 - [ ] Use QEMU virtual time and the established main-loop ownership for timers.
   Do not add uncontrolled host threads or wall-clock-driven device behavior.
@@ -120,13 +125,12 @@ the normal QEMU GPIO/IRQ/frontend paths, with deterministic lifecycle ownership.
 
 ### 5. Deliver real device DLLs in increasing complexity
 
-- [ ] Move or share the protocol cores for PCF8574/PCF8575 and deliver real I2C
+- [ ] Build the original PCF8574/PCF8575 models as DLLs and deliver real I2C
   DLL devices. Compare full byte, latch, GPIO, IRQ and reset behavior against
   the existing built-in models, including partial reads/writes and addresses.
-- [ ] Deliver the ST7789/ILI9341 SPI display plugin path. Preserve framebuffer,
+- [ ] Deliver the original ST7789/ILI9341 SPI display models as DLLs. Preserve framebuffer,
   command/DC/CS, rotation, pixel/bulk-transfer, reset/backlight and host controls.
-  Keep presentation/UI integration behind host adapters rather than exporting
-  private frontend structures to the DLL.
+  Use the existing paired-build QEMU frontend contract and host ownership.
 - [ ] Deliver the existing synthetic Bluetooth protocol/profile cores as a DLL
   behind the H4 adapter. Preserve actual profile wire bytes, queues, flow control,
   event order and security admission. Bind established host entropy callbacks;
@@ -196,4 +200,7 @@ existing models pass collected tests; and the build-time comparison and usage
 documentation are available. Hot unloading and physical hardware acceptance
 are not required for this stage.
 
-Current checkpoint: plan prepared; implementation and all new workloads pending.
+Current checkpoint: phase 1 reviewed; source implementation/probe preparation
+admitted. Compiler/native/full-QEMU/guest families are separately bounded before
+their actual start. PE file-reader tests passed six cases without execution of
+input images. No installed runtime replacement or publication is authorized.
