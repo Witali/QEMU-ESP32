@@ -281,6 +281,16 @@ workflows. Compilation alone is not runtime acceptance.
   after process restart. Record cases that legitimately rebuild shared code.
 - [ ] Report observed build timings and any runtime dispatch/bulk-transfer cost
   with their workload and limits. Do not infer a performance win from file count.
+- [ ] Compare built-in and DLL PCF runtime cost under the direct user request.
+  Match unchanged model bodies, core configuration, dependency linkage,
+  toolchain and optimization. Reuse qualified build objects where the exact
+  registration/link projection permits it; an older installed EXE is not a
+  matched baseline. Measure startup separately from fixed-count input/output
+  batches, recording QEMU user/kernel CPU time, wall throughput and paired
+  variation after fixed warmup with alternating arm order. Keep transport,
+  controller, checks and trace costs explicit. Do not infer isolated callback
+  cost or results for other providers from PCF QTest timing. See the
+  [runtime comparison procedure](../validation/windows-pcf-runtime-comparison.md).
 
 Exit: reproducible evidence of independent module builds and an honest comparison
 of development turnaround, including any setup or ABI-maintenance cost.
