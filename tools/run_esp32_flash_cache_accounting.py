@@ -210,7 +210,7 @@ def main():
             listener.settimeout(5)
             nonce = 'accounting-' + uuid.uuid4().hex
             argv = [str(capsule / 'inputs/qemu-system-riscv32.exe'),
-                    '-machine', 'none', '-S', '-nodefaults',
+                    '-machine', 'none', '-S', '-nodefaults', '-no-user-config',
                     '-accel', 'tcg,thread=single', '-display', 'none',
                     '-serial', 'none', '-monitor', 'none', '-nic', 'none',
                     '-audio', 'none', '-name', nonce, '-qmp',

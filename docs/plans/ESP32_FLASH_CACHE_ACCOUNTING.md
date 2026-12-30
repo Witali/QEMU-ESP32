@@ -11,7 +11,7 @@ immutable. This proposal does not admit execution or change an emulator model.
 Use two existing B1 products, staged without modifying the originals:
 
 - One `test-esp32-flash-cache.exe`, expected natural terminal zero and TAP 9.
-- One `qemu-system-riscv32.exe` with `-machine none -S -nodefaults`, single TCG,
+- One `qemu-system-riscv32.exe` with `-machine none -S -nodefaults -no-user-config`, single TCG,
   headless display/serial/monitor, explicit `-nic none -audio none`, a nonce
   name and an already bound loopback QMP listener. Require matching name,
   stopped status, no CPUs, acknowledged QMP quit and natural terminal zero.
