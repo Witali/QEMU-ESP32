@@ -5,19 +5,44 @@
 Reuses the independently collected N1 suspended-process/Job/pipe owner. Its
 original default bounds remain unchanged. Invoke only after exact B1 review.
 """
+import os
+import sys
+
+# These guards run before loading the process owner or other project helpers.
+if not (sys.flags.isolated and sys.flags.no_site and sys.flags.no_user_site and
+        sys.flags.dont_write_bytecode and sys.flags.optimize == 0):
+    raise RuntimeError('Expected ordinary isolated no-site no-bytecode owner')
+if os.environ.get('MSYSTEM') or getattr(sys, '_use_alt_sep', True):
+    raise RuntimeError('Native owner requires MSYSTEM absent and native paths')
+
+OVERRIDES = (
+    'PYTHONPATH', 'PYTHONHOME', 'PYTHONUSERBASE', 'PYTHONSTARTUP', 'PYTHONINSPECT',
+    'GCC_EXEC_PREFIX', 'CPATH', 'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH',
+    'LIBRARY_PATH', 'COMPILER_PATH', 'COLLECT_GCC_OPTIONS', 'CFLAGS', 'CPPFLAGS',
+    'CXXFLAGS', 'LDFLAGS', 'BASH_ENV', 'ENV', 'CC', 'CXX', 'AR', 'AS', 'LD',
+    'LD_PRELOAD', 'LD_LIBRARY_PATH', 'CONFIG_SITE', 'MAKEFLAGS', 'NINJAFLAGS',
+    'PKG_CONFIG', 'PKG_CONFIG_PATH', 'PKG_CONFIG_LIBDIR',
+)
+if any(os.environ.get(name) for name in OVERRIDES):
+    raise RuntimeError('Nonempty Python/compiler/Bash startup override')
+
 import ctypes as C
 from ctypes import wintypes as W
+import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
-import sys
 import time
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_esp32_flash_cache_native import (
-    Extended, K, accounting, check_pins, checked, child, need, sha,
-)
+
+def need(value, message):
+    if not value:
+        raise RuntimeError(message)
+
+
+def sha(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 PRODUCTS = (
     'qemu-system-xtensa.exe', 'qemu-system-riscv32.exe',
@@ -34,12 +59,6 @@ class MemoryStatus(C.Structure):
             'virtual_total', 'virtual_available', 'extended')]
 
 
-K.GlobalMemoryStatusEx.argtypes = [C.POINTER(MemoryStatus)]
-K.GlobalMemoryStatusEx.restype = W.BOOL
-K.GetSystemTimes.argtypes = [C.POINTER(C.c_uint64)] * 3
-K.GetSystemTimes.restype = W.BOOL
-
-
 def cpu_times():
     values = [C.c_uint64() for _ in range(3)]
     checked(K.GetSystemTimes(*(C.byref(value) for value in values)))
@@ -47,6 +66,7 @@ def cpu_times():
 
 
 def main():
+    global K, checked
     need(len(sys.argv) == 3, 'Expected capsule and reviewed plan SHA-256')
     capsule = Path(sys.argv[1]).resolve(strict=True)
     need(sha(capsule / 'plan.json') == sys.argv[2], 'Reviewed plan changed')
@@ -58,6 +78,30 @@ def main():
          plan['process_owner_sha256'], 'Shared process owner changed')
     need(Path(sys.executable).resolve() == Path(plan['python']).resolve(),
          'Wrong interpreter')
+    need(all(os.environ.get(key) == value for key, value in
+             plan['owner_environment'].items()), 'Native owner environment changed')
+    owner = Path(__file__).resolve().parent
+    owner_pins = plan['namespaces'][str(owner)]
+    members = set()
+    for root, dirs, files in os.walk(owner):
+        for name in dirs + files:
+            path = Path(root) / name
+            need(not path.lstat().st_file_attributes & 0x400, 'Reparse owner input')
+        for name in files:
+            path = Path(root) / name
+            relative = path.relative_to(owner).as_posix()
+            need(relative in owner_pins and sha(path) == owner_pins[relative],
+                 'Unreviewed owner file before helper import')
+            members.add(relative)
+    need(members == set(owner_pins), 'Owner namespace changed before helper import')
+    sys.path.insert(0, str(owner))
+    from run_esp32_flash_cache_native import (
+        Extended, K, accounting, check_pins, checked, child,
+    )
+    K.GlobalMemoryStatusEx.argtypes = [C.POINTER(MemoryStatus)]
+    K.GlobalMemoryStatusEx.restype = W.BOOL
+    K.GetSystemTimes.argtypes = [C.POINTER(C.c_uint64)] * 3
+    K.GetSystemTimes.restype = W.BOOL
     expected = [plan['bash'], '--noprofile', '--norc', plan['worker_posix']]
     need(plan['command'] == expected, 'Exact worker argv mismatch')
     need(plan['compiler_jobs'] == 2 and plan['graph_seconds'] == 3600 and

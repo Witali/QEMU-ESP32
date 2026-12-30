@@ -33,6 +33,23 @@ runtime/header/data namespaces, System32 DLL membership, command script, source
 archive/proof and installed-runtime controls. The capsule is private and ignored;
 publish only a sanitized source-bound result after collection.
 
+B1-01 is retained unexecuted after a source-review startup hold. Its ordinary
+`-B` owner route allowed site/.pth processing before the input guards. The
+focused successor uses a pinned `pwsh -NoProfile -NonInteractive -File` launch
+script and `python -I -S -B`. The launcher verifies a hash-bound independent
+receipt with `executionAdmitted=true` and matching `manifestSha256`, rejects
+nonempty Python/compiler/Bash overrides, and establishes the declared native
+owner environment before Python. `MSYSTEM` is absent in that environment; it
+is present only in the separately declared Bash build-child environment.
+
+Always-on owner startup guards require isolated/no-site/no-user-site,
+bytecode-disabled, ordinary Python and actual `sys._use_alt_sep=false` before
+project imports. The owner verifies the exact helper bytes and complete owner
+membership before importing the existing process support. Native path spelling
+is part of the System32 membership contract, not a reason to normalize or
+replace its frozen authority. The NoProfile parent and its runtime namespace
+are pinned too. A successor changes no production cache/model source.
+
 ## Exact build contract
 
 The declarative product list is:
