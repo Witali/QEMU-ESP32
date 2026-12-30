@@ -4,8 +4,10 @@ Source inspection: 30 December 2026, combined production source in
 `0d02cd80f667f062a6ebc245d654744fac3cec94`. B1's actual collected result is
 `7d731903aa0b82a5583d209432bad982afc34dcf4128eedd6245c440cfa478d6`.
 This proposal is neither an execution receipt nor runtime qualification.
-Bind independent B1 collection and exact product copies before freezing the
-manifest for the main reviewer's decision.
+Independent B1 collection is
+`f72e3c332c86e1f8cf15673f63da29b68db22c2e2d30d90ec811cfa11e7d1dc7`.
+Bind that receipt and exact product copies before freezing the manifest for
+the main reviewer's decision.
 
 Reuse the existing assigned-before-resume Job/EOF/reader owner, isolated native
 startup and separate explicit child environments. No compiler, SDK, installed
@@ -32,7 +34,9 @@ Only one QEMU is live within this serial controller family at a time. This is
 a per-family bound; other independent functional lanes may use the remaining
 slots up to the current shared positive `QEMU_MAX_CONCURRENT` value.
 
-The eleven leaf names, each one separate invocation:
+The eleven leaf names, each one separate `esp-qtest --tap -v -p <leaf>`
+invocation. Verbose mode records the existing registration-probe and target
+launch arguments without adding any test or guest:
 
 ```text
 /riscv32/esp/gdma/esp32c3/eof
@@ -99,8 +103,13 @@ retains existing explicit audio selections and appends `-audio none` when
 neither audio option is present. Actual bound arguments are recorded. The
 bound QEMU source does not provide the previously considered legacy
 `QEMU_AUDIO_DRV` fallback, so the proposal does not rely on that environment
-variable. C qtest already supplies `-audio none`; its implicit default network
-constructor requires an explicit reviewer disposition before these leaves run.
+variable. C qtest already supplies `-audio none`. As directed by the main
+reviewer's source-scope disposition, R1 retains its actual implicit nic/user
+network constructor. These fixed leaves use the QTest accelerator and execute
+no guest CPU instructions; timer cases explicitly step virtual time. R1 adds
+no host forwarding, connectivity workload or packet-success oracle, and makes
+no network-backend-free claim for those C invocations. This disposition does
+not itself admit test execution.
 
 ## Required collection and boundaries
 
@@ -109,13 +118,12 @@ One root Job, at most 8 active members, at most 1 active QEMU in this family,
 1,800 seconds whole owner including input collection, 180 seconds reserved for
 postcollection, 30 seconds per native/qtest command, 60/45/240/240/60/45/45 seconds
 for clock/CPENABLE/cycles/panels/RGB/RISC-V/S3-MMU, and 8 MiB per captured stream.
-The expected
-Job total is 82 processes if the selected controllers launch only their
+The expected Job total is 82 processes if the selected controllers launch only their
 source-enumerated actors. Any extra/missing actor requires classification;
 it cannot be silently accepted by this draft.
 
 Require actual terminal zero, expected positive case/output counts, natural
-QMP/monitor shutdown, actual pipe EOF and ended readers/watchers, final Job0,
+QMP/monitor shutdown, actual pipe EOF and ended readers/watchers, final Job 0,
 unchanged complete input/product/ROM/tool namespaces and preserved negatives.
 Freeze and review exact commands, worker source, all dependencies, resource
 snapshot and shared-slot reservation after actual B1 collection. Native timing

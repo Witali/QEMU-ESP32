@@ -159,7 +159,7 @@ def commands(capsule, plan, output):
     for leaf in LEAVES:
         target = 'riscv32' if leaf.startswith('/riscv32/') else 'xtensa'
         result.append(dict(label=leaf, argv=[str(runtime / 'esp-qtest.exe'),
-                                           '--tap', '-p', leaf], seconds=30,
+                                           '--tap', '-v', '-p', leaf], seconds=30,
                            oracle='tap1', guests=2,
                            qemu=str(runtime / f'qemu-system-{target}.exe')))
     for family, seconds, guests in FAMILIES:
