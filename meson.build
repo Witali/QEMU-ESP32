@@ -3981,7 +3981,7 @@ if windows_device_modules
     # These pre-EXE objects must not consume the post-EXE fingerprint header.
     sl = static_library('windows-device-' + name,
                         definition['sources'] + genh,
-                        dependencies: [glib],
+                        dependencies: [glib] + definition.get('dependencies', []),
                         c_args: ['-DBUILD_DSO'], pic: true)
     windows_device_archives += {name: sl}
     # DLLs consume the fixed host exports; their implementation must not
@@ -4359,7 +4359,7 @@ foreach target : target_dirs
           [files('module-common.c'), genh, device_host[1]],
           name_prefix: '',
           objects: archive.extract_all_objects(recursive: false),
-          dependencies: [glib],
+          dependencies: [glib] + definition.get('dependencies', []),
           c_args: ['-DBUILD_DSO',
                    '-DQEMU_DEVICE_MODULE_HOST_HEADER="' + exe_name + '-device-host.h"',
                    '-DQEMU_DEVICE_MODULE_NAME="' + name + '"',

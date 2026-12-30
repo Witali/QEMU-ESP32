@@ -1,8 +1,8 @@
-# Windows PCF device DLLs
+# Windows external device DLLs
 
-This opt-in build reuses QEMU's existing PCF8574/PCF8575 QOM models in a startup
-loaded DLL. Ordinary builds keep these models built in. Display and Bluetooth
-models remain built in during the PCF delivery milestone.
+This opt-in build reuses QEMU's existing QOM models in startup-loaded DLLs.
+PCF8574/PCF8575 share a provider; SSD1306 has a separate provider. Ordinary
+builds keep these models built in. Other displays and Bluetooth remain built in.
 
 For chip-specific pin selection and later GPIO/SPI mode changes, use the
 [ESP pin capability tables](esp-pin-capabilities.md). They distinguish documented
@@ -18,6 +18,7 @@ cd .build/device-dll
   --enable-windows-device-modules --with-pkgversion=local-device-core \
   --enable-pixman --disable-werror
 ninja external-pcf-qemu-system-xtensa.dll
+ninja external-ssd1306-qemu-system-xtensa.dll
 ```
 
 That target first builds its paired host if needed. Once the host exists,
@@ -58,6 +59,20 @@ qemu-system-xtensa.exe -device-module file=C:/QEMU/build/external-pcf-qemu-syste
 Existing ESP I2C socket properties can provide bus/pin routing as before. Model
 properties remain normal typed QOM properties; unknown settings are errors.
 The PCF module is enabled separately from the instances it supplies.
+
+The SSD1306 provider retains the existing `ssd1306` I2C model, display callbacks,
+reset/VMState and geometry properties. For two OLED instances on one bus:
+
+```text
+qemu-system-xtensa.exe -device-module file=C:/QEMU/build/external-ssd1306-qemu-system-xtensa.dll -M esp32,modular=on -device ssd1306,id=oled0,bus=/i2c0/i2c,address=0x3c -device ssd1306,id=oled1,bus=/i2c0/i2c,address=0x3d
+```
+
+The normal SSD defaults are 128x64 pixels, column offset 0 and magnification 4.
+The ordinary ESP32-C3 built-in panel keeps its 72x40/offset-28 configuration.
+In module mode, supply the paired RISC-V SSD DLL when that machine creates its
+default panel. The provider shares the host Pixman/GLib runtimes and introduces
+no display thread. Its source conversion is prepared; pixel/current-tree/C3
+runtime acceptance and the new address-validation contract remain pending.
 
 `-device-module file=C:/unused/provider.dll,enabled=off` neither loads nor
 inspects that file. In a DLL build, requesting a PCF model without an enabled

@@ -244,6 +244,8 @@ the normal QEMU GPIO/IRQ/frontend paths, with deterministic lifecycle ownership.
   GDDRAM/command/addressing behavior, panel geometry and QEMU frontend lifetime;
   validate pixels, reset, two addresses/instances, selection/settings and the
   existing C3 72x40 workflow without changing default built-in configurations.
+  The guarded provider and shared Pixman dependencies are prepared; the model
+  body is unchanged. Actual native/pixel/C3 acceptance remains pending.
 - [ ] Deliver the original ST7789/ILI9341 SPI display models as DLLs. Preserve framebuffer,
   command/DC/CS, rotation, pixel/bulk-transfer, reset/backlight and host controls.
   Use the existing paired-build QEMU frontend contract and host ownership.
