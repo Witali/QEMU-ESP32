@@ -3,6 +3,14 @@
 Updated 30 December 2026. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
+Current execution status: **paused after the completed RTC functional stage**,
+following the later general finish-current-stage instruction. All current
+compiler, guest and serial owners are closed. The human's newly requested
+[physical Wi-Fi checkpoint comparison](ESP8266_PHYSICAL_WIFI_CHECKPOINT_PLAN.md)
+is saved as the next unrun step; no diagnostic image or new physical case has
+been launched. Resume only after an explicit instruction, preserving the full
+goal and all existing evidence.
+
 ## Required end state
 
 Run the unmodified official ESP8266 RTOS SDK Hello World in this QEMU ESP8266
@@ -158,6 +166,9 @@ completed execution, and passing one milestone does not complete the full goal.
       Prefer ESP8266 documentation and source-bound ROM/SDK analysis; use a
       separately bounded physical reference when needed, without fabricating
       calibration, readiness or network success.
+- [ ] Build and qualify the explicitly instrumented official station example,
+      collect physical UART checkpoints with preimage restoration, and compare
+      the same image in QEMU under the saved physical-checkpoint plan.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [x] Read-only review of the actual native yoRadio candidate distinguishes
       committed CPU160/DIO40 defaults from its changing SPI-PDM/I2S selection;
