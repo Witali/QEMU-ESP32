@@ -6,6 +6,12 @@ Job total 11 is not explained by five direct commands and one retained QMP
 inventory transcript. Keep the original false result and four native positives
 immutable. This proposal does not admit execution or change an emulator model.
 
+Later actual disposition: the exact A1-01 packet received a separate independent
+execution admission and ran once. See the [closed observation](../validation/esp32-flash-cache-accounting-a1-20261230.md).
+Collection completed naturally, while the unchanged role allowlist rejected
+two actually observed pinned system-console helpers. Preserve that false result;
+this historical proposal is not authority for replay or a following family.
+
 ## Exact scope
 
 Use two existing B1 products, staged without modifying the originals:

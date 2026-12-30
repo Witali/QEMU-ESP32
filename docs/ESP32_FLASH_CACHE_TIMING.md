@@ -12,7 +12,10 @@ original frozen source. The [B1 result](validation/esp32-flash-cache-build-20261
 qualifies the exact assertion-enabled build, while the
 [R1 prefix](validation/esp32-flash-cache-r1-prefix-20261230.md) accepts the four
 native positives and preserves an empty-filter setup negative. Cross-model
-runtime regressions are incomplete.
+runtime regressions are incomplete. The [A1 accounting observation](validation/esp32-flash-cache-accounting-a1-20261230.md)
+closed naturally with two declared actors and two observed pinned Windows
+console helpers; its strict role classification remains false. This finite
+stage is closed with independent post-run collection and publication pending.
 
 ## Selection
 
@@ -152,7 +155,8 @@ The combined-tree [B1 offline build](validation/esp32-flash-cache-build-20261230
 has passed independent source/product/configuration/closure collection with
 assertions enabled. The first R1 family then passed the cache/timing/RGB/GDMA
 native units and stopped on zero selected C cases. Corrected Windows selectors
-and a separately reviewed Job accounting diagnostic precede the remaining
-runtime family; no device/model failure is inferred from that setup negative.
+and the separately admitted Job accounting diagnostic precede the remaining
+runtime family. A1 completed collection but retained a strict role-classification
+negative; no device/model failure is inferred from either setup boundary.
 Integrated functional equivalence, pre-effect behavior,
 timer ordering, cross-model compatibility and host overhead remain **unqualified**.
