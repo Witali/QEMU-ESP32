@@ -232,3 +232,12 @@ if have_system and pixman.found() and cc.has_link_argument('-Wl,--gc-sections')
     link_args: ['-Wl,--gc-sections'])
   test('test-esp-rgb', rgb_test, suite: ['unit'])
 endif
+
+if have_system and cc.has_link_argument('-Wl,--gc-sections')
+  gdma_test = executable('test-esp-gdma', 'test-esp-gdma.c', genh,
+    dependencies: [qemuutil],
+    c_args: cc.get_supported_arguments('-ffunction-sections', '-fdata-sections',
+      '-fno-asynchronous-unwind-tables', '-fno-unwind-tables'),
+    link_args: ['-Wl,--gc-sections'])
+  test('test-esp-gdma', gdma_test, suite: ['unit'])
+endif
