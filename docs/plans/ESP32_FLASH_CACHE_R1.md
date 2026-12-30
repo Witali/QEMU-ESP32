@@ -9,6 +9,16 @@ Independent B1 collection is
 Bind that receipt and exact product copies before freezing the manifest for
 the main reviewer's decision.
 
+The consumed first R1 family is closed and false; its four native positives
+and empty-filter negative are recorded in the
+[prefix collection](../validation/esp32-flash-cache-r1-prefix-20261230.md).
+The source selectors below now include the executable's actual `.exe` suffix,
+as required by `qtest_get_arch`, and route C3 to the RISC-V product. This source
+correction does not modify either frozen R1 or A1 capsule. A later remainder
+must reuse the four accepted native positives without rerunning them and bind
+its own finite command graph and independently reviewed Job accounting contract
+after A1. The full-family owner below is not admitted for another invocation.
+
 Reuse the existing assigned-before-resume Job/EOF/reader owner, isolated native
 startup and separate explicit child environments. No compiler, SDK, installed
 runtime change, hardware actor or host performance sample belongs to R1.
@@ -39,17 +49,17 @@ invocation. Verbose mode records the existing registration-probe and target
 launch arguments without adding any test or guest:
 
 ```text
-/riscv32/esp/gdma/esp32c3/eof
-/riscv32/esp/gdma/esp32c3/bus-error
-/riscv32/esp/gdma/esp32c3/reset-start
-/riscv32/esp/clock/esp32c3/bt-registers
-/riscv32/esp/intmatrix/esp32c3/raw-status
-/riscv32/esp/systimer/esp32c3/deadline
-/riscv32/esp/systimer/esp32c3/late-target
-/riscv32/esp/systimer/esp32c3/period-rearm
-/xtensa/esp/gdma/esp32s3/eof
-/xtensa/esp/gdma/esp32s3/psram
-/xtensa/esp/gdma/esp32s3/reach
+/riscv32.exe/esp/gdma/esp32c3/eof
+/riscv32.exe/esp/gdma/esp32c3/bus-error
+/riscv32.exe/esp/gdma/esp32c3/reset-start
+/riscv32.exe/esp/clock/esp32c3/bt-registers
+/riscv32.exe/esp/intmatrix/esp32c3/raw-status
+/riscv32.exe/esp/systimer/esp32c3/deadline
+/riscv32.exe/esp/systimer/esp32c3/late-target
+/riscv32.exe/esp/systimer/esp32c3/period-rearm
+/xtensa.exe/esp/gdma/esp32s3/eof
+/xtensa.exe/esp/gdma/esp32s3/psram
+/xtensa.exe/esp/gdma/esp32s3/reach
 ```
 
 All live DMA cases use the existing finite normal EOF/transfer/reachability,

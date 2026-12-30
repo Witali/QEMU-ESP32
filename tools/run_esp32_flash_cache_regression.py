@@ -28,17 +28,17 @@ PRODUCTS = (
 ROMS = ('esp32-v3-rom.bin', 'esp32-v3-rom-app.bin', 'esp32c3-rom.bin',
         'esp32s3_rev0_rom.bin')
 LEAVES = (
-    '/riscv32/esp/gdma/esp32c3/eof',
-    '/riscv32/esp/gdma/esp32c3/bus-error',
-    '/riscv32/esp/gdma/esp32c3/reset-start',
-    '/riscv32/esp/clock/esp32c3/bt-registers',
-    '/riscv32/esp/intmatrix/esp32c3/raw-status',
-    '/riscv32/esp/systimer/esp32c3/deadline',
-    '/riscv32/esp/systimer/esp32c3/late-target',
-    '/riscv32/esp/systimer/esp32c3/period-rearm',
-    '/xtensa/esp/gdma/esp32s3/eof',
-    '/xtensa/esp/gdma/esp32s3/psram',
-    '/xtensa/esp/gdma/esp32s3/reach',
+    '/riscv32.exe/esp/gdma/esp32c3/eof',
+    '/riscv32.exe/esp/gdma/esp32c3/bus-error',
+    '/riscv32.exe/esp/gdma/esp32c3/reset-start',
+    '/riscv32.exe/esp/clock/esp32c3/bt-registers',
+    '/riscv32.exe/esp/intmatrix/esp32c3/raw-status',
+    '/riscv32.exe/esp/systimer/esp32c3/deadline',
+    '/riscv32.exe/esp/systimer/esp32c3/late-target',
+    '/riscv32.exe/esp/systimer/esp32c3/period-rearm',
+    '/xtensa.exe/esp/gdma/esp32s3/eof',
+    '/xtensa.exe/esp/gdma/esp32s3/psram',
+    '/xtensa.exe/esp/gdma/esp32s3/reach',
 )
 FAMILIES = (('clock', 60, 2), ('cpenable', 45, 1), ('cycles', 240, 14),
             ('panels', 240, 16), ('rgb', 60, 2), ('riscv', 45, 2),
@@ -157,7 +157,7 @@ def commands(capsule, plan, output):
         result.append(dict(label=name, argv=[str(runtime / name)],
                            seconds=30, oracle=oracle, guests=0))
     for leaf in LEAVES:
-        target = 'riscv32' if leaf.startswith('/riscv32/') else 'xtensa'
+        target = 'riscv32' if leaf.startswith('/riscv32.exe/') else 'xtensa'
         result.append(dict(label=leaf, argv=[str(runtime / 'esp-qtest.exe'),
                                            '--tap', '-v', '-p', leaf], seconds=30,
                            oracle='tap1', guests=2,
