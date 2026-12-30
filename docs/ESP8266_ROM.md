@@ -1,5 +1,10 @@
 # ESP8266 ROM and symbol research
 
+For externally reconstructed C, annotated assembly and independent driver
+sources, see the [inspected source-reference catalog](ESP8266_ROM_SOURCE_REFERENCES.md).
+It separates partial SDK/ROM reconstructions from original vendor source and
+records the newly found PBUS/MAC-PHY register-name cross-references.
+
 Checked on 27 December 2026. The human explicitly requested local download,
 disassembly and identification of the discovered ROM candidate, plus the
 official NONOS SDK call-address table for later model work.
