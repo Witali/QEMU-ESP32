@@ -209,6 +209,17 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 0, ESP8266_PHY_CONFIG_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 1,
                     ESP8266_PHY_SDK_BB_SAMPLE_BASE);
+    {
+        static const hwaddr ant_bases[ESP8266_PHY_ANT_WORDS] = {
+            ESP8266_PHY_ANT_SET_BASE, ESP8266_PHY_ANT_FIELD_BASE,
+            ESP8266_PHY_ANT_SELECT_BASE,
+        };
+
+        for (unsigned i = 0; i < ARRAY_SIZE(ant_bases); i++) {
+            sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 2 + i,
+                            ant_bases[i]);
+        }
+    }
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);

@@ -87,3 +87,9 @@ Clean collection remains separate from initialization and network acceptance.
 Physical reference work, if later needed, follows the separately bounded
 [UART/RAM measurement plan](ESP8266_PHYSICAL_REFERENCE.md). A ROM-loader
 snapshot alone would not establish a running PHY capture contract.
+
+The later [antenna-startup qualification](ESP8266_ANT_INIT.md) preserves both
+boundaries above while adding an independent default-off three-word profile.
+With both that profile and the same sample `0`, the station proceeds to the
+actual read at `0x600005e8` in `chip_v6_rf_init`. Physical sample meaning and
+station/network acceptance remain open.

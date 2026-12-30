@@ -43,11 +43,13 @@ class PanicObserver:
             r"(?m)^Backtrace:[^\n]*\n", text[first:]))
 
 
-def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None):
+def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
+             ant_init_approx=False):
     need(1 <= seconds <= 10, "Station observation bound")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
          "Synthetic SDK BB sample must fit 13 bits")
+    need(type(ant_init_approx) is bool, "Antenna-init approximation must be boolean")
     out.mkdir(parents=True, exist_ok=False)
     result = dict(diagnosticCollected=False, diagnosticPassed=False,
                   example="official unmodified SDK station",
@@ -55,6 +57,8 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None):
                   guestCodePatched=False, realCredentialsUsed=False,
                   syntheticSdkBbSampleProvided=sdk_bb_sample is not None,
                   sdkBbSample=sdk_bb_sample, physicalBbSampleQualified=False,
+                  experimentalAntInitApprox=ant_init_approx,
+                  physicalAntennaBehaviorQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -62,7 +66,7 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None):
     try:
         trace(qemu, rom, flash, out, seconds, result, True, True, True,
               sdk_observer=observer, icount_sleep="off", uart_timestamps=True,
-              sdk_bb_sample=sdk_bb_sample)
+              sdk_bb_sample=sdk_bb_sample, ant_init_approx=ant_init_approx)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -112,10 +116,14 @@ def main():
     parser.add_argument("--sdk-bb-sample", type=lambda value: int(value, 0),
                         help="Opt into a synthetic 13-bit SDK BB input; "
                              "unknown physical meaning, no RF/ready model")
+    parser.add_argument("--ant-init-approx", action="store_true",
+                        help="Opt into the SDK antenna-startup word latches; "
+                             "not antenna/RF/CCA behavior")
     args = parser.parse_args()
     result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
                       args.flash.resolve(strict=True), args.out.resolve(), args.seconds,
-                      sdk_bb_sample=args.sdk_bb_sample)
+                      sdk_bb_sample=args.sdk_bb_sample,
+                      ant_init_approx=args.ant_init_approx)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

@@ -49,11 +49,12 @@ class LifecycleStream:
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
           icount_sleep="on", uart_timestamps=False, restart_trace=False,
-          sdk_bb_sample=None):
+          sdk_bb_sample=None, ant_init_approx=False):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
          "Synthetic SDK BB sample must fit 13 bits")
+    need(type(ant_init_approx) is bool, "Antenna-init approximation must be boolean")
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -103,6 +104,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                      "property=bb-sample-approx,value=on",
                      "-global", "driver=esp8266.phy-config,"
                      f"property=sdk-bb-sample,value={sdk_bb_sample}"]
+        if ant_init_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=ant-init-approx,value=on"]
         result["argv"] = argv
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)

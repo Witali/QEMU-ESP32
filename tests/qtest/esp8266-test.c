@@ -48,6 +48,16 @@
 #define PHY_SDK_BB_SAMPLE_FIXTURE 0x15a3U
 #define PHY_CONFIG_WORD 0x60009d74
 #define PHY_CONFIG_SDK_DEFAULT 0xeab4d027U
+/* Independent ant_switch_init tail oracle, not physical RF field names. */
+#define PHY_ANT_SET_WORD 0x60009b00
+#define PHY_ANT_FIELD_WORD 0x60009b08
+#define PHY_ANT_SELECT_WORD 0x60009a28
+#define PHY_ANT_SET_VALUE (1U << 23)
+#define PHY_ANT_UNREVIEWED_BIT (1U << 28)
+#define PHY_ANT_FIELD_KEEP 0xffffc3ffU
+#define PHY_ANT_FIELD_VALUE 0x800U
+#define PHY_ANT_SELECT_VALUE 2U
+#define PHY_ANT_UNMAPPED_GAP 0x60009b04
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -2793,6 +2803,127 @@ static void test_phy_bb_sample_limits(void)
     }
 }
 
+static void check_phy_ant_word(QTestState *s, uint32_t address,
+                               uint32_t expected)
+{
+    uint32_t value = qtest_readl(s, address);
+
+    g_assert_cmphex(value, ==, expected);
+}
+
+static void test_phy_ant_init_latches(void)
+{
+    static const uint32_t addresses[] = {
+        PHY_ANT_SET_WORD, PHY_ANT_FIELD_WORD, PHY_ANT_SELECT_WORD,
+    };
+    static const uint32_t values[] = {
+        PHY_ANT_SET_VALUE, PHY_ANT_FIELD_VALUE, PHY_ANT_SELECT_VALUE,
+    };
+
+    for (unsigned flags = 0; flags < 16; flags++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266,rom-zero-clear=%s,rtc-power-approx=%s "
+            "-serial null -serial null "
+            "-global driver=esp8266.phy-config,"
+            "property=ant-init-approx,value=%s "
+            "-global driver=esp8266.phy-config,"
+            "property=bb-sample-approx,value=%s "
+            "-global driver=esp8266.phy-config,"
+            "property=sdk-bb-sample,value=%u",
+            flags & 4 ? "on" : "off", flags & 8 ? "on" : "off",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off",
+            PHY_SDK_BB_SAMPLE_FIXTURE);
+        int64_t before_ns = qtest_clock_step(s, 0);
+        int64_t after_ns;
+        uint32_t word;
+
+        qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+        for (unsigned i = 0; i < ARRAY_SIZE(addresses); i++) {
+            check_phy_ant_word(s, addresses[i], 0);
+            qtest_writeb(s, addresses[i], values[i]);
+            qtest_writew(s, addresses[i], values[i]);
+            check_phy_ant_word(s, addresses[i], 0);
+        }
+        /* Actual SDK operations, including its read/modify/write masks. */
+        word = qtest_readl(s, PHY_ANT_SET_WORD);
+        qtest_writel(s, PHY_ANT_SET_WORD, word | PHY_ANT_SET_VALUE);
+        word = qtest_readl(s, PHY_ANT_FIELD_WORD);
+        qtest_writel(s, PHY_ANT_FIELD_WORD,
+                     (word & PHY_ANT_FIELD_KEEP) | PHY_ANT_FIELD_VALUE);
+        qtest_writel(s, PHY_ANT_SELECT_WORD, PHY_ANT_SELECT_VALUE);
+        for (unsigned i = 0; i < ARRAY_SIZE(addresses); i++) {
+            uint32_t expected = flags & 1 ? values[i] : 0;
+
+            check_phy_ant_word(s, addresses[i], expected);
+            qtest_writel(s, addresses[i], values[i]);
+            qtest_writel(s, addresses[i], 0);
+            qtest_writel(s, addresses[i], values[i] | PHY_ANT_UNREVIEWED_BIT);
+            qtest_writel(s, addresses[i], 0xffffffff);
+            word = qtest_readb(s, addresses[i]);
+            g_assert_cmphex(word, ==, 0);
+            word = qtest_readw(s, addresses[i]);
+            g_assert_cmphex(word, ==, 0);
+            word = qtest_readl(s, addresses[i] + 1);
+            g_assert_cmphex(word, ==, 0);
+            check_phy_ant_word(s, addresses[i], expected);
+        }
+        qtest_writel(s, PHY_ANT_UNMAPPED_GAP, 0xffffffff);
+        word = qtest_readl(s, PHY_ANT_UNMAPPED_GAP);
+        g_assert_cmphex(word, ==, 0);
+        word = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+        g_assert_cmphex(word, ==, PULSE_RESET_GUARD_VALUE);
+        word = qtest_readl(s, 0x3ff00014);
+        g_assert_cmphex(word, ==, 0);
+        word = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+        g_assert_cmpuint(word, ==, 0);
+        check_phy_sample(s, flags & 2 ? PHY_SDK_BB_SAMPLE_FIXTURE : 0);
+        qtest_writel(s, PHY_CONFIG_WORD, PHY_CONFIG_SDK_DEFAULT);
+        after_ns = qtest_clock_step(s, 0);
+        g_assert_cmpint(after_ns, ==, before_ns);
+        gpio_reset(s);
+        for (unsigned i = 0; i < ARRAY_SIZE(addresses); i++) {
+            check_phy_ant_word(s, addresses[i], 0);
+        }
+        word = qtest_readl(s, PHY_CONFIG_WORD);
+        g_assert_cmphex(word, ==, 0);
+        check_phy_sample(s, flags & 2 ? PHY_SDK_BB_SAMPLE_FIXTURE : 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_phy_ant_init_property(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,"
+            "property=ant-init-approx,value=%s", enabled ? "on" : "off");
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "ant-init-approx");
+        QDict *response;
+
+        g_assert_cmpint(retained, ==, enabled);
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'ant-init-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'ant-init-approx', 'value': true } }");
+        }
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                     "ant-init-approx");
+        g_assert_cmpint(retained, ==, enabled);
+        qtest_writel(s, PHY_ANT_SET_WORD, PHY_ANT_SET_VALUE);
+        check_phy_ant_word(s, PHY_ANT_SET_WORD,
+                           enabled ? PHY_ANT_SET_VALUE : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -2875,5 +3006,8 @@ int main(int argc, char **argv)
                    test_phy_bb_sample_input);
     qtest_add_func("/esp8266/phy/sdk-bb-sample-limits",
                    test_phy_bb_sample_limits);
+    qtest_add_func("/esp8266/phy/ant-init-latches", test_phy_ant_init_latches);
+    qtest_add_func("/esp8266/phy/ant-init-property",
+                   test_phy_ant_init_property);
     return g_test_run();
 }

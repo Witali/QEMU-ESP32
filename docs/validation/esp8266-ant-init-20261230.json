@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "status": "explicit-antenna-startup-word-profile-qualified-station-not-initialized",
+  "sourceBase": "5c1d769fa3fd43ea954f083ff24a20e58f596f58",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sdkAppModified": false,
+  "qualifiedSourceSHA256": {
+    "hw/misc/esp8266_phy.c": "f6dcfcb134e6ec5bc2db210dc7d8c7a5e13a6ec5bf563b9a0348bd13dac47950",
+    "hw/xtensa/esp8266.c": "9cda812fd615ca6a5a60e1dd3b5f2d6257b26d2e1e915b8cad5c6b55df04787f",
+    "include/hw/misc/esp8266_phy.h": "3100fdb69845b4460477e8c663c7113a3e84c06fc61a4cebeb04c69e34a33114",
+    "tests/qtest/esp8266-test.c": "8ab788bc42876262a9027e7cef1d6abdb3069d72509722462e5a2824e9571029",
+    "tools/trace_esp8266_rom_boot.py": "a7aced6503856d16d8ccf48d0a494ec0143cc0e2d18dba2002f0be212f65bbf6",
+    "tools/test_esp8266_sdk_station.py": "0baa3823a314bc607579544f531e139c1511016598955f58d22c485a5f0f7a53",
+    "tests/unit/test-esp8266-station-observer.py": "eadaaa32f0b6e667621154a0b9394b304823322b7ab30321c2a8363b75986541"
+  },
+  "model": {
+    "property": "ant-init-approx",
+    "default": false,
+    "startupOnly": true,
+    "independentOfBbSampleAndRtcSarOptions": true,
+    "regions": [
+      {
+        "address": "0x60009b00",
+        "acceptedWord": "0x00800000"
+      },
+      {
+        "address": "0x60009b08",
+        "acceptedWord": "0x800"
+      },
+      {
+        "address": "0x60009a28",
+        "acceptedWord": "2"
+      }
+    ],
+    "modelPolicy": "reset-zero latches, repeated exact write idempotent",
+    "otherValuesPartialUnalignedWritesRejected": true,
+    "configurationPersistsReset": true,
+    "latchValuesClearOnReset": true,
+    "optionalTablesImplemented": false,
+    "physicalSemanticsEstablished": false,
+    "rfCcaReadyIrqClockOrCalibrationEffectsSynthesized": false
+  },
+  "build": {
+    "translationUnits": 3,
+    "orderedLinks": 2,
+    "maximumCompilerJobs": 1,
+    "activeWorkerBoundSeconds": 300,
+    "allCommandsZero": true,
+    "inputsAndNamespacesUnchanged": true,
+    "naturalCollection": true,
+    "productSHA256": {
+      "qemu-system-xtensa.exe": "72136f0b5163d4fe39d45744c48978ef1e832dacc7eb9ca5566edb79485f6fa0",
+      "esp8266-test.exe": "7741906070953bb6500aabbd3ff877b34894a9977a154191a2ded833b1e3d6f0"
+    },
+    "otherObjectsAndProductsReadOnly": true
+  },
+  "compatibility": {
+    "existingControllersPassed": 16,
+    "esp8266CTestsPassed": 63,
+    "esp8266CTestsSkipped": 0,
+    "spiTransfers": 252,
+    "esp8266ControllerCases": 17,
+    "models": [
+      "ESP8266",
+      "ESP32",
+      "ESP32-C3",
+      "ESP32-S3"
+    ],
+    "c2C3LoopbackReceiveMethodsPassed": 4,
+    "optionCombinations": 16,
+    "startupPropertyImmutable": true,
+    "priorSampleRangeProofRetained": true,
+    "historicalNegativesReclassified": false
+  },
+  "helloWorld": {
+    "fullCyclePassed": true,
+    "acceptedVirtualDelayIntervals": 11,
+    "tolerancePercent": 2,
+    "minimumDelayUs": 999600.17,
+    "maximumDelayUs": 1000228.245,
+    "maximumAbsoluteErrorPercent": 0.039983,
+    "coldAndWarmRomEntries": 2,
+    "greetings": 2,
+    "antennaApproximationSelected": false,
+    "syntheticSampleSupplied": false,
+    "measurement": "accepted UART LF virtual timestamps",
+    "icountSleep": "off",
+    "romOrSdkPatched": false,
+    "hostResetInjected": false
+  },
+  "stationProfiles": [
+    {
+      "sampleSupplied": false,
+      "sampleValue": null,
+      "antennaApproximation": false,
+      "firstPanicPC": "0x40104c03",
+      "firstInvalidAccess": {
+        "operation": "read",
+        "address": "0x60009800",
+        "bytes": 4
+      },
+      "diagnosticPassed": true,
+      "stationInitFinished": false,
+      "networkAccepted": false,
+      "cleanQmpQuitAndEof": true,
+      "onlyPrivateFlashSectorsChanged": [
+        "0x9000"
+      ]
+    },
+    {
+      "sampleSupplied": true,
+      "sampleValue": 0,
+      "antennaApproximation": false,
+      "firstPanicPC": "0x4025a21a",
+      "firstInvalidAccess": {
+        "operation": "read",
+        "address": "0x60009b00",
+        "bytes": 4
+      },
+      "diagnosticPassed": true,
+      "stationInitFinished": false,
+      "networkAccepted": false,
+      "cleanQmpQuitAndEof": true,
+      "onlyPrivateFlashSectorsChanged": [
+        "0x9000"
+      ]
+    },
+    {
+      "sampleSupplied": true,
+      "sampleValue": 0,
+      "antennaApproximation": true,
+      "firstPanicPC": "0x40257c8b",
+      "firstInvalidAccess": {
+        "operation": "read",
+        "address": "0x600005e8",
+        "bytes": 4
+      },
+      "diagnosticPassed": true,
+      "stationInitFinished": false,
+      "networkAccepted": false,
+      "cleanQmpQuitAndEof": true,
+      "onlyPrivateFlashSectorsChanged": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureObserverMethods": {
+    "ordinary": 33,
+    "optimized": 33
+  },
+  "remainingProcesses": 0,
+  "allCompletedOwnersNaturallyCollected": true,
+  "allFrozenInputsUnchanged": true,
+  "unchangedRetryPerformed": false,
+  "physicalBoardRadioOrExternalNetworkUsed": false,
+  "realCredentialsUsed": false,
+  "installedOrConsumerRuntimeReplaced": false,
+  "wallClockOrSiliconTimingQualified": false,
+  "wifiFrontendImplemented": false,
+  "yoRadioQualified": false,
+  "next": {
+    "address": "0x600005e8",
+    "access": "32-bit read",
+    "pc": "0x40257c8b",
+    "sdkFunction": "chip_v6_rf_init",
+    "functionOffsetBytes": 67,
+    "fieldContractEstablished": false
+  }
+}

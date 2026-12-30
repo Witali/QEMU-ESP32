@@ -174,3 +174,19 @@ The supplied value is not an RF/EVM measurement, ready indication or successful
 connection. Station initialization, association, DHCP and packet exchange remain
 unqualified. Next inspect the actual antenna-init access/field sequence; do not
 infer a channel-ready or CCA contract merely from a matching address/name.
+
+## Qualified SDK antenna-startup word profile
+
+The [independent default-off profile](ESP8266_ANT_INIT.md) now passes
+[fresh source/product qualification](validation/esp8266-ant-init-20261230.json):
+63 C tests, sixteen compatibility controllers and another full +/-2% Hello
+World restart cycle. Three station diagnostics close naturally through QMP
+and EOF. The default retains `0x60009800`; sample `0` alone retains `0x60009b00`.
+Sample `0` plus the explicit profile progresses to `0x600005e8`, PC `0x40257c8b`
+in `chip_v6_rf_init +0x43`. Only private-copy NVS sector `0x9000` changes.
+
+The accepted three-word sequence establishes a declared software abstraction,
+not physical antenna switching, CCA readiness or successful radio calibration.
+Station initialization, association, DHCP, packet exchange and yoRadio remain
+open. Next establish that actual new read's contract; no network success is
+inferred from a clean diagnostic collection.

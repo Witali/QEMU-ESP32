@@ -11,6 +11,12 @@
  * No ready/valid indication, capture timing or SAR-pulse coupling is modeled.
  * The input is configuration, persists through reset and is rejected by
  * default. All other bits read as zero by model policy only.
+ *
+ * The separate ant-init-approx profile admits only the three source-bound
+ * tail writes in SDK ant_switch_init(). OUR APPROXIMATION: reset-zero readback
+ * latches, not antenna/RF behavior, CCA status, readiness or timing. The SDK
+ * sets bit23 at 0x60009b00; this is not the separately discussed CCA bit28.
+ * Optional 0x60009d60/64 table-writing branches remain unsupported.
  */
 
 #include "qemu/osdep.h"
@@ -25,6 +31,46 @@
 #define SDK_PHY_TYPE2_EXTRA_PADS 0xe690a568U
 #define SDK_BB_SAMPLE_MASK 0x1fffU
 #define SDK_BB_SAMPLE_SHIFT 16
+/* Software-sequence aliases; physical field meanings are unestablished. */
+#define SDK_ANT_SET_WORD BIT(23)
+#define SDK_ANT_FIELD_WORD 0x800U
+#define SDK_ANT_SELECT_WORD 2U
+
+static MemTxResult esp8266_phy_ant_read(void *opaque, hwaddr address,
+                                      uint64_t *value, unsigned size,
+                                      MemTxAttrs attrs)
+{
+    Esp8266PhyAntWord *word = opaque;
+
+    *value = 0;
+    if (!word->owner->ant_init_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = word->value;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_ant_write(void *opaque, hwaddr address,
+                                       uint64_t value, unsigned size,
+                                       MemTxAttrs attrs)
+{
+    Esp8266PhyAntWord *word = opaque;
+
+    if (!word->owner->ant_init_approx || address != 0 || size != 4 ||
+        value != word->accepted) {
+        return MEMTX_ERROR;
+    }
+    word->value = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_ant_ops = {
+    .read_with_attrs = esp8266_phy_ant_read,
+    .write_with_attrs = esp8266_phy_ant_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_sample_read(void *opaque, hwaddr address,
                                          uint64_t *value, unsigned size,
@@ -85,8 +131,13 @@ static const MemoryRegionOps esp8266_phy_ops = {
 
 static void esp8266_phy_reset(DeviceState *dev)
 {
+    Esp8266PhyConfigState *s = ESP8266_PHY_CONFIG(dev);
+
     /* Deterministic model policy; a physical cold value is not established. */
-    ESP8266_PHY_CONFIG(dev)->config = 0;
+    s->config = 0;
+    for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
+        s->ant_words[i].value = 0;
+    }
 }
 
 static void esp8266_phy_realize(DeviceState *dev, Error **errp)
@@ -99,11 +150,17 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     }
     /* Default mode retains the previously unmapped guest access. */
     memory_region_set_enabled(&s->sdk_bb_sample_mmio, s->bb_sample_approx);
+    for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
+        memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
+    }
 }
 
 static void esp8266_phy_init(Object *obj)
 {
     Esp8266PhyConfigState *s = ESP8266_PHY_CONFIG(obj);
+    static const uint32_t accepted[ESP8266_PHY_ANT_WORDS] = {
+        SDK_ANT_SET_WORD, SDK_ANT_FIELD_WORD, SDK_ANT_SELECT_WORD,
+    };
 
     memory_region_init_io(&s->mmio, obj, &esp8266_phy_ops, s,
                           TYPE_ESP8266_PHY_CONFIG, 4);
@@ -111,6 +168,17 @@ static void esp8266_phy_init(Object *obj)
     memory_region_init_io(&s->sdk_bb_sample_mmio, obj, &esp8266_phy_sample_ops,
                           s, TYPE_ESP8266_PHY_CONFIG ".sdk-bb-sample", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->sdk_bb_sample_mmio);
+    for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
+        Esp8266PhyAntWord *word = &s->ant_words[i];
+        g_autofree char *name = g_strdup_printf(
+            TYPE_ESP8266_PHY_CONFIG ".sdk-ant-%u", i);
+
+        word->owner = s;
+        word->accepted = accepted[i];
+        memory_region_init_io(&word->mmio, obj, &esp8266_phy_ant_ops,
+                              word, name, 4);
+        sysbus_init_mmio(SYS_BUS_DEVICE(obj), &word->mmio);
+    }
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -118,6 +186,8 @@ static const Property esp8266_phy_properties[] = {
                      bb_sample_approx, false),
     DEFINE_PROP_UINT32("sdk-bb-sample", Esp8266PhyConfigState,
                        sdk_bb_sample, 0),
+    DEFINE_PROP_BOOL("ant-init-approx", Esp8266PhyConfigState,
+                     ant_init_approx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 

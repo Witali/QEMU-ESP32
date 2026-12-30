@@ -48,11 +48,12 @@ class StationObserverTests(unittest.TestCase):
                 self.observer.poll(None)
 
     def run_fake_trace(self, text="", changes=None, failure=False, name="result",
-                       sample=None):
+                       sample=None, ant=False):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
             result["forwardedSample"] = kwargs.get("sdk_bb_sample")
+            result["forwardedAntApprox"] = kwargs.get("ant_init_approx")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -62,7 +63,8 @@ class StationObserverTests(unittest.TestCase):
 
         with patch.object(station, "trace", fake_trace):
             return station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
-                                    self.root / name, sdk_bb_sample=sample)
+                                    self.root / name, sdk_bb_sample=sample,
+                                    ant_init_approx=ant)
 
     def test_clean_diagnostic_does_not_qualify_network(self):
         result = self.run_fake_trace("ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n")
@@ -135,6 +137,41 @@ class StationObserverTests(unittest.TestCase):
                     station.trace(Path("qemu"), Path("rom"), Path("flash"),
                                   self.root, 1, {}, sdk_bb_sample=sample)
                 connection.assert_not_called()
+
+    def test_ant_profile_is_explicit_and_independent(self):
+        ordinary = self.run_fake_trace(name="ordinary")
+        self.assertFalse(ordinary["experimentalAntInitApprox"])
+        self.assertFalse(ordinary["forwardedAntApprox"])
+        supplied = self.run_fake_trace(name="ant", ant=True)
+        self.assertTrue(supplied["experimentalAntInitApprox"])
+        self.assertTrue(supplied["forwardedAntApprox"])
+        self.assertFalse(supplied["syntheticSdkBbSampleProvided"])
+        self.assertFalse(supplied["physicalAntennaBehaviorQualified"])
+
+    def test_ant_profile_rejects_non_boolean_before_io(self):
+        for ant in (None, 0, 1, "on"):
+            out = self.root / str(ant)
+            with self.subTest(ant=ant), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
+                                     out, ant_init_approx=ant)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, ant_init_approx=ant)
+                connection.assert_not_called()
+
+    def test_ant_profile_does_not_qualify_network(self):
+        result = self.run_fake_trace(
+            "ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n", sample=0, ant=True)
+        self.assertTrue(result["diagnosticPassed"])
+        self.assertTrue(result["stationInitFinished"])
+        self.assertFalse(result["associationQualified"])
+        self.assertFalse(result["dhcpQualified"])
+        self.assertFalse(result["packetExchangeQualified"])
+        self.assertFalse(result["physicalAntennaBehaviorQualified"])
 
 
 if __name__ == "__main__":

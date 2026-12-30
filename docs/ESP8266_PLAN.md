@@ -21,6 +21,14 @@ Physical sample meaning and station/network acceptance remain open. Earlier
 negatives and collection/setup failures stay immutable. No installed runtime
 was replaced.
 
+The subsequent [antenna-startup qualification](ESP8266_ANT_INIT.md) passes
+63 C tests, sixteen compatibility controllers and a complete +/-2% Hello
+World restart cycle. With fixed synthetic sample `0` and the new independent,
+default-off profile, the station reaches a read at `0x600005e8`, PC `0x40257c8b`
+in `chip_v6_rf_init +0x43`. Without the profile, both prior boundaries remain.
+The three words are explicitly our readback approximation; physical RF/CCA
+semantics, station initialization and connectivity remain unqualified.
+
 **Historical technical debt (28 December checkpoint):** the
 collected host-paced stock-SDK delay mismatch under the original one-second
 plus/minus 30 ms criterion remains historical evidence. The later deterministic

@@ -28,6 +28,13 @@ that fault; with supplied value `0`, its next actual read is `0x60009b00` in
 `ant_switch_init`. Network initialization and connection remain open, and all
 earlier panics/collection/setup negatives stay retained.
 
+The later [antenna-startup profile](ESP8266_ANT_INIT.md) now passes 63 C tests,
+sixteen compatibility controllers and another full +/-2% Hello World cycle.
+It is independent and disabled by default. With both explicit sample `0` and
+this profile, the station reaches a 32-bit read at `0x600005e8`, PC `0x40257c8b`
+in `chip_v6_rf_init +0x43`. The ordinary profiles retain both earlier boundaries;
+station initialization and all network/yoRadio goals remain open.
+
 ## Evidence at this checkpoint
 
 | Area | Actual result | Remaining requirement |
@@ -39,7 +46,7 @@ earlier panics/collection/setup negatives stay retained.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Explicit synthetic BB sample input passes 61 C tests, 16 compatibility controllers and full Hello +/-2%; default/supplied diagnostics collect cleanly | Default retains read `0x60009800`; supplied `0` reaches read `0x60009b00`, PC `0x4025a21a` in `ant_switch_init +0x76`; station initialization/association/IP/packets remain open |
+| Official station example | Independent antenna-startup profile passes 63 C tests, 16 compatibility controllers and full Hello +/-2%; all three station profiles collect cleanly | Default retains `0x60009800`, sample-only retains `0x60009b00`; both explicit options reach `0x600005e8`, PC `0x40257c8b` in `chip_v6_rf_init +0x43`; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -104,8 +111,13 @@ completed execution, and passing one milestone does not complete the full goal.
       All 61 C tests and sixteen compatibility controllers passed; the original
       missing-ROM range setup negative remains retained alongside the corrected
       two-case proof, without replaying the passing controllers.
-- [ ] Establish the next actual `0x60009b00` read contract in `ant_switch_init`,
-      then qualify a focused successor. Station initialization remains open.
+- [x] Qualify the declared software sequence beginning at `0x60009b00` in
+      `ant_switch_init` through an independent default-off readback profile.
+      The [antenna-startup contract](ESP8266_ANT_INIT.md) passes 63 C tests,
+      sixteen compatibility controllers, full Hello +/-2% and three station
+      diagnostics. Physical antenna/RF/CCA semantics remain unknown.
+- [ ] Establish the actual `0x600005e8` read contract in `chip_v6_rf_init`, then
+      qualify its focused successor. Station initialization remains open.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.
