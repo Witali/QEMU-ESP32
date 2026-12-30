@@ -41,6 +41,13 @@
 #define SAR_UNSUPPORTED_CONTROL_BIT (1U << 2)
 #define RTC_PULSE_RESET_GUARD 0x60000730
 #define PULSE_RESET_GUARD_VALUE 0x12345678
+/* Bound SDK phy_get_bb_evm: EXTUI16,13 after a 32-bit read. */
+#define PHY_SDK_BB_SAMPLE 0x60009800
+#define PHY_SDK_BB_SAMPLE_SHIFT 16
+#define PHY_SDK_BB_SAMPLE_MAX 0x1fffU
+#define PHY_SDK_BB_SAMPLE_FIXTURE 0x15a3U
+#define PHY_CONFIG_WORD 0x60009d74
+#define PHY_CONFIG_SDK_DEFAULT 0xeab4d027U
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -2700,6 +2707,92 @@ static void test_phy_config(void)
     qtest_quit(s);
 }
 
+static void check_phy_sample(QTestState *s, uint32_t sample)
+{
+    uint32_t value = qtest_readl(s, PHY_SDK_BB_SAMPLE);
+
+    g_assert_cmphex(value, ==, sample << PHY_SDK_BB_SAMPLE_SHIFT);
+}
+
+static void test_phy_bb_sample_input(void)
+{
+    for (unsigned flags = 0; flags < 8; flags++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266,rom-zero-clear=%s,rtc-power-approx=%s "
+            "-serial null -serial null "
+            "-global driver=esp8266.phy-config,property=bb-sample-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=sdk-bb-sample,value=%u",
+            flags & 2 ? "on" : "off", flags & 4 ? "on" : "off",
+            flags & 1 ? "on" : "off", PHY_SDK_BB_SAMPLE_FIXTURE);
+        uint32_t expected = flags & 1 ? PHY_SDK_BB_SAMPLE_FIXTURE : 0;
+        uint32_t word;
+
+        qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+        check_phy_sample(s, expected);
+        qtest_writel(s, PHY_SDK_BB_SAMPLE, 0xffffffff);
+        qtest_writew(s, PHY_SDK_BB_SAMPLE, 0);
+        qtest_writeb(s, PHY_SDK_BB_SAMPLE, 0);
+        word = qtest_readb(s, PHY_SDK_BB_SAMPLE);
+        g_assert_cmphex(word, ==, 0);
+        word = qtest_readw(s, PHY_SDK_BB_SAMPLE);
+        g_assert_cmphex(word, ==, 0);
+        word = qtest_readl(s, PHY_SDK_BB_SAMPLE + 1);
+        g_assert_cmphex(word, ==, 0);
+        check_phy_sample(s, expected);
+
+        /* This input does not implement a SAR-triggered capture/ready state. */
+        qtest_writel(s, SAR_SDK_CONTROL, SAR_SDK_BB_EVM_PULSE);
+        qtest_writel(s, SAR_SDK_CONTROL, 0);
+        check_phy_sample(s, expected);
+        word = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+        g_assert_cmphex(word, ==, PULSE_RESET_GUARD_VALUE);
+        word = qtest_readl(s, 0x3ff00014);
+        g_assert_cmphex(word, ==, 0);
+        word = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+        g_assert_cmpuint(word, ==, 0);
+
+        qtest_writel(s, PHY_CONFIG_WORD, PHY_CONFIG_SDK_DEFAULT);
+        check_phy_sample(s, expected);
+        word = qtest_readl(s, PHY_CONFIG_WORD);
+        g_assert_cmphex(word, ==, PHY_CONFIG_SDK_DEFAULT);
+        gpio_reset(s);
+        word = qtest_readl(s, PHY_CONFIG_WORD);
+        g_assert_cmphex(word, ==, 0);
+        check_phy_sample(s, expected);
+        qtest_quit(s);
+    }
+}
+
+static void test_phy_bb_sample_limits(void)
+{
+    static const uint32_t samples[] = { 0, PHY_SDK_BB_SAMPLE_MAX };
+
+    for (int i = 0; i < ARRAY_SIZE(samples); i++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=bb-sample-approx,value=on "
+            "-global driver=esp8266.phy-config,property=sdk-bb-sample,value=%u",
+            samples[i]);
+        QDict *response;
+
+        check_phy_sample(s, samples[i]);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config', 'property': 'sdk-bb-sample',"
+            "'value': 1 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config', 'property': 'bb-sample-approx',"
+            "'value': false } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        check_phy_sample(s, samples[i]);
+        gpio_reset(s);
+        check_phy_sample(s, samples[i]);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -2778,5 +2871,9 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/efuse/identity-reset-readonly",
                     test_efuse_identity);
     qtest_add_func("/esp8266/phy/config-word-reset", test_phy_config);
+    qtest_add_func("/esp8266/phy/sdk-bb-sample-input",
+                   test_phy_bb_sample_input);
+    qtest_add_func("/esp8266/phy/sdk-bb-sample-limits",
+                   test_phy_bb_sample_limits);
     return g_test_run();
 }

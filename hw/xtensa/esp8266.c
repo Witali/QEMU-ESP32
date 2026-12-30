@@ -207,6 +207,8 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
 
     qdev_realize(DEVICE(&s->phy_config), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 0, ESP8266_PHY_CONFIG_BASE);
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config), 1,
+                    ESP8266_PHY_SDK_BB_SAMPLE_BASE);
 
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);

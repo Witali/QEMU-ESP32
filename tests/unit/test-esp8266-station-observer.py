@@ -47,10 +47,12 @@ class StationObserverTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.observer.poll(None)
 
-    def run_fake_trace(self, text="", changes=None, failure=False, name="result"):
+    def run_fake_trace(self, text="", changes=None, failure=False, name="result",
+                       sample=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
+            result["forwardedSample"] = kwargs.get("sdk_bb_sample")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -60,7 +62,7 @@ class StationObserverTests(unittest.TestCase):
 
         with patch.object(station, "trace", fake_trace):
             return station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
-                                    self.root / name)
+                                    self.root / name, sdk_bb_sample=sample)
 
     def test_clean_diagnostic_does_not_qualify_network(self):
         result = self.run_fake_trace("ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n")
@@ -95,6 +97,44 @@ class StationObserverTests(unittest.TestCase):
                 result = self.run_fake_trace(changes={field: value},
                                              name="gate-" + str(index))
                 self.assertFalse(result["diagnosticPassed"])
+
+    def test_sample_requires_explicit_input_even_for_zero(self):
+        ordinary = self.run_fake_trace(name="ordinary")
+        self.assertFalse(ordinary["syntheticSdkBbSampleProvided"])
+        self.assertIsNone(ordinary["forwardedSample"])
+        supplied = self.run_fake_trace(name="supplied", sample=0)
+        self.assertTrue(supplied["syntheticSdkBbSampleProvided"])
+        self.assertEqual(supplied["sdkBbSample"], 0)
+        self.assertEqual(supplied["forwardedSample"], 0)
+        self.assertFalse(supplied["physicalBbSampleQualified"])
+
+    def test_bad_sample_rejected_before_trace_or_output(self):
+        for sample in (-1, station.SDK_BB_SAMPLE_MAX + 1, "0", 0.5, True):
+            out = self.root / str(sample)
+            with self.subTest(sample=sample), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
+                                     out, sdk_bb_sample=sample)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+
+    def test_supplied_sample_does_not_qualify_network(self):
+        result = self.run_fake_trace(
+            "ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n", sample=0x15a3)
+        self.assertTrue(result["stationInitFinished"])
+        self.assertTrue(result["diagnosticPassed"])
+        self.assertFalse(result["associationQualified"])
+        self.assertFalse(result["dhcpQualified"])
+        self.assertFalse(result["packetExchangeQualified"])
+
+    def test_trace_rejects_bad_sample_before_socket_io(self):
+        for sample in (-1, station.SDK_BB_SAMPLE_MAX + 1, "0", 0.5, True):
+            with self.subTest(sample=sample), patch(
+                    "trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, sdk_bb_sample=sample)
+                connection.assert_not_called()
 
 
 if __name__ == "__main__":

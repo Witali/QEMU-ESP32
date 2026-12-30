@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "status": "synthetic-bb-input-qualified-station-antenna-init-blocked",
+  "sourceBase": "6e2bba474df73e4f62f4c1b7da293a74f24aba8a",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sdkAppModified": false,
+  "qualifiedSourceSHA256": {
+    "hw/misc/esp8266_phy.c": "db8eebed54ffdc07d95e495963b52559ff59ec4ada258223cd6376302f755cd9",
+    "hw/xtensa/esp8266.c": "c71f7afd0e95e172206722578e28aa760917b8bbfd004620f668ac929b981ad7",
+    "include/hw/misc/esp8266_phy.h": "5bf25a5e475fcf0d7e93da3dbe7d1873088624585e6957b3dea3b7d97d6114aa",
+    "tests/qtest/esp8266-test.c": "6223061ac94c157a4298d11e0f8670d332e2abc23cabebb3a7e991e847fffe18",
+    "tools/trace_esp8266_rom_boot.py": "7f5d6415fbaad47390d877cb7cbde3eb9b9158788a7b9244b00d53fd4fbf6532",
+    "tools/test_esp8266_sdk_station.py": "87958b798d6d3651aa28064300910b1d75e28f0f77cfdb5e6b8d29cdf48690de",
+    "tests/unit/test-esp8266-station-observer.py": "4ff67e6ab8ff55f633d9b1bb7e796041620ffba8221cc34d35d813994652e1f7"
+  },
+  "model": {
+    "address": "0x60009800",
+    "fieldShift": 16,
+    "fieldWidth": 13,
+    "defaultRegionDisabled": true,
+    "approximationProperty": "bb-sample-approx",
+    "inputProperty": "sdk-bb-sample",
+    "inputRange": [
+      0,
+      8191
+    ],
+    "inputIsStartupConfiguration": true,
+    "inputPersistsThroughReset": true,
+    "physicalMeaningUnitsValidityCaptureOrColdValueEstablished": false,
+    "readyIrqClockResetSarCouplingOrRfSynthesized": false,
+    "existingPhyConfigurationWordChanged": false
+  },
+  "build": {
+    "translationUnits": 3,
+    "orderedLinks": 2,
+    "maximumCompilerJobs": 1,
+    "workerBoundSeconds": 300,
+    "allCommandsZero": true,
+    "inputsAndNamespacesUnchanged": true,
+    "naturalCollection": true,
+    "remainingProcesses": 0,
+    "productSHA256": {
+      "qemu-system-xtensa.exe": "c9aeb2cd6468e21a03c1bf1e0fab0a988c33291af80e72b5d2bf0beb5f50d7e6",
+      "esp8266-test.exe": "dfc8d4287b9923f92b48300b9d35b1f1a9781bcc77161dd9fd4aff6a6e8d4bf3"
+    },
+    "actualPrivateHeaderDependenciesJoined": true,
+    "otherObjectsAndProductsReadOnly": true
+  },
+  "compatibility": {
+    "existingControllersPassed": 16,
+    "esp8266CTestsPassed": 61,
+    "esp8266CTestsSkipped": 0,
+    "spiTransfers": 252,
+    "esp8266ControllerCases": 17,
+    "models": [
+      "ESP8266",
+      "ESP32",
+      "ESP32-C3",
+      "ESP32-S3"
+    ],
+    "c2C3LoopbackReceiveMethodsPassed": 4,
+    "originalOverallVerdict": "negative, retained",
+    "originalOwnerExitCode": 1,
+    "originalSetupFailure": "Missing explicit ROM/ELF prevented reaching PHY realization",
+    "rangeOffFirstWrongReasonPreserved": true,
+    "originalRangeOnNeverRan": true,
+    "positivePrefixReplayed": false,
+    "sourceOrBinaryChangedForCorrection": false,
+    "correctedRangeChecksPassed": 2,
+    "correctedRangeProcessExitCodes": [
+      1,
+      1
+    ],
+    "correctedRangeRequiredError": "sdk-bb-sample must fit 13 bits",
+    "correctedRangePrerequisite": "Existing 64-KiB synthetic ROM, CPU stopped",
+    "correctedRangeNaturalOwnerExitCode": 0,
+    "inputsUnchanged": true,
+    "remainingProcesses": 0
+  },
+  "helloWorld": {
+    "fullCyclePassed": true,
+    "acceptedVirtualDelayIntervals": 11,
+    "tolerancePercent": 2,
+    "minimumDelayUs": 999600.17,
+    "maximumDelayUs": 1000228.245,
+    "maximumAbsoluteErrorPercent": 0.039983,
+    "coldAndWarmRomEntries": 2,
+    "greetings": 2,
+    "syntheticSampleSupplied": false,
+    "measurement": "accepted UART LF virtual timestamps",
+    "icountSleep": "off",
+    "historicalCounterPollWitnessRelabeled": false,
+    "romOrSdkPatched": false,
+    "hostResetInjected": false,
+    "cleanQmpQuitAndEof": true,
+    "noPanicInvalidMmioResetOrWatchdogEvent": true
+  },
+  "stationDefault": {
+    "diagnosticPassed": true,
+    "sampleSupplied": false,
+    "firstPanicPC": "0x40104c03",
+    "firstInvalidAccess": {
+      "operation": "read",
+      "address": "0x60009800",
+      "bytes": 4
+    },
+    "priorDefaultBoundaryPreserved": true,
+    "cleanQmpQuitEofAndGuestZero": true
+  },
+  "stationSupplied": {
+    "diagnosticPassed": true,
+    "syntheticSampleSupplied": true,
+    "sampleValue": 0,
+    "physicalSampleQualified": false,
+    "valueTunedForSuccess": false,
+    "priorReadBoundaryPassed": true,
+    "stationAppEntered": true,
+    "stationInitFinished": false,
+    "firstPanicPC": "0x4025a21a",
+    "firstInvalidAccess": {
+      "operation": "read",
+      "address": "0x60009b00",
+      "bytes": 4
+    },
+    "linkedFunction": "ant_switch_init",
+    "functionOffsetBytes": 118,
+    "cleanQmpQuitEofAndGuestZero": true,
+    "onlyPrivateFlashSectorsChanged": [
+      "0x9000"
+    ],
+    "associationDhcpOrPacketExchangeQualified": false
+  },
+  "pureObserverMethods": {
+    "ordinary": 30,
+    "optimized": 30
+  },
+  "allCompletedOwnersNaturallyCollected": true,
+  "allFrozenInputsUnchanged": true,
+  "originalNegativeReclassifiedAsPositive": false,
+  "unchangedRetryPerformed": false,
+  "physicalBoardRadioOrExternalNetworkUsed": false,
+  "realCredentialsUsed": false,
+  "installedOrConsumerRuntimeReplaced": false,
+  "wallClockOrSiliconTimingQualified": false,
+  "wifiFrontendImplemented": false,
+  "yoRadioQualified": false,
+  "next": "Establish the actual ant_switch_init access contract at 0x60009b00; do not infer CCA/ready/RF semantics from the address alone."
+}

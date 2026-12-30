@@ -48,8 +48,12 @@ class LifecycleStream:
 
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
-          icount_sleep="on", uart_timestamps=False, restart_trace=False):
+          icount_sleep="on", uart_timestamps=False, restart_trace=False,
+          sdk_bb_sample=None):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
+    need(sdk_bb_sample is None or
+         (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
+         "Synthetic SDK BB sample must fit 13 bits")
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -94,6 +98,11 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if uart_timestamps:
             argv += ["-global",
                      "driver=esp8266.uart,property=trace-timestamps,value=on"]
+        if sdk_bb_sample is not None:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=bb-sample-approx,value=on",
+                     "-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-bb-sample,value={sdk_bb_sample}"]
         result["argv"] = argv
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)

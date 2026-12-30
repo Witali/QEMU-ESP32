@@ -18,6 +18,7 @@ from test_esp32_idf6_compat import need
 from trace_esp8266_rom_boot import trace
 
 MAX_PREFIX_BYTES = 4 * 1024 * 1024
+SDK_BB_SAMPLE_MAX = 0x1fff  # Bound SDK function extracts bits28:16.
 
 
 def read_prefix(path):
@@ -42,20 +43,26 @@ class PanicObserver:
             r"(?m)^Backtrace:[^\n]*\n", text[first:]))
 
 
-def diagnose(qemu, rom, flash, out, seconds=10):
+def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None):
     need(1 <= seconds <= 10, "Station observation bound")
+    need(sdk_bb_sample is None or
+         (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
+         "Synthetic SDK BB sample must fit 13 bits")
     out.mkdir(parents=True, exist_ok=False)
     result = dict(diagnosticCollected=False, diagnosticPassed=False,
                   example="official unmodified SDK station",
                   runBoundSeconds=seconds, logStopThresholdBytes=MAX_PREFIX_BYTES,
                   guestCodePatched=False, realCredentialsUsed=False,
+                  syntheticSdkBbSampleProvided=sdk_bb_sample is not None,
+                  sdkBbSample=sdk_bb_sample, physicalBbSampleQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
     observer = PanicObserver(out / "uart.bin")
     try:
         trace(qemu, rom, flash, out, seconds, result, True, True, True,
-              sdk_observer=observer, icount_sleep="off", uart_timestamps=True)
+              sdk_observer=observer, icount_sleep="off", uart_timestamps=True,
+              sdk_bb_sample=sdk_bb_sample)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -102,9 +109,13 @@ def main():
     for name in ("qemu", "rom", "flash", "out"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--seconds", type=int, default=10)
+    parser.add_argument("--sdk-bb-sample", type=lambda value: int(value, 0),
+                        help="Opt into a synthetic 13-bit SDK BB input; "
+                             "unknown physical meaning, no RF/ready model")
     args = parser.parse_args()
     result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
-                      args.flash.resolve(strict=True), args.out.resolve(), args.seconds)
+                      args.flash.resolve(strict=True), args.out.resolve(), args.seconds,
+                      sdk_bb_sample=args.sdk_bb_sample)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

@@ -21,8 +21,12 @@ is claimed. The [latest station continuation](ESP8266_WIFI.md) passes sixteen
 compatibility controllers on a fresh full build after the main security update,
 59 ESP8266 C tests and a complete Hello World +/-2% restart cycle. The observed
 SAR bit-0 sequence now passes under the explicit approximation. A clean station
-diagnostic reaches the next data read at `0x60009800`; network initialization
-and connection remain open. Earlier panics/collection negatives stay retained.
+diagnostic originally reached the data read at `0x60009800`. Its later
+[explicit synthetic input](ESP8266_PHY_SAMPLE.md) passes 61 C tests, sixteen
+compatibility controllers and full Hello World. The ordinary station retains
+that fault; with supplied value `0`, its next actual read is `0x60009b00` in
+`ant_switch_init`. Network initialization and connection remain open, and all
+earlier panics/collection/setup negatives stay retained.
 
 ## Evidence at this checkpoint
 
@@ -35,7 +39,7 @@ and connection remain open. Earlier panics/collection negatives stay retained.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Fresh full build passes 16 compatibility controllers/59 C tests/full Hello +/-2%; bounded station diagnostic passes the RNG/SAR write and closes cleanly | Actual next read is `0x60009800`, PC `0x40104c03` in `phy_get_bb_evm +0x4b`; station initialization/association/IP/packets remain open |
+| Official station example | Explicit synthetic BB sample input passes 61 C tests, 16 compatibility controllers and full Hello +/-2%; default/supplied diagnostics collect cleanly | Default retains read `0x60009800`; supplied `0` reaches read `0x60009b00`, PC `0x4025a21a` in `ant_switch_init +0x76`; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -89,8 +93,19 @@ completed execution, and passing one milestone does not complete the full goal.
 - [x] Qualify the SAR/observer successor with a fresh full security-updated build,
       sixteen compatibility controllers, full Hello World +/-2% and station
       evidence; preserve earlier negatives.
-- [ ] Establish the observed `0x60009800` data-read contract, then qualify a
-      focused source/product successor before further station startup claims.
+- [x] Qualify the declared `0x60009800` software data-field boundary through an
+      explicit default-off synthetic 13-bit input. The
+      [qualified sample contract](ESP8266_PHY_SAMPLE.md) retains unknown physical
+      meaning/validity/capture behavior and does not claim an RF measurement.
+- [x] Compile the private raw BB sample input and its new C test cases with
+      unchanged retained objects, tools and inputs; collect processes naturally.
+- [x] Qualify default/sample behavior, startup range rejection, reset retention,
+      full Hello World and both ordinary/supplied-input station diagnostics.
+      All 61 C tests and sixteen compatibility controllers passed; the original
+      missing-ROM range setup negative remains retained alongside the corrected
+      two-case proof, without replaying the passing controllers.
+- [ ] Establish the next actual `0x60009b00` read contract in `ant_switch_init`,
+      then qualify a focused successor. Station initialization remains open.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.
@@ -204,6 +219,11 @@ as evidence; do not alter it just to obtain a passing log.
    Establish that control and its following data-read contract; the function
    name alone does not define a physical EVM value. Preserve the separate
    sixteen-event QMP collection failure and qualify a bounded observer successor.
+   The later [SAR qualification](validation/esp8266-sar-station-20261230.json)
+   completed that successor and collected the next actual read at `0x60009800`.
+   Continue with the [source-bound sample contract](ESP8266_PHY_SAMPLE.md),
+   keeping its unknown physical meaning and unqualified candidate distinct
+   from the completed SAR/Hello World evidence.
 5. Classify startup/driver progress separately from association, IP acquisition
    and packet exchange. Do not invent a successful network result.
 

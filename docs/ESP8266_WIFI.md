@@ -154,3 +154,23 @@ Station initialization is still incomplete. No scan, association, DHCP or
 packet exchange is accepted. Next establish that data-read contract, then
 qualify a fresh focused successor. Keep actual ESP8266 MAC/PHY-control/IRQ/DMA
 and packet transport separate from a startup latch or ROM function names.
+
+## Qualified explicit BB input and next antenna-init boundary
+
+The [sample contract](ESP8266_PHY_SAMPLE.md) now has a
+[fresh source/product qualification](validation/esp8266-phy-sample-20261230.json).
+All 61 C tests and sixteen compatibility controllers pass, with another full
+Hello World +/-2% restart cycle. Two startup range cases initially missed the
+required ROM prerequisite; that setup negative is retained. Supplying the
+existing synthetic ROM makes both reject values for the precise 13-bit reason,
+without changing the model or replaying the sixteen successful controllers.
+
+The default station still faults on the unchanged `0x60009800` boundary. With
+explicit synthetic sample `0`, it passes that read and reaches a new 32-bit
+read at `0x60009b00`, PC `0x4025a21a`, `ant_switch_init +0x76`. Both diagnostics
+close cleanly through QMP; only private-copy NVS sector `0x9000` changes.
+
+The supplied value is not an RF/EVM measurement, ready indication or successful
+connection. Station initialization, association, DHCP and packet exchange remain
+unqualified. Next inspect the actual antenna-init access/field sequence; do not
+infer a channel-ready or CCA contract merely from a matching address/name.
