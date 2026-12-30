@@ -92,6 +92,38 @@ direct/matrix/analog/low-power modes and current QEMU implementation limits.
 Resolve its marked H4 documentation gaps before accepting new H4 wiring routes.
 This reference adds no runtime dispatch or automatic pin-mode changes.
 
+The selected path must follow the controller's current IO_MUX/GPIO-matrix
+configuration, including valid hardware routes on alternate pins. Default pin
+numbers alone do not determine whether an exchange is hardware-driven. Refresh
+cached routing when the guest changes configuration; deliver hardware traffic
+only to the connected endpoint. GPIO edge handling applies when firmware
+actually drives those edges, not as an automatic fallback for misrouted hardware
+traffic. Keep the same device state across route changes without per-access
+route searches or polling.
+
+## I2C address configuration requirements
+
+Direct user clarification, 2026-12-30: each address-configurable model must
+validate its documented permitted 7-bit address set and expose its physical
+address-selection inputs as startup properties. PCF A0/A1/A2 and SSD1306 SA0
+have chip-specific encodings. Resolve the effective address from the model
+variant and configured straps, and reject conflicting explicit `address`
+settings. Preserve existing valid machine defaults and distinguish PCF8574 and
+PCF8574A compatibility rather than assuming every PCF has the same address set.
+
+Reject two endpoints with the same effective address on the same actual I2C bus
+using an ordinary QOM realization error. The same address on separate buses is
+valid. Audit existing aliases, multi-address/general-call devices and I2C muxes
+before selecting a shared collision check. ESP socket proxies and their private
+child buses must agree on the effective endpoint address without double-counting
+an endpoint on different bus objects. Validate straps/ranges/conflicts,
+same-bus rejection, separate-bus acceptance and failed-realization cleanup.
+Live readdressing is outside this startup configuration stage.
+
+These requirements postdate the frozen PCF07 source and are not established by
+its successful original PCF behavior suites. Define and review the exact shared
+I2C/property/wrapper scope before implementation and affected-model execution.
+
 ## Existing constraints
 
 - Both upstream QEMU and the Espressif fork reject native Windows
