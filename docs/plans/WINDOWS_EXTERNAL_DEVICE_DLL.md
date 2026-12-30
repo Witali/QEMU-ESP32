@@ -26,6 +26,28 @@ transaction and live DLL replacement are excluded. Installed and consumer-pinned
 runtimes stay unchanged. Neither this plan nor a successful build authorizes
 physical hardware actions, automatic publication or replacing installed QEMU.
 
+## Bus topology requirements
+
+Direct user clarification, 2026-12-30: one bus may serve multiple devices.
+I2C instances share a controller/bus with independent addresses and state. The
+first PCF acceptance sequence includes four instances at 0x20, 0x3f, 0x21 and
+0x27 on I2C0; actual collection is still required.
+
+SPI must distinguish ordinary devices selected by separate CS signals from an
+ordered serial chain. For a chain such as multiple HC595 registers, serial
+output feeds the next register's input and the latch signal publishes shifted
+state. A shared-CS fan-out is not that topology. Keep ordinary SSI selection and
+existing devices unchanged. Prefer a bounded composite chain model, configured
+by normal QOM properties, so its DLL handles the shift/latch state directly and
+can retain bulk transfers without a new generic per-byte host adapter.
+
+HC595 is not implemented in the current tree. Its chain belongs to the later
+SPI stage, after the PCF milestone, with explicit chip-specific signal/bit-order
+semantics and tests for propagation order, latch edges, reset and independent
+chains/CS selections. Connection descriptions must state topology and wiring
+explicitly; any necessary shared SSI/profile changes need the existing contract
+review and affected-model regressions.
+
 ## Existing constraints
 
 - Both upstream QEMU and the Espressif fork reject native Windows
@@ -111,6 +133,9 @@ with the real Windows executable, not only mocked loader calls.
   for address selection, events, byte transfers, partial transactions and reset.
 - [ ] Retain the SPI/SSI adapter for CS/DC/reset lines and transfer semantics,
   retaining required bulk-transfer behavior for displays.
+- [ ] Verify multiple SPI devices with independent CS selections, and add an
+  explicit ordered shift-register-chain path for HC595 without treating MOSI
+  fan-out as serial propagation. Preserve the existing SSI/default paths.
 - [ ] Retain the chardev/HCI-H4 adapter for the external Bluetooth fixture.
   Internal ESP32 controller/VHCI implementation remains a separate task.
 - [ ] Use QEMU virtual time and the established main-loop ownership for timers.

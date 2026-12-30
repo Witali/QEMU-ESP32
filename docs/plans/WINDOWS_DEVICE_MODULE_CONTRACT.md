@@ -42,6 +42,16 @@ physical device I/O are introduced. The existing esp-spi-module/esp-i2c-module
 and machine wiring instantiate the same model names and apply the same typed
 properties. Existing model source is compiled directly, without protocol copies.
 
+Bus topology is independent of the DLL provider. Multiple I2C instances use
+separate addresses on the same bus. SPI instances may share a controller with
+separate CS lines; ordered shift-register chains need serial propagation and
+their own latch semantics. The current SSI bus sends MOSI to its children and
+combines replies; that does not implement an HC595 chain. The planned SPI stage
+will model such a bounded chain directly as a composite external QOM device,
+using normal properties and bulk callbacks. No extra device ABI or per-byte
+host translation layer is needed. No HC595 implementation or chain acceptance
+is claimed by the PCF milestone.
+
 ## Build selection and configuration
 
 `windows_device_modules` defaults off; ordinary builds retain all existing
