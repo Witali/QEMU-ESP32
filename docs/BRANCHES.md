@@ -1,5 +1,16 @@
 # Branch catalog
 
+29 December 2026 Windows external-device DLL lane: the human explicitly
+requested implementation in a separate chat and compliant worktree, with a
+detailed plan to follow. `codex/windows-device-dll` starts at `aa0b395f56`;
+plan-only checkpoint `50421de23f` records startup loading, independent module
+builds, enable/disable and per-instance settings, real device conversions,
+compatibility tests and a measured build-time comparison. Hot unloading is
+outside this stage. Implementation and all new workloads remain pending;
+existing built-in defaults and installed runtimes stay unchanged. This catalog
+is source coordination, not runtime acceptance or publication. Snapshot:
+41 local branches, 31 tracking refs and 28 worktrees; no fetch or server query.
+
 29 December 2026 explicit human resumption: `codex/esp8266-integration`
 continues the official SDK station work from unchanged published `095ce70cea`.
 The existing RNG candidate build remains the source/product authority; no new
@@ -748,6 +759,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
+| `codex/windows-device-dll` | Active user-requested Windows external-device DLL implementation, base `aa0b395f56`, initial detailed plan `50421de23f`. Separate compliant worktree and chat; startup loading, independent builds and per-instance configuration, without hot unloading. Plan in `docs/plans/WINDOWS_EXTERNAL_DEVICE_DLL.md` on this branch. No candidate build/runtime qualification or installed promotion yet; main integration remains separately reviewed. |
 | `codex/esp32-flash-cache-timing` | Active named/default-off classic ESP32 cache timing experiment from main `d21b4bcba6`. Pure source `849dabb012` passed nine ordinary and nine NDEBUG native cases with independent collection and natural closure. Machine-owner cleanup is source-corrected; QOM/CPU integration, system build, guest/cross-model compatibility, host overhead and hardware latency remain unqualified. No candidate main merge, installed replacement or broader execution grant. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
