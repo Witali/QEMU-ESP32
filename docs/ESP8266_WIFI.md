@@ -8,6 +8,15 @@ PC `0x40257cf2`. Wi-Fi initialization and association/DHCP/packet exchange are
 still open. The historical boundaries below retain their original evidence;
 they are not relabeled as the latest model's results.
 
+The later [physical diagnostic comparison](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md)
+uses an explicitly instrumented derivative of the same official example.
+Physical initialization/start return success and twenty checkpoints are
+recovered from the saved UART bytes; original Flash is fully restored/read
+back. QEMU produces six early checkpoints, then faults inside `esp_wifi_init`
+at `chip_v6_rf_init +0xaa`, read `0x600005a0`, linked PC `0x402581c2`. This
+diagnostic image has different link addresses from the ordinary image above;
+neither result qualifies association, DHCP or packet exchange.
+
 The unchanged official station example at SDK revision
 `89a3f254b63819035f65d9c5dcdae8864f1a6a8a` previously reached `app_main`
 and faulted on the 32-bit read at `0x3ff20e44`, in `esp_random +6`.

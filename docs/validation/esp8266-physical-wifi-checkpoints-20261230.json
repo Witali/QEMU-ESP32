@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "status": "physical-driver-start-observed-qemu-init-blocked",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "diagnosticDerivative": true,
+  "sdkLibrariesModified": false,
+  "qualifiedSourceSHA256": {
+    "tests/fixtures/esp8266-sdk-station-checkpoints/station_example_main.c": "31f6ae71f3bd519c5bad73761ee93f8822967ecc68035b5ba32220f84878ebc8",
+    "tests/fixtures/esp8266-sdk-station-checkpoints/station-config.h": "924e9f24d6df810e9e9686eefb2886eb7356e32f59f175d8f237b146a00a095d",
+    "tools/parse_esp8266_wifi_checkpoints.py": "d4e6a3c6712dc2783a5cc4781d5cca605d4e98c79be831364e4513729ae25e02",
+    "tests/unit/test-esp8266-wifi-checkpoints.py": "1f565f98ad9ef2a353525869445d7196263e34d9f03f47d2766329452d05ef77"
+  },
+  "firmwareProductSHA256": {
+    "wifi-station.elf": "17aecff197fa8cc90d746d94a2803127359991cc29e4123babff03e81db43a25",
+    "wifi-station.bin": "ae9445aa191bb4ca01d4a64ef39f680dce76048161624a43a22abc6dac62f6e1",
+    "wifi-station-flash.bin": "5a4af53265dcef6541eebaed7b3f0953b37b311f1c95d29fe87576ded7e93235"
+  },
+  "build": {
+    "serialCommands": 6,
+    "maximumCompilerJobs": 1,
+    "activeWorkerBoundSeconds": 300,
+    "reusedReadOnlySdkComponents": true,
+    "freshFullSdkBuild": false,
+    "allCommandsZero": true,
+    "naturalJobClosure": true,
+    "inputsUnchanged": true
+  },
+  "physical": {
+    "wifiInitReturnedSuccess": true,
+    "wifiStartReturnedSuccess": true,
+    "wifiStopAndDeinitReturnedSuccess": true,
+    "checkpointCount": 20,
+    "firstStrictCollectorAccepted": false,
+    "firstStrictCollectorNegativeRetained": true,
+    "initialRecordRecoveredFromSavedBytes": true,
+    "otherNineteenRecordsUnchanged": true,
+    "newFirmwareRunForFramingRecovery": false,
+    "fullDiagnosticCompletionMarkerObserved": true,
+    "originalFlashVerifiedBytes": 4194304,
+    "originalFlashRestoredAndFullyReadBack": true,
+    "verificationBeforeFinalBootResetRequest": true,
+    "bootAfterRestoreObserved": false,
+    "serialClosed": true,
+    "forcedCleanupOrRecovery": false,
+    "rawValuesOrPreimageFingerprintsPublished": false
+  },
+  "qemu": {
+    "executableSHA256": "e4548b5985bd85503611aa091dd08c5f7b8425ec3b2069123c0dc1c54b319a52",
+    "programmedDiagnosticSpanIdentical": true,
+    "diagnosticSpanBytes": 2097152,
+    "wholePhysicalFlashCloned": false,
+    "checkpointCount": 6,
+    "lastCheckpoint": "before_wifi_init",
+    "firstInvalidAccess": {
+      "operation": "read",
+      "address": "0x600005a0",
+      "bytes": 4
+    },
+    "firstPanicPC": "0x402581c2",
+    "function": "chip_v6_rf_init",
+    "functionOffset": "0xaa",
+    "diagnosticCollected": true,
+    "stationInitFinished": false,
+    "cleanQmpQuitAndEof": true,
+    "noTimeoutCleanupOrInputDrift": true
+  },
+  "comparison": {
+    "commonPhases": 6,
+    "fieldCounts": {
+      "rtc710": {
+        "equal": 6,
+        "different": 0
+      },
+      "rf5e8": {
+        "equal": 0,
+        "different": 6
+      },
+      "cpuSelector": {
+        "equal": 6,
+        "different": 0
+      }
+    },
+    "modelRfWordInitialInput": 0,
+    "physicalRfWordNotInstalledAsModelDefault": true,
+    "rfWordDifferenceIncludesDifferentInitialConditions": true,
+    "absoluteCounterEqualityNotAssessed": true
+  },
+  "parserControls": {
+    "ordinary": 8,
+    "optimized": 8,
+    "deviceGuestOrCompilerStarts": 0
+  },
+  "limits": [
+    "Non-atomic UART samples perturb execution; no clock/SAR/RF accuracy claim",
+    "Synthetic WPA2 test configuration, no association/DHCP/packet qualification",
+    "Same programmed2MiB image; physical upper2MiB was retained, not cloned into QEMU",
+    "No new emulator behavior, installed/runtime replacement or main integration"
+  ],
+  "retainedNegatives": [
+    "Source-preparation exact-edit discriminator",
+    "Compiler include-order failure and earlier missing diagnostic collection",
+    "Outer Windows-path spelling check before owner/port",
+    "Strict collector missing the intact boot-prefixed initial UART record"
+  ],
+  "networkFrontendImplemented": false,
+  "yoRadioQualified": false
+}

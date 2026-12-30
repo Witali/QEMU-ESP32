@@ -3,13 +3,12 @@
 Updated 30 December 2026. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-Current execution status: **paused after the completed RTC functional stage**,
-following the later general finish-current-stage instruction. All current
-compiler, guest and serial owners are closed. The human's newly requested
-[physical Wi-Fi checkpoint comparison](ESP8266_PHYSICAL_WIFI_CHECKPOINT_PLAN.md)
-is saved as the next unrun step; no diagnostic image or new physical case has
-been launched. Resume only after an explicit instruction, preserving the full
-goal and all existing evidence.
+The previous pause was explicitly superseded by the human's physical Wi-Fi
+comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md):
+twenty physical and six QEMU checkpoints, full original-firmware restoration,
+and all owners closed. Its strict initial-frame negative and separate offline
+recovery remain explicit. The full application/model goal is still incomplete;
+the next model boundary remains the unsupported `0x600005a0` read.
 
 ## Required end state
 
@@ -166,9 +165,13 @@ completed execution, and passing one milestone does not complete the full goal.
       Prefer ESP8266 documentation and source-bound ROM/SDK analysis; use a
       separately bounded physical reference when needed, without fabricating
       calibration, readiness or network success.
-- [ ] Build and qualify the explicitly instrumented official station example,
+- [x] Build and qualify the explicitly instrumented official station example,
       collect physical UART checkpoints with preimage restoration, and compare
-      the same image in QEMU under the saved physical-checkpoint plan.
+      the same programmed image in QEMU under the saved physical-checkpoint
+      plan. Twenty physical records include an intact initial frame recovered
+      offline; the strict original collector remains negative. QEMU produces
+      six records before its actual driver read at `0x600005a0`; physical
+      initialization/start succeed. Entire original Flash restored/read back.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [x] Read-only review of the actual native yoRadio candidate distinguishes
       committed CPU160/DIO40 defaults from its changing SPI-PDM/I2S selection;

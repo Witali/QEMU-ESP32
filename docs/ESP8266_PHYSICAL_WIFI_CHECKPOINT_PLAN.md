@@ -1,10 +1,13 @@
 # Physical official-SDK station checkpoint plan
 
-Status: **requested, not executed; paused** after the completed RTC host stage.
-No new diagnostic firmware has been built or installed for this plan. No new
-physical backup, register experiment, serial owner or radio test has started.
-The previous volatile-bit reference is closed with original-bit restoration;
-its ROM-loader observations are not measurements of a running Wi-Fi driver.
+Status: **finite comparison completed after explicit resumption**. The
+[collected outcome](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md) preserves twenty
+physical and six QEMU checkpoints, the original strict framing negative and
+separate offline recovery, and verified full original-firmware restoration.
+All serial/compiler/guest ownership is closed. The proposal below records the
+scope used for that experiment; it is not admission for another physical run.
+The earlier pause and volatile-bit ROM-loader reference remain historical
+evidence, distinct from the running Wi-Fi-driver observation.
 
 ## Intended comparison
 
