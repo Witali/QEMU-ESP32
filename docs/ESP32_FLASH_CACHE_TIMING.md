@@ -5,6 +5,10 @@ nine NDEBUG native cases; **full QEMU integration is not compiled or run**. The
 [source audit](validation/esp32-flash-cache-source-20261229.md) identifies the
 installed runtime and immutable baseline. This branch does not replace it.
 
+The [30 December source synchronization review](validation/esp32-flash-cache-source-sync-20261230.md)
+records the newer combined RGB/GDMA authority. Earlier N1 results retain their
+original frozen source; the combined system tree has not been qualified here.
+
 ## Selection
 
 The source adds these machine properties:

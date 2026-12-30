@@ -13,11 +13,18 @@ families remain unrun and require their own exact review.
 
 ## Candidate and unchanged controls
 
-Base: `d21b4bcba6453b3f12d22bf254282f800f6c749f`. Audit checkpoint:
+Original feature base: `d21b4bcba6453b3f12d22bf254282f800f6c749f`. Audit checkpoint:
 `71774085e0`; hook correction: `41534e75a9`. The implementation commit must be
 recorded with the reviewed capsule, including all selected source blob IDs.
 The [model contract](../ESP32_FLASH_CACHE_TIMING.md) defines the oracles and
 limits; there is no hardware-calibrated refill parameter.
+
+After main synchronization, the inspected combined-tree source authority is
+`63209bb4150efb6b6abc4a152eb25acb4f8a6923`, including the additional RGB/GDMA
+corrections. The [30 December source review](../validation/esp32-flash-cache-source-sync-20261230.md)
+pins that scope and preserves the original N1 authority. Any new candidate
+must use a freshly reviewed snapshot of the actual current HEAD; a historical
+build/capsule is not permission to compile or qualify this combined tree.
 
 Do not run a command that imports a controller or executes metadata to prepare
 the capsule without the same required review. File reads/hashes and Git
@@ -120,6 +127,12 @@ and owner implementation before launch. No installed binary/cache replacement.
 Shared Xtensa/header compatibility needs explicit ESP32 and S3 acceptance;
 the required ESP32-C3 regression must use its source-bound reviewed binary too.
 Do not assume the older installed binary contains the candidate or current main.
+
+Bind the full combined source, including the synchronized RGB/GDMA fixes and
+their current test registrations. Their main-branch reports are source-bound
+context, not acceptance of this feature combination. The exact B1/G1 proposal
+must include the applicable existing-model controls and meaningful ESP32/C3/S3
+regressions, with actual executed case counts and target-availability handling.
 
 ## Family G1: later synthetic integration oracle
 
