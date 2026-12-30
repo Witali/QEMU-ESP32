@@ -104,3 +104,11 @@ The existing PCF behavior suites accept an optional `--device-module PATH` so th
 same byte/GPIO/reset/panel oracles can check the built-in and DLL variants. See
 the [implementation plan](plans/WINDOWS_EXTERNAL_DEVICE_DLL.md) for collected
 acceptance and build-turnaround evidence; preparation alone is not acceptance.
+
+`tools/test_windows_ssd1306_dll.py` prepares the same pixel oracle for built-in
+and DLL hosts. It checks page/horizontal/vertical addressing, control and partial
+command/data transactions, two instances, geometry/magnification, inversion,
+remapping, power and reset. Its ESP32-C3 mode uses the C3 controller's distinct
+opcodes and also checks the original 72x40 board panel. Required checks use
+ordinary code; native SSD execution and the separate address-policy acceptance
+remain pending.
