@@ -26,30 +26,30 @@
 #define RGB_VERSION_MAJOR 0
 #define RGB_VERSION_MINOR 2
 
-static void update_rgb_surface(ESPRgbState* s){
+static bool update_rgb_surface(ESPRgbState *s)
+{
     DisplaySurface *surface;
-    switch (s->bpp){
-        case BPP_32:
-            surface = qemu_create_displaysurface_from(
-                s->width, s->height,
-                PIXMAN_x8r8g8b8,
-                s->width * 4, NULL
-            );
-            break;
-        case BPP_16:
-            surface= qemu_create_displaysurface_from(
-                s->width, s->height,
-                PIXMAN_r5g6b5,
-                s->width * 2, NULL
-            );
-            break;
-        default:
-            warn_report("[ESP RGB] Invalid %d bpp value", s->bpp);
-            return;
+
+    switch (s->bpp) {
+    case BPP_32:
+        surface = qemu_create_displaysurface_from(s->width, s->height,
+                                                 PIXMAN_x8r8g8b8,
+                                                 s->width * 4, NULL);
+        break;
+    case BPP_16:
+        surface = qemu_create_displaysurface_from(s->width, s->height,
+                                                 PIXMAN_r5g6b5,
+                                                 QEMU_ALIGN_UP(s->width * 2, 4),
+                                                 NULL);
+        break;
+    default:
+        warn_report("[ESP RGB] Invalid %d bpp value", s->bpp);
+        return false;
     }
     surface->flags = QEMU_ALLOCATED_FLAG;
     dpy_gfx_replace_surface(s->con, surface);
-};
+    return true;
+}
 
 static uint64_t esp_rgb_read(void *opaque, hwaddr addr, unsigned int size)
 {
@@ -160,6 +160,10 @@ static void esp_rgb_write(void *opaque, hwaddr addr,
             break;
 
         case A_RGB_BPP_VALUE:
+            if (value != BPP_16 && value != BPP_32) {
+                warn_report("[ESP RGB] Invalid %" PRIu64 " bpp value", value);
+                break;
+            }
             s->bpp = (BppEnum) value;
             s->do_update_surface = true;
             break;
@@ -174,84 +178,85 @@ static void esp_rgb_write(void *opaque, hwaddr addr,
 }
 
 
-static void rgb_update(void* opaque)
+static void rgb_update(void *opaque)
 {
-    ESPRgbState* s = (ESPRgbState*) opaque;
+    ESPRgbState *s = opaque;
+    DisplaySurface *surface;
+    uint32_t width, height;
+    size_t bytes_per_pixel, row_bytes, total_bytes;
+    int stride;
+    hwaddr src = s->color_content;
+    AddressSpace *src_as = NULL;
+    const uint8_t *vram_data = NULL;
 
-    if (s->con && s->do_update_surface) {
-        update_rgb_surface(s);
+    if (!s->con) {
+        return;
+    }
+    if (s->do_update_surface) {
+        if (!update_rgb_surface(s)) {
+            s->update_area = false;
+            return;
+        }
         s->do_update_surface = false;
     }
 
-    if (s->con && s->update_area) {
-        uint32_t src = s->color_content;
-        AddressSpace* src_as = NULL;
-
-        /* Since we are in a 32bpp configuration, it's enough to cast the framebuffer
-         * as a uint32_t pointer */
-        const int bpp = s->bpp;
-        uint8_t* data = surface_data(qemu_console_surface(s->con));
-
-        /* Width and height of the area to update */
-        const int width = s->to_x - s->from_x;
-        const int height = s->to_y - s->from_y;
-        const int bytes_per_pixel = bpp/8;
-        const int total_bytes = width * height * bytes_per_pixel;
-        const uint8_t *vram_data = NULL;
-
-        /* vram is also mapped into the guest system address space.  Accessing
-         * that MemoryRegion through a second AddressSpace is unreliable after
-         * it has acquired a parent, so use its RAM backing directly. */
-        if ((uint64_t) src + total_bytes <= memory_region_size(&s->vram)) {
-            vram_data = (uint8_t *) memory_region_get_ram_ptr(&s->vram) + src;
-        } else if (address_space_access_valid(&s->intram_as, src,
-                                              total_bytes, false,
-                                              MEMTXATTRS_UNSPECIFIED)) {
-            src_as = &s->intram_as;
-        } else {
-            s->update_area = false;
-#if RGB_WARNING
-            warn_report("[ESP RGB] Invalid color content address or length");
-#endif
-            return;
-        }
-
-        /* Only perform the copy if the area is valid */
-        if (width > 0 && height > 0 &&
-            (s->from_x + width) <= s->width && (s->from_y + height) <= s->height) {
-
-            uint8_t* dest = data + (s->from_y * s->width + s->from_x) * bytes_per_pixel;
-
-            /* Copy the pixels to the framebuffer */
-            for (int i = 0; i < height; i++) {
-                if (vram_data) {
-                    memcpy(dest, vram_data, width * bytes_per_pixel);
-                    vram_data += width * bytes_per_pixel;
-                } else {
-                    dma_memory_read(src_as, src, dest,
-                                    width * bytes_per_pixel,
-                                    MEMTXATTRS_UNSPECIFIED);
-                }
-                /* Go to the next line in the destination */
-                dest += s->width * bytes_per_pixel;
-                /* Same goes for the source */
-                if (src_as) {
-                    src += width * bytes_per_pixel;
-                }
-            }
-
-            dpy_gfx_update(s->con, s->from_x, s->from_y, width, height);
-        }
-#if RGB_WARNING
-        else {
-            warn_report("[ESP RGB] Invalid drawing area");
-        }
-#endif
-
-        /* Automatically clear the update flag, the guest can re-use the given color_content buffer.
-         * It must set it again to trigger another update. */
-        s->update_area = false;
+    if (!s->update_area) {
+        return;
     }
+    /* Every request, including a rejected one, consumes the update flag. */
+    s->update_area = false;
+    surface = qemu_console_surface(s->con);
+
+    /* Check endpoints before subtracting or doing any source/DMA access. */
+    if (s->from_x >= s->to_x || s->from_y >= s->to_y ||
+        s->to_x > surface_width(surface) ||
+        s->to_y > surface_height(surface)) {
+#if RGB_WARNING
+        warn_report("[ESP RGB] Invalid drawing area");
+#endif
+        return;
+    }
+
+    width = s->to_x - s->from_x;
+    height = s->to_y - s->from_y;
+    bytes_per_pixel = surface_bytes_per_pixel(surface);
+    stride = surface_stride(surface);
+    if ((bytes_per_pixel != 2 && bytes_per_pixel != 4) || stride <= 0) {
+        return;
+    }
+    /* Surface dimensions are bounded by ESP_RGB_MAX_WIDTH/HEIGHT. */
+    row_bytes = width * bytes_per_pixel;
+    total_bytes = row_bytes * height;
+
+    /* VRAM is guest-mapped; use its RAM backing, not a second mapping. */
+    if (src <= memory_region_size(&s->vram) &&
+        total_bytes <= memory_region_size(&s->vram) - src) {
+        vram_data = (uint8_t *) memory_region_get_ram_ptr(&s->vram) + src;
+    } else if (address_space_access_valid(&s->intram_as, src, total_bytes,
+                                          false, MEMTXATTRS_UNSPECIFIED)) {
+        src_as = &s->intram_as;
+    } else {
+#if RGB_WARNING
+        warn_report("[ESP RGB] Invalid color content address or length");
+#endif
+        return;
+    }
+
+    for (uint32_t i = 0; i < height; i++) {
+        uint8_t *dest = (uint8_t *) surface_data(surface) +
+            (s->from_y + i) * (size_t) stride + s->from_x * bytes_per_pixel;
+
+        if (vram_data) {
+            memcpy(dest, vram_data, row_bytes);
+            vram_data += row_bytes;
+        } else {
+            dma_memory_read(src_as, src, dest, row_bytes,
+                            MEMTXATTRS_UNSPECIFIED);
+            src += row_bytes;
+        }
+    }
+
+    dpy_gfx_update(s->con, s->from_x, s->from_y, width, height);
 }
 
 
@@ -260,10 +265,11 @@ static void rgb_invalidate(void *opaque)
     ESPRgbState* s = (ESPRgbState*) opaque;
 
     if (s->con) {
-        uint32_t* data = surface_data(qemu_console_surface(s->con));
+        DisplaySurface *surface = qemu_console_surface(s->con);
 
-        /* On invalidate, reset the display */
-        memset(data, 0, s->width * s->height * 4);
+        /* A resize may still be pending; clear only the current allocation. */
+        memset(surface_data(surface), 0,
+               (size_t) surface_stride(surface) * surface_height(surface));
     }
 }
 
@@ -278,15 +284,20 @@ static void esp_rgb_realize(DeviceState *dev, Error **errp)
 {
     ESPRgbState* s = ESP_RGB(dev);
 
-    assert(s->intram != NULL);
+    if (!s->intram) {
+        error_setg(errp, "ESP RGB requires internal RAM");
+        return;
+    }
     /* Create an address space for internal RAM so that we can read data from it on GUI update */
     address_space_init(&s->intram_as, s->intram, "esp.rgb.intram_as");
 
     if (s->console_enabled) {
         s->con = graphic_console_init(DEVICE(s), 0, &fb_ops, s);
-        update_rgb_surface(s);
-        memset(surface_data(qemu_console_surface(s->con)), 0,
-               (s->width * s->height * s->bpp) / 8);
+        if (!update_rgb_surface(s)) {
+            error_setg(errp, "Invalid ESP RGB surface format");
+            return;
+        }
+        rgb_invalidate(s);
     }
 }
 
@@ -329,6 +340,7 @@ static void esp_rgb_reset_hold(Object *obj, ResetType type)
     s->width = ESP_RGB_MAX_WIDTH;
     s->height = ESP_RGB_MAX_HEIGHT;
     s->update_area = false;
+    s->do_update_surface = true;
     s->from_x = 0;
     s->from_y = 0;
     s->to_x = 0;
