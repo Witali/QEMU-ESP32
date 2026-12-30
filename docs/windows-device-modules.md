@@ -4,6 +4,10 @@ This opt-in build reuses QEMU's existing PCF8574/PCF8575 QOM models in a startup
 loaded DLL. Ordinary builds keep these models built in. Display and Bluetooth
 models remain built in during the PCF delivery milestone.
 
+For chip-specific pin selection and later GPIO/SPI mode changes, use the
+[ESP pin capability tables](esp-pin-capabilities.md). They distinguish documented
+silicon/package limits from routes currently implemented by the emulator.
+
 Use the fork's existing MinGW build environment and shared dependencies. Do not
 use `--static` with this mode. Configure a separate local build, for example:
 

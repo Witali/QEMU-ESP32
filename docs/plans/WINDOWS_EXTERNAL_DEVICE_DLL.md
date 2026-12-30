@@ -67,6 +67,13 @@ changes and transitions during partial transfers under the delivered device's
 actual clock/bit-order semantics. These are later SPI-stage requirements, not
 implemented or accepted by the first PCF packet.
 
+The user's follow-up requires per-chip documented pin capabilities to guide
+future external-device wiring. See [the pin reference](../esp-pin-capabilities.md)
+for all eleven existing ESP machine models, explicit package/revision scope,
+direct/matrix/analog/low-power modes and current QEMU implementation limits.
+Resolve its marked H4 documentation gaps before accepting new H4 wiring routes.
+This reference adds no runtime dispatch or automatic pin-mode changes.
+
 ## Existing constraints
 
 - Both upstream QEMU and the Espressif fork reject native Windows
