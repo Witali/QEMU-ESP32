@@ -14,8 +14,9 @@ qualifies the exact assertion-enabled build, while the
 native positives and preserves an empty-filter setup negative. Cross-model
 runtime regressions are incomplete. The [A1 accounting observation](validation/esp32-flash-cache-accounting-a1-20261230.md)
 closed naturally with two declared actors and two observed pinned Windows
-console helpers; its strict role classification remains false. This finite
-stage is closed with independent post-run collection and publication pending.
+console helpers; its strict role classification remains false. Independent
+post-run collection accepts that preserved negative and closure. This finite
+stage is closed and the lane is paused; later runtime families remain unrun.
 
 ## Selection
 

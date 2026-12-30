@@ -21,7 +21,13 @@ The separate scheduling/execution admission has SHA-256
 Both are retained under the established local reviewer directory, named
 `esp32-flash-cache-accounting-a1-01-independent-source-review-20261230.json`
 and `esp32-flash-cache-accounting-a1-01-independent-review-20261230.json`.
-These are admission receipts; independent post-run collection is still pending.
+These are admission receipts. Independent post-run collection subsequently
+completed, with receipt
+`esp32-flash-cache-accounting-a1-01-independent-collection-20261230.json`,
+SHA-256 `2659053e763666cef51354d1c6ef78b9471655258ed6be494b8fbe441581512b`.
+It rehashed all 38,893 pins, joined all four actual identities, natural direct
+terminals, EOF and thread/Job closure, and preserved the original false verdict.
+Its own collection pass grants no following workload.
 
 The immediate resource observation at 16:29:39 UTC recorded 31,070,408,704
 available RAM bytes, CPU 11%, 152,629,096,448 free workspace bytes, two compiler
@@ -86,10 +92,13 @@ the four accepted native positives, exact finite packet review and launch
 approval. No R2, G1, compiler, SDK, physical timing or following workload is
 admitted by A1. Installed runtimes and B1 products are unchanged.
 
-The attempted completed-result message to the reviewer was not sent: automatic
+The initial completed-result message to the reviewer was not sent: automatic
 approval review failed because its usage limit was exhausted. The service
 explicitly classified this as an inability to complete approval, not an unsafe
-action determination. Do not retry through another transport or infer reviewer
-acceptance. This source report supplies a sanitized local handoff pending
-restored approval service and independent collection. Main-branch catalog
-maintenance remains with its existing owner.
+action determination. Following the human's explicit resume/finish/push/pause
+instruction, the normal approved Git publication succeeded, and completed
+sanitized messages to the reviewer and physical main were delivered through the
+same originally authorized chat tool. Independent collection is now bound above.
+No alternate transport or approval bypass was used. Main-branch catalog
+maintenance remains with its existing owner; the published milestone was handed
+to that owner. The lane is paused with no actor or resource reservation.
