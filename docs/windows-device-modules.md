@@ -20,6 +20,14 @@ compatible PCF implementation edits can be rebuilt with the same single DLL
 target. `ninja device-modules` builds all selected per-executable DLLs. No
 installation or replacement of an existing runtime is needed.
 
+Independent rebuilding is an acceptance requirement: a compatible device
+implementation edit must compile and link its DLL without core compilation or
+an EXE linker command. The fixed host's headers/generated configuration, import
+library and bootstrap binding supply the build interface. A shared API/ABI
+change requires a separately identified paired rebuild. The implementation plan
+tracks the actual command/target ledger and EXE/DLL hashes; an unchanged EXE hash
+alone is insufficient evidence.
+
 Load the DLL using its absolute Windows path, then use the existing instance
 options. For example, from a Windows shell with the build dependencies available:
 

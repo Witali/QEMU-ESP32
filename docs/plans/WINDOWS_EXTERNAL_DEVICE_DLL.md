@@ -21,6 +21,13 @@ no EXE linker command and identical EXE bytes. ST7789/ILI9341 and bt-test remain
 built in for this milestone; their later conversion is not a PCF acceptance
 dependency. Preserve the full staged plan below for the subsequent work.
 
+The user reiterated that device implementation edits must compile independently
+of the core. For compatible API/ABI and configured inputs, a module-only rebuild
+must compile/link the device DLL with zero core compilation or EXE link commands.
+Use the existing host's headers/configuration, import library and bootstrap
+binding. A core API/ABI change is a separate paired-build operation; it must not
+silently replace an installed or pinned runtime.
+
 Startup loading is the delivery scope. Hot unloading, device removal during a
 transaction and live DLL replacement are excluded. Installed and consumer-pinned
 runtimes stay unchanged. Neither this plan nor a successful build authorizes
@@ -193,7 +200,8 @@ workflows. Compilation alone is not runtime acceptance.
   initial build and implementation-only incremental rebuilds for built-in and
   DLL variants. Separate hashing/construction, compile, link and test time.
 - [ ] Demonstrate that changing one plugin implementation rebuilds that DLL
-  while the main EXE content remains unchanged and the new DLL is actually used
+  with zero core compilation/EXE link commands, while the main EXE content
+  remains unchanged and the new DLL is actually used
   after process restart. Record cases that legitimately rebuild shared code.
 - [ ] Report observed build timings and any runtime dispatch/bulk-transfer cost
   with their workload and limits. Do not infer a performance win from file count.
