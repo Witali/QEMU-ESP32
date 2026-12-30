@@ -85,7 +85,8 @@ def device(model, name, *, address=None, bus=0, properties=''):
 
 
 def socket(name, *, address=None, properties=None, model='pcf8575'):
-    settings = f'model={model},gpio=/machine/soc/gpio,scl=22,sda=21'
+    settings = (f'model={model},gpio=/machine/soc/gpio,scl=22,sda=21,'
+                'scl-signal=29,sda-signal=30')
     if properties is not None:
         encoded = json.dumps(properties, separators=(',', ':'))
         settings += ',properties=' + encoded.replace(',', ',,')
@@ -110,7 +111,7 @@ def positive(command, folder, machine, devices, expected, *, globals_=(),
             if wrapped:
                 need(machine == 'esp32', 'Socket fixture is classic ESP32 only')
                 # Enable the existing matrix routes for the fixed wiring.
-                for pin, signal in ((22, 53), (21, 54)):
+                for pin, signal in ((22, 29), (21, 30)):
                     vm.write(0x3ff44000 + 0x530 + 4 * pin, signal)
                     vm.write(0x3ff44024, 1 << pin)
             controllers = {}
