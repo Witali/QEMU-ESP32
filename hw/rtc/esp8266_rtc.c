@@ -33,6 +33,9 @@
 #define GPIO_PAD_SELECT BIT(0)
 #define GPIO_PAD_PULLDOWN BIT(3)
 
+/* SDK chip_v6_rf_init writes F0, then reads/ORs bit25/writes F2. */
+#define SDK_RF_INIT_CLOCK_PROFILE 0xf2000000U
+
 /*
  * APPROXIMATION, explicitly requested by the user: these are our inferred
  * profiles, NOT a specification or a verified implementation of ESP8266
@@ -148,8 +151,13 @@ static MemTxResult esp8266_rtc_clock_write(void *opaque, hwaddr addr,
         }
         if (addr == 4 && (value == 0 || value == 0xf0000000 ||
                          value == 0xd6000000 || value == 0x50000000 ||
-                         value == 0xfe000000)) {
-            /* SDK esp_restart's FE profile is a latch, not a CPU reset. */
+                         value == 0xfe000000 ||
+                         value == SDK_RF_INIT_CLOCK_PROFILE)) {
+            /*
+             * OUR APPROXIMATION: SDK RF-init's F2 and restart's FE words are
+             * retained latches. Bit25's physical clock meaning is unknown;
+             * no clock/radio readiness, timer, IRQ or CPU reset is generated.
+             */
             s->clock_power_profile = value;
             return MEMTX_OK;
         }

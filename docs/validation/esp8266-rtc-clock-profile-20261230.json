@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "status": "sdk-rtc-clock-word-qualified-station-not-initialized",
+  "sourceBase": "06991e6449bf64dddeadb8ad9d888a9d6323cab0",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sdkAppModified": false,
+  "qualifiedSourceSHA256": {
+    "hw/rtc/esp8266_rtc.c": "2ffd40022a1a3a15751d00e889451615678c21dba1ba80574d0e4cfd6c5ce418",
+    "tests/qtest/esp8266-test.c": "29a4cfc20616d950293b19b38ab350cec8026c115b3c1ab1f40a33c34dbc7bcd"
+  },
+  "model": {
+    "address": "0x60000710",
+    "option": "rtc-power-approx",
+    "default": false,
+    "additionalSDKWord": "0xf2000000",
+    "operation": "Retained software profile only",
+    "physicalBit25MeaningEstablished": false,
+    "clockRadioReadyIrqTimerOrCpuResetEffectsSynthesized": false
+  },
+  "build": {
+    "compiledUnits": 2,
+    "directLinks": 2,
+    "maximumCompilerJobs": 1,
+    "activeWorkerBoundSeconds": 300,
+    "allCommandsZero": true,
+    "naturalCollection": true,
+    "newProductSHA256": {
+      "qemu-system-xtensa.exe": "e4548b5985bd85503611aa091dd08c5f7b8425ec3b2069123c0dc1c54b319a52",
+      "esp8266-test.exe": "e2cda5ddae5d1c45e11d87216b07a0bd0cc48d06dd98982723c9c9d8944e2f9b"
+    },
+    "retainedPriorFullBuildProducts": 7,
+    "newlyBuiltRiscv": false
+  },
+  "compatibility": {
+    "controllersPassed": 18,
+    "esp8266CTestsPassed": 66,
+    "esp8266CTestsSkipped": 0,
+    "spiTransfers": 252,
+    "esp8266ControllerCases": 17,
+    "models": [
+      "ESP8266",
+      "ESP32",
+      "ESP32-C3",
+      "ESP32-S3"
+    ]
+  },
+  "helloWorld": {
+    "fullCyclePassed": true,
+    "acceptedVirtualDelayIntervals": 11,
+    "tolerancePercent": 2,
+    "minimumDelayUs": 999600.17,
+    "maximumDelayUs": 1000228.245,
+    "maximumAbsoluteErrorPercent": 0.039983,
+    "coldAndWarmRomEntries": 2,
+    "greetings": 2,
+    "measurement": "accepted UART LF virtual timestamps",
+    "icountSleep": "off",
+    "romOrSdkPatched": false,
+    "hostResetInjected": false
+  },
+  "stationProfiles": [
+    {
+      "sdkRfInitWord": 0,
+      "sampleValue": 0,
+      "antennaApproximation": true,
+      "rfInitWordApproximation": true,
+      "diagnosticPassed": true,
+      "stationAppEntered": true,
+      "firstPanicPC": "0x40257cf2",
+      "firstInvalidAccess": {
+        "operation": "read",
+        "address": "0x600005a0",
+        "bytes": 4
+      },
+      "stationInitFinished": false,
+      "associationDhcpPacketsQualified": false,
+      "cleanQmpQuitAndEof": true,
+      "onlyPrivateFlashSectorsChanged": [
+        "0x9000"
+      ]
+    },
+    {
+      "sdkRfInitWord": 672281686,
+      "sampleValue": 0,
+      "antennaApproximation": true,
+      "rfInitWordApproximation": true,
+      "diagnosticPassed": true,
+      "stationAppEntered": true,
+      "firstPanicPC": "0x40257cf2",
+      "firstInvalidAccess": {
+        "operation": "read",
+        "address": "0x600005a0",
+        "bytes": 4
+      },
+      "stationInitFinished": false,
+      "associationDhcpPacketsQualified": false,
+      "cleanQmpQuitAndEof": true,
+      "onlyPrivateFlashSectorsChanged": [
+        "0x9000"
+      ]
+    }
+  ],
+  "physicalReference": {
+    "scope": "One reversible bit25 ROM-loader observation; raw words/journal remain local",
+    "originalBitRestored": true,
+    "serialClosed": true,
+    "sarClockOrConversionQualified": false,
+    "firmwareBootObserved": false
+  },
+  "collection": {
+    "ownerFileCollection": true,
+    "independentRuntimeReviewClaimed": false,
+    "allCurrentInputsUnchanged": true,
+    "allOwnersNaturalZero": true,
+    "noTimeoutOrCleanup": true
+  },
+  "installedOrConsumerRuntimesChanged": false,
+  "networkFrontendImplemented": false,
+  "yoRadioQualified": false
+}

@@ -1,5 +1,13 @@
 # ESP8266 official SDK Wi-Fi station bring-up
 
+Current checkpoint: the [RTC software profile](ESP8266_RTC_CLOCK_PROFILE.md)
+passes 66 C tests, eighteen compatibility controllers and the full unchanged
+Hello World +/-2% restart cycle. Both fixed RF-input station profiles advance
+past `0x60000710` and collect a 32-bit read fault at `0x600005a0`,
+PC `0x40257cf2`. Wi-Fi initialization and association/DHCP/packet exchange are
+still open. The historical boundaries below retain their original evidence;
+they are not relabeled as the latest model's results.
+
 The unchanged official station example at SDK revision
 `89a3f254b63819035f65d9c5dcdae8864f1a6a8a` previously reached `app_main`
 and faulted on the 32-bit read at `0x3ff20e44`, in `esp_random +6`.

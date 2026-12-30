@@ -40,8 +40,15 @@ tests and eighteen composed compatibility controllers on nine fresh full-build
 products, including the main RGB/GDMA corrections. Full Hello World repeats
 eleven +/-2% delays and its guest-requested restart. Both explicit RF inputs
 advance the station to an unsupported RTC clock-profile write at `0x60000710`,
-PC `0x40257cb9`. Its source-derived `0xf2000000` profile is not implemented;
-the generic invalid-access field is absent for this custom diagnostic.
+PC `0x40257cb9`. At that checkpoint its source-derived `0xf2000000` profile
+was not implemented; the generic invalid-access field is absent for that
+historical custom diagnostic.
+
+The later [RTC software-profile qualification](ESP8266_RTC_CLOCK_PROFILE.md)
+passes 66 C tests, eighteen fresh compatibility controllers and full Hello
+World +/-2%. The two fixed RF inputs now reach a 32-bit read of `0x600005a0`,
+PC `0x40257cf2`. A separate reversible loader-state bit-25 observation closed
+with original-bit restoration; it does not establish SAR or clock semantics.
 
 ## Evidence at this checkpoint
 
@@ -54,7 +61,7 @@ the generic invalid-access field is absent for this custom diagnostic.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Independent RF-word profile passes 65 C tests, 18 composed controllers and full Hello +/-2%; five station profiles collect cleanly | Earlier profiles preserve `0x60009800`, `0x60009b00` and `0x600005e8`; explicit RF inputs reach the custom RTC `0x60000710` clock-profile rejection at `0x40257cb9`; station initialization/association/IP/packets remain open |
+| Official station example | RTC software profile passes 66 C tests, 18 controllers and full Hello +/-2%; two fixed RF-input station profiles collect cleanly | Next actual 32-bit read `0x600005a0`, PC `0x40257cf2`; earlier default-profile faults remain retained; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -138,10 +145,19 @@ completed execution, and passing one milestone does not complete the full goal.
 - [x] Qualify explicit initial-word input and source-bound RMW field preservation
       with four fixed synthetic seeds, without hardcoding physical values or
       inferring RF/clock/readiness semantics from the snapshots.
-- [ ] Qualify the SDK-observed additional RTC `0x60000710` profile. The actual
-      custom rejection is at `chip_v6_rf_init +0x71`; the source-derived
-      operation ORs bit 25 into the admitted `0xf0000000` model profile.
-      Preserve unknown physical meaning and existing clock/IRQ/reset behavior.
+- [x] Qualify the SDK-observed additional RTC `0x60000710` profile. The
+      source-derived operation ORs bit 25 into the admitted `0xf0000000`
+      model profile. The new 66th C case, eighteen compatibility controllers,
+      full Hello +/-2% and two fixed RF-input station diagnostics pass; unknown
+      physical meaning and existing clock/IRQ/reset behavior stay explicit.
+- [x] Cross-reference the word in three retained ROM routines and complete one
+      reversible bit-25 loader-state reference with original-bit restoration
+      and serial closure. No SAR-conversion, frequency or radio claim follows.
+- [ ] Establish the actual `0x600005a0` read contract in `chip_v6_rf_init`,
+      including field preservation and any independently evidenced effects.
+      Prefer ESP8266 documentation and source-bound ROM/SDK analysis; use a
+      separately bounded physical reference when needed, without fabricating
+      calibration, readiness or network success.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [x] Read-only review of the actual native yoRadio candidate distinguishes
       committed CPU160/DIO40 defaults from its changing SPI-PDM/I2S selection;

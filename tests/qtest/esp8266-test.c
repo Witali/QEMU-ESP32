@@ -23,6 +23,7 @@
 #define RTC_POWER_CONTROL 0x60000700
 #define RTC_CLOCK_WAIT 0x6000070c
 #define RTC_CLOCK_POWER 0x60000710
+#define RTC_SDK_RF_INIT_CLOCK_PROFILE 0xf2000000U
 #define RTC_WAKE_PAD 0x600007a8
 /* Independent SDK address/sequence oracle; opaque fields stay unnamed. */
 #define DPORT_PERIPHERAL_CONTROL 0x3ff00018
@@ -925,6 +926,73 @@ static void test_rtc_clock_profiles(void)
 static uint32_t rtc_clock_phase(QTestState *s)
 {
     return qom_uint(s, "/machine/soc/rtc", "clock-restore-phase");
+}
+
+static void test_rtc_rf_init_clock_profile(void)
+{
+    QTestState *s = start_rtc();
+    uint32_t value;
+
+    qtest_writel(s, RTC_CLOCK_POWER, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+    value = qom_uint(s, "/machine/soc/rtc", "clock-power-profile");
+    g_assert_cmphex(value, ==, 0);
+    qtest_quit(s);
+
+    for (int boot = 0; boot < 2; boot++) {
+        uint32_t before, after, phase;
+        bool levels[3], level;
+
+        s = qtest_init("-machine esp8266,rtc-power-approx=on "
+                       "-serial null -serial null");
+        qtest_irq_intercept_out_named(s, "/machine/soc/rtc", "power-state");
+        gpio_reset(s);
+        for (unsigned i = 0; i < ARRAY_SIZE(levels); i++) {
+            levels[i] = qtest_get_irq(s, i);
+        }
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        g_assert_cmphex(value, ==, 0);
+        before = qtest_readl(s, RTC_COUNTER);
+
+        /* Independent linked-SDK sequence; bit25 has no claimed RF meaning. */
+        qtest_writel(s, RTC_CLOCK_POWER, 0xf0000000U);
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        value |= 1U << 25;
+        g_assert_cmphex(value, ==, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+        qtest_writel(s, RTC_CLOCK_POWER, value);
+        qtest_writel(s, RTC_CLOCK_POWER, value);
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        g_assert_cmphex(value, ==, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+
+        qtest_writel(s, RTC_CLOCK_POWER, RTC_SDK_RF_INIT_CLOCK_PROFILE ^ 1U);
+        qtest_writel(s, RTC_CLOCK_POWER,
+                     RTC_SDK_RF_INIT_CLOCK_PROFILE | (1U << 26));
+        qtest_writeb(s, RTC_CLOCK_POWER, 0);
+        qtest_writew(s, RTC_CLOCK_POWER, 0);
+        qtest_writel(s, RTC_CLOCK_POWER + 1, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        g_assert_cmphex(value, ==, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+        after = qtest_readl(s, RTC_COUNTER);
+        g_assert_cmphex(after, ==, before);
+        phase = rtc_clock_phase(s);
+        g_assert_cmpuint(phase, ==, 0);
+        value = qtest_readl(s, RTC_INT_STATUS);
+        g_assert_cmphex(value, ==, 0);
+
+        qtest_clock_step(s, 3 * RTC_TICK_NS);
+        after = qtest_readl(s, RTC_COUNTER);
+        g_assert_cmpuint(after - before, ==, 3);
+        for (unsigned i = 0; i < ARRAY_SIZE(levels); i++) {
+            level = qtest_get_irq(s, i);
+            g_assert_cmpint(level, ==, levels[i]);
+        }
+        gpio_reset(s);
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        g_assert_cmphex(value, ==, RTC_SDK_RF_INIT_CLOCK_PROFILE);
+        qtest_writel(s, RTC_CLOCK_POWER, 0xfe000000U);
+        value = qtest_readl(s, RTC_CLOCK_POWER);
+        g_assert_cmphex(value, ==, 0xfe000000U);
+        qtest_quit(s);
+    }
 }
 
 static void test_rtc_clock_restore(void)
@@ -3116,6 +3184,8 @@ int main(int argc, char **argv)
                    test_rtc_power_timed_request);
     qtest_add_func("/esp8266/rtc/clock-approx-profiles",
                    test_rtc_clock_profiles);
+    qtest_add_func("/esp8266/rtc/rf-init-clock-profile",
+                   test_rtc_rf_init_clock_profile);
     qtest_add_func("/esp8266/rtc/clock-approx-restoration",
                    test_rtc_clock_restore);
     qtest_add_func("/esp8266/gpio/wake-levels", test_gpio_wake_levels);
