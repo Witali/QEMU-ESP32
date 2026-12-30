@@ -179,6 +179,7 @@ if have_system
     tests += {
       'test-qdev-global-props': [qom, hwcore],
       'test-i2c-address': [qom, hwcore, migration, io,
+        meson.project_source_root() / 'hw/core/gpio.c',
         meson.project_source_root() / 'hw/i2c/core.c',
         meson.project_source_root() / 'hw/i2c/smbus_slave.c',
         meson.project_source_root() / 'hw/i2c/i2c_mux_pca954x.c',
