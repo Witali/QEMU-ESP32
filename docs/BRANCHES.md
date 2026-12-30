@@ -1,6 +1,6 @@
 # Branch catalog
 
-29 December 2026 Windows external-device DLL lane: the human explicitly
+30 December 2026 Windows external-device DLL lane: the human explicitly
 requested implementation in a separate chat and compliant worktree, with a
 detailed plan to follow. `codex/windows-device-dll` starts at `aa0b395f56`;
 plan-only checkpoint `50421de23f` records startup loading, independent module
@@ -11,7 +11,7 @@ existing built-in defaults and installed runtimes stay unchanged. This catalog
 is source coordination, not runtime acceptance or publication. Snapshot:
 41 local branches, 31 tracking refs and 28 worktrees; no fetch or server query.
 
-29 December 2026 explicit human resumption: `codex/esp8266-integration`
+30 December 2026 explicit human resumption: `codex/esp8266-integration`
 continues the official SDK station work from unchanged published `095ce70cea`.
 The existing RNG candidate build remains the source/product authority; no new
 compiler is needed for its pending validation. The unchanged affected-model
@@ -754,7 +754,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active after explicit human resumption on 2026-12-29, retaining published `095ce70cea` and all frozen build/test inputs. RNG mapping/build selection is compiled; runtime qualification proceeds through affected-model compatibility, unchanged Hello World restart and an official station diagnostic in that order. No new runtime/network acceptance is inferred before actual collection. Earlier pause and topic publication remain historical; candidate is not integrated into main and installed consumers are unchanged. |
+| `codex/esp8266-integration` | Active after explicit human resumption on 2026-12-30, retaining published `095ce70cea` and all frozen build/test inputs. RNG mapping/build selection is compiled; runtime qualification proceeds through affected-model compatibility, unchanged Hello World restart and an official station diagnostic in that order. No new runtime/network acceptance is inferred before actual collection. Earlier pause and topic publication remain historical; candidate is not integrated into main and installed consumers are unchanged. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
