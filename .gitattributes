@@ -21,3 +21,7 @@ pc-bios/esp8266-nonos-license.txt -text whitespace=-blank-at-eof
 
 # Reproducible derived ROM research artifacts (no ROM relicensing implied).
 docs/rom/esp8266-rom* text eol=lf
+
+# Shell entry points must run from native Windows checkouts.
+configure text eol=lf
+*.sh text eol=lf
