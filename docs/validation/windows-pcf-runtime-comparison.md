@@ -16,13 +16,21 @@ toolchain, headers, ROMs and shared dependency binaries. In particular, preserve
 shared GLib/Slirp linkage in both arms. Comparing an old installed executable or
 the ordinary default-off static-Slirp selection would confound the DLL cost.
 
-The built-in control should use an exact benchmark-only source projection that
-returns the unchanged PCF files to `system_ss`, keeping the same opt-in host
-configuration otherwise. The DLL arm uses the normal provider target and paired
-host import library/bootstrap. Bind and inspect the actual compile/link commands
-and imports, and reuse unchanged core objects only after proving their input
-and generated-header identities. Do not modify the installed runtime or silently
-rewrite the preserved PCF07 build. The projection is not a new product option.
+The built-in control should use an exact benchmark-only registration/link
+projection, keeping the same opt-in host configuration otherwise. Prefer
+compiling the two unchanged PCF sources with the same flags except `BUILD_DSO`
+and linking those built-in registration objects with the retained core objects.
+Bind the full ordered linker inputs/flags from the actual producer, permit only
+the declared placement and output-path changes, and prove the retained object,
+header and dependency identities. This route still requires an actual control
+build and functional qualification; it is not yet collected evidence.
+
+If that narrow projection cannot preserve the build contract, use the original
+`system_ss` source selection in an isolated matched build. The DLL arm uses its
+normal provider target and paired host import library/bootstrap. Do not modify
+the installed runtime, silently rewrite the preserved PCF07 build or introduce
+a new product option. The user explicitly requested keeping the built-in
+implementation until the external provider is fully functional.
 
 Run the same correctness oracles in both arms before admitting timing results.
 Freeze the two complete build identities and the helper/tool/runtime inputs.

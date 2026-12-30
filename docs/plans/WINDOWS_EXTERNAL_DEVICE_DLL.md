@@ -21,6 +21,11 @@ no EXE linker command and identical EXE bytes. ST7789/ILI9341 and bt-test remain
 built in for this milestone; their later conversion is not a PCF acceptance
 dependency. Preserve the full staged plan below for the subsequent work.
 
+Direct user follow-up: retain the original built-in PCF source and normal
+selection until the external provider is fully functional. Keep the built-in
+control available for the matched runtime comparison. The first DLL milestone
+does not retire the built-in implementation or change the default selection.
+
 Next device milestone (direct user instruction, 2026-12-30): after PCF, deliver
 the existing SSD1306 I2C OLED model as its own DLL, before ST7789/ILI9341 and H4.
 This does not widen the current frozen PCF build/control family. Preserve the
