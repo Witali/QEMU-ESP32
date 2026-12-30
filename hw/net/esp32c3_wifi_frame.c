@@ -30,6 +30,7 @@
 #include "qemu/osdep.h"
 
 #include "net/net.h"
+#include "net/eth.h"
 
 #include "hw/net/esp32c3_wifi_80211.h"
 #include "hw/net/esp32c3_wifi_frame.h"
@@ -307,8 +308,21 @@ mac80211_frame *Esp32_WLAN_create_disassociation(void) {
     return frame;
 }
 
-mac80211_frame *Esp32_WLAN_create_data_packet(Esp32C3WifiState *s, const uint8_t *buf, int size) {
-    mac80211_frame *frame=new_frame(IEEE80211_TYPE_DATA,IEEE80211_TYPE_DATA_SUBTYPE_DATA);
+mac80211_frame *Esp32_WLAN_create_data_packet(Esp32C3WifiState *s,
+                                            const uint8_t *buf, size_t size)
+{
+    mac80211_frame *frame;
+
+    /* IEEE 802.11-2012 8.2.3: the nonaggregated MSDU includes LLC/SNAP.
+     * These backend frames have no security/mesh/aggregation overhead.
+     * Validate before subtraction, allocation or reading the input buffer. */
+    if (size < ETH_HLEN ||
+        size - ETH_HLEN > IEEE80211_MAX_FRAME_BODY_SIZE - IEEE80211_LLC_SNAP_SIZE) {
+        return NULL;
+    }
+    QEMU_BUILD_BUG_ON(sizeof(frame->data_and_fcs) <
+                      IEEE80211_MAX_FRAME_BODY_SIZE + IEEE80211_FCS_SIZE);
+    frame = new_frame(IEEE80211_TYPE_DATA, IEEE80211_TYPE_DATA_SUBTYPE_DATA);
 
     frame->frame_control.flags = 0x2; /* from station back to station via AP */
     frame->duration_id = 44;
@@ -323,5 +337,24 @@ mac80211_frame *Esp32_WLAN_create_data_packet(Esp32C3WifiState *s, const uint8_t
     add_data(frame,6,(uint8_t[]){ 0xaa, 0xaa ,0x03 ,0 ,0 ,0});
     memcpy(frame->data_and_fcs+6, buf+12, size-12);
     frame->frame_length = IEEE80211_HEADER_SIZE + size-6;
+    return frame;
+}
+
+mac80211_frame *Esp32_WLAN_create_action_packet(const uint8_t *buf, size_t size)
+{
+    mac80211_frame *frame;
+
+    /* The existing action tunnel carries a Wi-Fi FCS after the body.
+     * Neither that FCS nor LLC/SNAP is part of the management body limit
+     * (802.11-2012 8.3.3.1). Queue insertion supplies the synthetic FCS. */
+    if (size < ETH_HLEN + IEEE80211_FCS_SIZE ||
+        size - ETH_HLEN - IEEE80211_FCS_SIZE > IEEE80211_MAX_FRAME_BODY_SIZE) {
+        return NULL;
+    }
+    frame = new_frame(IEEE80211_TYPE_MGT, IEEE80211_TYPE_MGT_SUBTYPE_ACTION);
+    memcpy(frame->data_and_fcs, buf + ETH_HLEN,
+           size - ETH_HLEN - IEEE80211_FCS_SIZE);
+    frame->frame_length = IEEE80211_HEADER_SIZE + size - ETH_HLEN -
+                          IEEE80211_FCS_SIZE;
     return frame;
 }

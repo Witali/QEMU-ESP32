@@ -1,6 +1,34 @@
 # Branch catalog
 
-29 December 2026 explicit human resumption: `codex/esp8266-integration`
+30 December 2026 human-requested security source synchronization: main already
+contains the focused Wi-Fi bounds correction `ff51e472d3` and receive ownership
+correction `2b7751e57d`. The source-bound validation is recorded in
+[Wi-Fi receive validation](WIFI_RECEIVE_VALIDATION.md): fresh offline RISC-V
+build, 387 always-on native checks per optimization mode, four C2/C3 receive
+methods in ordinary and optimized Python, twelve service tests and five AP/STA
+tests. These corrections do not qualify RF or firmware behavior.
+
+The active DLL, ESP8266 and Flash-cache timing branches are synchronized from
+this main checkpoint through normal merge commits. Their previous tips and
+frozen test inputs remain in history, and pending source edits are preserved.
+Earlier feature results still describe their original tested source; this Git
+update does not qualify a newly combined binary. Historical, paused and private
+evidence snapshots retain their recorded tips. Installed and consumer-pinned
+runtimes are unchanged. This task performs no fetch or push. Local inventory:
+41 branches, 31 known tracking refs and 28 worktrees.
+
+30 December 2026 Windows external-device DLL lane: the human explicitly
+requested implementation in a separate chat and compliant worktree, with a
+detailed plan to follow. `codex/windows-device-dll` starts at `aa0b395f56`;
+plan-only checkpoint `50421de23f` records startup loading, independent module
+builds, enable/disable and per-instance settings, real device conversions,
+compatibility tests and a measured build-time comparison. Hot unloading is
+outside this stage. Implementation and all new workloads remain pending;
+existing built-in defaults and installed runtimes stay unchanged. This catalog
+is source coordination, not runtime acceptance or publication. Snapshot:
+41 local branches, 31 tracking refs and 28 worktrees; no fetch or server query.
+
+30 December 2026 explicit human resumption: `codex/esp8266-integration`
 continues the official SDK station work from unchanged published `095ce70cea`.
 The existing RNG candidate build remains the source/product authority; no new
 compiler is needed for its pending validation. The unchanged affected-model
@@ -743,12 +771,13 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active after explicit human resumption on 2026-12-29, retaining published `095ce70cea` and all frozen build/test inputs. RNG mapping/build selection is compiled; runtime qualification proceeds through affected-model compatibility, unchanged Hello World restart and an official station diagnostic in that order. No new runtime/network acceptance is inferred before actual collection. Earlier pause and topic publication remain historical; candidate is not integrated into main and installed consumers are unchanged. |
+| `codex/esp8266-integration` | Active official SDK station development, retaining published `095ce70cea` and qualified shared-RNG checkpoint `e3006ac416`. The fresh fifteen-controller graph, 58 ESP8266 C tests, classic RNG write-survival/stream test and complete Hello restart pass; the station retains its first panic/reboot and QMP collection negative. Main Wi-Fi security corrections are synchronized on 2026-12-30 while pending SAR/observer source edits and all immutable cases remain intact. Prior runtime evidence is not merged-tip or network acceptance. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
-| `codex/esp32-flash-cache-timing` | Active named/default-off classic ESP32 cache timing experiment from main `d21b4bcba6`. Pure source `849dabb012` passed nine ordinary and nine NDEBUG native cases with independent collection and natural closure. Machine-owner cleanup is source-corrected; QOM/CPU integration, system build, guest/cross-model compatibility, host overhead and hardware latency remain unqualified. No candidate main merge, installed replacement or broader execution grant. |
+| `codex/windows-device-dll` | Active user-requested Windows external-device DLL implementation. Focused source `952f072e14` and PCF controls `e161f3b84d` retain startup loading, independent builds and per-instance settings without hot unloading. The collected PE feasibility family passed twelve ordinary/optimized native cases; full QEMU PCF and no-EXE-relink acceptance are still pending. Main Wi-Fi security corrections are synchronized on 2026-12-30; future build packets must bind the merged source. Installed runtimes are unchanged. |
+| `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases with independent collection; report `0401a00bad` preserves the limited scope. Main Wi-Fi security corrections are synchronized on 2026-12-30. QOM/CPU integration, full-machine builds, guest/cross-model behavior, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
@@ -771,7 +800,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/spi-lcd-handoff-diagnosis` | **PAUSED at the human's request, 2026-12-15, before 21:55 Europe/Budapest.** Merged through `994c13a4b1` at `5530a2db95`; later local reports are not integrated. Retained worktree checkpoint `f1c0b34bd4790965087db40cd0327eeb6f2a67cf` preserves `0d28842c21`: controlled SPI2 stale-enable failure and opt-in firmware guard passing the same 12-stop ordering/three windows. This demonstrates a sufficient controlled firmware race, not every historical interleaving or general stability/physical/performance acceptance; all three component performance gates remain false. The [earlier A2 failure](ESP32_SPI_SPRITE_A2_RESULT.md) and all first failures remain intact. Twelve latest recorded actor IDs were absent; owned actors/ports zero, no COM8 access. Ignored plans/raw artifacts are retained, including the uncertified superseded plan as unexecuted for resumption. No new workload, push, model/default change or unfinished-goal completion; explicit human resume required. |
 | `fix/c3-irq-browser` | Merged through `5888c94c0c` in `df7cf85c6e`. C3 interrupt arbitration and pending status passed all seven level cases across reset. Historical topic ref retained. |
 | `codex/sdspi-latency` | Already contained in main by ancestry; no new merge needed. Implemented opt-in virtual-time SDSPI wire completion and SD read-access latency; merged into main on 2026-12-04; validation worktree retained. |
-| `main` | Integration branch with qualified Espressif work, runtime rollback tooling, strict SDK metadata readers, Consumer/System HID diagnostics `6f6ee37`, always-on C3 SPI guards `a4e95dd` and qualified ESP8266 SDK restart/shared Xtensa masking `aa2d9f4ac5`. Source reports preserve exact profile and physical/RF/internal-controller/game-RAM limits; installed and pinned consumers are unchanged. |
+| `main` | Integration branch with qualified Espressif work, runtime rollback tooling, strict SDK metadata readers, Consumer/System HID diagnostics `6f6ee37`, always-on C3 SPI guards `a4e95dd` and qualified ESP8266 SDK restart/shared Xtensa masking `aa2d9f4ac5`. Source reports preserve exact profile and physical/RF/internal-controller/game-RAM limits; installed and pinned consumers are unchanged. Wi-Fi bounds/receive-ownership security fixes `ff51e472d3` and `2b7751e57d` are integrated. |
 
 ## Remote-tracking refs
 
