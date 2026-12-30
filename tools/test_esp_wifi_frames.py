@@ -32,24 +32,36 @@ def main():
         at += 1
     env = dict(os.environ)
     env['PATH'] = str(cc.parent) + os.pathsep + env.get('PATH', '')
-    source = root / 'tests/unit/test-esp32c3-wifi-frame.c'
     products = []
+    sources = [root / 'tests/unit/test-esp32c3-wifi-frame.c',
+               root / 'tests/unit/test-esp32c3-wifi-receive.c']
+    helpers = [root / 'hw/net' / name for name in
+               ('esp32c3_wifi_interface.c', 'esp32c3_wifi_dhcp.c',
+                'esp32c3_wifi_fault.c', 'esp32c3_wifi_link.c', 'esp32c2_clock.c')]
     # QEMU explicitly rejects NDEBUG builds. Exercise supported optimization
     # modes; the test checks and production length guards are ordinary code.
     for name, extra in (('ordinary', ['-O0']), ('optimized', ['-O2'])):
-        executable = output / (name + ('.exe' if os.name == 'nt' else ''))
-        command = [str(cc), *flags, *extra, str(source), '-o', str(executable)]
-        result = subprocess.run(command, cwd=build, env=env, capture_output=True, text=True, timeout=120)
-        (output / (name + '-build.log')).write_text(result.stdout + result.stderr)
-        result.check_returncode()
-        result = subprocess.run([str(executable)], env=env, capture_output=True, text=True, timeout=30)
-        (output / (name + '.log')).write_text(result.stdout + result.stderr)
-        result.check_returncode()
-        print(result.stdout, end='')
-        products.append({'mode': name, 'sha256': hashlib.sha256(executable.read_bytes()).hexdigest()})
+        for source in sources:
+            case = source.stem + '-' + name
+            executable = output / (case + ('.exe' if os.name == 'nt' else ''))
+            command = [str(cc), *flags, *extra, str(source)]
+            if source == sources[1]:
+                command += ['-ffunction-sections', '-fdata-sections',
+                            *map(str, helpers), '-Wl,--gc-sections', '-lglib-2.0']
+            command += ['-o', str(executable)]
+            result = subprocess.run(command, cwd=build, env=env, capture_output=True, text=True, timeout=120)
+            (output / (case + '-build.log')).write_text(result.stdout + result.stderr)
+            result.check_returncode()
+            result = subprocess.run([str(executable)], env=env, capture_output=True, text=True, timeout=30)
+            (output / (case + '.log')).write_text(result.stdout + result.stderr)
+            result.check_returncode()
+            print(result.stdout, end='')
+            products.append({'case': source.stem, 'mode': name,
+                             'sha256': hashlib.sha256(executable.read_bytes()).hexdigest()})
     pins = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in (source, Path(__file__), root / 'hw/net/esp32c3_wifi_frame.c',
-                      root / 'hw/net/esp32c3_wifi_frame.h', root / 'hw/net/esp32c3_wifi_80211.h')}
+            for p in (*sources, *helpers, Path(__file__), root / 'hw/net/esp32c3_wifi_frame.c',
+                      root / 'hw/net/esp32c3_wifi_frame.h', root / 'hw/net/esp32c3_wifi_80211.h',
+                      root / 'hw/net/esp32c3_wifi_ap.c')}
     (output / 'report.json').write_text(json.dumps({'passed': True, 'products': products,
                                                    'sources': pins}, indent=2) + '\n')
     return 0

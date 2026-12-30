@@ -617,7 +617,8 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
                                     const uint8_t *buf, size_t size)
 {
     Esp32C3WifiState *s = qemu_get_nic_opaque(ncs);
-    struct mac80211_frame *frame;
+    struct mac80211_frame *frame = NULL;
+    ssize_t result;
     if (!Esp32_WLAN_can_receive(ncs)) {
         // this should not happen, but in
         // case it does, let's simply drop
@@ -654,6 +655,7 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
     bool action = (buf[12] & 0xe0) == IEEE80211_ENCAPSULATED &&
                   buf[13] == ((IEEE80211_TYPE_MGT << 4) |
                               IEEE80211_TYPE_MGT_SUBTYPE_ACTION);
+    result = size;
     frame = action ? Esp32_WLAN_create_action_packet(buf, size) :
                      Esp32_WLAN_create_data_packet(s, buf, size);
     if (frame) {
@@ -686,12 +688,13 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
           unsigned char ethernet_frame[1518];
           struct mac80211_frame *reply = NULL;
 
-          //discard packages from others channels
-          if((buf[12] & 0x0F) != esp32c3_wifi_channel(s)) return -1;
-          //discard packages originated from the same mac address
-          if(!memcmp(&buf[6],s->wlan->macaddr,6)) return -1;
-          //check destination
-          if((memcmp(&buf[0],BROADCAST,6))&&(memcmp(&buf[0],s->wlan->macaddr,6))) return -1;
+          /* Reject other channels, looped-back sources and other recipients. */
+          if ((buf[12] & 0x0f) != esp32c3_wifi_channel(s) ||
+              !memcmp(buf + 6, s->wlan->macaddr, 6) ||
+              (memcmp(buf, BROADCAST, 6) && memcmp(buf, s->wlan->macaddr, 6))) {
+              result = -1;
+              goto out;
+          }
 
           //action frame
           Esp32_WLAN_init_ap_frame(s, frame);
@@ -703,10 +706,11 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
           frame->frame_control.flags=  ((buf[12] & 0xF0) == IEEE80211_ENCAPSULATED_PROTECTED) ? 0x40 : 00;
           frame->duration_id= 0 ;
           Esp32_WLAN_insert_frame(s, frame);
+          frame = NULL; /* The queue consumes the frame, including on a drop. */
 
 
            //if destination is broadcast, don´t send ack
-          if(!memcmp(&buf[0],BROADCAST,6)) return size;
+          if(!memcmp(&buf[0],BROADCAST,6)) goto out;
 
           //Send Ack
           reply = Esp32_WLAN_create_ack();
@@ -736,6 +740,7 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
 
           memcpy(&ethernet_frame[0], reply->destination_address, 6);
           memcpy(&ethernet_frame[6], reply->source_address, 6);
+          free(reply);
 
           // add size of ethernet header
           ethernet_frame_size = 14;
@@ -744,18 +749,18 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
            */
           Esp32_WLAN_send_ethernet(s, ethernet_frame, ethernet_frame_size);
 
-          return size;
+          goto out;
         }
 
         if(((buf[12] & 0xF0)== IEEE80211_ENCAPSULATED)&&(buf[13] == ((IEEE80211_TYPE_CTL << 4)|IEEE80211_TYPE_CTL_SUBTYPE_ACK)))
         {
 
-          //discard packages from others channels
-          if((buf[12] & 0x0F) != esp32c3_wifi_channel(s)) return -1;
-          //discard packages originated from the same mac address
-          if(!memcmp(&buf[6],s->wlan->macaddr,6)) return -1;
-          //check destination
-          if(memcmp(&buf[0],s->wlan->macaddr,6)) return -1;
+          if ((buf[12] & 0x0f) != esp32c3_wifi_channel(s) ||
+              !memcmp(buf + 6, s->wlan->macaddr, 6) ||
+              memcmp(buf, s->wlan->macaddr, 6)) {
+              result = -1;
+              goto out;
+          }
 
           esp32c3_wifi_set_packet_status(s, ESP32C3_RADIO_PHYA_ACK);
           timer_mod_anticipate(s->wait_ack_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
@@ -777,12 +782,15 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
           }
           infoprint(frame);
           //ACK is not inserted in DMA
-          return size;
+          goto out;
         }
         Esp32_WLAN_init_ap_frame(s, frame);
         Esp32_WLAN_insert_frame(s, frame);
+        frame = NULL;
     }
-    return size;
+out:
+    free(frame);
+    return result;
 }
 static void Esp32_WLAN_cleanup(NetClientState *ncs) { }
 

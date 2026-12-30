@@ -101,6 +101,33 @@ class ReceiveTests(unittest.TestCase):
                         self.assertEqual(packet[13], 0x0d)
                         self.assertEqual(packet[14:], body + bytes(4))
 
+    def test_unicast_ack_and_filtered_input_leave_dma_available(self):
+        for c2 in (False, True):
+            port = services.free_port()
+            with self.subTest(c2=c2), services.Machine(c2=c2, wire_port=port) as machine:
+                with socket.create_connection(('127.0.0.1', port), 5) as wire:
+                    machine.associate()
+                    body = b'\x7f' + bytes(7) + b'TAIL'
+                    action = services.STATION + services.AP + b'\xa0\x0d' + body + bytes(4)
+                    self.receive(machine, wire, action, bytes([0xd0]) + bytes(23) + body + bytes(4))
+                    size = struct.unpack('!I', self.read_exact(wire, 4))[0]
+                    ack = self.read_exact(wire, size)
+                    self.assertEqual(ack[:12], services.AP + services.STATION)
+                    self.assertEqual(ack[12:], b'\xa0\x1d')
+                    cases = [services.STATION + services.AP + b'\xa0\x1d']
+                    for field, value in ((12, 0xa1), (0, 4), (6, services.STATION[0])):
+                        rejected = bytearray(action)
+                        if field == 6:
+                            rejected[6:12] = services.STATION
+                        else:
+                            rejected[field] = value
+                        cases.append(bytes(rejected))
+                    for packet in cases:
+                        wire.sendall(struct.pack('!I', len(packet)) + packet)
+                        ordinary = services.STATION + services.AP + b'\x08\x00' + b'\x6b' * 46
+                        expected = bytes([8]) + bytes(23) + services.LLC + b'\x6b' * 46 + bytes(4)
+                        self.receive(machine, wire, ordinary, expected)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

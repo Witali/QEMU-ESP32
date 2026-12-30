@@ -39,6 +39,12 @@ Constructors reject invalid lengths before allocation, input access or
 subtraction. Data lengths use `size_t`. Management bodies retain their complete
 tail; their length is the MAC header plus the actual body, before FCS insertion.
 
+Receive owns a converted frame until it is transferred to the injection queue.
+The queue consumes that ownership even when it drops the frame. All remaining
+receive exits share cleanup, and temporary action ACK frames are freed after
+their headers are copied. Channel/source/destination filters, ACK status and
+timing, C2 DMA starvation behavior and reset semantics are retained.
+
 ## Regressions
 
 `tools/test_esp_wifi_frames.py --build <configured-build> --cc <gcc> --output <new-directory>`
@@ -47,6 +53,14 @@ Both chip layouts run at `-O0` and `-O2`, covering short input, ordinary and
 maximum data/action bodies, first-invalid lengths, `SIZE_MAX`, byte preservation
 and FCS space. QEMU does not support `NDEBUG` builds; the checks use always-on
 failure handling rather than assertions.
+
+The same runner also compiles the production receiver with exact frame
+allocation/free accounting, real interface/parser/link helpers and explicit
+test stubs for NIC/clock/DMA integration. It checks each action/ACK filter,
+unicast ACK cleanup, queue transfer, delivery, reset, C2 DMA starvation and
+drop-time ownership. Unexpected machine-setup calls fail the unit test.
+Whole-machine behavior is checked separately through qtest, rather than
+inferred from the unit stubs.
 
 `tests/esp32_wifi_receive_test.py --qemu <candidate> --bios pc-bios --output <report.json> --temp-root <test-directory>`
 checks ordinary Ethernet, maximum data/action bodies, rejection of the first
@@ -69,3 +83,11 @@ existing service tests and all five existing AP/STA tests. The candidate was
 copied to its own test directory before execution; no installed runtime was
 activated. These are bounded protocol/model regressions, not firmware or RF
 acceptance.
+
+The separate ownership correction passed the same warnings-as-errors build,
+387 allocation/receiver harness checks per optimization mode (including the
+constructor checks), all four receive/transmit methods on C2/C3, all twelve
+service tests and all five AP/STA tests. The four new methods also passed with
+Python optimization enabled. Their checks and transport/process operations
+remain active. A final SHA-256 comparison covers every file in the repository's
+installed `bin/` and `share/` trees; those runtime files were not replaced.
