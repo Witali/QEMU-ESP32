@@ -1237,7 +1237,9 @@ if not get_option('slirp').auto() or have_system
   else
     slirp_dep = dependency('slirp', required: get_option('slirp'),
                          method: 'pkg-config',
-                         static: true)
+                         # A native device DLL and its host share one GLib.
+                         # Static Slirp also pulls a second, static GLib here.
+                         static: not windows_device_modules)
   endif
 
   if slirp_dep.found()

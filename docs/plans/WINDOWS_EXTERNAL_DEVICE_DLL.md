@@ -265,3 +265,11 @@ all children, descendants, output EOF and readers closed naturally. Its total
 measurement. See the [sanitized receipt](../validation/windows-device-dll-probe.md).
 Real QEMU/PCF acceptance and no-EXE-relink proof remain pending. Display/H4 remain
 built in. No installed runtime replacement or publication is authorized.
+
+The first real-host family, PCF04, configured successfully and stopped at its
+initial EXE link: the existing forced-static Slirp dependency pulled static
+GLib alongside the shared import library and left Slirp DLL imports unresolved.
+Full input checks and natural process/output closure passed; no PCF controls or
+implementation edit ran. Preserve this negative. The focused correction chooses
+shared Slirp only for the opt-in mode; a fresh bounded successor must collect
+the real milestone. See the [PCF validation record](../validation/windows-device-dll-pcf.md).
