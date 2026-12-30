@@ -72,3 +72,42 @@ Therefore this first edit cannot establish general independence for every
 ABI-compatible implementation change. The fixed-host import-surface/build
 dependency boundary needs a separate focused correction after the first real
 PCF result.
+
+## Real PCF DLL baseline: PCF07
+
+Source snapshot: `68ca067b1ee28c1a27d03e7333b1f25b24d5301d`. The corrected
+target-specific library gate passed. The real Xtensa executable, paired import
+library/bootstrap header, PCF DLL and QTest runner built successfully.
+
+| Stage | Actual result | Wall time |
+| --- | --- | --- |
+| Configure and selected-edge dependency gate | Exit 0 / gate passed | 47.16 s |
+| Initial host/PCF DLL/QTest build | Exit 0 | 838.93 s |
+| Existing PCF8574 oracle | Exit 0, 13 configurations passed | 34.79 s |
+| Existing PCF8575 oracle | Exit 0, 13 configurations passed | 33.31 s |
+| Additional startup/instance controls | Stopped at a test-vector error | 0.86 s |
+| Implementation edit / DLL-only rebuild | Not reached | — |
+
+The DLL was used by both original device suites. PCF8574 covered all 256 input
+masks, all 256 output byte values, GPIO transitions, overlapping input sources
+and an external sink on released P0. PCF8575 covered byte pairs, partial access,
+input/panel behavior and all 16 output pins. Existing panel/UART selections and
+their documented invalid machine-address cases were included by those suites.
+
+The additional helper incorrectly used `-device pcf8574,help` to test missing
+provider instantiation and expected an error exit. QEMU's help path deliberately
+exits successfully after its missing-device diagnostic. The corrected vector
+requests a real instance without a provider; it also records each actual CLI
+terminal before checking the expected status. No loader/model failure is
+established by the old help-vector mismatch.
+
+Full before/after input checks passed. All five direct children and output
+readers closed naturally, ten output streams reached EOF, no owner forced
+cleanup occurred, and the final Job active count was zero. The source stayed in its initial state; no
+controlled implementation edit or incremental build was attempted. Retain the
+original report and all per-control outputs unchanged.
+
+This is real device/baseline evidence, not no-EXE-relink acceptance. The four
+instance control sequence and module-only rebuild proof remain pending. The
+later human requirements for chip address straps/ranges and same-bus collision
+errors postdate this source snapshot and are not credited by these results.

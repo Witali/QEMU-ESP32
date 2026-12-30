@@ -37,7 +37,10 @@ def cli(command, folder, expected, marker):
                 need((folder / 'stdout.log').stat().st_size <= 1048576 and
                      (folder / 'stderr.log').stat().st_size <= 1048576, 'CLI output bound')
                 time.sleep(.02)
-            need(process.wait(timeout=2) == expected, 'CLI control exit status')
+            terminal = process.wait(timeout=2)
+            (folder / 'terminal.json').write_text(
+                json.dumps({'actual': terminal, 'expected': expected}) + '\n')
+            need(terminal == expected, 'CLI control exit status')
             need((folder / 'stdout.log').stat().st_size <= 1048576 and
                  (folder / 'stderr.log').stat().st_size <= 1048576, 'Final CLI output bound')
         except BaseException:
@@ -159,8 +162,9 @@ def main():
                 ('missing-provider', [], b'not a valid device model'),
                 ('bad-property', selection, b'not found'),
             ]:
-                model = 'pcf8574,help' if name == 'missing-provider' else (
-                    'pcf8574,id=bad,bus=/i2c0/i2c,address=0x20,unknown=1')
+                model = ('pcf8574,id=missing,bus=/i2c0/i2c,address=0x20'
+                         if name == 'missing-provider' else
+                         'pcf8574,id=bad,bus=/i2c0/i2c,address=0x20,unknown=1')
                 cli(base + devices + ['-M', 'esp32,modular=on', '-device', model],
                     out / name, 1, marker)
                 report['cases'].append(name)
