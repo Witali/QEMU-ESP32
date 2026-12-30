@@ -55,6 +55,18 @@ chains/CS selections. Connection descriptions must state topology and wiring
 explicitly; any necessary shared SSI/profile changes need the existing contract
 review and affected-model regressions.
 
+Runtime pin modes are part of this topology contract. Physical wiring remains
+fixed while SoC IO_MUX/GPIO-matrix registers select the active driver, direction
+and input route. A GPIO-to-SPI or SPI-to-GPIO transition must preserve the
+external device instance and protocol state. Existing hardware-SPI routing
+checks remain authoritative; an event-driven GPIO bit-bang path must feed that
+same device state. Preserve the accelerated byte/bulk path and prevent duplicate
+clock/data consumption when handing between paths. Do not poll pins or reload a
+DLL when firmware changes a mux register. Validate direction/tristate/CS/latch
+changes and transitions during partial transfers under the delivered device's
+actual clock/bit-order semantics. These are later SPI-stage requirements, not
+implemented or accepted by the first PCF packet.
+
 ## Existing constraints
 
 - Both upstream QEMU and the Espressif fork reject native Windows
@@ -143,6 +155,9 @@ with the real Windows executable, not only mocked loader calls.
 - [ ] Verify multiple SPI devices with independent CS selections, and add an
   explicit ordered shift-register-chain path for HC595 without treating MOSI
   fan-out as serial propagation. Preserve the existing SSI/default paths.
+- [ ] Validate runtime IO_MUX/GPIO-matrix changes between GPIO and SPI, including
+  event-driven bit-bang and accelerated transfers using one persistent device
+  state, partial transfers and absence of duplicate clocks or pin polling.
 - [ ] Retain the chardev/HCI-H4 adapter for the external Bluetooth fixture.
   Internal ESP32 controller/VHCI implementation remains a separate task.
 - [ ] Use QEMU virtual time and the established main-loop ownership for timers.

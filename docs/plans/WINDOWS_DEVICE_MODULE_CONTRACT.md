@@ -52,6 +52,15 @@ using normal properties and bulk callbacks. No extra device ABI or per-byte
 host translation layer is needed. No HC595 implementation or chain acceptance
 is claimed by the PCF milestone.
 
+Physical pin wiring is separate from runtime mux selection. The host's existing
+IO_MUX/GPIO matrix owns the live signal source, direction and level. Switching
+GPIO/SPI modes must retain the external device and its shift/transaction state.
+Later SPI work must connect edge-driven GPIO bit-bang and accelerated SSI/bulk
+paths to that same state, with a defined handoff and no duplicate clocks, pin
+polling or DLL reload. Existing SSI socket code already checks live GPIO-matrix
+routing; a complete GPIO bit-bang path and mode-transition acceptance remain
+pending. Any shared interface change remains a separately reviewed core change.
+
 ## Build selection and configuration
 
 `windows_device_modules` defaults off; ordinary builds retain all existing
