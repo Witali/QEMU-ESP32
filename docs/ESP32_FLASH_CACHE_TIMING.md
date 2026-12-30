@@ -143,5 +143,7 @@ The separately admitted N1 family passes all nine explicit-check pure C cases
 in ordinary and NDEBUG builds, with natural child/EOF/reader/Job closure and
 complete unchanged inputs. See the [source-bound result](validation/esp32-flash-cache-native-20261229.md)
 and [finite validation proposal](plans/ESP32_FLASH_CACHE_VALIDATION.md).
-Full-QEMU compilation, integrated functional equivalence, pre-effect behavior,
+The combined-tree [B1 offline build](validation/esp32-flash-cache-build-20261230.md)
+has passed independent source/product/configuration/closure collection with
+assertions enabled. Integrated functional equivalence, pre-effect behavior,
 timer ordering, cross-model compatibility and host overhead remain **unqualified**.

@@ -1,5 +1,11 @@
 # B1 combined-tree Windows build capsule
 
+Completed build-only qualification: see the independently collected
+[30 December result](../validation/esp32-flash-cache-build-20261230.md).
+Its exact source is `0d02cd80f667f062a6ebc245d654744fac3cec94`; later validation
+helper commits do not change that producer identity. This result does not
+admit any test, guest or benchmark.
+
 Prepared 30 December 2026 under the human's request to build current Flash-cache
 HEAD with RGB/GDMA and subsequently qualify ESP32/C3/S3. This document grants
 no execution. The exact immutable capsule requires the main reviewer's decision.
