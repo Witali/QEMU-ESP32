@@ -21,6 +21,24 @@ no EXE linker command and identical EXE bytes. ST7789/ILI9341 and bt-test remain
 built in for this milestone; their later conversion is not a PCF acceptance
 dependency. Preserve the full staged plan below for the subsequent work.
 
+Next device milestone (direct user instruction, 2026-12-30): after PCF, deliver
+the existing SSD1306 I2C OLED model as its own DLL, before ST7789/ILI9341 and H4.
+This does not widen the current frozen PCF build/control family. Preserve the
+original `ssd1306` type, control-byte decoder, 128x64 GDDRAM, addressing modes,
+reset/VMState and QEMU display callbacks. Keep the normal built-in selection and
+the existing ESP32-C3 72x40 panel at address 0x3c (offset 28, magnify 4) unchanged
+when the DLL option is off. The DLL remains resident while its console/callbacks
+exist; it adds no new display thread, bus adapter or pin polling.
+
+SSD1306 acceptance must cover ordinary and partial command/data transactions,
+page/horizontal/vertical addressing, display power/inversion/remapping, pixel
+output, reset and independent instances at 0x3c/0x3d on one I2C bus. Check typed
+geometry/unknown-property errors, enabled/disabled startup selection and the
+existing C3 panel workflow. Use always-on byte/pixel/closure checks; the current
+modular OLED smoke test contains assertions and is not full acceptance by itself.
+Collect its actual implementation-only DLL rebuild with zero core compilation
+and EXE link commands under the fixed-host import-surface contract.
+
 The user reiterated that device implementation edits must compile independently
 of the core. For compatible API/ABI and configured inputs, a module-only rebuild
 must compile/link the device DLL with zero core compilation or EXE link commands.
@@ -182,6 +200,10 @@ the normal QEMU GPIO/IRQ/frontend paths, with deterministic lifecycle ownership.
 - [ ] Build the original PCF8574/PCF8575 models as DLLs and deliver real I2C
   DLL devices. Compare full byte, latch, GPIO, IRQ and reset behavior against
   the existing built-in models, including partial reads/writes and addresses.
+- [ ] Deliver the existing SSD1306 I2C OLED as the next independent DLL. Preserve
+  GDDRAM/command/addressing behavior, panel geometry and QEMU frontend lifetime;
+  validate pixels, reset, two addresses/instances, selection/settings and the
+  existing C3 72x40 workflow without changing default built-in configurations.
 - [ ] Deliver the original ST7789/ILI9341 SPI display models as DLLs. Preserve framebuffer,
   command/DC/CS, rotation, pixel/bulk-transfer, reset/backlight and host controls.
   Use the existing paired-build QEMU frontend contract and host ownership.
