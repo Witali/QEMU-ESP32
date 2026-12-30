@@ -222,3 +222,23 @@ foreach test_name, extra: tests
        priority: slow_tests.get(test_name, 30),
        suite: ['unit'])
 endforeach
+
+# The RGB callback harness uses production source with checked host writes.
+# Discard unused machine/QOM setup, including MinGW's unwind references at -O0.
+if have_system and pixman.found() and cc.has_link_argument('-Wl,--gc-sections')
+  rgb_test = executable('test-esp-rgb', 'test-esp-rgb.c', genh,
+    dependencies: [qemuutil, pixman],
+    c_args: cc.get_supported_arguments('-ffunction-sections', '-fdata-sections',
+      '-fno-asynchronous-unwind-tables', '-fno-unwind-tables'),
+    link_args: ['-Wl,--gc-sections'])
+  test('test-esp-rgb', rgb_test, suite: ['unit'])
+endif
+
+if have_system and cc.has_link_argument('-Wl,--gc-sections')
+  gdma_test = executable('test-esp-gdma', 'test-esp-gdma.c', genh,
+    dependencies: [qemuutil],
+    c_args: cc.get_supported_arguments('-ffunction-sections', '-fdata-sections',
+      '-fno-asynchronous-unwind-tables', '-fno-unwind-tables'),
+    link_args: ['-Wl,--gc-sections'])
+  test('test-esp-gdma', gdma_test, suite: ['unit'])
+endif

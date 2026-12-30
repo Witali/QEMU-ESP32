@@ -46,6 +46,42 @@ typedef struct GdmaLinkedList {
     uint32_t next_addr;
 } GdmaLinkedList;
 
+/* Track only addresses already visited: no look-ahead guest reads or list-size
+ * cap. Lazy allocation keeps ordinary single-descriptor requests cheap. */
+typedef struct GdmaDescriptorWalk {
+    uint32_t first;
+    GHashTable *seen;
+} GdmaDescriptorWalk;
+
+static GdmaDescriptorWalk esp_gdma_walk_start(uint32_t address)
+{
+    return (GdmaDescriptorWalk) { .first = address };
+}
+
+static void esp_gdma_walk_clear(GdmaDescriptorWalk *walk)
+{
+    g_clear_pointer(&walk->seen, g_hash_table_destroy);
+}
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC(GdmaDescriptorWalk, esp_gdma_walk_clear)
+
+static void esp_gdma_walk_reset(GdmaDescriptorWalk *walk, uint32_t address)
+{
+    esp_gdma_walk_clear(walk);
+    *walk = esp_gdma_walk_start(address);
+}
+
+static bool esp_gdma_walk_next(GdmaDescriptorWalk *walk, uint32_t address)
+{
+    if (address == walk->first) {
+        return false;
+    }
+    if (!walk->seen) {
+        walk->seen = g_hash_table_new(g_direct_hash, g_direct_equal);
+    }
+    return g_hash_table_add(walk->seen, GUINT_TO_POINTER(address));
+}
+
 
 /**
  * @brief Check whether the new status of any interrupt should trigger an interrupt
@@ -339,6 +375,7 @@ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint
     uint32_t consumed = 0;
     bool exit_loop = false;
     bool error = false;
+    g_auto(GdmaDescriptorWalk) walk = esp_gdma_walk_start(out_addr);
 
     while (!exit_loop && !error) {
         /* Calculate the number of bytes to read from the OUT channel */
@@ -366,13 +403,31 @@ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint
 
                 /* Write back the modified descriptor, should always be valid */
                 valid = esp_gdma_write_descr(s, out_addr, &out_list);
-                assert(valid);
+                if (!valid) {
+                    esp_gdma_set_status(&state->int_state,
+                                       R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
+                    error = true;
+                    break;
+                }
             }
 
             const bool eof_bit = out_list.config.suc_eof;
             /* Remember which descriptor this was before out_addr moves on, so
              * that the EOF descriptor address register can report it below. */
             const uint32_t eof_desc_addr = out_addr;
+
+            /* Productive rings are valid for a finite peripheral request.
+             * Only a repeated walk without consuming bytes is an error. */
+            if (!exit_loop) {
+                if (min) {
+                    esp_gdma_walk_reset(&walk, out_list.next_addr);
+                } else if (!esp_gdma_walk_next(&walk, out_list.next_addr)) {
+                    esp_gdma_set_status(&state->int_state,
+                                       R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
+                    error = true;
+                    break;
+                }
+            }
 
             /* Retrieve the next node  while updating the virtual guest address */
             out_addr = out_list.next_addr;
@@ -454,6 +509,7 @@ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uin
     uint32_t consumed = 0;
     bool exit_loop = false;
     bool error = false;
+    g_auto(GdmaDescriptorWalk) walk = esp_gdma_walk_start(in_addr);
 
     while (!exit_loop && !error) {
 
@@ -492,7 +548,12 @@ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uin
 
             /* Write back the IN node to guest RAM */
             valid = esp_gdma_write_descr(s, in_addr, &in_list);
-            assert(valid);
+            if (!valid) {
+                esp_gdma_set_status(&state->int_state,
+                                   R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+                error = true;
+                break;
+            }
 
             /* Get the next virtual address before replacing the current list node content */
             const uint32_t next_addr = in_list.next_addr;
@@ -500,6 +561,15 @@ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uin
             /* Even if we have to exit the loop, we still have to push the next address to the descriptors stack */
             if (exit_loop) {
                 esp_gdma_push_descriptor(s, chan, ESP_GDMA_IN_IDX, next_addr);
+                break;
+            }
+
+            if (min) {
+                esp_gdma_walk_reset(&walk, next_addr);
+            } else if (!esp_gdma_walk_next(&walk, next_addr)) {
+                esp_gdma_set_status(&state->int_state,
+                                   R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+                error = true;
                 break;
             }
 
@@ -528,7 +598,11 @@ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uin
         in_list.config.owner = 0;
 
         valid = esp_gdma_write_descr(s, in_addr, &in_list);
-        assert(valid);
+        if (!valid) {
+            esp_gdma_set_status(&state->int_state,
+                               R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+            return false;
+        }
 
         /* And store the EOF RX descriptor GUEST address in the correct register.
          * This can be used in the ISR to know which buffer has just been processed. */
@@ -642,6 +716,8 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
         uint32_t remaining = out_list.config.length;
         /* Store the current number of bytes consumed in the "out" buffer */
         uint32_t consumed = 0;
+        g_auto(GdmaDescriptorWalk) out_walk = esp_gdma_walk_start(out_addr);
+        g_auto(GdmaDescriptorWalk) in_walk = esp_gdma_walk_start(in_addr);
 
         bool exit_loop = false;
 
@@ -655,7 +731,9 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
         while (!exit_loop && !error) {
 
             /* Calculate the number of bytes to send to the in channel */
-            const uint32_t min = MIN(in_list.config.size, out_list.config.length);
+            const uint32_t in_remaining = in_list.config.size -
+                                          in_list.config.length;
+            const uint32_t min = MIN(in_remaining, remaining - consumed);
 
             /* Perform the actual copy, for the same reasons as stated above, use the error boolean */
             valid = esp_gdma_read_guest(s, out_list.buf_addr + consumed, tmp_buffer, min);
@@ -684,7 +762,12 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
                     out_list.config.owner = 0;
                     /* Write back the modified descriptor, should always be valid */
                     valid = esp_gdma_write_descr(s, out_addr, &out_list);
-                    assert(valid);
+                    if (!valid) {
+                        esp_gdma_set_status(&state_out->int_state,
+                                           R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
+                        error = true;
+                        break;
+                    }
                 }
                 exit_loop = out_list.config.suc_eof ? true : false;
                 if (exit_loop) {
@@ -692,6 +775,15 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
                 }
 
                 const uint32_t next_addr = out_list.next_addr;
+                /* Memory-to-memory has no byte-count limit: OUT must reach
+                 * EOF, even when a circular chain keeps copying bytes. */
+                if (!exit_loop &&
+                    !esp_gdma_walk_next(&out_walk, next_addr)) {
+                    esp_gdma_set_status(&state_out->int_state,
+                                       R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
+                    error = true;
+                    break;
+                }
                 valid = esp_gdma_next_list_node(s, chan, ESP_GDMA_OUT_IDX, &out_list);
 
                 /* Only check the valid flag and the owner if we don't have to exit the loop*/
@@ -714,7 +806,12 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
 
                 /* Write back the IN node to guest RAM */
                 valid = esp_gdma_write_descr(s, in_addr, &in_list);
-                assert(valid);
+                if (!valid) {
+                    esp_gdma_set_status(&state_in->int_state,
+                                       R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+                    error = true;
+                    break;
+                }
 
                 /* Check that we do have more "in" buffers, if that's not the case, raise an error..
                  * TODO: Check if the behavior is the same as Peripheral-to-Memory transfers, where
@@ -732,6 +829,15 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
                  * reset the owner and update the suc_eof flag */
                 if (exit_loop) {
                     esp_gdma_push_descriptor(s, chan, ESP_GDMA_IN_IDX, next_addr);
+                    break;
+                }
+
+                if (min) {
+                    esp_gdma_walk_reset(&in_walk, next_addr);
+                } else if (!esp_gdma_walk_next(&in_walk, next_addr)) {
+                    esp_gdma_set_status(&state_in->int_state,
+                                       R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+                    error = true;
                     break;
                 }
 
@@ -760,7 +866,12 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
 
             /* Write back the previous changes */
             valid = esp_gdma_write_descr(s, in_addr, &in_list);
-            assert(valid);
+            if (!valid) {
+                esp_gdma_set_status(&state_in->int_state,
+                                   R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
+                g_free(tmp_buffer);
+                return;
+            }
 
             /* And store the EOF RX descriptor GUEST address in the correct register.
              * This can be used in the ISR to know which buffer has just been processed. */
