@@ -78,6 +78,9 @@
 
 
 #define IEEE80211_HEADER_SIZE               24
+#define IEEE80211_MAX_FRAME_BODY_SIZE       2304
+#define IEEE80211_LLC_SNAP_SIZE             8
+#define IEEE80211_FCS_SIZE                  4
 
 typedef struct beacon_info_t {
     uint64_t timestamp;
