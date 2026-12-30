@@ -1,5 +1,23 @@
 # Branch catalog
 
+30 December 2026 merged-source collection: the Flash-cache lane's source
+`0d02cd80f6` completed its first offline two-job full build with seven products,
+assertions and Werror enabled. Independent collection joins the current
+RGB/GDMA compilation graph, all declared inputs, products and natural process
+closure. This is build-only qualification; product-bound ESP32/C3/S3 and
+full-machine regressions remain pending.
+
+The ESP8266 lane's selected security-merged source plus explicit RF overlays
+completed eighteen composed functional controllers, 65 C cases, RGB/GDMA units,
+four corrected receive methods and the full eleven-delay +/-2% Hello cycle.
+The first long-socket-path case remains negative; its three complete positive
+controllers and the fresh fifteen-controller continuation are recorded
+separately. Two fixed synthetic RF inputs progress to a custom RTC clock-profile
+rejection at `0x60000710`; the generic invalid-access field remains absent.
+These are bounded station diagnostics, with no station initialization, network,
+physical RF or installed-runtime acceptance. The overlays are not main feature
+integration, and this catalog does not publish their development history.
+
 30 December 2026 PCF DLL milestone: local source checkpoint `b4fe9cf19f`
 records the collected retained-pair test. One PCF8575 description edit with an
 unchanged import set rebuilt only its module object/archive/DLL, with zero core
@@ -814,7 +832,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
 | `codex/windows-device-dll` | Active user-requested startup-only external-device DLL implementation, PCF8574/PCF8575 first; built-in defaults retained and SSD1306 next. Normal security-source merge `5b3f5dc8e3` includes RGB/GDMA fixes. Checkpoint `b4fe9cf19f` records the retained-pair same-import-set module edit with zero core compilation/EXE relink and fresh four-instance I2C/nINT/reset controls; earlier model oracles passed 13/18 cases. General fixed-host import-surface independence, dirty-version separation, the matched runtime benchmark and current-tree/cross-model qualification remain pending. Frozen older cases keep their original source authority. Address/range/collision and live-pin routing work remain later scope; no installed runtime replacement. |
-| `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Normal security-source merge `63209bb415` includes the latest RGB/GDMA fixes and preserves the existing cache unit registration. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases; report `0401a00bad` retains that exact limited authority. The merged tree, full-machine/QOM/CPU integration, guest/cross-model behavior, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
+| `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Normal security-source merge `63209bb415` includes RGB/GDMA fixes. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases; report `0401a00bad` retains that limited authority. Merged source `0d02cd80f6` now has an independently collected seven-product offline build with assertions/Werror enabled. Product-bound ESP32/C3/S3, full-machine/QOM/CPU integration, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
