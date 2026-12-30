@@ -94,6 +94,14 @@ shared configuration must remain the reviewed positive integer. These checks
 permit other functional owners up to that limit; the family requests one slot
 from the coordinator and never terminates another owner's process.
 
+Python controller launches must already select `-nic none`. Their observer
+retains existing explicit audio selections and appends `-audio none` when
+neither audio option is present. Actual bound arguments are recorded. The
+bound QEMU source does not provide the previously considered legacy
+`QEMU_AUDIO_DRV` fallback, so the proposal does not rely on that environment
+variable. C qtest already supplies `-audio none`; its implicit default network
+constructor requires an explicit reviewer disposition before these leaves run.
+
 ## Required collection and boundaries
 
 Proposed top-level commands: 4 native, 11 qtest, 7 Python controller families = 22.

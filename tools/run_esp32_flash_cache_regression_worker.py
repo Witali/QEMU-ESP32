@@ -119,8 +119,17 @@ def main():
         limit = json.loads(args.guest_config.read_text())['QEMU_MAX_CONCURRENT']
         need(type(limit) is int and limit == args.guest_limit and
              guest_count() < limit, 'Fresh shared guest capacity refused')
-        proc = original_popen(*positional, **keywords)
-        actors.append((proc, [str(v) for v in argv]))
+        bound = list(argv)
+        need('-nic' in bound and bound[bound.index('-nic') + 1] == 'none',
+             'Controller requires the declared network-free launch')
+        if '-audio' not in bound and '-audiodev' not in bound:
+            bound += ['-audio', 'none']
+        if positional:
+            proc = original_popen(bound, *positional[1:], **keywords)
+        else:
+            keywords = dict(keywords, args=bound)
+            proc = original_popen(**keywords)
+        actors.append((proc, [str(v) for v in bound]))
         return proc
 
     subprocess.Popen = observed_popen
