@@ -1,5 +1,17 @@
 # Branch catalog
 
+30 December 2026 PCF DLL milestone: local source checkpoint `b4fe9cf19f`
+records the collected retained-pair test. One PCF8575 description edit with an
+unchanged import set rebuilt only its module object/archive/DLL, with zero core
+compilations or EXE links and unchanged EXE/symbol bytes and modification times.
+A fresh process loaded the changed DLL and passed four-instance I2C, partial-pair,
+latch-isolation, five nINT-edge and reset/closure controls. The earlier collector
+negative remains preserved. This narrow proof does not cover new host imports,
+dirty-version dependencies, the combined RGB/GDMA tree, matched runtime cost or
+default-off/cross-model integration. Built-in defaults remain retained; the fixed
+host build boundary and SSD1306 source work are next. No implementation is merged
+into main and no installed runtime or remote ref is changed by this catalog.
+
 30 December 2026 security follow-up synchronization: the additional main RGB
 surface correction `b8d2182459` and GDMA walk correction `04ddd3dd2e` are included
 in all three active development lanes through normal merges of exact main
@@ -18,8 +30,9 @@ Hello cycle, and three clean station diagnostics. Default and sample-only
 profiles preserve their prior boundaries; explicit sample zero plus the
 default-off antenna-startup approximation reaches the next read at `0x600005e8`.
 Physical RF and networking remain unqualified. The PCF DLL model oracles passed
-13/18 cases; independent rebuild, fixed import-surface and matched runtime-cost
-proofs remain pending. Built-in device defaults are retained, with SSD1306 next.
+13/18 cases; the narrow independent rebuild proof is recorded above. General
+fixed import-surface independence and matched runtime-cost proofs remain pending.
+Built-in device defaults are retained, with SSD1306 next.
 This snapshot has 41 local branches, 31 tracking refs and 28 worktrees. No fetch,
 server query, implementation integration into main, runtime replacement or push
 was performed by this catalog/source synchronization.
@@ -800,7 +813,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
-| `codex/windows-device-dll` | Active user-requested startup-only external-device DLL implementation, PCF8574/PCF8575 first; built-in defaults retained and SSD1306 next. Normal security-source merge `5b3f5dc8e3` includes RGB/GDMA fixes. Earlier native PE feasibility and real PCF model oracles passed (13/18 cases); the controlled zero-core-compilation/no-EXE-relink proof remains pending, as do fixed-host import-surface independence and the matched runtime benchmark. Frozen older cases keep their original source authority. Address/range/collision and live-pin routing work remain later scope; no installed runtime replacement. |
+| `codex/windows-device-dll` | Active user-requested startup-only external-device DLL implementation, PCF8574/PCF8575 first; built-in defaults retained and SSD1306 next. Normal security-source merge `5b3f5dc8e3` includes RGB/GDMA fixes. Checkpoint `b4fe9cf19f` records the retained-pair same-import-set module edit with zero core compilation/EXE relink and fresh four-instance I2C/nINT/reset controls; earlier model oracles passed 13/18 cases. General fixed-host import-surface independence, dirty-version separation, the matched runtime benchmark and current-tree/cross-model qualification remain pending. Frozen older cases keep their original source authority. Address/range/collision and live-pin routing work remain later scope; no installed runtime replacement. |
 | `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Normal security-source merge `63209bb415` includes the latest RGB/GDMA fixes and preserves the existing cache unit registration. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases; report `0401a00bad` retains that exact limited authority. The merged tree, full-machine/QOM/CPU integration, guest/cross-model behavior, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
