@@ -35,6 +35,14 @@ this profile, the station reaches a 32-bit read at `0x600005e8`, PC `0x40257c8b`
 in `chip_v6_rf_init +0x43`. The ordinary profiles retain both earlier boundaries;
 station initialization and all network/yoRadio goals remain open.
 
+The [qualified RF-init software word](ESP8266_RF_INIT_WORD.md) now passes 65 C
+tests and eighteen composed compatibility controllers on nine fresh full-build
+products, including the main RGB/GDMA corrections. Full Hello World repeats
+eleven +/-2% delays and its guest-requested restart. Both explicit RF inputs
+advance the station to an unsupported RTC clock-profile write at `0x60000710`,
+PC `0x40257cb9`. Its source-derived `0xf2000000` profile is not implemented;
+the generic invalid-access field is absent for this custom diagnostic.
+
 ## Evidence at this checkpoint
 
 | Area | Actual result | Remaining requirement |
@@ -46,7 +54,7 @@ station initialization and all network/yoRadio goals remain open.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Independent antenna-startup profile passes 63 C tests, 16 compatibility controllers and full Hello +/-2%; all three station profiles collect cleanly | Default retains `0x60009800`, sample-only retains `0x60009b00`; both explicit options reach `0x600005e8`, PC `0x40257c8b` in `chip_v6_rf_init +0x43`; station initialization/association/IP/packets remain open |
+| Official station example | Independent RF-word profile passes 65 C tests, 18 composed controllers and full Hello +/-2%; five station profiles collect cleanly | Earlier profiles preserve `0x60009800`, `0x60009b00` and `0x600005e8`; explicit RF inputs reach the custom RTC `0x60000710` clock-profile rejection at `0x40257cb9`; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -116,9 +124,28 @@ completed execution, and passing one milestone does not complete the full goal.
       The [antenna-startup contract](ESP8266_ANT_INIT.md) passes 63 C tests,
       sixteen compatibility controllers, full Hello +/-2% and three station
       diagnostics. Physical antenna/RF/CCA semantics remain unknown.
-- [ ] Establish the actual `0x600005e8` read contract in `chip_v6_rf_init`, then
-      qualify its focused successor. Station initialization remains open.
+- [x] Qualify the explicit software-facing `0x600005e8` read/RMW boundary in
+      `chip_v6_rf_init`. The independent default-off
+      [software-word profile](ESP8266_RF_INIT_WORD.md) passes 65 C tests,
+      eighteen composed compatibility controllers, full Hello +/-2% and five
+      clean station diagnostics. Thirty-nine pure observer methods pass ordinary
+      and optimized Python. The long-socket setup negative remains retained;
+      a successful short-path successor executes only its failed row and the
+      fourteen never-run rows, without replaying the completed three-row prefix.
+- [x] Collect two bounded read-only loader snapshots of `0x600005e8`; agree on
+      selected field observations and close the serial owner naturally. Keep
+      raw values local and distinguish loader state from SDK/power-on behavior.
+- [x] Qualify explicit initial-word input and source-bound RMW field preservation
+      with four fixed synthetic seeds, without hardcoding physical values or
+      inferring RF/clock/readiness semantics from the snapshots.
+- [ ] Qualify the SDK-observed additional RTC `0x60000710` profile. The actual
+      custom rejection is at `chip_v6_rf_init +0x71`; the source-derived
+      operation ORs bit 25 into the admitted `0xf0000000` model profile.
+      Preserve unknown physical meaning and existing clock/IRQ/reset behavior.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
+- [x] Read-only review of the actual native yoRadio candidate distinguishes
+      committed CPU160/DIO40 defaults from its changing SPI-PDM/I2S selection;
+      no immutable application handoff or execution is inferred.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.
 - [ ] Final affected-model regressions and integration evidence complete.
@@ -191,6 +218,12 @@ TRM as the first authorities. Compare other implementations only after source,
 license and behavior review. Similar ESP32 peripheral names are not evidence of
 identical ESP8266 registers or clocks.
 
+Official ESP8266 descriptions take priority over ESP32-family implementations.
+Use the [source-bound reuse review](ESP8266_REUSE_REVIEW.md) to separate proven
+common infrastructure from chip-specific contracts. Where documentation is
+incomplete, keep exact SDK/ROM usage and condition-bound physical observations
+separate, and label any remaining approximation explicitly.
+
 | Official example under `examples/peripherals` | Required observations |
 | --- | --- |
 | `uart_echo`, `uart_events`, `uart_select` | FIFO state, RX/TX ordering, configured baud, interrupt acknowledgment and reset |
@@ -245,6 +278,13 @@ before full networking exists; it does not complete the network requirement.
 
 ## 5. Implement the networking required by the actual firmware
 
+The [official ESP8266 TRM](https://documentation.espressif.com/esp8266-technical_reference_en.pdf)
+sections 3.3.2 and 10.2.2 describe three-word buffer descriptors in their
+SDIO/SLC contexts. Their ownership/frame/buffer fields are useful primary
+evidence, but do not by themselves establish the Wi-Fi WDEV register addresses,
+queue selection, IRQ or RX status contract. Bind the actual Wi-Fi driver's
+consumed descriptor path before reusing those layouts or an ESP32 MAC model.
+
 1. From the observed official station path, define the required ESP8266 MAC,
    PHY-control, WDEV IRQ, buffer/descriptor and data-path contracts. Distinguish
    known fields from unresolved radio behavior and explicit approximations.
@@ -269,8 +309,11 @@ stage incomplete.
 
 1. Obtain an immutable source/config/toolchain/application handoff. The local
    `esp8266/rtos-sdk-native` project is the current candidate, not a qualified
-   QEMU product. Its documented main profile uses CPU160/QIO40 and I2S-PDM32
-   with SLC DMA; confirm these against the selected handoff before building.
+   QEMU product. Read-only inspection confirms committed CPU160/DIO40/4 MiB
+   defaults; the changing working tree describes HSPI SPI-PDM and an optional
+   fixed-pin I2S/SLC DMA path. Freeze the actual CMake selection, sdkconfig and
+   audio source together with the handed-off image. The earlier QIO40/I2S-PDM32
+   description must not silently select a different application profile.
 2. Enumerate its actual dependencies: flash/cache/NVS, FreeRTOS timers, network,
    UART/control, I2S/SLC/PDM and any selected display, input or storage devices.
    Do not substitute an easier Arduino demo or a different audio backend.
