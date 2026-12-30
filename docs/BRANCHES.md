@@ -1,5 +1,18 @@
 # Branch catalog
 
+30 December 2026 ESP8266 topic publication: the owner reports server-verified
+checkpoint `06991e6449`, and the locally read branch and tracking ref agree.
+Source commit `5aad5dbdf7` records the explicit default-off RF input profile;
+the seven committed logical source bodies match the collected build inputs.
+Its `docs/validation/esp8266-rf-init-word-20261230.json` qualification report
+remains on the development branch. The collected eighteen controllers, 65 C
+cases, full +/-2% Hello cycle and five station diagnostics retain their exact
+scope. Both synthetic RF profiles stop at the custom RTC rejection described
+below; their generic invalid-access key is absent, not a stored JSON null.
+Station networking, physical RF and the next RTC profile remain open. Only the
+topic was published by its owner; this catalog does not merge that feature into
+main, replace a runtime or perform a server query or push.
+
 30 December 2026 merged-source collection: the Flash-cache lane's source
 `0d02cd80f6` completed its first offline two-job full build with seven products,
 assertions and Werror enabled. Independent collection joins the current
@@ -41,8 +54,8 @@ history, frozen cases and installed/consumer runtimes are preserved. The
 [GDMA](validation/esp-gdma-walks.md) reports describe their main-source tests;
 these Git merges do not qualify a newly combined feature binary.
 
-The latest owner-published ESP8266 topic checkpoint is `bc386a8d2d`; the local
-tracking ref matches, while its newer local merge is not published by this task.
+The earlier owner-published ESP8266 topic checkpoint was `bc386a8d2d` before
+the security merge and RF-input qualification recorded above.
 That checkpoint passes sixteen controllers/63 C cases, the full eleven-delay
 Hello cycle, and three clean station diagnostics. Default and sample-only
 profiles preserve their prior boundaries; explicit sample zero plus the
@@ -826,7 +839,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active official SDK station development. Local normal security-source merge `8aa7a2ca82` includes the latest RGB/GDMA fixes; nine unfinished RF/observer files are preserved. Owner-published checkpoint `bc386a8d2d` passes sixteen controllers/63 C cases, the full eleven-delay +/-2% Hello cycle and three clean diagnostics. Explicit synthetic sample zero plus the default-off antenna-startup approximation reaches `0x600005e8`; physical RF/networking remain unqualified. Earlier negatives remain retained. New merged-source builds need separate qualification; no main feature integration or installed-runtime promotion. |
+| `codex/esp8266-integration` | Active official SDK station development, clean owner-published checkpoint `06991e6449`. Normal security merge `8aa7a2ca82` includes RGB/GDMA fixes; RF source `5aad5dbdf7` matches the collected overlays. Eighteen composed controllers/65 C cases, native RGB/GDMA and four receive methods, the full eleven-delay +/-2% Hello cycle and five clean station diagnostics passed. Fixed synthetic RF inputs reach the custom RTC rejection at `0x60000710`; generic invalid-access keys are absent for those two profiles. Earlier negatives remain retained. RTC profile/networking/physical RF remain open; no main feature integration or installed-runtime promotion. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
@@ -865,7 +878,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/esp-hid-host-qemu` | Published pause/resume checkpoint, independently server-verified on 2026-12-27 at `556fefb4255a94ea4ff82ee5ec2644b816a10cae`. Native baseline/expected-negative proof only; unresolved Boot semantics and unrun SDK/guest/full-model qualification. |
 | `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
 | `origin/codex/esp8266-bringup` | Owner-verified server publication at `d3c7c03f31e90e764a37a8db614bfa59139c661f` on 2026-12-28, independently matched by local tracking-ref read. Includes private WDEV/UART results, first Hello World and the retained negative countdown/restart cycle. Earlier approximation and provenance limits remain explicit. No fetch/server query by this catalog update, complete application acceptance, main integration or runtime promotion. |
-| `origin/codex/esp8266-integration` | Owner-reported server-verified topic publication on 2026-12-30 at `bc386a8d2d35d55776054cca9c067394c3d11987`; the locally read tracking ref matches. Includes source-bound default-off antenna-startup latches and 63-C/16-controller/Hello/three-diagnostic evidence, with explicit sample-zero plus antenna profile blocked by `0x600005e8`. No physical RF/network acceptance or main feature integration. The later local security merge has not been published by this task. No new server query or push by this catalog. |
+| `origin/codex/esp8266-integration` | Owner-reported server-verified topic publication on 2026-12-30 at `06991e6449bf64dddeadb8ad9d888a9d6323cab0`; the locally read tracking ref matches. Includes the security merge and source-bound RF-input qualification: eighteen composed controllers/65 C cases, RGB/GDMA, receive regression, full Hello and five station diagnostics. Networking/physical RF remain unqualified at the custom RTC boundary. No main feature integration, server query or push by this catalog. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
