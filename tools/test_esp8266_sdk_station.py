@@ -44,12 +44,17 @@ class PanicObserver:
 
 
 def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
-             ant_init_approx=False):
+             ant_init_approx=False, rf_init_word_approx=False,
+             sdk_rf_init_word=None):
     need(1 <= seconds <= 10, "Station observation bound")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
          "Synthetic SDK BB sample must fit 13 bits")
     need(type(ant_init_approx) is bool, "Antenna-init approximation must be boolean")
+    need(type(rf_init_word_approx) is bool, "RF-init word approximation must be boolean")
+    need(sdk_rf_init_word is None or
+         (type(sdk_rf_init_word) is int and 0 <= sdk_rf_init_word <= 0xffffffff),
+         "Synthetic SDK RF initial word must fit 32 bits")
     out.mkdir(parents=True, exist_ok=False)
     result = dict(diagnosticCollected=False, diagnosticPassed=False,
                   example="official unmodified SDK station",
@@ -59,6 +64,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   sdkBbSample=sdk_bb_sample, physicalBbSampleQualified=False,
                   experimentalAntInitApprox=ant_init_approx,
                   physicalAntennaBehaviorQualified=False,
+                  experimentalRfInitWordApprox=rf_init_word_approx,
+                  physicalRfControlQualified=False,
+                  syntheticRfInitWordProvided=sdk_rf_init_word is not None,
+                  sdkRfInitWord=sdk_rf_init_word,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -66,7 +75,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
     try:
         trace(qemu, rom, flash, out, seconds, result, True, True, True,
               sdk_observer=observer, icount_sleep="off", uart_timestamps=True,
-              sdk_bb_sample=sdk_bb_sample, ant_init_approx=ant_init_approx)
+              sdk_bb_sample=sdk_bb_sample, ant_init_approx=ant_init_approx,
+              rf_init_word_approx=rf_init_word_approx,
+              sdk_rf_init_word=sdk_rf_init_word)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -119,11 +130,19 @@ def main():
     parser.add_argument("--ant-init-approx", action="store_true",
                         help="Opt into the SDK antenna-startup word latches; "
                              "not antenna/RF/CCA behavior")
+    parser.add_argument("--rf-init-word-approx", action="store_true",
+                        help="Opt into the SDK 0x600005e8 word latch; "
+                             "not RF calibration, readiness or clock behavior")
+    parser.add_argument("--sdk-rf-init-word", type=lambda value: int(value, 0),
+                        help="Explicit synthetic 32-bit initial RF word; "
+                             "does not enable the profile or qualify hardware")
     args = parser.parse_args()
     result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
                       args.flash.resolve(strict=True), args.out.resolve(), args.seconds,
                       sdk_bb_sample=args.sdk_bb_sample,
-                      ant_init_approx=args.ant_init_approx)
+                      ant_init_approx=args.ant_init_approx,
+                      rf_init_word_approx=args.rf_init_word_approx,
+                      sdk_rf_init_word=args.sdk_rf_init_word)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

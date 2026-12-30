@@ -58,6 +58,14 @@
 #define PHY_ANT_FIELD_VALUE 0x800U
 #define PHY_ANT_SELECT_VALUE 2U
 #define PHY_ANT_UNMAPPED_GAP 0x60009b04
+/* Independent SDK RF-init word oracle, without physical field names. */
+#define PHY_RF_INIT_WORD 0x600005e8
+#define PHY_RF_INIT_VALUE (1U << 23)
+#define PHY_RF_INIT_CLEAR23_24 0xfe7fffffU
+#define PHY_RF_INIT_CLEAR27 0xf7ffffffU
+#define PHY_RF_INIT_SOURCE_FIELDS (PHY_RF_INIT_VALUE | (1U << 24) | (1U << 27))
+/* Fixed synthetic fixture, not a board sample. */
+#define PHY_RF_INIT_FIXTURE_SEED 0x28123456U
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -2924,6 +2932,161 @@ static void test_phy_ant_init_property(void)
     }
 }
 
+static void check_phy_rf_init_seed(uint32_t seed, unsigned flags)
+{
+    QTestState *s = qtest_initf(
+        "-machine esp8266,rom-zero-clear=%s,rtc-power-approx=%s "
+        "-serial null -serial null "
+        "-global driver=esp8266.phy-config,"
+        "property=rf-init-word-approx,value=%s "
+        "-global driver=esp8266.phy-config,"
+        "property=ant-init-approx,value=%s "
+        "-global driver=esp8266.phy-config,"
+        "property=bb-sample-approx,value=%s "
+        "-global driver=esp8266.phy-config,"
+        "property=sdk-bb-sample,value=%u "
+        "-global driver=esp8266.phy-config,"
+        "property=sdk-rf-init-word,value=%u",
+        flags & 8 ? "on" : "off", flags & 16 ? "on" : "off",
+        flags & 1 ? "on" : "off", flags & 2 ? "on" : "off",
+        flags & 4 ? "on" : "off", PHY_SDK_BB_SAMPLE_FIXTURE, seed);
+    int64_t before_ns = qtest_clock_step(s, 0);
+    int64_t after_ns;
+    uint32_t expected = flags & 1 ? seed : 0;
+    uint32_t word;
+
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    qtest_writel(s, PHY_RF_INIT_WORD, expected);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    /* Exact observed RMW masks; no physical clearing effect is inferred. */
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD, word & PHY_RF_INIT_CLEAR23_24);
+    expected &= PHY_RF_INIT_CLEAR23_24;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD, word & PHY_RF_INIT_CLEAR27);
+    expected &= PHY_RF_INIT_CLEAR27;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD,
+                 (word & PHY_RF_INIT_CLEAR23_24) | PHY_RF_INIT_VALUE);
+    expected = flags & 1 ? expected | PHY_RF_INIT_VALUE : 0;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    qtest_writel(s, PHY_RF_INIT_WORD, expected ^ (1U << 24));
+    qtest_writel(s, PHY_RF_INIT_WORD, expected ^ (1U << 27));
+    qtest_writel(s, PHY_RF_INIT_WORD, expected ^ 1U);
+    qtest_writeb(s, PHY_RF_INIT_WORD, 0);
+    qtest_writew(s, PHY_RF_INIT_WORD, 0);
+    qtest_writew(s, PHY_RF_INIT_WORD + 1, 0xffff);
+    qtest_writel(s, PHY_RF_INIT_WORD + 1, 0xffffffff);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    word = qtest_readb(s, PHY_RF_INIT_WORD);
+    g_assert_cmphex(word, ==, 0);
+    word = qtest_readw(s, PHY_RF_INIT_WORD);
+    g_assert_cmphex(word, ==, 0);
+    word = qtest_readl(s, PHY_RF_INIT_WORD + 1);
+    g_assert_cmphex(word, ==, 0);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD, word & PHY_RF_INIT_CLEAR27);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD, word & PHY_RF_INIT_CLEAR23_24);
+    expected &= PHY_RF_INIT_CLEAR23_24;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD,
+                 (word & PHY_RF_INIT_CLEAR23_24) | PHY_RF_INIT_VALUE);
+    expected = flags & 1 ? expected | PHY_RF_INIT_VALUE : 0;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    qtest_writel(s, PHY_RF_INIT_WORD - 4, 0xffffffff);
+    qtest_writel(s, PHY_RF_INIT_WORD + 4, 0xffffffff);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD - 4, 0);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD + 4, 0);
+    qtest_writel(s, PHY_ANT_SET_WORD, PHY_ANT_SET_VALUE);
+    check_phy_ant_word(s, PHY_ANT_SET_WORD,
+                       flags & 2 ? PHY_ANT_SET_VALUE : 0);
+    check_phy_sample(s, flags & 4 ? PHY_SDK_BB_SAMPLE_FIXTURE : 0);
+    qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+    word = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+    g_assert_cmphex(word, ==, PULSE_RESET_GUARD_VALUE);
+    word = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(word, ==, 0);
+    word = qtest_readl(s, 0x3ff00014);
+    g_assert_cmphex(word, ==, 0);
+    after_ns = qtest_clock_step(s, 0);
+    g_assert_cmpint(after_ns, ==, before_ns);
+    gpio_reset(s);
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, flags & 1 ? seed : 0);
+    check_phy_ant_word(s, PHY_ANT_SET_WORD, 0);
+    check_phy_sample(s, flags & 4 ? PHY_SDK_BB_SAMPLE_FIXTURE : 0);
+    word = qom_uint(s, "/machine/soc/phy-config", "sdk-rf-init-word");
+    g_assert_cmphex(word, ==, seed);
+    word = qtest_readl(s, PHY_RF_INIT_WORD);
+    qtest_writel(s, PHY_RF_INIT_WORD,
+                 (word & PHY_RF_INIT_CLEAR23_24) | PHY_RF_INIT_VALUE);
+    expected = flags & 1 ? (seed & PHY_RF_INIT_CLEAR23_24) |
+                          PHY_RF_INIT_VALUE : 0;
+    check_phy_ant_word(s, PHY_RF_INIT_WORD, expected);
+    qtest_quit(s);
+}
+
+static void test_phy_rf_init_word(void)
+{
+    static const uint32_t seeds[] = {
+        0, PHY_RF_INIT_SOURCE_FIELDS, PHY_RF_INIT_FIXTURE_SEED, UINT32_MAX,
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+        for (unsigned flags = 0; flags < 32; flags++) {
+            check_phy_rf_init_seed(seeds[i], flags);
+        }
+    }
+}
+
+static void test_phy_rf_init_property(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,"
+            "property=rf-init-word-approx,value=%s "
+            "-global driver=esp8266.phy-config,"
+            "property=sdk-rf-init-word,value=%u",
+            enabled ? "on" : "off", PHY_RF_INIT_FIXTURE_SEED);
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "rf-init-word-approx");
+        QDict *response;
+        uint32_t seed;
+
+        g_assert_cmpint(retained, ==, enabled);
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'rf-init-word-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'rf-init-word-approx', 'value': true } }");
+        }
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                     "rf-init-word-approx");
+        g_assert_cmpint(retained, ==, enabled);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config',"
+            "'property': 'sdk-rf-init-word', 'value': 0 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        seed = qom_uint(s, "/machine/soc/phy-config", "sdk-rf-init-word");
+
+        g_assert_cmphex(seed, ==, PHY_RF_INIT_FIXTURE_SEED);
+        check_phy_ant_word(s, PHY_RF_INIT_WORD,
+                           enabled ? PHY_RF_INIT_FIXTURE_SEED : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
@@ -3009,5 +3172,8 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/phy/ant-init-latches", test_phy_ant_init_latches);
     qtest_add_func("/esp8266/phy/ant-init-property",
                    test_phy_ant_init_property);
+    qtest_add_func("/esp8266/phy/rf-init-word", test_phy_rf_init_word);
+    qtest_add_func("/esp8266/phy/rf-init-word-property",
+                   test_phy_rf_init_property);
     return g_test_run();
 }

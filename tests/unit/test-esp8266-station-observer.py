@@ -48,12 +48,14 @@ class StationObserverTests(unittest.TestCase):
                 self.observer.poll(None)
 
     def run_fake_trace(self, text="", changes=None, failure=False, name="result",
-                       sample=None, ant=False):
+                       sample=None, ant=False, rf=False, rf_word=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
             result["forwardedSample"] = kwargs.get("sdk_bb_sample")
             result["forwardedAntApprox"] = kwargs.get("ant_init_approx")
+            result["forwardedRfWordApprox"] = kwargs.get("rf_init_word_approx")
+            result["forwardedRfInitialWord"] = kwargs.get("sdk_rf_init_word")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -64,7 +66,8 @@ class StationObserverTests(unittest.TestCase):
         with patch.object(station, "trace", fake_trace):
             return station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
                                     self.root / name, sdk_bb_sample=sample,
-                                    ant_init_approx=ant)
+                                    ant_init_approx=ant, rf_init_word_approx=rf,
+                                    sdk_rf_init_word=rf_word)
 
     def test_clean_diagnostic_does_not_qualify_network(self):
         result = self.run_fake_trace("ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n")
@@ -172,6 +175,82 @@ class StationObserverTests(unittest.TestCase):
         self.assertFalse(result["dhcpQualified"])
         self.assertFalse(result["packetExchangeQualified"])
         self.assertFalse(result["physicalAntennaBehaviorQualified"])
+
+
+    def test_rf_word_profile_is_explicit_and_independent(self):
+        ordinary = self.run_fake_trace(name="ordinary")
+        self.assertFalse(ordinary["experimentalRfInitWordApprox"])
+        self.assertFalse(ordinary["forwardedRfWordApprox"])
+        supplied = self.run_fake_trace(name="rf", rf=True)
+        self.assertTrue(supplied["experimentalRfInitWordApprox"])
+        self.assertTrue(supplied["forwardedRfWordApprox"])
+        self.assertFalse(supplied["experimentalAntInitApprox"])
+        self.assertFalse(supplied["syntheticSdkBbSampleProvided"])
+        self.assertFalse(supplied["physicalRfControlQualified"])
+
+    def test_rf_word_profile_rejects_non_boolean_before_io(self):
+        for rf in (None, 0, 1, "on"):
+            out = self.root / str(rf)
+            with self.subTest(rf=rf), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
+                                     out, rf_init_word_approx=rf)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, rf_init_word_approx=rf)
+                connection.assert_not_called()
+
+    def test_rf_word_profile_does_not_qualify_network(self):
+        result = self.run_fake_trace(
+            "ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n", sample=0, ant=True, rf=True)
+        self.assertTrue(result["diagnosticPassed"])
+        self.assertTrue(result["stationInitFinished"])
+        self.assertFalse(result["physicalRfControlQualified"])
+        self.assertFalse(result["associationQualified"])
+        self.assertFalse(result["dhcpQualified"])
+        self.assertFalse(result["packetExchangeQualified"])
+
+
+    def test_rf_initial_word_is_explicit_and_does_not_enable_profile(self):
+        ordinary = self.run_fake_trace(name="ordinary")
+        self.assertFalse(ordinary["syntheticRfInitWordProvided"])
+        self.assertIsNone(ordinary["sdkRfInitWord"])
+        for value in (0, 0x09800000, 0x28123456, 0xffffffff):
+            result = self.run_fake_trace(name=str(value), rf_word=value)
+            self.assertTrue(result["syntheticRfInitWordProvided"])
+            self.assertEqual(result["sdkRfInitWord"], value)
+            self.assertEqual(result["forwardedRfInitialWord"], value)
+            self.assertFalse(result["experimentalRfInitWordApprox"])
+            self.assertFalse(result["physicalRfControlQualified"])
+
+    def test_rf_initial_word_rejects_bad_values_before_io(self):
+        for value in (-1, 0x100000000, True, False, "0", 0.5):
+            out = self.root / str(value)
+            with self.subTest(value=value), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"),
+                                     out, sdk_rf_init_word=value)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"),
+                                  self.root, 1, {}, sdk_rf_init_word=value)
+                connection.assert_not_called()
+
+    def test_rf_initial_word_does_not_qualify_network(self):
+        result = self.run_fake_trace(
+            "ESP_WIFI_MODE_STA\nwifi_init_sta finished.\n", sample=0, ant=True,
+            rf=True, rf_word=0x28123456)
+        self.assertTrue(result["diagnosticPassed"])
+        self.assertTrue(result["stationInitFinished"])
+        self.assertFalse(result["physicalRfControlQualified"])
+        self.assertFalse(result["associationQualified"])
+        self.assertFalse(result["dhcpQualified"])
+        self.assertFalse(result["packetExchangeQualified"])
 
 
 if __name__ == "__main__":

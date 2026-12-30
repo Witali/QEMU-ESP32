@@ -17,6 +17,14 @@
  * latches, not antenna/RF behavior, CCA status, readiness or timing. The SDK
  * sets bit23 at 0x60009b00; this is not the separately discussed CCA bit28.
  * Optional 0x60009d60/64 table-writing branches remain unsupported.
+ *
+ * rf-init-word-approx is another independent, default-off software profile.
+ * OUR APPROXIMATION: 0x600005e8 is a latch initialized from explicit startup
+ * input sdk-rf-init-word (default model value 0, not a silicon reset claim).
+ * Writes admit only idempotence and the three SDK read/modify/write shapes,
+ * preserving all other input bits. A loader snapshot has nonzero fields;
+ * it is not an active-SDK/cold-reset specification and is not hardcoded here.
+ * Field, power/clock and RF calibration semantics remain unestablished.
  */
 
 #include "qemu/osdep.h"
@@ -35,6 +43,50 @@
 #define SDK_ANT_SET_WORD BIT(23)
 #define SDK_ANT_FIELD_WORD 0x800U
 #define SDK_ANT_SELECT_WORD 2U
+#define SDK_RF_INIT_WORD_BIT23 BIT(23)
+#define SDK_RF_INIT_WORD_CLEAR23_24 0xfe7fffffU
+#define SDK_RF_INIT_WORD_CLEAR27 0xf7ffffffU
+
+static MemTxResult esp8266_phy_rf_word_read(void *opaque, hwaddr address,
+                                          uint64_t *value, unsigned size,
+                                          MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->rf_init_word_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_rf_init_word;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_rf_word_write(void *opaque, hwaddr address,
+                                           uint64_t value, unsigned size,
+                                           MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+    uint32_t previous = s->sdk_rf_init_word;
+
+    if (!s->rf_init_word_approx || address != 0 || size != 4 ||
+        (value != previous &&
+         value != (previous & SDK_RF_INIT_WORD_CLEAR23_24) &&
+         value != (previous & SDK_RF_INIT_WORD_CLEAR27) &&
+         value != ((previous & SDK_RF_INIT_WORD_CLEAR23_24) |
+                   SDK_RF_INIT_WORD_BIT23))) {
+        return MEMTX_ERROR;
+    }
+    s->sdk_rf_init_word = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_rf_word_ops = {
+    .read_with_attrs = esp8266_phy_rf_word_read,
+    .write_with_attrs = esp8266_phy_rf_word_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_ant_read(void *opaque, hwaddr address,
                                       uint64_t *value, unsigned size,
@@ -135,6 +187,7 @@ static void esp8266_phy_reset(DeviceState *dev)
 
     /* Deterministic model policy; a physical cold value is not established. */
     s->config = 0;
+    s->sdk_rf_init_word = s->sdk_rf_init_initial_word;
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -149,7 +202,10 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
         return;
     }
     /* Default mode retains the previously unmapped guest access. */
+    s->sdk_rf_init_word = s->sdk_rf_init_initial_word;
     memory_region_set_enabled(&s->sdk_bb_sample_mmio, s->bb_sample_approx);
+    memory_region_set_enabled(&s->sdk_rf_init_word_mmio,
+                              s->rf_init_word_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -179,6 +235,10 @@ static void esp8266_phy_init(Object *obj)
                               word, name, 4);
         sysbus_init_mmio(SYS_BUS_DEVICE(obj), &word->mmio);
     }
+    memory_region_init_io(&s->sdk_rf_init_word_mmio, obj,
+                          &esp8266_phy_rf_word_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-rf-init-word", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->sdk_rf_init_word_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -188,6 +248,10 @@ static const Property esp8266_phy_properties[] = {
                        sdk_bb_sample, 0),
     DEFINE_PROP_BOOL("ant-init-approx", Esp8266PhyConfigState,
                      ant_init_approx, false),
+    DEFINE_PROP_BOOL("rf-init-word-approx", Esp8266PhyConfigState,
+                     rf_init_word_approx, false),
+    DEFINE_PROP_UINT32("sdk-rf-init-word", Esp8266PhyConfigState,
+                       sdk_rf_init_initial_word, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 
