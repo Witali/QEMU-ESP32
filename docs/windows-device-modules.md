@@ -1,0 +1,70 @@
+# Windows PCF device DLLs
+
+This opt-in build reuses QEMU's existing PCF8574/PCF8575 QOM models in a startup
+loaded DLL. Ordinary builds keep these models built in. Display and Bluetooth
+models remain built in during the PCF delivery milestone.
+
+Use the fork's existing MinGW build environment and shared dependencies. Do not
+use `--static` with this mode. Configure a separate local build, for example:
+
+```sh
+mkdir -p .build/device-dll
+cd .build/device-dll
+../../configure --target-list=xtensa-softmmu,riscv32-softmmu \
+  --enable-windows-device-modules --enable-pixman --disable-werror
+ninja external-pcf-qemu-system-xtensa.dll
+```
+
+That target first builds its paired host if needed. Once the host exists,
+compatible PCF implementation edits can be rebuilt with the same single DLL
+target. `ninja device-modules` builds all selected per-executable DLLs. No
+installation or replacement of an existing runtime is needed.
+
+Load the DLL using its absolute Windows path, then use the existing instance
+options. For example, from a Windows shell with the build dependencies available:
+
+```text
+qemu-system-xtensa.exe -device-module file=C:/QEMU/build/external-pcf-qemu-system-xtensa.dll -M esp32,st7789=on,pcf8575-buttons=on
+```
+
+The existing machine wiring, PCF address options and display controls still
+apply. To create independent instances on an exposed bus:
+
+```text
+qemu-system-xtensa.exe -device-module file=C:/QEMU/build/external-pcf-qemu-system-xtensa.dll -M esp32,modular=on -device pcf8574,id=buttons,bus=/i2c0/i2c,address=0x20 -device pcf8575,id=outputs,bus=/i2c0/i2c,address=0x21
+```
+
+Existing ESP I2C socket properties can provide bus/pin routing as before. Model
+properties remain normal typed QOM properties; unknown settings are errors.
+The PCF module is enabled separately from the instances it supplies.
+
+`-device-module file=C:/unused/provider.dll,enabled=off` neither loads nor
+inspects that file. In a DLL build, requesting a PCF model without an enabled
+provider fails rather than silently selecting another implementation. A default
+built-in build needs no `-device-module` option.
+
+The DLL is trusted native code in the QEMU process. Windows native entry and
+constructors run during loading; metadata validation happens before the queued
+QOM type initializers. This is not a sandbox. Dependency lookup for the selected
+DLL uses its own directory and Windows System32, without adding the working
+directory or changing global DLL search settings. Successful libraries remain
+loaded until process exit; hot replacement and unloading are unsupported.
+
+Each DLL is bound to its exact paired executable, target and pointer width. Keep
+the same configured source tree, public/generated headers, compiler and shared
+dependencies for an independent implementation rebuild. Shared ABI/header/config
+changes require rebuilding the paired set. Linux's ordinary build stamp alone
+does not prove layout compatibility, and this interface is not a stable ABI
+between QEMU versions. The startup checks run once per loaded provider, and the
+EXE digest is cached for the startup batch; device I/O uses the original callbacks.
+
+If loading fails, check the absolute path, native bitness, paired executable
+name/build and dependency availability. Missing bootstrap metadata, target/build
+mismatch and duplicate module/type registrations fail before queued QOM
+initialization. Per-instance IDs, addresses and properties use the existing QEMU
+error diagnostics. Keep logs and generated binaries local.
+
+The existing PCF behavior suites accept an optional `--device-module PATH` so the
+same byte/GPIO/reset/panel oracles can check the built-in and DLL variants. See
+the [implementation plan](plans/WINDOWS_EXTERNAL_DEVICE_DLL.md) for collected
+acceptance and build-turnaround evidence; preparation alone is not acceptance.

@@ -1047,6 +1047,20 @@ SRST
         ``qemu.wav``.
 ERST
 
+DEF("device-module", HAS_ARG, QEMU_OPTION_device_module,
+    "-device-module file=path[,enabled=on|off]\n"
+    "                load a paired Windows QOM device DLL at startup\n",
+    QEMU_ARCH_ALL)
+SRST
+``-device-module file=path[,enabled=on|off]``
+    Load a trusted native Windows device DLL before device or chardev creation.
+    The enabled file must be an absolute path and match this exact host build.
+    Disabled entries do not load or inspect the library. Configure instances
+    through the provider's normal device, chardev or machine properties.
+    Successful libraries remain loaded until process exit. This option requires
+    a build configured with ``--enable-windows-device-modules``.
+ERST
+
 DEF("device", HAS_ARG, QEMU_OPTION_device,
     "-device driver[,prop[=value][,...]]\n"
     "                add device (based on driver)\n"

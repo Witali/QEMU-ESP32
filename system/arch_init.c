@@ -45,6 +45,8 @@ void qemu_init_arch_modules(void)
 {
 #ifdef CONFIG_MODULES
     module_init_info(qemu_modinfo);
+#endif
+#if defined(CONFIG_MODULES) || defined(CONFIG_WINDOWS_DEVICE_MODULES)
     module_allow_arch(TARGET_NAME);
 #endif
 }

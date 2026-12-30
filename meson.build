@@ -238,6 +238,18 @@ enable_modules = get_option('modules') \
            error_message: 'Modules are incompatible with static linking') \
   .allowed()
 
+windows_device_modules = get_option('windows_device_modules')
+if windows_device_modules
+  if host_os != 'windows' or not have_system or get_option('prefer_static')
+    error('Windows device modules require a native Windows system build with shared dependencies')
+  endif
+  foreach target : target_dirs
+    if target not in ['xtensa-softmmu', 'riscv32-softmmu']
+      error('Windows device modules currently support xtensa-softmmu and riscv32-softmmu only')
+    endif
+  endforeach
+endif
+
 #######################################
 # Variables for host and accelerators #
 #######################################
@@ -2487,6 +2499,7 @@ config_host_data.set('CONFIG_LINUX_AIO', libaio.found())
 config_host_data.set('CONFIG_LINUX_IO_URING', linux_io_uring.found())
 config_host_data.set('CONFIG_LIBPMEM', libpmem.found())
 config_host_data.set('CONFIG_MODULES', enable_modules)
+config_host_data.set('CONFIG_WINDOWS_DEVICE_MODULES', windows_device_modules)
 config_host_data.set('CONFIG_NUMA', numa.found())
 if numa.found()
   config_host_data.set('HAVE_NUMA_HAS_PREFERRED_MANY',
@@ -3672,6 +3685,7 @@ tcg_module_ss = ss.source_set()
 
 modules = {}
 target_modules = {}
+windows_device_sources = {}
 hw_arch = {}
 target_arch = {}
 target_system_arch = {}
@@ -3953,6 +3967,21 @@ if enable_modules
 endif
 
 nm = find_program('nm')
+windows_device_archives = {}
+windows_device_dlls = []
+if windows_device_modules
+  device_module_builder = find_program('scripts/windows-device-module.py')
+  device_module_dlltool = find_program('dlltool')
+  foreach name, definition : windows_device_sources
+    # These pre-EXE objects must not consume the post-EXE fingerprint header.
+    sl = static_library('windows-device-' + name,
+                        definition['sources'] + genh,
+                        dependencies: [glib],
+                        c_args: ['-DBUILD_DSO'], pic: true)
+    windows_device_archives += {name: sl}
+    system_mods += sl
+  endforeach
+endif
 undefsym = find_program('scripts/undefsym.py')
 block_syms = custom_target('block.syms', output: 'block.syms',
                              input: [libqemuutil, block_mods],
@@ -4297,14 +4326,43 @@ foreach target : target_dirs
       exe_name += '-unsigned'
     endif
 
+    device_module_link_args = []
+    if windows_device_modules
+      device_module_link_args = ['-Wl,--export-all-symbols']
+    endif
+
     emulator = executable(exe_name, exe['sources'],
                install: true,
                c_args: c_args,
                dependencies: arch_deps + exe['dependencies'],
                objects: lib.extract_all_objects(recursive: true),
                link_depends: [block_syms, qemu_syms],
-               link_args: link_args,
+               link_args: link_args + device_module_link_args,
                win_subsystem: exe['win_subsystem'])
+
+    if windows_device_modules
+      device_host = custom_target(exe_name + '-device-host',
+        input: emulator,
+        output: [exe_name + '-device-host.a', exe_name + '-device-host.h'],
+        command: [device_module_builder, '--host', '@INPUT@',
+                  '--dlltool', device_module_dlltool,
+                  '--implib', '@OUTPUT0@', '--header', '@OUTPUT1@'])
+      foreach name, archive : windows_device_archives
+        definition = windows_device_sources[name]
+        windows_device_dlls += shared_module('external-' + name + '-' + exe_name,
+          [files('module-common.c'), genh, device_host[1]],
+          name_prefix: '',
+          objects: archive.extract_all_objects(recursive: false),
+          dependencies: [glib],
+          c_args: ['-DBUILD_DSO',
+                   '-DQEMU_DEVICE_MODULE_HOST_HEADER="' + exe_name + '-device-host.h"',
+                   '-DQEMU_DEVICE_MODULE_NAME="' + name + '"',
+                   '-DQEMU_DEVICE_MODULE_TARGET="' + target_name + '"',
+                   '-DQEMU_DEVICE_MODULE_TYPES="' + '","'.join(definition['types']) + '"'],
+          link_args: [device_host[0].full_path()],
+          link_depends: device_host[0])
+      endforeach
+    endif
 
     if host_os == 'darwin'
       icon = 'pc-bios/qemu.rsrc'
@@ -4339,6 +4397,10 @@ foreach target : target_dirs
 
   endforeach
 endforeach
+
+if windows_device_dlls.length() > 0
+  alias_target('device-modules', windows_device_dlls)
+endif
 
 # Other build targets
 
@@ -4542,6 +4604,7 @@ summary_info += {'user-mode emulation': have_user}
 summary_info += {'block layer':       have_block}
 summary_info += {'Install blobs':     get_option('install_blobs')}
 summary_info += {'module support':    enable_modules}
+summary_info += {'Windows device DLLs': windows_device_modules}
 if enable_modules
   summary_info += {'alternative module path': get_option('module_upgrades')}
 endif

@@ -461,6 +461,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ('qemu', 'rom-dir', 'out'):
         parser.add_argument('--' + flag, type=Path, required=True)
+    parser.add_argument('--device-module', type=Path)
     args = parser.parse_args()
     qemu, rom, out = args.qemu.resolve(), args.rom_dir.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -470,6 +471,9 @@ def main():
             '-drive', f'file={flash},if=mtd,format=raw,snapshot=on', '-display', 'none',
             '-serial', 'none', '-monitor', 'none', '-nic', 'none', '-qtest', 'stdio',
             '-qtest-log', 'none', '-M']
+    library = args.device_module.resolve() if args.device_module else None
+    if library:
+        base[1:1] = ['-device-module', 'file=' + str(library).replace(',', ',,')]
     sources = ('hw/xtensa/esp32.c', 'hw/xtensa/Kconfig', 'hw/input/esp32_buttons.c',
                'hw/input/meson.build', 'hw/display/st7789.c', 'hw/gpio/pcf8574.c',
                'hw/i2c/esp32_i2c.c', 'include/hw/i2c/esp32_i2c.h', 'hw/i2c/core.c',
@@ -480,6 +484,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     report = {'passed': False, 'qemu_sha256': digest(qemu), 'flash_sha256': digest(flash),
               'source_sha256': {p: digest(root / p) for p in sources}, 'cases': []}
+    if library:
+        report['device_module_sha256'] = digest(library)
     try:
         enabled = 'esp32,st7789=on,pcf8574-buttons=on'
         bad = [('esp32,pcf8574-buttons=on', b'pcf8574-buttons requires'),
@@ -536,6 +542,8 @@ def main():
     finally:
         report['unchanged'] = (report['qemu_sha256'] == digest(qemu)
                                and report['flash_sha256'] == digest(flash))
+        if library:
+            report['unchanged'] &= report['device_module_sha256'] == digest(library)
         report['passed'] &= report['unchanged']
         (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     need(report['passed'], 'inputs changed')

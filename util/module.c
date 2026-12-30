@@ -112,6 +112,43 @@ void module_call_init(module_init_type type)
     modules_init_done[type] = true;
 }
 
+#ifdef CONFIG_WINDOWS_DEVICE_MODULES
+void module_windows_device_discard(void)
+{
+    ModuleEntry *e, *next;
+
+    init_lists();
+    QTAILQ_FOREACH_SAFE(e, &dso_init_list, node, next) {
+        QTAILQ_REMOVE(&dso_init_list, e, node);
+        g_free(e);
+    }
+}
+
+bool module_windows_device_init(Error **errp)
+{
+    ModuleEntry *e, *next;
+
+    init_lists();
+    if (QTAILQ_EMPTY(&dso_init_list)) {
+        error_setg(errp, "Device module queued no QOM initialization");
+        return false;
+    }
+    /* Check the entire queue before running any callback into the DLL. */
+    QTAILQ_FOREACH(e, &dso_init_list, node) {
+        if (e->type != MODULE_INIT_QOM || !e->init) {
+            error_setg(errp, "Device modules may queue only QOM initializers");
+            return false;
+        }
+    }
+    QTAILQ_FOREACH_SAFE(e, &dso_init_list, node, next) {
+        QTAILQ_REMOVE(&dso_init_list, e, node);
+        e->init();
+        g_free(e);
+    }
+    return true;
+}
+#endif
+
 #ifdef CONFIG_MODULES
 
 static const QemuModinfo module_info_stub[] = { {
@@ -396,7 +433,12 @@ void qemu_load_module_for_opts(const char *group)
 
 #else
 
-void module_allow_arch(const char *arch) {}
+void module_allow_arch(const char *arch)
+{
+#ifdef CONFIG_WINDOWS_DEVICE_MODULES
+    module_windows_device_set_arch(arch);
+#endif
+}
 void qemu_load_module_for_opts(const char *group) {}
 int module_load(const char *prefix, const char *name, Error **errp) { return 2; }
 int module_load_qom(const char *type, Error **errp) { return 2; }

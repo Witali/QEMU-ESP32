@@ -108,12 +108,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ('qemu', 'rom-dir', 'out'):
         parser.add_argument('--' + flag, type=Path, required=True)
+    parser.add_argument('--device-module', type=Path)
     args = parser.parse_args()
     qemu, rom, out = args.qemu.resolve(), args.rom_dir.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     base = [str(qemu), '-L', str(rom), '-accel', 'qtest', '-display', 'none',
             '-serial', 'none', '-monitor', 'none', '-nic', 'none', '-qtest', 'stdio',
             '-qtest-log', 'none', '-M']
+    library = args.device_module.resolve() if args.device_module else None
+    if library:
+        base[1:1] = ['-device-module', 'file=' + str(library).replace(',', ',,')]
     sources = ('hw/gpio/pcf8575.c', 'include/hw/gpio/pcf8575.h',
                'hw/gpio/Kconfig', 'hw/gpio/meson.build', 'hw/xtensa/Kconfig',
                'hw/xtensa/esp32.c', 'hw/input/esp32_buttons.c', 'hw/i2c/esp32_i2c.c',
@@ -123,6 +127,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     report = {'passed': False, 'qemu_sha256': digest(qemu),
               'source_sha256': {p: digest(root / p) for p in sources}, 'cases': []}
+    if library:
+        report['device_module_sha256'] = digest(library)
     try:
         enabled = 'esp32,st7789=on,pcf8575-buttons=on'
         bad = [('esp32,pcf8575-buttons=on', b'pcf8575-buttons requires'),
@@ -184,6 +190,8 @@ def main():
         report['passed'] = True
     finally:
         report['unchanged'] = report['qemu_sha256'] == digest(qemu)
+        if library:
+            report['unchanged'] &= report['device_module_sha256'] == digest(library)
         report['passed'] &= report['unchanged']
         (out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     need(report['passed'], 'executable changed')

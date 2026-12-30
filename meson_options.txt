@@ -49,6 +49,8 @@ option('gettext', type : 'feature', value : 'auto',
        description: 'Localization of the GTK+ user interface')
 option('modules', type : 'feature', value : 'disabled',
        description: 'modules support (non Windows)')
+option('windows_device_modules', type : 'boolean', value : false,
+       description: 'Build paired Windows DLLs for PCF8574/PCF8575 devices')
 option('module_upgrades', type : 'boolean', value : false,
        description: 'try to load modules from alternate paths for upgrades')
 option('install_blobs', type : 'boolean', value : true,

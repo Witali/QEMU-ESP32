@@ -26,6 +26,22 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32P4', if_true: files('esp32_gpio.c', 'esp3
 system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files('esp32_gpio.c', 'esp32c3_gpio.c', 'esp32c6_gpio.c'))
 system_ss.add(when: 'CONFIG_RISCV_ESP32H2', if_true: files('esp32_gpio.c', 'esp32c3_gpio.c', 'esp32h2_gpio.c'))
 system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_gpio.c', 'esp32s3_gpio.c'))
-system_ss.add(when: 'CONFIG_PCF8574', if_true: files('pcf8574.c'))
-system_ss.add(when: 'CONFIG_PCF8575', if_true: files('pcf8575.c'))
+if windows_device_modules
+  pcf_sources = []
+  pcf_types = []
+  if config_all_devices.has_key('CONFIG_PCF8574')
+    pcf_sources += files('pcf8574.c')
+    pcf_types += 'pcf8574'
+  endif
+  if config_all_devices.has_key('CONFIG_PCF8575')
+    pcf_sources += files('pcf8575.c')
+    pcf_types += 'pcf8575'
+  endif
+  if pcf_sources.length() > 0
+    windows_device_sources += {'pcf': {'sources': pcf_sources, 'types': pcf_types}}
+  endif
+else
+  system_ss.add(when: 'CONFIG_PCF8574', if_true: files('pcf8574.c'))
+  system_ss.add(when: 'CONFIG_PCF8575', if_true: files('pcf8575.c'))
+endif
 system_ss.add(when: 'CONFIG_XTENSA_ESP8266', if_true: files('esp8266_gpio.c'))

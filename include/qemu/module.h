@@ -14,6 +14,9 @@
 #ifndef QEMU_MODULE_H
 #define QEMU_MODULE_H
 
+#ifdef CONFIG_WINDOWS_DEVICE_MODULES
+#include "qemu/windows-device-module.h"
+#endif
 
 #define DSO_STAMP_FUN         glue(qemu_stamp, CONFIG_STAMP)
 #define DSO_STAMP_FUN_STR     stringify(DSO_STAMP_FUN)
@@ -69,6 +72,13 @@ void register_module_init(void (*fn)(void), module_init_type type);
 void register_dso_module_init(void (*fn)(void), module_init_type type);
 
 void module_call_init(module_init_type type);
+
+#ifdef CONFIG_WINDOWS_DEVICE_MODULES
+bool module_load_windows_device(const char *path, Error **errp);
+void module_windows_device_set_arch(const char *arch);
+bool module_windows_device_init(Error **errp);
+void module_windows_device_discard(void);
+#endif
 
 /*
  * module_load: attempt to load a module from a set of directories

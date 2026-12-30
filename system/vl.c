@@ -90,6 +90,7 @@
 #include "sysemu/kvm.h"
 #include "qapi/qobject-input-visitor.h"
 #include "qemu/option.h"
+#include "qemu/module.h"
 #include "qemu/config-file.h"
 #include "qemu/main-loop.h"
 #ifdef CONFIG_VIRTFS
@@ -330,6 +331,37 @@ static QemuOptsList qemu_object_opts = {
         { }
     },
 };
+
+static QemuOptsList qemu_device_module_opts = {
+    .name = "device-module",
+    .implied_opt_name = "file",
+    .head = QTAILQ_HEAD_INITIALIZER(qemu_device_module_opts.head),
+    .desc = {
+        { .name = "file", .type = QEMU_OPT_STRING },
+        { .name = "enabled", .type = QEMU_OPT_BOOL, .def_value_str = "on" },
+        { }
+    },
+};
+
+static int device_module_init_func(void *opaque, QemuOpts *opts, Error **errp)
+{
+    const char *path = qemu_opt_get(opts, "file");
+
+    if (!path || !path[0]) {
+        error_setg(errp, "device-module requires file=ABSOLUTE_PATH");
+        return -1;
+    }
+    if (!qemu_opt_get_bool(opts, "enabled", true)) {
+        return 0;
+    }
+#ifdef CONFIG_WINDOWS_DEVICE_MODULES
+    return module_load_windows_device(path, errp) ? 0 : -1;
+#else
+    error_setg(errp, "This build has no Windows device DLL support; "
+               "configure with --enable-windows-device-modules");
+    return -1;
+#endif
+}
 
 static QemuOptsList qemu_tpmdev_opts = {
     .name = "tpmdev",
@@ -2778,6 +2810,7 @@ void qemu_init(int argc, char **argv)
     qemu_add_opts(&qemu_boot_opts);
     qemu_add_opts(&qemu_add_fd_opts);
     qemu_add_opts(&qemu_object_opts);
+    qemu_add_opts(&qemu_device_module_opts);
     qemu_add_opts(&qemu_tpmdev_opts);
     qemu_add_opts(&qemu_overcommit_opts);
     qemu_add_opts(&qemu_msg_opts);
@@ -3360,6 +3393,11 @@ void qemu_init(int argc, char **argv)
                     }
                 }
                 break;
+            case QEMU_OPTION_device_module:
+                if (!qemu_opts_parse_noisily(&qemu_device_module_opts, optarg, true)) {
+                    exit(1);
+                }
+                break;
             case QEMU_OPTION_smp:
                 machine_parse_property_opt(qemu_find_opts("smp-opts"),
                                            "smp", optarg);
@@ -3638,6 +3676,12 @@ void qemu_init(int argc, char **argv)
      * Best done right after the loop.  Do not insert code here!
      */
     loc_set_none();
+
+    /* Native constructors enqueue only. Validate/load providers before any
+     * model enumeration, machine realization or chardev creation needs them.
+     */
+    qemu_opts_foreach(&qemu_device_module_opts, device_module_init_func,
+                      NULL, &error_fatal);
 
     qemu_validate_options(machine_opts_dict);
     qemu_process_sugar_options();

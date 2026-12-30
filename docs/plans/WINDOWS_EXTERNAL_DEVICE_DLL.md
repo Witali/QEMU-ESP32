@@ -73,13 +73,13 @@ Exit: a concrete reviewed contract, implementation file list and validation map.
 
 ### 2. Bind the existing QOM contract and module build targets
 
-- [ ] Add versioned bootstrap metadata with structure size, pointer width,
+- [x] Add versioned bootstrap metadata with structure size, pointer width,
   exact paired executable digest, module identity and declared QOM types.
-- [ ] Preserve existing QOM/GLib/CRT ownership by using the same headers,
+- [x] Preserve existing QOM/GLib/CRT ownership by using the same headers,
   configuration and MinGW toolchain and shared dependency DLLs as the host.
-- [ ] Specify multiple instances, unique module/type/instance identities and
+- [x] Specify multiple instances, unique module/type/instance identities and
   rejection of duplicate or incompatible registrations.
-- [ ] Retain existing typed QOM settings, bounds and unknown-property rejection.
+- [x] Retain existing typed QOM settings, bounds and unknown-property rejection.
 - [ ] Add separate Meson DLL targets and a small independent example module.
   Provide an optional feature selection without changing existing defaults.
 - [ ] Keep dependencies and exported symbols explicit. A plugin-only build
@@ -200,7 +200,13 @@ existing models pass collected tests; and the build-time comparison and usage
 documentation are available. Hot unloading and physical hardware acceptance
 are not required for this stage.
 
-Current checkpoint: phase 1 reviewed; source implementation/probe preparation
-admitted. Compiler/native/full-QEMU/guest families are separately bounded before
-their actual start. PE file-reader tests passed six cases without execution of
-input images. No installed runtime replacement or publication is authorized.
+Current checkpoint: phase 1 reviewed; PCF build/loader source prepared. The PE
+reader's eight file tests passed. The actual probe02 feasibility family passed
+24 commands and 12 native controls in ordinary and O2/NDEBUG modes, including
+function and DATA/static-pointer imports, rejected constructor cleanup and
+disabled loading. Full source/tool/runtime checks passed before and after;
+all children, descendants, output EOF and readers closed naturally. Its total
+54.97 seconds includes input/collection work and is not a device/build benefit
+measurement. See the [sanitized receipt](../validation/windows-device-dll-probe.md).
+Real QEMU/PCF acceptance and no-EXE-relink proof remain pending. Display/H4 remain
+built in. No installed runtime replacement or publication is authorized.
