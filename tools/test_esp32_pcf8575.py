@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_esp32_cyd_panel import Panel
 from test_esp32_idf6_compat import need
 from test_esp32_keyboard_uart import QMP
