@@ -1,23 +1,28 @@
 # Branch catalog
 
-30 December 2026 completed ESP8266 synthetic-input checkpoint: the lane owner
-reports server-verified topic publication at `5c1d769fa3`; local branch and tracking
-refs match. The retained sixteen-controller prefix passes 61 ESP8266 C cases;
-the initial range-test setup negative is preserved, and a corrected range-only
-successor passes both startup rejections. The complete SDK Hello cycle passes
-eleven +/-2% virtual delays and two ordered ROM entries/greetings. The default
-station diagnostic still rejects the unimplemented read at `0x60009800`;
-explicit synthetic sample zero advances to `0x60009b00`. This input is a declared
-approximation, with no physical RF or network acceptance. The source is not
-integrated into main and no installed runtime was replaced.
+30 December 2026 security follow-up synchronization: the additional main RGB
+surface correction `b8d2182459` and GDMA walk correction `04ddd3dd2e` are included
+in all three active development lanes through normal merges of exact main
+snapshot `3016613a7b`: ESP8266 `8aa7a2ca82`, Windows DLL `5b3f5dc8e3` and
+Flash-cache timing `63209bb415`. All nine handed-off ESP8266 dirty/untracked
+files are byte-identical and remain outside the merge commits. Existing feature
+history, frozen cases and installed/consumer runtimes are preserved. The
+[RGB](validation/esp-rgb-surface-bounds.md) and
+[GDMA](validation/esp-gdma-walks.md) reports describe their main-source tests;
+these Git merges do not qualify a newly combined feature binary.
 
-The PCF DLL lane now has an actual host/DLL build and the existing PCF8574 and
-PCF8575 model oracles passed (13 and 18 cases). A startup-control expectation
-failed before the controlled implementation edit; the separate zero-core-compile
-and no-EXE-relink milestone remains pending. Earlier dependency/startup negatives
-are preserved. Built-in defaults remain available, with SSD1306 planned next.
-This local snapshot has 41 branches, 31 tracking refs and 28 worktrees. Catalog
-maintenance performed no fetch, server query, implementation merge or push.
+The latest owner-published ESP8266 topic checkpoint is `bc386a8d2d`; the local
+tracking ref matches, while its newer local merge is not published by this task.
+That checkpoint passes sixteen controllers/63 C cases, the full eleven-delay
+Hello cycle, and three clean station diagnostics. Default and sample-only
+profiles preserve their prior boundaries; explicit sample zero plus the
+default-off antenna-startup approximation reaches the next read at `0x600005e8`.
+Physical RF and networking remain unqualified. The PCF DLL model oracles passed
+13/18 cases; independent rebuild, fixed import-surface and matched runtime-cost
+proofs remain pending. Built-in device defaults are retained, with SSD1306 next.
+This snapshot has 41 local branches, 31 tracking refs and 28 worktrees. No fetch,
+server query, implementation integration into main, runtime replacement or push
+was performed by this catalog/source synchronization.
 
 30 December 2026 human-requested security source synchronization: main already
 contains the focused Wi-Fi bounds correction `ff51e472d3` and receive ownership
@@ -27,9 +32,9 @@ build, 387 always-on native checks per optimization mode, four C2/C3 receive
 methods in ordinary and optimized Python, twelve service tests and five AP/STA
 tests. These corrections do not qualify RF or firmware behavior.
 
-The active DLL, ESP8266 and Flash-cache timing branches are synchronized from
-main snapshot `5f50288a03` through normal merge commits. Their previous tips and
-frozen test inputs remain in history, and pending source edits are preserved.
+The earlier synchronization used main snapshot `5f50288a03`; the follow-up
+above includes the additional RGB/GDMA source fixes. Previous tips and frozen
+test inputs remain in history, and pending source edits are preserved.
 Earlier feature results still describe their original tested source; this Git
 update does not qualify a newly combined binary. Historical, paused and private
 evidence snapshots retain their recorded tips. Installed and consumer-pinned
@@ -790,13 +795,13 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `codex/bluetooth-device-profiles` | Retained synthetic profile source/evidence from `ffa22d8a24`, including qualified `642099902c`. Its sanitized cumulative implementation is integrated into main through the clean Bluetooth publication projection and fresh compatibility tests. Classic Boot mouse and public LE/GATT sensor/data fixtures remain opt-in; no installed or physical/radio promotion. |
 | `codex/bluetooth-keyboard-h4` | Qualified synthetic Classic H4/Boot keyboard tip `314d9f450c`, integrated by main merge `7ef45aa164`. Clean worktree retained for source/evidence. Native, actual UART2/QMP and ESP32/C3/S3 regressions passed; no installed/consumer promotion or physical/radio qualification. |
 | `codex/esp8266-bringup` | Paused by the human on 2026-12-28; retained experimental bring-up/history over `e6f1dbf7f4`, with published topic snapshot `d3c7c03f31`. Its qualified WDEV/UART and default-off timestamp code is integrated through the clean main projection; original physical/private evidence stays local. Strict defaults and explicit RTC/I2C approximation limits remain. Full application reset/Hello World/yoRadio and silicon equivalence are open. No new experiment without explicit resumption or installed-runtime promotion. |
-| `codex/esp8266-integration` | Active official SDK station development, clean owner-published checkpoint `5c1d769fa3`. The retained sixteen-controller prefix passes 61 ESP8266 C cases; the original range setup negative and positive range-only successor remain distinct. The full eleven-delay +/-2% Hello cycle and default station diagnostic pass. A declared default-off synthetic PHY input, fixed to zero in its diagnostic, advances the unsupported read from `0x60009800` to `0x60009b00`; station initialization, association, DHCP, packets and physical RF remain unqualified. Main security snapshot is merged, but this feature is not integrated into main or installed runtimes. |
+| `codex/esp8266-integration` | Active official SDK station development. Local normal security-source merge `8aa7a2ca82` includes the latest RGB/GDMA fixes; nine unfinished RF/observer files are preserved. Owner-published checkpoint `bc386a8d2d` passes sixteen controllers/63 C cases, the full eleven-delay +/-2% Hello cycle and three clean diagnostics. Explicit synthetic sample zero plus the default-off antenna-startup approximation reaches `0x600005e8`; physical RF/networking remain unqualified. Earlier negatives remain retained. New merged-source builds need separate qualification; no main feature integration or installed-runtime promotion. |
 | `codex/esp8266-integration-private-history` | Retained local-only snapshot of the first unpublished integration ancestry, including private physical-run documentation fingerprints. No worktree. Excluded from publication and from the publishable integration ancestry; preserve it for local evidence only. |
 | `codex/upstream-20261120` | Integrated locally through verified main merge `e57ec974ec83`, tip `7598e68d9a12`, upstream `093b0c343e54`. Retained tested source/evidence snapshot with specification review, corrective regressions and Windows candidates; explicit initial-platform/debug limits and unchanged installed/consumer runtimes. |
 | `codex/esp32-integration` | Steps 1–5 integrated locally through `df7cf85c6e`. Retains the unrun TCG probe at `fedf025de4`. Experimental SDL changes excluded. |
 | `codex/esp32-cycle-design` | Design at `4df3e06021` included through the cycle implementation in `45fbad0af5`. The timing estimates still need calibration. |
-| `codex/windows-device-dll` | Active user-requested Windows external-device DLL implementation, PCF8574/PCF8575 first. Native PE feasibility passed twelve ordinary/optimized cases; a real host/DLL build and the original PCF8574/PCF8575 model oracles passed 13/18 cases. A startup-control expectation failed before the implementation edit, so zero core compilation/no EXE relink remains pending. General fixed-host import-surface independence and the matched runtime benchmark need separate proof. Built-in defaults remain available; SSD1306 is next. Address straps/ranges/collisions and live pin routing remain later scope; no installed runtime replacement. |
-| `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases with independent collection; report `0401a00bad` preserves the limited scope. Main Wi-Fi security corrections are synchronized on 2026-12-30. QOM/CPU integration, full-machine builds, guest/cross-model behavior, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
+| `codex/windows-device-dll` | Active user-requested startup-only external-device DLL implementation, PCF8574/PCF8575 first; built-in defaults retained and SSD1306 next. Normal security-source merge `5b3f5dc8e3` includes RGB/GDMA fixes. Earlier native PE feasibility and real PCF model oracles passed (13/18 cases); the controlled zero-core-compilation/no-EXE-relink proof remains pending, as do fixed-host import-surface independence and the matched runtime benchmark. Frozen older cases keep their original source authority. Address/range/collision and live-pin routing work remain later scope; no installed runtime replacement. |
+| `codex/esp32-flash-cache-timing` | Active default-off classic ESP32 cache timing experiment. Normal security-source merge `63209bb415` includes the latest RGB/GDMA fixes and preserves the existing cache unit registration. Source `849dabb012` passed nine ordinary and nine NDEBUG pure native cases; report `0401a00bad` retains that exact limited authority. The merged tree, full-machine/QOM/CPU integration, guest/cross-model behavior, overhead and physical latency remain unqualified; installed runtimes are unchanged. |
 | `codex/esp32-cycles` | Merged through `0f46dfb07c` in `45fbad0af5`. Tracks `origin/codex/esp32-cycles`. Shared-word ordering, parallel scheduling, LX6 coverage and measured F64 results. |
 | `codex/uart-fast-rx` | Merged through `d40d03288b` in `ba5efe973e`. Optional faster virtual RX with FIFO backpressure and timeout tests. |
 | `codex/uart-rx-timing` | Merged through `72a1505685` in `93858ce07d`. Classic ESP32 UART receive interrupts, [FIFO refill tests and full Match4 verification](validation/esp32-uart-rx-irq-20261222.md). Retained worktree. |
@@ -829,7 +834,7 @@ The [earlier source-bound assessment](BRANCH_MERGE_REVIEW_20261212.md) is retain
 | `origin/codex/esp-hid-host-qemu` | Published pause/resume checkpoint, independently server-verified on 2026-12-27 at `556fefb4255a94ea4ff82ee5ec2644b816a10cae`. Native baseline/expected-negative proof only; unresolved Boot semantics and unrun SDK/guest/full-model qualification. |
 | `origin/codex/qemu-qualification-checkpoint` | Documentation-only pause/resume and completed qualification checkpoint, published and independently server-verified on 2026-12-27 at `b90baa39910de734a9e1b6314c307510dce3f921`. No new model implementation, binary, main push or runtime promotion. |
 | `origin/codex/esp8266-bringup` | Owner-verified server publication at `d3c7c03f31e90e764a37a8db614bfa59139c661f` on 2026-12-28, independently matched by local tracking-ref read. Includes private WDEV/UART results, first Hello World and the retained negative countdown/restart cycle. Earlier approximation and provenance limits remain explicit. No fetch/server query by this catalog update, complete application acceptance, main integration or runtime promotion. |
-| `origin/codex/esp8266-integration` | Owner-reported server-verified topic-only publication on 2026-12-30 at `5c1d769fa3fd43ea954f083ff24a20e58f596f58`; the locally read tracking ref matches. Includes the source-bound synthetic PHY input and composed compatibility/range/Hello/default-vs-supplied diagnostic evidence, with the supplied-zero station blocked by `0x60009b00`. No station/network acceptance, main integration or runtime promotion. This catalog performed no new server query or push. |
+| `origin/codex/esp8266-integration` | Owner-reported server-verified topic publication on 2026-12-30 at `bc386a8d2d35d55776054cca9c067394c3d11987`; the locally read tracking ref matches. Includes source-bound default-off antenna-startup latches and 63-C/16-controller/Hello/three-diagnostic evidence, with explicit sample-zero plus antenna profile blocked by `0x600005e8`. No physical RF/network acceptance or main feature integration. The later local security merge has not been published by this task. No new server query or push by this catalog. |
 | `origin/codex/c3-supermini` | Published and verified on 2026-12-21 at [6d8606eb86](https://github.com/Witali/QEMU-ESP32/commit/6d8606eb86593b066d418c6c4cede317ca0722d0). Optional six GPIO inputs and SDL startup scale for ESP32-C3. |
 | `origin/codex/esp32-cycles` | Fetched at `0f46dfb07c` and included in `45fbad0af5`. Experimental timing, LX6 and hardware validation. |
 | `origin/codex/input-diagnosis` | Published and verified on 2026-12-05 at `5619b7192efad62141a150de6841061bdee19e82`: diagnosis, independent UART test and explicit incomplete guest-validation checkpoint before coordination pause. |
