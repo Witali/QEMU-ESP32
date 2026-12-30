@@ -1,13 +1,18 @@
 # Classic ESP32 approximate Flash-cache timing
 
-Source candidate, 29 December 2026. The pure module passes nine ordinary and
-nine NDEBUG native cases; **full QEMU integration is not compiled or run**. The
+Validation checkpoint, 30 December 2026. The pure module passes nine ordinary
+and nine NDEBUG native cases. The combined QEMU build with RGB/GDMA fixes has
+passed independent collection; **enabled-cache integration remains unqualified**. The
 [source audit](validation/esp32-flash-cache-source-20261229.md) identifies the
 installed runtime and immutable baseline. This branch does not replace it.
 
 The [30 December source synchronization review](validation/esp32-flash-cache-source-sync-20261230.md)
-records the newer combined RGB/GDMA authority. Earlier N1 results retain their
-original frozen source; the combined system tree has not been qualified here.
+records the combined RGB/GDMA authority. Earlier N1 results retain their
+original frozen source. The [B1 result](validation/esp32-flash-cache-build-20261230.md)
+qualifies the exact assertion-enabled build, while the
+[R1 prefix](validation/esp32-flash-cache-r1-prefix-20261230.md) accepts the four
+native positives and preserves an empty-filter setup negative. Cross-model
+runtime regressions are incomplete.
 
 ## Selection
 
@@ -145,5 +150,9 @@ complete unchanged inputs. See the [source-bound result](validation/esp32-flash-
 and [finite validation proposal](plans/ESP32_FLASH_CACHE_VALIDATION.md).
 The combined-tree [B1 offline build](validation/esp32-flash-cache-build-20261230.md)
 has passed independent source/product/configuration/closure collection with
-assertions enabled. Integrated functional equivalence, pre-effect behavior,
+assertions enabled. The first R1 family then passed the cache/timing/RGB/GDMA
+native units and stopped on zero selected C cases. Corrected Windows selectors
+and a separately reviewed Job accounting diagnostic precede the remaining
+runtime family; no device/model failure is inferred from that setup negative.
+Integrated functional equivalence, pre-effect behavior,
 timer ordering, cross-model compatibility and host overhead remain **unqualified**.
