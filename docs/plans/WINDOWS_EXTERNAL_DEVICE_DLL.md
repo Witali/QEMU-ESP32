@@ -183,7 +183,7 @@ Exit: a concrete reviewed contract, implementation file list and validation map.
 - [x] Specify multiple instances, unique module/type/instance identities and
   rejection of duplicate or incompatible registrations.
 - [x] Retain existing typed QOM settings, bounds and unknown-property rejection.
-- [ ] Add separate Meson DLL targets and a small independent example module.
+- [x] Add separate Meson DLL targets and a small independent example module.
   Provide an optional feature selection without changing existing defaults.
 - [ ] Keep dependencies and exported symbols explicit. A plugin-only build
   target must not depend unnecessarily on relinking the QEMU executable.
@@ -192,7 +192,7 @@ Exit: independently buildable benign test DLL and ABI compatibility tests.
 
 ### 3. Implement Windows startup loading and settings
 
-- [ ] Load explicitly selected libraries through a constrained absolute-path
+- [x] Load explicitly selected libraries through a constrained absolute-path
   lookup using the existing GLib facilities or the appropriate Windows API.
   Do not depend on the current directory for DLL dependency resolution.
 - [ ] Validate bitness, required entry points, ABI version/size and declared
@@ -200,7 +200,7 @@ Exit: independently buildable benign test DLL and ABI compatibility tests.
 - [ ] Define and document one canonical configuration grammar using established
   QEMU object/device options where practical. Cover library, instance ID,
   device type, enabled state, bus/address/CS/pins and typed device properties.
-- [ ] An explicitly disabled entry must not load its DLL or create its device.
+- [x] An explicitly disabled entry must not load its DLL or create its device.
   Reject bad settings before realization; never silently ignore a property.
 - [ ] Keep libraries loaded for all owned objects/callbacks through shutdown.
   No hot-unload operation is exposed in this stage.
@@ -210,7 +210,7 @@ with the real Windows executable, not only mocked loader calls.
 
 ### 4. Preserve existing bus, GPIO and lifecycle contracts
 
-- [ ] Retain GPIO input/output and IRQ callbacks and the existing I2C adapter
+- [x] Retain GPIO input/output and IRQ callbacks and the existing I2C adapter
   for address selection, events, byte transfers, partial transactions and reset.
 - [ ] Retain the SPI/SSI adapter for CS/DC/reset lines and transfer semantics,
   retaining required bulk-transfer behavior for displays.
@@ -234,9 +234,12 @@ the normal QEMU GPIO/IRQ/frontend paths, with deterministic lifecycle ownership.
 
 ### 5. Deliver real device DLLs in increasing complexity
 
-- [ ] Build the original PCF8574/PCF8575 models as DLLs and deliver real I2C
-  DLL devices. Compare full byte, latch, GPIO, IRQ and reset behavior against
-  the existing built-in models, including partial reads/writes and addresses.
+- [x] Build the original PCF8574/PCF8575 models as DLLs and validate the retained
+  Xtensa pair against the existing built-in byte/latch/GPIO/IRQ oracles, including
+  partial transfers, multiple addresses/instances and reset. PCF07/08/09 provide
+  the collected baseline, startup and changed-DLL traffic evidence.
+- [ ] Complete the PCF current-tree delivery with the fixed-host import boundary,
+  new address strap/range/collision contract and affected-model regressions.
 - [ ] Deliver the existing SSD1306 I2C OLED as the next independent DLL. Preserve
   GDDRAM/command/addressing behavior, panel geometry and QEMU frontend lifetime;
   validate pixels, reset, two addresses/instances, selection/settings and the
@@ -280,10 +283,14 @@ workflows. Compilation alone is not runtime acceptance.
 - [ ] Use matched compiler flags, target selection and source changes to measure
   initial build and implementation-only incremental rebuilds for built-in and
   DLL variants. Separate hashing/construction, compile, link and test time.
-- [ ] Demonstrate that changing one plugin implementation rebuilds that DLL
+- [x] Demonstrate on the retained Xtensa pair that a same-import-set plugin
+  implementation edit rebuilds that DLL
   with zero core compilation/EXE link commands, while the main EXE content
   remains unchanged and the new DLL is actually used
   after process restart. Record cases that legitimately rebuild shared code.
+- [ ] Extend this proof to a new already-exported host import and a normal
+  tracked checkout edit, with a stable configured core version label and no
+  implementation archive dependency on the host symbol/EXE target.
 - [ ] Report observed build timings and any runtime dispatch/bulk-transfer cost
   with their workload and limits. Do not infer a performance win from file count.
 - [ ] Compare built-in and DLL PCF runtime cost under the direct user request.
@@ -332,8 +339,13 @@ disabled loading. Full source/tool/runtime checks passed before and after;
 all children, descendants, output EOF and readers closed naturally. Its total
 54.97 seconds includes input/collection work and is not a device/build benefit
 measurement. See the [sanitized receipt](../validation/windows-device-dll-probe.md).
-Real QEMU/PCF acceptance and no-EXE-relink proof remain pending. Display/H4 remain
-built in. No installed runtime replacement or publication is authorized.
+The retained Xtensa PCF baseline and same-import-set no-core/no-EXE-relink proof
+now pass through PCF07, read-only PCF08 ledger recovery and fresh PCF09 traffic.
+The original PCF08 collector verdict remains failed. See the
+[collected PCF evidence](../validation/windows-device-dll-pcf.md) for exact scope.
+Current merged-tree compatibility and the broader import-set/address contracts
+remain pending. Display/H4 remain built in. No installed runtime replacement or
+publication is authorized.
 
 The first real-host family, PCF04, configured successfully and stopped at its
 initial EXE link: the existing forced-static Slirp dependency pulled static

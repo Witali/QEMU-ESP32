@@ -117,3 +117,64 @@ This is real device/baseline evidence, not no-EXE-relink acceptance. The four
 instance control sequence and module-only rebuild proof remain pending. The
 later human requirements for chip address straps/ranges and same-bus collision
 errors postdate this source snapshot and are not credited by these results.
+
+## Retained-pair implementation rebuild: PCF08 and PCF09
+
+The continuation retained the exact PCF07 EXE, import library and DLL pairing.
+Its source was the original snapshot plus the committed startup-control fix.
+Complete source/build copies were compared by content and modification time.
+Only the new copy's symbol-generator working directory and its single manifest
+reference were projected; every other serialized field and build edge retained
+an exact inverse. The original cases remained immutable.
+
+PCF08 passed the corrected startup controls: disabled loading, missing/relative
+libraries, duplicate module selection, unknown settings, missing provider and
+unknown device property. Four real instances at 0x20, 0x3f, 0x21 and 0x27 shared
+I2C0 with isolated latches, partial PCF8575 transactions, five supported PCF8574
+nINT edges, system reset and natural QMP quit/reader EOF.
+
+The controlled implementation edit added a PCF8575 class description, keeping
+the ABI, protocol and imports unchanged. The DLL target completed in 2.50 s.
+The original collector then failed because it searched raw strings for ` -c `
+and ` -shared`, while the actual producer quoted those argument tokens. Retain
+PCF08's failed verdict. Both actual direct children exited zero, full before/
+after input checks passed, all four capture streams reached EOF, readers closed
+and the final Job active count was zero.
+
+A separate read-only reader decoded all five actual Windows command vectors
+and joined them to the appended Ninja records and complete file mutations:
+
+| Actual work | Result |
+| --- | --- |
+| Version-header generator | Content and modification time unchanged |
+| PCF8575 implementation compilation | One module object, from the new controlled source |
+| PCF archive and undefined-symbol generator | `qemu.syms` content and modification time unchanged; real restat path exercised |
+| DLL link | DLL changed; actual import set retained 9 host functions and 4 host DATA symbols |
+| Core compilation / EXE link | Zero commands; EXE bytes and modification time unchanged |
+
+The six changed build files were the PCF8575 object, module archive, DLL,
+DLL import library and two Ninja bookkeeping files. The reader used the actual
+direct command route; no response-file execution was inferred. Capture lengths
+and EOF were recorded at native closure; current log hashes were bound during
+read-only collection.
+
+PCF09 ran only the missing fresh-process check against those immutable products.
+It passed the new DLL-description marker and repeated the four-instance input/
+output, partial-pair, latch isolation, nINT and reset checks. There was no
+compilation or linking replay. Complete original-case/tool inputs and original
+file modification times passed before and after. Its direct child exited zero,
+both capture streams reached EOF, readers closed naturally and the final Job
+active count was zero. Its 94.98 s total includes full input/closure collection.
+
+Together these results establish the retained Xtensa pair's same-import-set
+DLL-only implementation rebuild and use of the changed DLL on fresh startup.
+The 2.50 s Ninja duration includes compilation, metadata/archive work and linking;
+the earlier full initial build performs different work. Matched built-in build
+turnaround and runtime CPU/throughput comparisons remain unmeasured.
+
+The module archive still feeds the host symbol dependency. A new host import
+can therefore trigger an avoidable EXE link; the fixed-host boundary remains
+pending. This retained-source proof also predates the additional merged RGB/
+GDMA fixes. Current-tree/default-off/C3/S3 compatibility, address straps/ranges/
+collisions, runtime pin modes and SSD1306 remain separate acceptance work.
+Built-in source and default selection are preserved.
