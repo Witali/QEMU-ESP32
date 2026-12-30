@@ -152,7 +152,8 @@ def accounting(job):
     return state
 
 
-def child(job, argv, cwd, env, index, deadline):
+def child(job, argv, cwd, env, index, deadline, *, timeout_seconds=30,
+          output_limit=1048576):
     record = {'index': index, 'argv': argv, 'started': False,
               'terminal': None, 'timed_out': False, 'forced_cleanup': False}
     pi = Process()
@@ -186,7 +187,7 @@ def child(job, argv, cwd, env, index, deadline):
                                 result['eof'] = True
                                 break
                             result['bytes'] += len(block)
-                            need(result['bytes'] <= 1048576, 'Child output bound')
+                            need(result['bytes'] <= output_limit, 'Child output bound')
                             out.write(block)
                 except BaseException as error:
                     result['error'] = type(error).__name__
@@ -220,7 +221,7 @@ def child(job, argv, cwd, env, index, deadline):
         assigned = True
         record.update(started=True, pid=pi.pid)
         need(K.ResumeThread(pi.thread) != 0xffffffff, 'ResumeThread failed')
-        end = min(deadline, time.monotonic() + 30)
+        end = min(deadline, time.monotonic() + timeout_seconds)
         while True:
             state = K.WaitForSingleObject(pi.process, 100)
             need(state in (0, 258), 'Process wait failed')
