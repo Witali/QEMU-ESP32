@@ -651,12 +651,16 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
         buf = local_dhcp;
         size = local_size;
     }
-    frame = Esp32_WLAN_create_data_packet(s, buf, size);
+    bool action = (buf[12] & 0xe0) == IEEE80211_ENCAPSULATED &&
+                  buf[13] == ((IEEE80211_TYPE_MGT << 4) |
+                              IEEE80211_TYPE_MGT_SUBTYPE_ACTION);
+    frame = action ? Esp32_WLAN_create_action_packet(buf, size) :
+                     Esp32_WLAN_create_data_packet(s, buf, size);
     if (frame) {
         if(s->wlan->mode == Esp32_Mode_Station){
              memcpy(s->wlan->ap_macaddr,s->wlan->associated_ap_macaddr,6);
 
-            if(s->wlan->ap_state==Esp32_WLAN__STATE_STA_ASSOCIATED) {
+            if (!action && s->wlan->ap_state == Esp32_WLAN__STATE_STA_ASSOCIATED) {
                 frame->frame_control.flags=1;
                 // if it's an arp request put the correct reply mac address in the packet
                 if( frame->data_and_fcs[6]==8 && frame->data_and_fcs[7]==6) {
@@ -666,7 +670,7 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
         }
         else{
             memcpy(frame->destination_address, s->wlan->softap_macaddr,6);
-            if(s->wlan->ap_state==Esp32_WLAN__STATE_STA_ASSOCIATED) {
+            if (!action && s->wlan->ap_state == Esp32_WLAN__STATE_STA_ASSOCIATED) {
                 frame->frame_control.flags=1;
                 // if it's an arp request put the correct reply mac address in the packet
                 if( frame->data_and_fcs[6]==8 && frame->data_and_fcs[7]==6) {
@@ -676,7 +680,7 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
         }
 
 
-        if(((buf[12] & 0xE0) == IEEE80211_ENCAPSULATED)&&(buf[13] == ((IEEE80211_TYPE_MGT << 4)|IEEE80211_TYPE_MGT_SUBTYPE_ACTION)))
+        if (action)
         {
           unsigned long ethernet_frame_size;
           unsigned char ethernet_frame[1518];
@@ -691,7 +695,6 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
 
           //action frame
           Esp32_WLAN_init_ap_frame(s, frame);
-          memcpy(frame->data_and_fcs, buf+14, size-14);
           memcpy(frame->destination_address, &buf[0], 6);
           memcpy(frame->source_address, &buf[6], 6);
           memset(frame->bssid_address, 0xff, 6);
@@ -699,7 +702,6 @@ static ssize_t Esp32_WLAN_receive(NetClientState *ncs,
           frame->frame_control.sub_type= IEEE80211_TYPE_MGT_SUBTYPE_ACTION;
           frame->frame_control.flags=  ((buf[12] & 0xF0) == IEEE80211_ENCAPSULATED_PROTECTED) ? 0x40 : 00;
           frame->duration_id= 0 ;
-          frame->frame_length-=12;
           Esp32_WLAN_insert_frame(s, frame);
 
 
@@ -1061,6 +1063,9 @@ static void handle_interface_frame(Esp32C3WifiState *s, struct mac80211_frame *f
                 }
                 break;
             case IEEE80211_TYPE_MGT_SUBTYPE_ACTION:
+            {
+                uint8_t action_packet[14 + IEEE80211_MAX_FRAME_BODY_SIZE +
+                                      IEEE80211_FCS_SIZE];
                 if(DEBUG) printf("action\n");
                /*
                 * The access point uses the 802.11 frame
@@ -1072,38 +1077,39 @@ static void handle_interface_frame(Esp32C3WifiState *s, struct mac80211_frame *f
                 * some services, it can be added here!!
                 */
                 // ethernet header type
-                ethernet_frame[12] = ((frame->frame_control.flags & 0x40) ? IEEE80211_ENCAPSULATED_PROTECTED : IEEE80211_ENCAPSULATED)| esp32c3_wifi_channel(s);
-                ethernet_frame[13] = ((IEEE80211_TYPE_MGT << 4)|IEEE80211_TYPE_MGT_SUBTYPE_ACTION);
+                action_packet[12] = ((frame->frame_control.flags & 0x40) ? IEEE80211_ENCAPSULATED_PROTECTED : IEEE80211_ENCAPSULATED)| esp32c3_wifi_channel(s);
+                action_packet[13] = ((IEEE80211_TYPE_MGT << 4)|IEEE80211_TYPE_MGT_SUBTYPE_ACTION);
 
-                memcpy(&ethernet_frame[0], frame->destination_address, 6);
-                memcpy(&ethernet_frame[6], s->wlan->macaddr, 6);
+                memcpy(&action_packet[0], frame->destination_address, 6);
+                memcpy(&action_packet[6], s->wlan->macaddr, 6);
 
-                if (frame->frame_length < IEEE80211_HEADER_SIZE + 8 + 4) {
+                if (frame->frame_length < IEEE80211_HEADER_SIZE + 8 + 4 ||
+                    frame->frame_length > IEEE80211_HEADER_SIZE +
+                                          IEEE80211_MAX_FRAME_BODY_SIZE +
+                                          IEEE80211_FCS_SIZE) {
                 Esp32_WLAN_frame_delivered(s);
                 return;
             }
             // add packet content
                 ethernet_frame_size = frame->frame_length -IEEE80211_HEADER_SIZE;
 
-                if (ethernet_frame_size > sizeof(ethernet_frame)) {
-                    ethernet_frame_size = sizeof(ethernet_frame);
-                }
-                memcpy(&ethernet_frame[14], &frame->data_and_fcs[0], ethernet_frame_size);
+                memcpy(&action_packet[14], &frame->data_and_fcs[0], ethernet_frame_size);
                 // add size of ethernet header
                 ethernet_frame_size += 14;
                 /*
                 * Send 802.3 frame
                 */
-                Esp32_WLAN_send_ethernet(s, ethernet_frame,
+                Esp32_WLAN_send_ethernet(s, action_packet,
                                          ethernet_frame_size);
 
                 //if destination is not broadcast wait for ack
-                if(memcmp(&ethernet_frame[0],BROADCAST,6)){
+                if(memcmp(&action_packet[0],BROADCAST,6)){
                    esp32c3_wifi_set_packet_status(s, ESP32C3_RADIO_PHYA_NACK);
                    timer_mod(s->wait_ack_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + WAIT_ACK_TIMEOUT);
                    return;
                 }
                 break;
+            }
             case IEEE80211_TYPE_MGT_SUBTYPE_PROBE_RESP:
                 ap_info=&dummy_ap;
                 if (!esp32_wifi_read_ssid(frame, ssid, 33)) break;
