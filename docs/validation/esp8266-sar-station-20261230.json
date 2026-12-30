@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "status": "sar-and-hello-qualified-station-next-read-blocked",
+  "sourceBase": "b64bd9c39f855dca9a7d1f8270754c14cfbde2be",
+  "sdkSource": "89a3f254b63819035f65d9c5dcdae8864f1a6a8a",
+  "sdkAppModified": false,
+  "compiledSourceSHA256": {
+    "hw/misc/esp8266_sar.c": "8316ab58f9c95b4802d8d6f1bb98c03b8fa65f0d1dac4ef8160f7a4de9cd234a",
+    "tests/qtest/esp8266-test.c": "98ff850e441a51a8b90ce9f2363882789464555618c75956efd1f59396c8e80a",
+    "tools/trace_esp8266_rom_boot.py": "9fd6a0c599ae109f753e1659f190ddf9162e5fde9b74366ed6f9f971836bcf13",
+    "tools/test_esp8266_sdk_station.py": "de54cd26954a1959de5e485a8609bf3e6e2617f7a9eb65901823c2b287212038",
+    "tests/unit/test-esp8266-station-observer.py": "fc13b1197b540c16e5c64938979cec2aa2d06f780f1858aac6a6d70f5192af52"
+  },
+  "sar": {
+    "address": "0x60000d48",
+    "admittedLatchValues": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "requiresBothExistingOptIns": true,
+    "defaultOrSingleOptInChanged": false,
+    "bitNamesDescribeObservedSdkSequence": true,
+    "siliconMeaningEstablished": false,
+    "evmReadyDataIrqClockOrResetSynthesized": false
+  },
+  "build": {
+    "freshOfflineFullBuild": true,
+    "systems": 2,
+    "products": 7,
+    "maximumNinjaJobs": 4,
+    "activeWorkerBoundSeconds": 3600,
+    "warningsAreErrors": false,
+    "allCommandsZero": true,
+    "inputsUnchanged": true,
+    "namespaceGuardsPassed": true,
+    "naturalOwnerCollection": true,
+    "remainingProcesses": 0,
+    "productSHA256": {
+      "qemu-system-xtensa.exe": "e7acd56f1d7dcb729ecf730b0adefaba5443f6703aed6d2c0009bf81786faa3e",
+      "qemu-system-riscv32.exe": "8ad1a20bcb06fbaa486df45e4c6b463e4a54f62a9e9ad3a96c0c6a23a3c7183c",
+      "tests/qtest/esp/esp-qtest.exe": "ddc15b0a5edb3f4980bef78270aa241f06db01ea84168055aacc4017dcf14032",
+      "tests/qtest/esp8266-test.exe": "026c355b302f28286c3846022147554b81247c544f8421d96a60c70b3df7ffce",
+      "tests/qtest/esp32-intmatrix-test.exe": "b48c4b36c74f97e716112beb835239b78cde1f69f98c941a5211e1210941f46a",
+      "tests/unit/test-esp32-timing.exe": "194099a1b4f5f2b355d6083154f906fa10dac73183373009964256e31734fcd4",
+      "tests/qtest/esp32-rng-test.exe": "665a7787cc68878c4ebce2872cfb123a3b2101c292a0d0c98be9231aea9e6192"
+    }
+  },
+  "compatibility": {
+    "controllersPassed": 16,
+    "models": [
+      "ESP8266",
+      "ESP32",
+      "ESP32-C3",
+      "ESP32-S3"
+    ],
+    "esp8266CTestsPassed": 59,
+    "esp8266CTestsSkipped": 0,
+    "spiTransfers": 252,
+    "esp8266ControllerCases": 17,
+    "classicEsp32SeededWriteSurvivalAndStreamPassed": true,
+    "c2C3LoopbackReceiveTestsPassed": 4,
+    "receiveExternalNetworkOrGuestFirmwareUsed": false,
+    "inputsUnchanged": true,
+    "naturalOwnerCollection": true,
+    "remainingProcesses": 0,
+    "innerReceiveGuestClosure": "Existing helper terminates and waits for its owned guests"
+  },
+  "helloWorld": {
+    "fullCyclePassed": true,
+    "coldAndWarmRomEntries": 2,
+    "greetings": 2,
+    "acceptedVirtualDelayIntervals": 11,
+    "tolerancePercent": 2,
+    "minimumDelayUs": 999600.17,
+    "maximumDelayUs": 1000228.245,
+    "maximumAbsoluteErrorPercent": 0.039983,
+    "measurement": "accepted UART LF virtual timestamps",
+    "icountSleep": "off",
+    "historicalCounterPollTimingPassed": false,
+    "historicalCounterPollWitnessRelabeled": false,
+    "romOrSdkPatched": false,
+    "hostResetInjected": false,
+    "noPanicInvalidMmioResetOrWatchdogEvent": true,
+    "cleanQmpQuitAndEof": true,
+    "inputsUnchanged": true,
+    "remainingProcesses": 0
+  },
+  "station": {
+    "diagnosticCollected": true,
+    "diagnosticPassed": true,
+    "observationBoundSeconds": 10,
+    "stopReason": "first-complete-sdk-panic-prefix",
+    "firstPanicPC": "0x40104c03",
+    "linkedFunction": "phy_get_bb_evm",
+    "functionOffsetBytes": 75,
+    "firstInvalidAccess": {
+      "operation": "read",
+      "address": "0x60009800",
+      "bytes": 4
+    },
+    "priorSarWriteBoundaryPassed": true,
+    "phyConfigAddress": "0x60009d74",
+    "phyConfigAlreadyImplemented": true,
+    "stationAppEntered": true,
+    "stationInitFinished": false,
+    "qmpQuitAccepted": true,
+    "guestExitCode": 0,
+    "guestEof": true,
+    "controllerErrors": 0,
+    "outerOwnerExitCode": 0,
+    "inputsUnchanged": true,
+    "remainingProcesses": 0,
+    "onlyPrivateCopyFlashSectorsChanged": [
+      "0x9000"
+    ],
+    "normalUnseededEntropy": true,
+    "hostNicOrRadioUsed": false,
+    "realCredentialsUsed": false,
+    "associationDhcpOrPacketExchangeQualified": false
+  },
+  "observer": {
+    "firstCompletePanicBacktrace": true,
+    "typedFailedPhaseAndException": true,
+    "legacyErrorCountPreserved": true,
+    "qmpEventBoundChanged": false,
+    "pureMethodsOrdinary": 26,
+    "pureMethodsOptimized": 26
+  },
+  "retainedEvidence": [
+    "Original RNG negative",
+    "Unnamed IRQ setup negative",
+    "Unsupported shared RNG write host crash",
+    "SAR bit-0 panic/reboots and separate QMP event-limit collection negative"
+  ],
+  "installedOrConsumerRuntimeReplaced": false,
+  "wallClockOrSiliconTimingQualified": false,
+  "yoRadioQualified": false,
+  "next": "Establish the 0x60009800 data-read contract before another source/product successor; ESP8266 MAC/IRQ/DMA/frontend and packet transport remain unimplemented."
+}

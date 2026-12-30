@@ -79,7 +79,13 @@ is a separate mechanism. No third-party implementation code is imported.
   analog retention across real digital resets remains unqualified. The
   independent `rom-zero-clear` option alone still admits only zero writes at
   `0x60000d48`; selecting both it and the power approximation additionally
-  admits the SDK's bit-1 pulse as an explicitly approximate readback latch.
+  admits the SDK's observed bit-0/bit-1 sequences (values 0..3) as an explicitly
+  approximate readback latch. Both controls remain required; all other bits and
+  partial writes fail without mutation. The bit-0 SDK sequence name does not
+  establish an EVM measurement, ready/data result, IRQ, clock or reset effect.
+  The [fresh qualification](validation/esp8266-sar-station-20261230.json) passes
+  59 C tests and the full Hello World cycle. Station startup then reaches the
+  separate unimplemented data read at `0x60009800`.
 - No ready/calibration bit is forced, and no RF/radio or external GPIO I2C
   compatibility is claimed. Strict mode continues to reject these accesses.
 

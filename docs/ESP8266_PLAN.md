@@ -4,13 +4,17 @@ Updated 30 December 2026 after the human requested official peripheral examples,
 a detailed goal plan, and diagnosis/correction of the timer discrepancy.
 
 The later official station continuation is **active after explicit resumption**.
-Its [RNG correction](ESP8266_WIFI.md) passes fifteen compatibility controllers
-and a fresh complete Hello World cycle at +/-2%. The current station fault is a
-bit-0 store to SAR `0x60000d48` in `phy_get_bb_evm +16`; the repeated panic/reboot
-also met a separate QMP event-limit collection failure. The historical
-compiled-only checkpoint and original `WDEV_RAND` negative remain immutable.
-Next establish the SAR control/data contracts and qualify a fresh bounded
-observer before another station run. No installed runtime was replaced.
+The [latest qualification](validation/esp8266-sar-station-20261230.json) uses a
+fresh full build after the main Wi-Fi security update. All sixteen compatibility
+controllers pass, including 59 ESP8266 C tests and four C2/C3 loopback receive
+tests. A fresh complete Hello World cycle passes eleven +/-2% virtual delays
+and normal restart. The both-opt-in SAR latch now admits the observed bit-0
+sequence; this is explicitly our approximation, not EVM measurement behavior.
+The station diagnostic collects cleanly and reaches a 32-bit read at
+`0x60009800`, PC `0x40104c03` in `phy_get_bb_evm +0x4b`. Station initialization
+and networking remain unqualified. Earlier negatives and collection failures
+remain immutable. Next establish that data-read contract. No installed runtime
+was replaced.
 
 **Historical technical debt (28 December checkpoint):** the
 collected host-paced stock-SDK delay mismatch under the original one-second
@@ -120,9 +124,10 @@ are not claimed. RTC/I2C policies remain explicitly approximate and opt-in.
 2. Keep host-paced waiting/audio synchronization and physical-clock calibration
    separate from that virtual-time correction; the original sleep-on negative
    remains evidence, not an accepted silicon-timing result.
-3. Use the actual official station startup fault at RNG `0x3ff20e44` and official
-   SDK peripheral examples to define the next private device contracts. Driver
-   startup is not association/DHCP acceptance; networking is still unimplemented.
+3. Establish the actual station data-read contract at `0x60009800` and continue
+   with official SDK peripheral examples. The RNG and SAR write boundaries have
+   passed; driver startup is not association/DHCP acceptance, and the ESP8266
+   network frontend remains unimplemented.
 4. Freeze and run our actual ESP8266 yoRadio with its selected network/audio
    configuration. Preserve all existing models, consumers and historical results.
 

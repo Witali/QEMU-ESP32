@@ -34,6 +34,13 @@
 #define SAR_CLOCK_PROFILE 0x60000d40
 #define SAR_SDK_BBPLL_BEGIN 8
 #define SAR_SDK_BBPLL_END 4
+/* SDK instruction-sequence names, not established silicon bit meanings. */
+#define SAR_SDK_CONTROL 0x60000d48
+#define SAR_SDK_BB_EVM_PULSE (1U << 0)
+#define SAR_SDK_RESTART_PULSE (1U << 1)
+#define SAR_UNSUPPORTED_CONTROL_BIT (1U << 2)
+#define RTC_PULSE_RESET_GUARD 0x60000730
+#define PULSE_RESET_GUARD_VALUE 0x12345678
 #define FIFO 0x00
 #define RAW 0x04
 #define ST 0x08
@@ -2350,8 +2357,8 @@ static void test_sar_restart_pulse(void)
 
         qtest_writel(s, 0x60000d48, 2);
         g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, flags == 3 ? 2 : 0);
-        /* Unreviewed bit remains unsupported. */
-        qtest_writel(s, 0x60000d48, 1);
+        /* Bits outside the two reviewed SDK pulse shapes remain unsupported. */
+        qtest_writel(s, SAR_SDK_CONTROL, SAR_UNSUPPORTED_CONTROL_BIT);
         qtest_writeb(s, 0x60000d48, 0);
         g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, flags == 3 ? 2 : 0);
         g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "observed-clears"),
@@ -2363,6 +2370,60 @@ static void test_sar_restart_pulse(void)
         qtest_writel(s, 0x60000d48, 2);
         gpio_reset(s);
         g_assert_cmphex(qtest_readl(s, 0x60000d48), ==, 0);
+        qtest_quit(s);
+    }
+}
+
+static void check_sar_control(QTestState *s, uint32_t expected)
+{
+    uint32_t value = qtest_readl(s, SAR_SDK_CONTROL);
+
+    g_assert_cmphex(value, ==, expected);
+}
+
+static void test_sar_bb_evm_pulse(void)
+{
+    for (int flags = 0; flags < 4; flags++) {
+        QTestState *s = qtest_initf("-machine esp8266,rom-zero-clear=%s,"
+            "rtc-power-approx=%s -serial null -serial null",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off");
+        uint32_t expected = flags == 3 ? SAR_SDK_BB_EVM_PULSE : 0;
+        uint32_t word;
+
+        qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+        /* Actual SDK read/OR/write then read/AND/write sequence. */
+        word = qtest_readl(s, SAR_SDK_CONTROL);
+        qtest_writel(s, SAR_SDK_CONTROL, word | SAR_SDK_BB_EVM_PULSE);
+        check_sar_control(s, expected);
+        word = qtest_readl(s, SAR_SDK_CONTROL);
+        qtest_writel(s, SAR_SDK_CONTROL, word & ~SAR_SDK_BB_EVM_PULSE);
+        check_sar_control(s, 0);
+
+        qtest_writel(s, SAR_SDK_CONTROL, SAR_SDK_RESTART_PULSE);
+        word = qtest_readl(s, SAR_SDK_CONTROL);
+        qtest_writel(s, SAR_SDK_CONTROL, word | SAR_SDK_BB_EVM_PULSE);
+        expected = flags == 3 ?
+                   SAR_SDK_BB_EVM_PULSE | SAR_SDK_RESTART_PULSE : 0;
+        check_sar_control(s, expected);
+        word = qtest_readl(s, SAR_SDK_CONTROL);
+        qtest_writel(s, SAR_SDK_CONTROL, word & ~SAR_SDK_BB_EVM_PULSE);
+        expected = flags == 3 ? SAR_SDK_RESTART_PULSE : 0;
+        check_sar_control(s, expected);
+
+        qtest_writel(s, SAR_SDK_CONTROL,
+                     SAR_UNSUPPORTED_CONTROL_BIT | expected);
+        qtest_writel(s, SAR_SDK_CONTROL, 0x80000000U | expected);
+        qtest_writeb(s, SAR_SDK_CONTROL, 0);
+        qtest_writew(s, SAR_SDK_CONTROL, 0);
+        check_sar_control(s, expected);
+        word = qtest_readl(s, 0x3ff00014);
+        g_assert_cmphex(word, ==, 0);
+        word = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+        g_assert_cmphex(word, ==, PULSE_RESET_GUARD_VALUE);
+        word = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+        g_assert_cmpuint(word, ==, 0);
+        gpio_reset(s);
+        check_sar_control(s, 0);
         qtest_quit(s);
     }
 }
@@ -2707,6 +2768,7 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/sar/bbpll-restart-profile",
                    test_sar_bbpll_restart_profile);
     qtest_add_func("/esp8266/sar/restart-pulse", test_sar_restart_pulse);
+    qtest_add_func("/esp8266/sar/bb-evm-pulse", test_sar_bb_evm_pulse);
     qtest_add_func("/esp8266/sar/i2c-transfer", test_sar_i2c_transfer);
     qtest_add_func("/esp8266/sar/i2c-reject", test_sar_i2c_reject);
     qtest_add_func("/esp8266/sar/i2c-reset", test_sar_i2c_reset);

@@ -17,10 +17,12 @@ replacement is separately authorized.
 
 The human explicitly resumed work after reporting the local Daybreak scan
 complete; its findings were not independently read and no clean-scan result
-is claimed. The [Wi-Fi RNG continuation](ESP8266_WIFI.md) now passes fifteen
-compatibility controllers and a fresh complete Hello World +/-2% cycle. The
-station guest reaches a new SAR bit-0 write and then panics/reboots; its QMP
-collection failed separately. Network initialization and connection remain open.
+is claimed. The [latest station continuation](ESP8266_WIFI.md) passes sixteen
+compatibility controllers on a fresh full build after the main security update,
+59 ESP8266 C tests and a complete Hello World +/-2% restart cycle. The observed
+SAR bit-0 sequence now passes under the explicit approximation. A clean station
+diagnostic reaches the next data read at `0x60009800`; network initialization
+and connection remain open. Earlier panics/collection negatives stay retained.
 
 ## Evidence at this checkpoint
 
@@ -33,7 +35,7 @@ collection failed separately. Network initialization and connection remain open.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Unchanged app passed the former RNG boundary and reached `phy_get_bb_evm +16`; shared RNG and fresh full Hello cycle qualified | Store of 1 to SAR `0x60000d48` is rejected; repeated panic/reboot and separate QMP event-limit collection failure; no association/IP/packet acceptance |
+| Official station example | Fresh full build passes 16 compatibility controllers/59 C tests/full Hello +/-2%; bounded station diagnostic passes the RNG/SAR write and closes cleanly | Actual next read is `0x60009800`, PC `0x40104c03` in `phy_get_bb_evm +0x4b`; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -81,11 +83,14 @@ completed execution, and passing one milestone does not complete the full goal.
       two C units/two links and four Meson source-selection controls passed.
 - [x] Qualify RNG read/write survival with fifteen affected-model controllers
       and a fresh complete eleven-delay +/-2% Hello World restart cycle.
-- [ ] Complete a clean station diagnostic after the observed SAR bit-0 fault
+- [x] Complete a clean station diagnostic after the observed SAR bit-0 fault
       and the separate QMP event-limit collection negative; no station or
       connection success follows from the RNG/Hello results.
-- [ ] Qualify the next SAR/observer successor with fresh affected-model,
-      Hello World and station evidence; preserve earlier negatives.
+- [x] Qualify the SAR/observer successor with a fresh full security-updated build,
+      sixteen compatibility controllers, full Hello World +/-2% and station
+      evidence; preserve earlier negatives.
+- [ ] Establish the observed `0x60009800` data-read contract, then qualify a
+      focused source/product successor before further station startup claims.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.

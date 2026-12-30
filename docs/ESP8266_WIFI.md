@@ -90,7 +90,7 @@ cases passed. A separate unchanged Hello World run passed actual cold/warm
 ROM entry, two greetings and all eleven +/-2% virtual-time delay checks;
 maximum absolute error was 0.039983%. No installed emulator was replaced.
 
-## Current station boundary: SAR control and incomplete collection
+## Historical station boundary: SAR control and incomplete collection
 
 The new unmodified station guest progressed beyond the original RNG fault
 and reached `phy_get_bb_evm +16`, PC `0x40104bc8`. The saved register dump and
@@ -117,3 +117,40 @@ private Flash, synthetic configuration, normal entropy and no host NIC/radio.
 Implementing this register alone cannot establish Wi-Fi driver initialization,
 scanning, association, DHCP or connectivity. Those require an actual ESP8266
 MAC/PHY-control/IRQ/DMA frontend and qualified packet transport.
+
+## Current qualification: SAR sequence passes, data read remains
+
+The [fresh merged-source result](validation/esp8266-sar-station-20261230.json)
+uses the main Wi-Fi security fixes and all seven newly built products; old
+objects were not relabeled. All sixteen compatibility controllers pass,
+including 59 ESP8266 C tests, 252 SPI transfers, seventeen controller cases,
+classic ESP32 RNG survival/stream checks and four C2/C3 loopback receive tests.
+The unchanged Hello World completes eleven +/-2% virtual delays, actual warm
+ROM entry and a second greeting. No installed runtime changed.
+
+**OUR APPROXIMATION:** only with both existing startup options enabled, SAR
+`0x60000d48` stores the observed bit-0/bit-1 control values 0..3. The SDK sets
+then clears bit 0; bit 1 is preserved. Unsupported bits/partial writes fail
+without mutation, digital reset clears the latch, and no EVM-ready/data result,
+IRQ, clock or CPU reset is synthesized. Strict and single-option behavior stays
+unchanged. Names describe software operations, not established silicon fields.
+
+The bounded station observer stops after the first complete panic backtrace.
+It records failed phases/exceptions separately from the actual legacy error
+count and retains the existing QMP event, deadline and closure checks. Eight
+new plus eighteen retained pure controls pass both ordinary and optimized
+Python. The actual station diagnostic now closes cleanly through QMP, with
+guest/owner exit 0, EOF, unchanged inputs and no remaining processes.
+
+The guest passes the former SAR store and the existing PHY configuration word
+at `0x60009d74`. That PHY address was already implemented; it is not a new
+missing register. The next actual failure is a **32-bit read at `0x60009800`**,
+PC `0x40104c03`, `phy_get_bb_evm +0x4b`. The SDK subsequently extracts a field
+from this data word; its physical result, completion and validity semantics
+remain unestablished. Only sector `0x9000` changed in the private test Flash
+copy. The original image and all prior negative evidence remain intact.
+
+Station initialization is still incomplete. No scan, association, DHCP or
+packet exchange is accepted. Next establish that data-read contract, then
+qualify a fresh focused successor. Keep actual ESP8266 MAC/PHY-control/IRQ/DMA
+and packet transport separate from a startup latch or ROM function names.

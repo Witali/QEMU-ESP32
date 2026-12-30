@@ -6,8 +6,10 @@
  * headers do not define this register. Strict mode rejects all accesses;
  * an explicit experimental option admits that observed write shape.
  * With BOTH allow-rom-clear and clock-approx, the SDK restart's bit1 pulse
- * is a readback latch: OUR APPROXIMATION, not a verified analog reset domain.
- * It does not reset the CPU, create PLL-ready status or erase analog state.
+ * and phy_get_bb_evm's bit0 pulse are readback latches: OUR APPROXIMATION,
+ * not verified analog reset or capture behavior. They do not reset the CPU,
+ * create PLL/EVM-ready status or erase analog state. Later PHY data/config
+ * accesses remain separate; no EVM measurement is synthesized here.
  *
  * ROM 0x40007268/0x400072d8 establishes the command packing and busy bit.
  * The byte storage, zero reset values, independent hosts, 1 us completion,
@@ -31,7 +33,9 @@
 #define SAR_PROFILE_BOOTSTRAP 0
 #define SAR_PROFILE_SDK_BBPLL_BEGIN 8
 #define SAR_PROFILE_SDK_BBPLL_END 4
+#define SAR_SDK_BB_EVM_PULSE BIT(0)
 #define SAR_RESET_SDK_PULSE BIT(1)
+#define SAR_SDK_CONTROL_MASK (SAR_SDK_BB_EVM_PULSE | SAR_RESET_SDK_PULSE)
 
 static bool esp8266_analog_register(unsigned host, uint32_t command)
 {
@@ -178,8 +182,14 @@ static MemTxResult esp8266_sar_write(void *opaque, hwaddr address,
 {
     Esp8266SarState *s = opaque;
 
+    /*
+     * Observed SDK phy_get_bb_evm sets bit0 and then clears only that bit.
+     * Our opt-in latch preserves bit1 across that sequence, without claiming
+     * what either pulse does to silicon or supplying a PHY capture result.
+     */
     if (!s->allow_rom_clear ||
-        (value != 0 && !(s->clock_approx && value == SAR_RESET_SDK_PULSE))) {
+        (value != 0 && (!s->clock_approx ||
+                       (value & ~(uint64_t)SAR_SDK_CONTROL_MASK)))) {
         return MEMTX_ERROR;
     }
     s->reset_control = value;
