@@ -15,7 +15,8 @@ use `--static` with this mode. Configure a separate local build, for example:
 mkdir -p .build/device-dll
 cd .build/device-dll
 ../../configure --target-list=xtensa-softmmu,riscv32-softmmu \
-  --enable-windows-device-modules --enable-pixman --disable-werror
+  --enable-windows-device-modules --with-pkgversion=local-device-core \
+  --enable-pixman --disable-werror
 ninja external-pcf-qemu-system-xtensa.dll
 ```
 
@@ -24,6 +25,10 @@ compatible PCF implementation edits can be rebuilt with the same single DLL
 target. `ninja device-modules` builds all selected per-executable DLLs. No
 installation or replacement of an existing runtime is needed.
 
+This mode requires a fixed `--with-pkgversion` label for its configured core.
+It keeps a tracked module edit from changing the generated core version header
+through Git's dirty suffix. Ordinary builds retain their existing version rules.
+
 Independent rebuilding is an acceptance requirement: a compatible device
 implementation edit must compile and link its DLL without core compilation or
 an EXE linker command. The fixed host's headers/generated configuration, import
@@ -31,6 +36,10 @@ library and bootstrap binding supply the build interface. A shared API/ABI
 change requires a separately identified paired rebuild. The implementation plan
 tracks the actual command/target ledger and EXE/DLL hashes; an unchanged EXE hash
 alone is insufficient evidence.
+
+The DLL implementation archive does not select the executable's symbols.
+Modules use the exports already present in their paired host import library;
+using a host symbol that is absent requires an explicit paired core build.
 
 Load the DLL using its absolute Windows path, then use the existing instance
 options. For example, from a Windows shell with the build dependencies available:

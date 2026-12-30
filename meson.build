@@ -243,6 +243,9 @@ if windows_device_modules
   if host_os != 'windows' or not have_system or get_option('prefer_static')
     error('Windows device modules require a native Windows system build with shared dependencies')
   endif
+  if get_option('pkgversion') == ''
+    error('Windows device modules require a fixed --with-pkgversion label for independent rebuilds')
+  endif
   foreach target : target_dirs
     if target not in ['xtensa-softmmu', 'riscv32-softmmu']
       error('Windows device modules currently support xtensa-softmmu and riscv32-softmmu only')
@@ -3981,7 +3984,8 @@ if windows_device_modules
                         dependencies: [glib],
                         c_args: ['-DBUILD_DSO'], pic: true)
     windows_device_archives += {name: sl}
-    system_mods += sl
+    # DLLs consume the fixed host exports; their implementation must not
+    # change qemu.syms or the executable link inputs.
   endforeach
 endif
 undefsym = find_program('scripts/undefsym.py')
