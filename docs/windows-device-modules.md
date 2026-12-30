@@ -115,6 +115,10 @@ The existing PCF behavior suites accept an optional `--device-module PATH` so th
 same byte/GPIO/reset/panel oracles can check the built-in and DLL variants. See
 the [implementation plan](plans/WINDOWS_EXTERNAL_DEVICE_DLL.md) for collected
 acceptance and build-turnaround evidence; preparation alone is not acceptance.
+The [current-tree checkpoint](validation/windows-device-dll-current-tree.md)
+records the latest configure-positive/unit-link-negative result and its
+unexecuted test-dependency correction; SSD and new address runtime acceptance
+remain pending.
 
 `tools/test_windows_ssd1306_dll.py` prepares the same pixel oracle for built-in
 and DLL hosts. It checks page/horizontal/vertical addressing, control and partial

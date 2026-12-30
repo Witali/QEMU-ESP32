@@ -61,7 +61,8 @@ physical hardware actions, automatic publication or replacing installed QEMU.
 Direct user clarification, 2026-12-30: one bus may serve multiple devices.
 I2C instances share a controller/bus with independent addresses and state. The
 first PCF acceptance sequence includes four instances at 0x20, 0x3f, 0x21 and
-0x27 on I2C0; actual collection is still required.
+0x27 on I2C0; the retained-pair sequence was collected. Acceptance of the
+newer address policy on the current source remains pending.
 
 SPI must distinguish ordinary devices selected by separate CS signals from an
 ordered serial chain. For a chain such as multiple HC595 registers, serial
@@ -254,7 +255,8 @@ the normal QEMU GPIO/IRQ/frontend paths, with deterministic lifecycle ownership.
   validate pixels, reset, two addresses/instances, selection/settings and the
   existing C3 72x40 workflow without changing default built-in configurations.
   The guarded provider and shared Pixman dependencies are prepared; the model
-  body is unchanged. Actual native/pixel/C3 acceptance remains pending.
+  protocol and display bodies are retained, with startup address preparation
+  added separately. Actual native/pixel/C3 acceptance remains pending.
 - [ ] Deliver the original ST7789/ILI9341 SPI display models as DLLs. Preserve framebuffer,
   command/DC/CS, rotation, pixel/bulk-transfer, reset/backlight and host controls.
   Use the existing paired-build QEMU frontend contract and host ownership.
@@ -281,10 +283,12 @@ DLLs. A framework with only a dummy module does not complete this task.
   and ESP32-S3 for shared infrastructure changes; include ESP8266 when touched.
 - [ ] Verify default-off runs use the existing paths and retain observable
   behavior. Test actual startup and natural process/output/reader closure.
-- [ ] Freeze source/tool/runtime/configuration inputs and finite workload bounds
+- [x] Freeze source/tool/runtime/configuration inputs and finite workload bounds
   before substantial compiler/native/guest families. Coordinate actual resource
   reservations with the primary owner; honor announced physical paced windows.
   Preserve first negatives and use corrected fresh cases without hidden retries.
+  Collected families include probe02, the retained PCF pair and the failed
+  current-tree configure/unit-build checkpoint; this grants no following run.
 
 Exit: collected functional evidence for the actual Windows DLL path and existing
 workflows. Compilation alone is not runtime acceptance.
@@ -355,8 +359,20 @@ now pass through PCF07, read-only PCF08 ledger recovery and fresh PCF09 traffic.
 The original PCF08 collector verdict remains failed. See the
 [collected PCF evidence](../validation/windows-device-dll-pcf.md) for exact scope.
 Current merged-tree compatibility and the broader import-set/address contracts
-remain pending. Display/H4 remain built in. No installed runtime replacement or
-publication is authorized.
+remain pending. SSD1306 DLL source is prepared; default builds retain the built-in
+display and H4 models. No installed runtime replacement is authorized.
+
+The current-tree family at source `6e01c915cc` configured successfully and passed
+the selected dependency and fixed-host graph inspections. It then stopped at
+the new I2C address unit's link because that standalone target omitted the
+existing `hw/core/gpio.c` implementation. Commit `e9bdc8251e` corrects only that
+test dependency; no native retry was run. Full input and source-restoration
+checks, stream/reader closure and final Job zero were independently collected.
+No unit execution, main EXE/DLL build, traffic or controlled rebuild occurred.
+The original family verdict remains failed. See the
+[current-tree checkpoint](../validation/windows-device-dll-current-tree.md).
+The lane is paused after this finite stage; all uncompleted acceptance gates
+above remain open.
 
 The first real-host family, PCF04, configured successfully and stopped at its
 initial EXE link: the existing forced-static Slirp dependency pulled static
