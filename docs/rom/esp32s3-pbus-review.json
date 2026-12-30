@@ -1,0 +1,16 @@
+{
+  "romSHA256": "b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913",
+  "scope": "PBUS veneer and command/status access subset only; no silicon timing/default/field equivalence to ESP8266",
+  "instructions": {
+    "40005de4": {"encoding": "ffff91", "comment": "Official rom_pbus_force_test veneer loads literal 0x40035acc; the following jx transfers to that body."},
+    "40035acc": {"encoding": "004136", "comment": "Actual PBUS force-test body reached through the veneer; derived alias, not a separate official symbol."},
+    "40035ad5": {"encoding": "ff9c81", "comment": "a8 = literal 0x60006104: PBUS command in this ESP32-S3 ROM, not the ESP8266 command address."},
+    "40035aea": {"encoding": "08a8", "comment": "Read command word before updating the argument fields."},
+    "40035b03": {"encoding": "fff131", "comment": "a3 = literal 0x60006110: status polled below; distinct from ESP32 and ESP8266 addresses."},
+    "40035b09": {"encoding": "006892", "comment": "Write prepared PBUS command to 0x60006104."},
+    "40035b0f": {"encoding": "0328", "comment": "Read 0x60006110 before signed-negative test."},
+    "40035b11": {"encoding": "ff7296", "comment": "Repeat while bit31 is set. Completion mechanism, latency and physical reset value are unknown here."},
+    "40035b1b": {"encoding": "102320", "comment": "AND command with -3: clear bit1 after the loop."},
+    "40035b21": {"encoding": "0829", "comment": "Write command with bit1 cleared; this is software behavior, not proof of RF/clock effects."}
+  }
+}

@@ -21,3 +21,4 @@ pc-bios/esp8266-nonos-license.txt -text whitespace=-blank-at-eof
 
 # Reproducible derived ROM research artifacts (no ROM relicensing implied).
 docs/rom/esp8266-rom* text eol=lf
+docs/rom/esp32* text eol=lf

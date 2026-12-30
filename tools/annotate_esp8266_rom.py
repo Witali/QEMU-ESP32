@@ -39,9 +39,14 @@ REVIEWED = {
     "rom_i2c_writeReg": "Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25.",
     "rom_i2c_readReg_Mask": "Calls table offset144, shifts by lsb and masks the inclusive field width.",
     "rom_i2c_writeReg_Mask": "Reads via table offset144, preserves other bits and writes via offset152.",
+    "rom_pbus_force_test": "Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified.",
+    "rom_pbus_rd": "Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word.",
 }
 
 PORTS = {
+    0x60000594: "PBUS command word used by rom_pbus_force_test; hardware effects unmodeled",
+    0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
+    0x600005a4: "PBUS packed read-data base used by rom_pbus_rd; not the status word",
     0x3ff00000: "DPORT NMI enable: bit0 gates WDEV events to LX106 NMI14",
     0x3ff00004: "DPORT edge-source gates; implemented WDT bit0/FRC1 bit1",
     0x3ff0000c: "DPORT flash-cache mapping/flush control",
@@ -138,6 +143,12 @@ REGIONS = [
 
 # Explicit access annotations were checked at real function boundaries.
 ACCESSES = {
+    0x40007493: ("read PBUS command before argument packing", 0x60000594),
+    0x400074a5: ("write packed PBUS command", 0x60000594),
+    0x400074ab: ("read status; following bgez exits only when bit31 is clear", 0x600005a0),
+    0x400074b4: ("poll status; following bltz repeats while bit31 is set", 0x600005a0),
+    0x400074bf: ("read command before clearing bit1", 0x60000594),
+    0x400074c8: ("write command with bit1 cleared; physical effects unknown", 0x60000594),
     0x4000288c: ("write zero on rtc_enter_sleep entry", 0x60000710),
     0x40006749: ("read before rom_sar_init OR bit25", 0x60000710),
     0x4000675d: ("write original word OR 0x02000000", 0x60000710),

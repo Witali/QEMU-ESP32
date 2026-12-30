@@ -93,9 +93,9 @@ note for corrected RTC bindings. The derived research artifacts are now:
 * [Generation hashes and coverage](rom/esp8266-rom-annotations.json) and
   [collected validation](validation/esp8266-rom-annotations-20261227.json).
 
-Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO regions and exact
-registers where established. There are 20 reviewed function-purpose subsets,
-21 explicitly reviewed RTC/I2C instructions and 1,388 annotated references.
+Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO/PBUS regions and exact
+registers where established. The current generator records 22 reviewed
+function-purpose subsets, 27 reviewed accesses and 1,399 annotated references.
 The [I2C review and label refresh](validation/esp8266-rom-annotations-analog-20261228.json)
 checks the ROM command packing and host address formula. The actual SDK uses
 its separate IRAM I2C replacements; this does not claim that those calls
@@ -183,3 +183,17 @@ the instruction/data carrier. Its recorded input hash identifies that carrier,
 not a new objdump invocation. All instruction/data rows remain identical;
 65,536 ROM bytes and three changed/incomplete-input rejection controls pass.
 It neither executes the ROM nor accesses a physical board.
+
+## PBUS status and comparison with ESP32/S3
+
+The retained listing now comments the exact `rom_pbus_force_test` accesses:
+command at `0x60000594`, signed status polling at `0x600005a0` (bit31), then
+command bit1 clearing. `rom_pbus_rd` instead starts at packed-data base
+`0x600005a4`. The checked base literal is `0x60000200` plus offsets `0x394`
+and `0x3a0`; no physical completion mechanism follows from those offsets.
+
+[The comparison and reconstructed access subset](ROM_COMPARISON.md) links
+the complete local ESP32 PRO/APP and ESP32-S3 listings. It includes the exact
+ESP8266 SDK mask, analogous but differently addressed PBUS loops, and comments
+separating instruction evidence from unverified hardware behavior. The
+ESP8266 instruction/data rows remain unchanged, with all 65,536 bytes checked.

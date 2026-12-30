@@ -1,0 +1,14 @@
+{
+  "romSHA256": "9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b",
+  "scope": "PBUS command/status access subset only; no silicon timing/default/field equivalence to ESP8266",
+  "instructions": {
+    "400043c3": {"encoding": "ffaaa1", "comment": "a10 = literal 0x60006094: PBUS command word in this ESP32 ROM."},
+    "400043cc": {"encoding": "0a88", "comment": "Read command before packing caller arguments; physical meanings of fields are not established here."},
+    "400043f1": {"encoding": "fc5a91", "comment": "a9 = literal 0x600060a0: status polled below. This is not ESP8266 address 0x600005a0."},
+    "400043f7": {"encoding": "0a89", "comment": "Write the prepared PBUS command to 0x60006094."},
+    "400043fc": {"encoding": "0988", "comment": "Read 0x600060a0 before signed-negative test."},
+    "400043fe": {"encoding": "ff7896", "comment": "Repeat while bit31 is set; do not infer who clears it, timing, reset value or RF success."},
+    "40004408": {"encoding": "102420", "comment": "AND command with -3: clear bit1 after the status loop."},
+    "4000440e": {"encoding": "0a29", "comment": "Write command with bit1 cleared; hardware effects are outside this review."}
+  }
+}

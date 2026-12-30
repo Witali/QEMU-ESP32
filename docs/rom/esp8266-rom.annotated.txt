@@ -90,6 +90,9 @@
 ; 60000274: SPI0/flash data buffer W13
 ; 60000278: SPI0/flash data buffer W14
 ; 6000027c: SPI0/flash data buffer W15
+; 60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; 600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
+; 600005a4: PBUS packed read-data base used by rom_pbus_rd; not the status word
 ; 60000600: FRC1 load register; also a ROM base pointer for RTC offsets+0x100
 ; 60000604: FRC1 current count
 ; 60000608: FRC1 divider/enable/interrupt control
@@ -13282,6 +13285,7 @@
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 4000738c:	e70e21        	l32r	a2, 40000fc4 <ets_set_user_start+0x8>
 4000738f:	0020c0        	memw
+; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
 40007392:	e52222        	l32i	a2, a2, 0x394
 ; literal[0x40006a94]=0x3ff20a00
 40007395:	fdbf61        	l32r	a6, 40006a94 <rom_txtone_linear_pwr+0x78>
@@ -13324,10 +13328,12 @@
 400073ef:	0020c0        	memw
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 400073f2:	e6f451        	l32r	a5, 40000fc4 <ets_set_user_start+0x8>
+; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
 400073f5:	e52542        	l32i	a4, a5, 0x394
 400073f8:	160c      	movi.n	a6, 1
 400073fa:	204460        	or	a4, a4, a6
 400073fd:	0020c0        	memw
+; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
 40007400:	e56542        	s32i	a4, a5, 0x394
 40007403:	11c8      	l32i.n	a12, a1, 4
 40007405:	21d8      	l32i.n	a13, a1, 8
@@ -13396,7 +13402,7 @@
 4000747b:	ff          	.byte 0xff
 
 ; SYMBOL 4000747c rom_pbus_force_test
-; name-derived only: runtime/library helper or named data: rom pbus force test; body not reviewed
+; reviewed access subset: Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified.
 4000747c:	119320        	slli	a9, a3, 14
 ; literal[0x40007478]=0xffff0001
 4000747f:	fffea1        	l32r	a10, 40007478 <rom_pbus_exit_debugmode+0x30>
@@ -13407,24 +13413,30 @@
 4000748a:	e6ce21        	l32r	a2, 40000fc4 <ets_set_user_start+0x8>
 4000748d:	1184b0        	slli	a8, a4, 5
 40007490:	0020c0        	memw
+; REVIEWED read PBUS command before argument packing 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
 40007493:	e52262        	l32i	a6, a2, 0x394
 40007496:	1066a0        	and	a6, a6, a10
 40007499:	206690        	or	a6, a6, a9
 4000749c:	206680        	or	a6, a6, a8
 4000749f:	206670        	or	a6, a6, a7
 400074a2:	0020c0        	memw
+; REVIEWED write packed PBUS command 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
 400074a5:	e56262        	s32i	a6, a2, 0x394
 400074a8:	0020c0        	memw
+; REVIEWED read status; following bgez exits only when bit31 is clear 0x600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
 400074ab:	e82252        	l32i	a5, a2, 0x3a0
 400074ae:	0085d6        	bgez	a5, 400074ba <rom_pbus_force_test+0x3e>
 400074b1:	0020c0        	memw
+; REVIEWED poll status; following bltz repeats while bit31 is set 0x600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
 400074b4:	e82292        	l32i	a9, a2, 0x3a0
 400074b7:	ff6996        	bltz	a9, 400074b1 <rom_pbus_force_test+0x35>
 400074ba:	db7c      	movi.n	a11, -3
 400074bc:	0020c0        	memw
+; REVIEWED read command before clearing bit1 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
 400074bf:	e522a2        	l32i	a10, a2, 0x394
 400074c2:	10aab0        	and	a10, a10, a11
 400074c5:	0020c0        	memw
+; REVIEWED write command with bit1 cleared; physical effects unknown 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
 400074c8:	e562a2        	s32i	a10, a2, 0x394
 400074cb:	f00d      	ret.n
 400074cd:	000000        	ill
@@ -13434,7 +13446,7 @@
 400074d7:	60          	.byte 0x60
 
 ; SYMBOL 400074d8 rom_pbus_rd
-; name-derived only: runtime/library helper or named data: rom pbus rd; body not reviewed
+; reviewed access subset: Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word.
 400074d8:	f0c112        	addi	a1, a1, -16
 400074db:	1109      	s32i.n	a0, a1, 4
 ; literal[0x400074d0]=0x3fffcce0: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
@@ -13462,7 +13474,7 @@
 40007517:	330c      	movi.n	a3, 3
 40007519:	06d005        	call0	4000e21c <__udivsi3>
 4000751c:	742020        	extui	a2, a2, 0, 8
-; literal[0x400074d4]=0x600005a4
+; literal[0x400074d4]=0x600005a4: PBUS packed read-data base used by rom_pbus_rd; not the status word (reference, not proof of an MMIO access)
 4000751f:	ffed31        	l32r	a3, 400074d4 <rom_pbus_force_test+0x58>
 40007522:	1122e0        	slli	a2, a2, 2
 40007525:	223a      	add.n	a2, a2, a3
@@ -13599,9 +13611,11 @@
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 40007652:	e65c61        	l32r	a6, 40000fc4 <ets_set_user_start+0x8>
 40007655:	0020c0        	memw
+; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
 40007658:	e52652        	l32i	a5, a6, 0x394
 4000765b:	105570        	and	a5, a5, a7
 4000765e:	0020c0        	memw
+; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
 40007661:	e56652        	s32i	a5, a6, 0x394
 ; literal[0x40007644]=0xf7ffffff
 40007664:	fff841        	l32r	a4, 40007644 <rom_pbus_set_txgain+0x34>

@@ -245,8 +245,8 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x4000737c` | `rom_pbus_debugmode` | runtime/library helper or named data: rom pbus debugmode; body not reviewed (name-derived only) |
 | `0x40007410` | `rom_pbus_enter_debugmode` | runtime/library helper or named data: rom pbus enter debugmode; body not reviewed (name-derived only) |
 | `0x40007448` | `rom_pbus_exit_debugmode` | runtime/library helper or named data: rom pbus exit debugmode; body not reviewed (name-derived only) |
-| `0x4000747c` | `rom_pbus_force_test` | runtime/library helper or named data: rom pbus force test; body not reviewed (name-derived only) |
-| `0x400074d8` | `rom_pbus_rd` | runtime/library helper or named data: rom pbus rd; body not reviewed (name-derived only) |
+| `0x4000747c` | `rom_pbus_force_test` | Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified. (reviewed access subset) |
+| `0x400074d8` | `rom_pbus_rd` | Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word. (reviewed access subset) |
 | `0x4000754c` | `rom_pbus_set_rxgain` | runtime/library helper or named data: rom pbus set rxgain; body not reviewed (name-derived only) |
 | `0x40007610` | `rom_pbus_set_txgain` | runtime/library helper or named data: rom pbus set txgain; body not reviewed (name-derived only) |
 | `0x40007648` | `rom_pbus_workmode` | runtime/library helper or named data: rom pbus workmode; body not reviewed (name-derived only) |
