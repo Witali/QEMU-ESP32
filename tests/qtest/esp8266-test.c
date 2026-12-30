@@ -1437,7 +1437,7 @@ static void test_wdev_random(void)
     g_assert_cmphex(different, !=, 0); /* Reject a constant register stub. */
 
     s = qtest_init("-machine esp8266 -serial null -serial null -seed 0x8266");
-    qtest_irq_intercept_out(s, "/machine/soc/wdev-timer");
+    qtest_irq_intercept_out_named(s, "/machine/soc/wdev-timer", "sysbus-irq");
     qtest_writel(s, WDEV_CONF, WDEV_RUN);
     qtest_writel(s, WDEV_TARGET_LOW, 10);
     qtest_writel(s, WDEV_TIMER_ENABLE, WDEV_RUN);
