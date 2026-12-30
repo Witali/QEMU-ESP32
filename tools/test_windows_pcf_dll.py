@@ -139,6 +139,8 @@ def main():
     selection = ['-device-module', 'file=' + str(library).replace(',', ',,')]
     report = {'passed': False, 'inputs': inputs, 'cases': []}
     try:
+        # Establish the real machine/ROM/bus/provider baseline before fault controls.
+        report['instances'] = instances(base + selection, out / 'instances')
         if args.changed:
             cli(base + selection + ['-M', 'none', '-device', 'help'], out / 'changed-description',
                 0, DESCRIPTION)
@@ -159,8 +161,8 @@ def main():
                 cli(base + options + ['-M', 'none', '-device', 'help'], out / name, 1, marker)
                 report['cases'].append(name)
             for name, devices, marker in [
-                ('missing-provider', [], b'not a valid device model'),
-                ('bad-property', selection, b'not found'),
+                ('missing-provider', [], b"'pcf8574' is not a valid device model name"),
+                ('bad-property', selection, b"Property 'pcf8574.unknown' not found"),
             ]:
                 model = ('pcf8574,id=missing,bus=/i2c0/i2c,address=0x20'
                          if name == 'missing-provider' else
@@ -168,7 +170,6 @@ def main():
                 cli(base + devices + ['-M', 'esp32,modular=on', '-device', model],
                     out / name, 1, marker)
                 report['cases'].append(name)
-        report['instances'] = instances(base + selection, out / 'instances')
         report['passed'] = True
     finally:
         report['inputs_unchanged'] = all(digest(Path(path)) == value for path, value in inputs.items())
