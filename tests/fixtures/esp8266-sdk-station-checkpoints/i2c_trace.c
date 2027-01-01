@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include "esp_attr.h"
 #include "i2c_trace.h"
+#include "rfpll_status_trace.h"
 
 #define TRACE_HOST1_BLOCK 0x62U
 #define TRACE_RFPLL_BLOCK 0x63U
@@ -42,6 +43,11 @@ static volatile uint32_t dropped[TRACE_TARGETS][TRACE_KINDS];
 static volatile uint8_t accepted[TRACE_TARGETS][TRACE_KINDS];
 static volatile uint32_t phase;
 static volatile uint32_t enabled = 1;
+/* Count every completed selected read, independently of the old prefix quota.
+ * Change records are bounded; per-phase first/last/counters continue after
+ * that bound. Journal order after SDK returns is not full hardware ordering:
+ * interrupt preemption may delay recording a completed call. */
+static volatile struct rfpll_status_trace status_trace;
 
 /* Scalar call0 ABI: pinned SDK bodies narrow all input fields to one byte,
  * read returns one byte, write has no consumed return value. Do not redirect
@@ -140,6 +146,14 @@ uint8_t IRAM_ATTR __wrap_rom_i2c_readReg(uint8_t block, uint8_t host, uint8_t re
     uint32_t slot = begin(TRACE_READ, block, host, reg, 0);
     uint8_t result = __real_rom_i2c_readReg(block, host, reg);
     end(slot, result);
+    if (block == TRACE_HOST1_BLOCK && host == 1 && reg == 7) {
+        uint32_t after = cycles();
+        uint32_t ps = interrupt_save();
+        if (enabled) {
+            rfpll_status_observe(&status_trace, phase, result, after);
+        }
+        interrupt_restore(ps);
+    }
     return result;
 }
 
@@ -188,5 +202,29 @@ void esp8266_i2c_trace_dump(void)
         }
     }
     printf("ESP8266_I2C_COMPLETE\n");
+    printf("ESP8266_RFPLL_STATUS_META schema=1 reads=%lu phases=%u change_limit=%u changes=%lu dropped=%lu invalid_phase=%lu saturated=%lu\n",
+           (unsigned long)status_trace.reads, RFPLL_STATUS_PHASES,
+           RFPLL_STATUS_CHANGES, (unsigned long)status_trace.changes,
+           (unsigned long)status_trace.dropped_changes,
+           (unsigned long)status_trace.invalid_phase,
+           (unsigned long)status_trace.saturated);
+    for (uint32_t i = 0; i < RFPLL_STATUS_PHASES; i++) {
+        const volatile struct rfpll_status_phase *p = &status_trace.phases[i];
+        printf("ESP8266_RFPLL_STATUS_PHASE index=%lu reads=%lu false=%lu true=%lu first=%02lx last=%02lx c0=%08lx c1=%08lx value_changes=%lu\n",
+               (unsigned long)i, (unsigned long)p->reads,
+               (unsigned long)p->predicate_false,
+               (unsigned long)p->predicate_true,
+               (unsigned long)p->first, (unsigned long)p->last,
+               (unsigned long)p->first_cycle, (unsigned long)p->last_cycle,
+               (unsigned long)p->value_changes);
+    }
+    for (uint32_t i = 0; i < status_trace.changes && i < RFPLL_STATUS_CHANGES; i++) {
+        const volatile struct rfpll_status_change *e = &status_trace.events[i];
+        printf("ESP8266_RFPLL_STATUS_CHANGE seq=%lu read=%lu phase=%lu value=%02lx cycle=%08lx\n",
+               (unsigned long)i, (unsigned long)e->read,
+               (unsigned long)e->phase, (unsigned long)e->value,
+               (unsigned long)e->cycle);
+    }
+    printf("ESP8266_RFPLL_STATUS_COMPLETE\n");
     fflush(stdout);
 }

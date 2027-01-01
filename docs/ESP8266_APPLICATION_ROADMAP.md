@@ -13,6 +13,15 @@ no runtime hook or experimental guest is qualified, and shared-CPU candidates
 remain unapplied. The immediate hardware gate is now the internal-I2C
 host1/block `0x62`/register7 read command from the actual SDK/ROM caller,
 with a bounded physical reference where feasible.
+The [status-reference investigation](ESP8266_RFPLL_STATUS_REFERENCE.md) now
+joins the SDK's bit7 polling policy and identifies the saved board trace's
+first-eight coverage gap. The passive full-counter/bounded-change observer
+passes native O0/O2 controls and the seven-stage SDK build, independently
+collected. Strict decoder and mocked restore controls pass ordinary/optimized
+Python. Actual final-ELF/reachable-code checks pass the owner's assessment;
+their independent review and the frozen fresh restored-board transaction
+remain separate pending gates. No calibration-ready result has been added
+to the device model.
 Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
 required. Original firmware stays unchanged under either model.
 
