@@ -1,0 +1,134 @@
+{
+  "sourceBase": "98430a97968ae7e9546cf21a9e1543fa9dee778d",
+  "sourceBodies": {
+    "hw/misc/esp8266_sar.c": "ed00e72c521a933090ff079fa39c0ab5ae3e6fd6748c783c20533133e05c6d02",
+    "include/hw/misc/esp8266_sar.h": "a089bec85aa96188a0bae1bc8cd94a55c860978909acdd23c6a36c676c429c4c",
+    "hw/xtensa/esp8266.c": "6a6edb01713d2f12b7ac54739f5e56c8e6e72af13dbc547134f621ff7fd32205",
+    "include/hw/xtensa/esp8266.h": "b88a695955c6aba128d0c60f562947144e84e28ca47b5a2f9d02c035c2d71bd5",
+    "hw/misc/esp8266_phy.c": "32cd8cde8c424bf4bd35ebe361cc063a2f9d87be40bf2a3896ff6a56858b0350",
+    "include/hw/misc/esp8266_phy.h": "d8dde1047aec82b959447f33ea67a406d2dc2140e6ad5c247a2923cbbf41337a",
+    "tests/qtest/esp8266-test.c": "f7a3b5ad936a7caecef65aaaef905bc6b619671980e47dea133c6a71640bffa8",
+    "tools/trace_esp8266_rom_boot.py": "b72cb0949f90b549f0b4a938777323ccc0c3a66578bd06c4ac194dfce91b106b",
+    "tools/test_esp8266_sdk_station.py": "768cf36322e254a99fc757b9df6e08016da16a52ed498a28c7254332b60b617a",
+    "tools/esp8266_station_evidence.py": "4042360ab0e6f547be6c42fa7764fd3a62bb33c0adc2cf18c1b06c0f4efb4244",
+    "tools/test_esp8266_rf_channel_rom.py": "9dce8f4afb0126c173a92305a98d125ded5275bbebb24526ece0a8c590af8248",
+    "tests/unit/test-esp8266-station-observer.py": "dcfc6bb0d470a57946a880ea9791f8485c084b3ef48fe1942d1e56c7aaafa43e",
+    "tests/unit/test-esp8266-channel-observer.py": "60371ccfe5674cdb8d97425c63d7ce590e0313bc744ee1a1d1818d71038dd514",
+    "tests/unit/test-esp8266-rf-channel-rom-fixture.py": "789df64b24fb33f39134c3a5faf39721f5f7a9317aa5342d2ea08cd583801f31",
+    "tests/unit/test-esp8266-host1-completion.py": "fe1e7ac8a5f353a9b1d3d5478726f4f10a626ed4c9a61bb4702d80fbd13e8206",
+    "tests/unit/test-esp8266-channel-control-observer.py": "365cd4e9a975567dc49824498f3f930cb0bdecb7f37aae410f03fb57bcddae23",
+    "tests/unit/test-esp8266-pll-reset-observer.py": "c17a25ec9a2c746da6ffd4c175b0990755125b86f18d4fbc20d1c7ae7505c777"
+  },
+  "componentSourceBodies": {
+    "tools/test_esp8266_rfpll_reset_rom.py": "69b77634944b2480d5b99e5ffaad862a65c1572522da40a9a51fd9522e638b15",
+    "tests/unit/test-esp8266-rfpll-reset-rom-fixture.py": "3a723d8901e685a5f0f6172bd42bae2e57934db70c1c377e500d04c16b27e547"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "bb71c474756098ad11776524b1509fb6f1b867a18813ba2b60c4d7133b3f82a8",
+    "esp8266-test.exe": "62df0cebf0e1819c2a20c423bb436b27c6f640e66a98b57456d3f0dc33c8d1d8"
+  },
+  "collection": "Task-owner saved-data collection; no replay",
+  "independentSourceReviewAtSnapshot": true,
+  "independentBuildCollectionAtSnapshot": true,
+  "independentRuntimeCollectionAtSnapshot": false,
+  "compilation": {
+    "stages": 5,
+    "allPassed": true,
+    "naturalClosure": true
+  },
+  "compatibility": {
+    "passed": true,
+    "actualControllers": 27,
+    "esp8266CTests": 93,
+    "skipped": 0,
+    "retainedCompanionProducts": 7,
+    "riscvRebuilt": false,
+    "affectedModelRegressionsPassed": true
+  },
+  "rfpllRomComponent": {
+    "passed": true,
+    "passes": 2,
+    "resetEntries": 2,
+    "writeEntries": 14,
+    "readEntries": 8,
+    "busCompletionsPerPass": 11,
+    "host1CompletionsPerPass": 6,
+    "hostResetUsedForComponent": true,
+    "syntheticBankSeeds": true,
+    "callbackTableSuppliedByFixture": true,
+    "sdkRestartQualificationSeparate": true
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false
+  },
+  "station": [
+    {
+      "pllResetProfileEnabled": false,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4010481a",
+      "genericAccessFieldPresent": false,
+      "resetSequenceCompletionEvents": 0,
+      "completionAfterFieldRmw": false,
+      "completionBeforeFirstGenericRejection": null,
+      "lateCounterIsFirstPanicSnapshot": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ],
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false
+    },
+    {
+      "pllResetProfileEnabled": true,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4010472d",
+      "genericAccessFieldPresent": false,
+      "resetSequenceCompletionEvents": 1,
+      "completionAfterFieldRmw": true,
+      "completionBeforeFirstGenericRejection": null,
+      "lateCounterIsFirstPanicSnapshot": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ],
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false
+    }
+  ],
+  "nextBoundary": {
+    "firstPanicPC": "0x4010472d",
+    "instruction": "s32i a13, a15, 0",
+    "actualOpcodeHex": "d26f00",
+    "mmioOperation": "write",
+    "bytes": 4,
+    "address": "0x60000d04",
+    "command": "0x762",
+    "internalBusOperation": "read",
+    "host": 1,
+    "block": "0x62",
+    "register": 7,
+    "dataByte": 0,
+    "genericAccessFieldPresent": false
+  },
+  "assumptions": [
+    "Opaque fixed byte write under joint opt-in; no register1 read command admitted",
+    "Existing 1000 virtual ns bus completion, byte backing and reset cancellation are model policy",
+    "No physical PLL reset, lock, readiness, RF/calibration data, clock or IRQ effect established"
+  ],
+  "originalEnabled01WithdrawnNeverRun": true,
+  "prospectivePhaseCorrection": true,
+  "physicalResetOrLatencyQualified": false,
+  "installedRuntimeChanged": false,
+  "broaderGoalComplete": false
+}

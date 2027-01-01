@@ -17,7 +17,8 @@ import re
 from test_esp32_idf6_compat import need
 from trace_esp8266_rom_boot import (trace, validate_pbus_transfer_options,
                                     validate_dig_rx_options,
-                                    validate_rf_channel_control_options)
+                                    validate_rf_channel_control_options,
+                                    validate_rf_i2c_pll_reset_options)
 
 MAX_PREFIX_BYTES = 4 * 1024 * 1024
 SDK_BB_SAMPLE_MAX = 0x1fff  # Bound SDK function extracts bits28:16.
@@ -55,8 +56,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              rf_i2c_host1_approx=False, dig_rx_control_approx=False,
              sdk_dig_rx_control=None, sdk_dig_rx_toggle=None,
              rf_i2c_channel_approx=False, rf_channel_control_approx=False,
-             sdk_rf_channel_control=None):
+             sdk_rf_channel_control=None, rf_i2c_pll_reset_approx=False):
     need(1 <= seconds <= 10, "Station observation bound")
+    validate_rf_i2c_pll_reset_options(rf_i2c_pll_reset_approx,
+                                     rf_i2c_host1_approx, rf_i2c_channel_approx)
     validate_rf_channel_control_options(rf_channel_control_approx, sdk_rf_channel_control)
     need(type(rf_i2c_channel_approx) is bool, "RF I2C channel approximation must be boolean")
     need(not rf_i2c_channel_approx or rf_i2c_host1_approx is True,
@@ -131,6 +134,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   physicalRfI2cHost1Qualified=False,
                   rfI2cHost1TimingQualified=False,
                   experimentalRfI2cChannelApprox=rf_i2c_channel_approx,
+                  experimentalRfI2cPllResetApprox=rf_i2c_pll_reset_approx,
+                  physicalRfPllResetQualified=False,
+                  rfPllResetTimingQualified=False,
                   physicalRfChannelQualified=False,
                   rfChannelTimingQualified=False,
                   experimentalRfChannelControlApprox=rf_channel_control_approx,
@@ -166,6 +172,7 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               sdk_dig_rx_control=sdk_dig_rx_control,
               sdk_dig_rx_toggle=sdk_dig_rx_toggle,
               rf_i2c_channel_approx=rf_i2c_channel_approx,
+              rf_i2c_pll_reset_approx=rf_i2c_pll_reset_approx,
               rf_channel_control_approx=rf_channel_control_approx,
               sdk_rf_channel_control=sdk_rf_channel_control)
     except Exception as exc:
@@ -248,6 +255,8 @@ def main():
                         help="Explicit synthetic internal-I2C host1 control-byte subset")
     parser.add_argument("--rf-i2c-channel-approx", action="store_true",
                         help="Explicit host1 channel byte/host0 SDM byte storage; no RF/calibration model")
+    parser.add_argument("--rf-i2c-pll-reset-approx", action="store_true",
+                        help="Explicit SDK/ROM host0 block0x63 reg1 fixed-write subset; no RF reset claim")
     parser.add_argument("--rf-channel-control-approx", action="store_true",
                         help="Explicit SDK bits20..23 set/clear/readback at 0x600005c8; no RF effects")
     parser.add_argument("--sdk-rf-channel-control", type=lambda value: int(value, 0),
@@ -282,6 +291,7 @@ def main():
                       sdk_dig_rx_control=args.sdk_dig_rx_control,
                       sdk_dig_rx_toggle=args.sdk_dig_rx_toggle,
                       rf_i2c_channel_approx=args.rf_i2c_channel_approx,
+                      rf_i2c_pll_reset_approx=args.rf_i2c_pll_reset_approx,
                       rf_channel_control_approx=args.rf_channel_control_approx,
                       sdk_rf_channel_control=args.sdk_rf_channel_control)
     print(json.dumps({key: result.get(key) for key in

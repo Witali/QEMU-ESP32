@@ -4411,9 +4411,139 @@ static void test_phy_rf_channel_control_properties_reset(void)
     }
 }
 
+#define ANALOG_RFPLL_RESET_REGISTER 1
+#define ANALOG_RFPLL_RESET_SEQUENCE_BYTE 0xf3
+#define ANALOG_RFPLL_RESET_COMMAND (ANALOG_WRITE | \
+    (ANALOG_RFPLL_RESET_SEQUENCE_BYTE << 16) | \
+    (ANALOG_RFPLL_RESET_REGISTER << 8) | ANALOG_SDM_BLOCK)
+
+static QTestState *start_analog_pll_reset(void)
+{
+    return qtest_init("-machine esp8266,rtc-power-approx=on "
+        "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=on "
+        "-global driver=esp8266.sar,property=rf-i2c-channel-approx,value=on "
+        "-global driver=esp8266.sar,property=rf-i2c-pll-reset-approx,value=on "
+        "-serial null -serial null");
+}
+
+static void test_sar_pll_reset_gates(void)
+{
+    for (unsigned flags = 0; flags < 16; flags++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266,rtc-power-approx=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-channel-approx,value=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-pll-reset-approx,value=%s "
+            "-serial null -serial null",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off",
+            flags & 4 ? "on" : "off", flags & 8 ? "on" : "off");
+        uint32_t value;
+
+        qtest_writel(s, ANALOG0, ANALOG_RFPLL_RESET_COMMAND);
+        qtest_clock_step(s, ANALOG_NS);
+        value = qtest_readl(s, ANALOG0);
+        g_assert_cmphex(value, ==, flags == 15 ? ANALOG_RFPLL_RESET_COMMAND : 0);
+        value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+        g_assert_cmpuint(value, ==, flags == 15 ? 1 : 0);
+        value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
+        g_assert_cmpuint(value, ==, 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_sar_pll_reset_command_isolation(void)
+{
+    static const uint32_t rejected[] = {
+        (ANALOG_RFPLL_RESET_REGISTER << 8) | ANALOG_SDM_BLOCK,
+        ANALOG_RFPLL_RESET_COMMAND ^ (1 << 16),
+        ANALOG_RFPLL_RESET_COMMAND ^ (4 << 16),
+        ANALOG_RFPLL_RESET_COMMAND | ANALOG_BUSY,
+        ANALOG_RFPLL_RESET_COMMAND | 0x80000000,
+    };
+    QTestState *s = start_analog_pll_reset();
+    uint32_t value, before;
+
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x440f77);
+    /* Same bus: the new byte cannot replace a pending legacy command. */
+    qtest_writel(s, ANALOG0, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_clock_step(s, ANALOG_NS);
+    value = channel_read_byte(s, ANALOG0, 0x0f77);
+    g_assert_cmphex(value, ==, 0x44);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x350363);
+    qtest_clock_step(s, ANALOG_NS);
+    qtest_writel(s, ANALOG1, ANALOG_WRITE | 0xa50a62);
+    qtest_clock_step(s, ANALOG_NS);
+    qtest_writel(s, ANALOG0, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_clock_step(s, ANALOG_NS - 1);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, ANALOG_RFPLL_RESET_COMMAND | ANALOG_BUSY);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0xcc0f77);
+    qtest_clock_step(s, 1);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, ANALOG_RFPLL_RESET_COMMAND);
+    before = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    for (unsigned i = 0; i < ARRAY_SIZE(rejected); ++i) {
+        qtest_writel(s, ANALOG0, rejected[i]);
+    }
+    qtest_writeb(s, ANALOG0, ANALOG_SDM_BLOCK);
+    qtest_writew(s, ANALOG0, ANALOG_SDM_BLOCK);
+    qtest_writel(s, ANALOG0 + 1, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_writel(s, ANALOG1, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_writel(s, ANALOG2, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_writel(s, ANALOG4, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, before);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, ANALOG_RFPLL_RESET_COMMAND);
+    value = channel_read_byte(s, ANALOG0, 0x0f77);
+    g_assert_cmphex(value, ==, 0x44);
+    value = channel_read_byte(s, ANALOG0, 0x0363);
+    g_assert_cmphex(value, ==, 0x35);
+    value = channel_read_byte(s, ANALOG1, 0x0a62);
+    g_assert_cmphex(value, ==, 0xa5);
+    value = qtest_readl(s, 0x3ff00014);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "clock-profile");
+    g_assert_cmphex(value, ==, 0);
+    qtest_quit(s);
+}
+
+static void test_sar_pll_reset_properties_cancel(void)
+{
+    QTestState *s = start_analog_pll_reset();
+    QDict *response;
+    uint32_t value;
+    bool enabled;
+
+    response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/sar', 'property': 'rf-i2c-pll-reset-approx', 'value': false } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    enabled = qtest_qom_get_bool(s, "/machine/soc/sar", "rf-i2c-pll-reset-approx");
+    g_assert_true(enabled);
+    qtest_writel(s, ANALOG0, ANALOG_RFPLL_RESET_COMMAND);
+    gpio_reset(s);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 0);
+    enabled = qtest_qom_get_bool(s, "/machine/soc/sar", "rf-i2c-pll-reset-approx");
+    g_assert_true(enabled);
+    qtest_writel(s, ANALOG0, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_clock_step(s, ANALOG_NS);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, ANALOG_RFPLL_RESET_COMMAND);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/sar/pll-reset-gates", test_sar_pll_reset_gates);
+    qtest_add_func("/esp8266/sar/pll-reset-isolation", test_sar_pll_reset_command_isolation);
+    qtest_add_func("/esp8266/sar/pll-reset-properties", test_sar_pll_reset_properties_cancel);
     qtest_add_func("/esp8266/phy/rf-channel-control-words", test_phy_rf_channel_control_words);
     qtest_add_func("/esp8266/phy/rf-channel-control-reject", test_phy_rf_channel_control_reject_isolation);
     qtest_add_func("/esp8266/phy/rf-channel-control-properties", test_phy_rf_channel_control_properties_reset);

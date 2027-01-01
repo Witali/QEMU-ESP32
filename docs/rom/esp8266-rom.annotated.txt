@@ -13904,7 +13904,15 @@
 40007867:	00          	.byte 00
 
 ; SYMBOL 40007868 rom_rfpll_reset
-; name-derived only: runtime/library helper or named data: rom rfpll reset; body not reviewed
+; REVIEWED software sequence: five indirect byte writes through PHY table slot +152.
+; call0 arguments A2/A3/A4/A5 = block/ROM-host/register/value. The table pointer
+; comes from DRAM 0x3fffc730; the actual installed callback is not fixed here.
+; Tuples: 0x62/1/10=0xa6,0xa7,0xa5; 0x63/0/1=0xf3; 0x62/1/11=0xc0.
+; The retained SDK IRAM body at 0x401048c4 uses the same five writes with a
+; separate table-pointer variable. No physical reset, active-bit, readback,
+; PLL-lock, clock, calibration or latency meaning is established by this name.
+; See docs/ESP8266_RFPLL_RESET_SEQUENCE.md; component execution is collected,
+; while physical PLL-reset/readback/clock behavior remains unqualified.
 40007868:	62a022        	movi	a2, 98
 4000786b:	130c      	movi.n	a3, 1
 4000786d:	f0c112        	addi	a1, a1, -16
@@ -13933,6 +13941,9 @@
 400078a6:	a5a052        	movi	a5, 165
 400078a9:	0000c0        	callx0	a0
 400078ac:	63a022        	movi	a2, 99
+; REVIEWED: block0x63, host0, byte register1, fixed software value0xf3.
+; This selects the internal-I2C host0 command port 0x60000d00 through the
+; installed write callback; it is not a direct 0x63-addressed MMIO register.
 400078af:	030c      	movi.n	a3, 0
 400078b1:	002c02        	l32i	a0, a12, 0
 400078b4:	01a042        	movi	a4, 1

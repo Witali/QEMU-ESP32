@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 from esp8266_station_evidence import require_initial_host1_completion as check_source
 from esp8266_station_evidence import INITIAL_HOST1_COMPLETION, MAX_LOG_CHARACTERS
-SOURCE = (ROOT / 'hw/misc/esp8266_sar.c').read_bytes()
+# The frozen compiler export uses LF even when the checkout uses CRLF.
+SOURCE = (ROOT / 'hw/misc/esp8266_sar.c').read_bytes().replace(b'\r\n', b'\n')
 
 
 def check(result, log):

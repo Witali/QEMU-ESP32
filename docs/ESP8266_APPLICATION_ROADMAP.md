@@ -10,10 +10,25 @@ or an added OpenETH guest driver. The human keeps the
 continued hardware/port implementation. Its inspector and vendor-free fixture
 constructor have eight and six ordinary/optimized pure controls respectively;
 no runtime hook or experimental guest is qualified, and shared-CPU candidates
-remain unapplied. The immediate hardware gate is host0/block `0x63`/register 1
-from the actual SDK/ROM caller and a bounded physical reference where feasible.
+remain unapplied. The immediate hardware gate is now the internal-I2C
+host1/block `0x62`/register7 read command from the actual SDK/ROM caller,
+with a bounded physical reference where feasible.
 Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
 required. Original firmware stays unchanged under either model.
+
+The [collected RFPLL-named sequence subset](ESP8266_RFPLL_RESET_SEQUENCE.md)
+admits only the fixed SDK/ROM host0/block `0x63`/register1 write under an
+independent opt-in. Both complete instruction bodies and callback/literal
+authorities join. The previous 90 C bodies are preserved; all 93 C cases and
+27 controllers pass, including actual mask-ROM component execution. Unchanged
+Hello World retains eleven +/-2% delays, two ROM entries/two greetings and
+maximum virtual error 0.039983%. The option-off station retains its old first
+panic; option-on reaches actual write32 `0x60000d04`/PC `0x4010472d`, issuing
+the read command for host1/block `0x62`/register7. Both generic invalid-access
+keys are absent. Bus timing/storage remain approximations; physical PLL reset,
+station initialization and networking are unqualified. The source and compiler
+have independent positive collections; independent runtime collection was
+pending at the owner-result snapshot. No installed runtime was replaced.
 
 The preceding hardware-model channel-control milestone remains collected:
 The [default-off 0x600005c8 profile](ESP8266_RF_CHANNEL_CONTROL.md) supports
@@ -27,7 +42,7 @@ With the profile enabled, station initialization advances to actual write32
 `0x60000d00`, host0/block `0x63`/register 1, PC `0x4010481a`; the generic
 invalid-access key is absent. No connection or completed station init is
 claimed. Its next hardware boundary and missing passive trace coverage remain
-recorded and are again the active next implementation step. Full
+recorded as the preserved preceding checkpoint. Full
 network/yoRadio work remains open, and installed runtimes are unchanged.
 
 The preceding explicit RF-channel subset remains collected on its own

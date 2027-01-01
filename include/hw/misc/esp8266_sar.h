@@ -40,6 +40,8 @@ struct Esp8266SarState {
     bool rf_i2c_channel_approx;
     /* Host0/block0x63 backing, separate from host0's existing block0x77. */
     uint8_t rf_sdm_registers[ESP8266_ANALOG_MODEL_BYTE_SLOTS];
+    /* Independent SDK/ROM reset-sequence write subset; no RF-reset claim. */
+    bool rf_i2c_pll_reset_approx;
 };
 
 #endif

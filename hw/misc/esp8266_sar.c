@@ -41,6 +41,16 @@
  * the SDM callback sequence, but no host1 reg1 or SDM-field readbacks. It
  * does not verify our mirroring, reset or latency policy. Direct ROM calls
  * and quota-dropped operations are outside that observation's coverage.
+ *
+ * rf-i2c-pll-reset-approx independently admits ONLY the SDK/mask-ROM
+ * rom_rfpll_reset write of 0xf3 to host0/block0x63/register1, with the old
+ * clock/host1/channel prerequisites still required. These are software
+ * sequence labels, not verified physical field or reset definitions.
+ * OUR APPROXIMATION: use the existing single host0 bus timer/completion and
+ * store the opaque written byte. No register1 readback is admitted, and no
+ * other RFPLL/SDM field, ready/calibration/clock/IRQ/CPU state is changed.
+ * The previous board trace did not cover this tuple. Bus completion, byte
+ * storage and reset cancellation remain unmeasured silicon assumptions.
  */
 
 #include "qemu/osdep.h"
@@ -62,6 +72,9 @@
 /* Observed software-sequence values; physical bit meanings are unqualified. */
 #define I2C_SDK_SDM_BEGIN 7
 #define I2C_SDK_SDM_END 23
+/* Exact argument in both ESP8266 reset bodies; bit meanings are unknown. */
+#define I2C_SDK_RFPLL_RESET_REGISTER 1
+#define I2C_SDK_RFPLL_RESET_SEQUENCE_BYTE 0xf3
 /* SDK sequence labels, not verified PLL source/lock bit definitions. */
 #define SAR_PROFILE_BOOTSTRAP 0
 #define SAR_PROFILE_SDK_BBPLL_BEGIN 8
@@ -82,6 +95,10 @@ static bool esp8266_analog_register(Esp8266SarState *s, unsigned host,
     unsigned reg = (command >> 8) & 0xff;
 
     if (esp8266_channel_enabled(s) && host == 0 && block == I2C_SDK_SDM_BLOCK) {
+        if (reg == I2C_SDK_RFPLL_RESET_REGISTER) {
+            return s->rf_i2c_pll_reset_approx && (command & I2C_WRITE) &&
+                   extract32(command, 16, 8) == I2C_SDK_RFPLL_RESET_SEQUENCE_BYTE;
+        }
         return reg == I2C_SDK_SDM_CONTROL_REGISTER ||
                reg == 3 || reg == 4 || reg == 5;
     }
@@ -368,6 +385,8 @@ static const Property esp8266_sar_properties[] = {
                      rf_i2c_host1_approx, false),
     DEFINE_PROP_BOOL("rf-i2c-channel-approx", Esp8266SarState,
                      rf_i2c_channel_approx, false),
+    DEFINE_PROP_BOOL("rf-i2c-pll-reset-approx", Esp8266SarState,
+                     rf_i2c_pll_reset_approx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 
