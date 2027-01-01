@@ -6,6 +6,8 @@ physical run is qualified by this document. The
 [preceding collected model](ESP8266_RFPLL_RESET_SEQUENCE.md) remains unchanged.
 The active goal still includes real station initialization/network exchange
 and the actual ESP8266 yoRadio firmware.
+The [software-only validation record](validation/esp8266-rfpll-status-observer.json)
+separates completed native/SDK checks from the unrun physical reference.
 
 ## Actual software boundary
 

@@ -1,0 +1,125 @@
+{
+  "date": "2027-01-01",
+  "sourceBase": "cae57d98acccb74fa61e18e1f25fdb0238c4d0bc",
+  "sourceCheckpoint": "4e88da451a7f00c6e9015573696013fcf6668029",
+  "sourceBodies": {
+    "tests/fixtures/esp8266-sdk-station-checkpoints/i2c_trace.c": "c72ddbdda34c8a729cee712263d584a832f597814c5b5f431095230ff6b1030a",
+    "tests/fixtures/esp8266-sdk-station-checkpoints/rfpll_status_trace.h": "dcca1be8c06301bdf869269dd7e50aacaca316ce73904ac633738b296ad25def",
+    "tests/unit/test-esp8266-rfpll-status-observer.c": "9a5ae07484092cdae84b956991fa594f5c30466b598185b453720a39ff879685",
+    "tests/unit/test-esp8266-rfpll-status-trace.py": "67bacb1ba61a891c30593e9d5d1e7e999cdb60cbbf31e59aa722e8416626ff9d",
+    "tools/esp8266_rfpll_status_trace.py": "14d65e67373e809fcd4bed30e57886ea8ccdbad0f9c2295feae61d9f8035b32f"
+  },
+  "softwareScope": "Passive observer and readers only; existing ESP8266/QEMU model unchanged",
+  "pythonControls": {
+    "newDecoderOrdinary": 13,
+    "newDecoderOptimized": 13,
+    "oldDecoderOrdinary": 9,
+    "oldDecoderOptimized": 9,
+    "mockedPhysicalLifecycleOrdinary": 16,
+    "mockedPhysicalLifecycleOptimized": 16,
+    "cfgOrdinary": 8,
+    "cfgOptimized": 8
+  },
+  "native": {
+    "variants": 2,
+    "casesPerVariant": 7,
+    "allFourCommandsPassed": true,
+    "products": {
+      "observer-o0.exe": "1b6fa1444425ad8a482d37438da22b759b5641e0de5180c72339abe24c404382",
+      "observer-o2.exe": "63c483a8afd648d467a229892a8bbd58177cefac98f653d149a9733374b3e660"
+    },
+    "cStdoutCaptured": false,
+    "authority": "Exact always-on seven-call source runner plus checked process exits; no C PASS text claimed",
+    "independentSourceAndOutputCollection": true
+  },
+  "sdk": {
+    "stages": 7,
+    "allPassed": true,
+    "products": {
+      "wifi-station.elf": "3c3ed7dcb66d87310a6de486b9977087216cdab01b62bd078a0f4dc41a4f1e4f",
+      "wifi-station.bin": "e0aedf6ce1afee3fea558b70c2d6710731e8e478fa9debb112ebe98b7813ead4",
+      "wifi-station-flash.bin": "228b9f8a50f41cf97eba8c794c7399a0aab9735ae5bc31954506a7016de990d8"
+    },
+    "independentSourceAndCompilerCollection": true,
+    "originalMainPhaseWrappersSdkApiConfigAndComposerPreserved": true,
+    "additionalAnalogOperationsRequested": 0,
+    "descriptorProjectNameRedefinitionWarningObserved": true
+  },
+  "ownerFinalElfChecks": {
+    "passed": true,
+    "tableFields": 70,
+    "changedWrapperSlots": [
+      144,
+      152
+    ],
+    "originalSdkBodies": [
+      {
+        "name": "rom_i2c_readReg",
+        "instructions": 49,
+        "literals": 8
+      },
+      {
+        "name": "rom_i2c_writeReg",
+        "instructions": 52,
+        "literals": 9
+      },
+      {
+        "name": "rom_i2c_readReg_Mask",
+        "instructions": 28,
+        "literals": 1
+      },
+      {
+        "name": "wait_rfpll_cal_end",
+        "instructions": 30,
+        "literals": 2
+      }
+    ],
+    "selectedObserverGlobalBytes": 7066,
+    "newStatisticsBytes": 1312,
+    "reachableInstructions": 455,
+    "everyReachableOpcodeByteLengthLiteralAndReturnPathJoined": true,
+    "originalLinearReaderNegativePreserved": true,
+    "exactImageLayoutJoined": true,
+    "directFrameStack": [
+      {
+        "name": "__wrap_rom_i2c_readReg",
+        "directFrameBytes": 48,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "__wrap_rom_i2c_writeReg",
+        "directFrameBytes": 48,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "begin",
+        "directFrameBytes": 0,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "end",
+        "directFrameBytes": 0,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      }
+    ],
+    "additionalReadWrapperFrameBytes": 16,
+    "completeSdkOrInterruptStackBudgetQualified": false,
+    "heapRuntimeQualified": false,
+    "independentFinalElfReviewPending": true
+  },
+  "declaredCoverage": "Successful externally wrapped reg7 reads while enabled; full phase counters and first/last bytes plus bounded64 changes; post-return journal order, intrusive/wrapping cycle samples",
+  "physicalReferencePending": true,
+  "physicalTrialExecuted": false,
+  "serialPortOpened": false,
+  "hardwareReadyResetLatencyRfOrCalibrationQualified": false,
+  "rawPhysicalValuesOrFingerprintsPublished": false,
+  "productionFirmwareAdaptedForQemu": false,
+  "qemuGuestRunForThisImage": false,
+  "qemuModelOrInstalledRuntimeChanged": false,
+  "stationAssociationDhcpPacketsOrYoRadioQualified": false,
+  "broaderGoalComplete": false
+}
