@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 
 from test_esp32_idf6_compat import need
-from trace_esp8266_rom_boot import trace
+from trace_esp8266_rom_boot import trace, validate_pbus_transfer_options
 
 MAX_PREFIX_BYTES = 4 * 1024 * 1024
 SDK_BB_SAMPLE_MAX = 0x1fff  # Bound SDK function extracts bits28:16.
@@ -48,7 +48,8 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None,
              rf_init_field_approx=False, sdk_rf_init_field_word=None,
              mac_phy_control_approx=False, sdk_mac_phy_control=None,
-             pbus_control_approx=False, sdk_pbus_control=None):
+             pbus_control_approx=False, sdk_pbus_control=None,
+             pbus_transfer_approx=False, sdk_pbus_read_words=None):
     need(1 <= seconds <= 10, "Station observation bound")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
@@ -75,6 +76,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
     need(sdk_pbus_control is None or
          (type(sdk_pbus_control) is int and 0 <= sdk_pbus_control <= 0xffffffff),
          "Synthetic PBUS control word must fit 32 bits")
+    validate_pbus_transfer_options(pbus_transfer_approx, sdk_pbus_read_words,
+                                  pbus_control_approx, sdk_pbus_control,
+                                  pbus_word_approx, sdk_pbus_word)
     out.mkdir(parents=True, exist_ok=False)
     result = dict(diagnosticCollected=False, diagnosticPassed=False,
                   example="official unmodified SDK station",
@@ -103,6 +107,13 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   syntheticPbusControlProvided=sdk_pbus_control is not None,
                   sdkPbusControl=sdk_pbus_control,
                   physicalPbusControlQualified=False,
+                  experimentalPbusTransferApprox=pbus_transfer_approx,
+                  syntheticPbusReadWordsProvided=sdk_pbus_read_words is not None,
+                  sdkPbusReadWords=(list(sdk_pbus_read_words)
+                                    if sdk_pbus_read_words is not None else None),
+                  pbusWindowMirroringAssumed=pbus_transfer_approx,
+                  physicalPbusTransferQualified=False,
+                  pbusTransferTimingQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -119,7 +130,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               mac_phy_control_approx=mac_phy_control_approx,
               sdk_mac_phy_control=sdk_mac_phy_control,
               pbus_control_approx=pbus_control_approx,
-              sdk_pbus_control=sdk_pbus_control)
+              sdk_pbus_control=sdk_pbus_control,
+              pbus_transfer_approx=pbus_transfer_approx,
+              sdk_pbus_read_words=sdk_pbus_read_words)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -194,6 +207,10 @@ def main():
                         help="Opt into PBUS bit0 and companion bit27 software RMWs; no bus engine")
     parser.add_argument("--sdk-pbus-control", type=lambda value: int(value, 0),
                         help="Declared synthetic PBUS control input, not a physical reset value")
+    parser.add_argument("--pbus-transfer-approx", action="store_true",
+                        help="Opt into synchronous synthetic PBUS register-file transfers; no RF model")
+    parser.add_argument("--sdk-pbus-read-words", nargs=5, type=lambda value: int(value, 0),
+                        help="Five synthetic initial packed-window words; not physical calibration data")
     args = parser.parse_args()
     result = diagnose(args.qemu.resolve(strict=True), args.rom.resolve(strict=True),
                       args.flash.resolve(strict=True), args.out.resolve(), args.seconds,
@@ -208,7 +225,9 @@ def main():
                       mac_phy_control_approx=args.mac_phy_control_approx,
                       sdk_mac_phy_control=args.sdk_mac_phy_control,
                       pbus_control_approx=args.pbus_control_approx,
-                      sdk_pbus_control=args.sdk_pbus_control)
+                      sdk_pbus_control=args.sdk_pbus_control,
+                      pbus_transfer_approx=args.pbus_transfer_approx,
+                      sdk_pbus_read_words=args.sdk_pbus_read_words)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

@@ -50,7 +50,8 @@ class StationObserverTests(unittest.TestCase):
     def run_fake_trace(self, text="", changes=None, failure=False, name="result",
                        sample=None, ant=False, rf=False, rf_word=None,
                        pbus=False, pbus_word=None, rf_field=False, rf_field_word=None,
-                       mac=False, mac_word=None, control=False, control_word=None):
+                       mac=False, mac_word=None, control=False, control_word=None,
+                       transfer=False, read_words=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
@@ -66,6 +67,8 @@ class StationObserverTests(unittest.TestCase):
             result["forwardedMacWord"] = kwargs.get("sdk_mac_phy_control")
             result["forwardedControlApprox"] = kwargs.get("pbus_control_approx")
             result["forwardedControlWord"] = kwargs.get("sdk_pbus_control")
+            result["forwardedTransferApprox"] = kwargs.get("pbus_transfer_approx")
+            result["forwardedReadWords"] = kwargs.get("sdk_pbus_read_words")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -82,7 +85,73 @@ class StationObserverTests(unittest.TestCase):
                                     rf_init_field_approx=rf_field,
                                     sdk_rf_init_field_word=rf_field_word,
                                     mac_phy_control_approx=mac, sdk_mac_phy_control=mac_word,
-                                    pbus_control_approx=control, sdk_pbus_control=control_word)
+                                    pbus_control_approx=control, sdk_pbus_control=control_word,
+                                    pbus_transfer_approx=transfer, sdk_pbus_read_words=read_words)
+
+    def test_transfer_profile_is_explicit_and_not_network_acceptance(self):
+        ordinary = self.run_fake_trace(name="ordinary-transfer")
+        self.assertFalse(ordinary["forwardedTransferApprox"])
+        words = [0, 1, 2, 3, 0xffffffff]
+        supplied = self.run_fake_trace(PANIC, name="transfer", transfer=True,
+                                       control=True, pbus=True, read_words=words)
+        self.assertTrue(supplied["forwardedTransferApprox"])
+        self.assertEqual(supplied["forwardedReadWords"], words)
+        self.assertEqual(supplied["sdkPbusReadWords"], words)
+        self.assertTrue(supplied["pbusWindowMirroringAssumed"])
+        self.assertFalse(supplied["physicalPbusTransferQualified"])
+        self.assertFalse(supplied["pbusTransferTimingQualified"])
+        self.assertFalse(supplied["associationQualified"])
+        seed_only = self.run_fake_trace(name="transfer-seed", read_words=words)
+        self.assertFalse(seed_only["forwardedTransferApprox"])
+
+    def test_transfer_arguments_rejected_before_io(self):
+        cases = [dict(pbus_transfer_approx=value) for value in (None, 0, 1, "on")]
+        cases += [dict(sdk_pbus_read_words=value) for value in
+                  ([], [0] * 4, [0] * 6, [0, 0, 0, 0, -1],
+                   [0, 0, 0, 0, 0x100000000], [False] * 5, "0,0,0,0,0")]
+        cases += [dict(pbus_transfer_approx=True),
+                  dict(pbus_transfer_approx=True, pbus_control_approx=True),
+                  dict(pbus_transfer_approx=True, pbus_control_approx=True,
+                       pbus_word_approx=True, sdk_pbus_word=0x80000000),
+                  dict(pbus_transfer_approx=True, pbus_control_approx=True,
+                       pbus_word_approx=True, sdk_pbus_control=2),
+                  dict(pbus_transfer_approx=True, pbus_control_approx=True,
+                       pbus_word_approx=True, sdk_pbus_control=0x10000)]
+        for index, arguments in enumerate(cases):
+            out = self.root / ("bad-transfer-" + str(index))
+            with self.subTest(arguments=arguments), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"), out, **arguments)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, **arguments)
+                connection.assert_not_called()
+
+    def test_real_trace_builds_transfer_argv_before_launch(self):
+        words = [0, 1, 2, 3, 0xffffffff]
+        for enabled, values in ((False, None), (True, [0] * 5), (True, words), (False, words)):
+            with self.subTest(enabled=enabled, values=values), \
+                 patch("trace_esp8266_rom_boot.socket.socket") as connection, \
+                 patch("trace_esp8266_rom_boot.StoppedQTest",
+                       side_effect=RuntimeError("synthetic-launch-boundary")) as launch:
+                listener = connection.return_value.__enter__.return_value
+                listener.getsockname.return_value = ("127.0.0.1", 1)
+                with self.assertRaisesRegex(RuntimeError, "synthetic-launch-boundary"):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root, 1, {},
+                                  pbus_control_approx=True, pbus_word_approx=True,
+                                  pbus_transfer_approx=enabled, sdk_pbus_read_words=values)
+                launch.assert_called_once()
+                argv = launch.call_args.args[0]
+                self.assertEqual("driver=esp8266.phy-config,property=pbus-transfer-approx,value=on"
+                                 in argv, enabled)
+                selected = [arg for arg in argv if arg.startswith(
+                    "driver=esp8266.phy-config,property=sdk-pbus-read-word")]
+                self.assertEqual(selected, [] if values is None else [
+                    f"driver=esp8266.phy-config,property=sdk-pbus-read-word{i},value={value}"
+                    for i, value in enumerate(values)])
 
     def test_pbus_control_is_independent_and_not_network_acceptance(self):
         ordinary = self.run_fake_trace(name="ordinary-control")

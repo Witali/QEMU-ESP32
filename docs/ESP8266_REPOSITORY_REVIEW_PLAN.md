@@ -12,13 +12,22 @@ compatibility controllers, full Hello +/-2% and both station diagnostics.
 The next supplied-input station access is `0x60000594`. This does not complete
 the broader RF/calibration, remaining repository or networking passes below.
 
-The subsequent [PBUS mode/control review](ESP8266_PBUS_CONTROL.md) is collected
+The preceding [PBUS mode/control review](ESP8266_PBUS_CONTROL.md) is collected
 with 75 C cases, eighteen controllers, full Hello +/-2% and both diagnostics.
-The initial mode read now passes under its independent option; packed transfer
-execution remains the next boundary. The original advisory C-count66 is kept
+The initial mode read passes under its independent option; packed transfer
+was its next boundary. The original advisory C-count66 is kept
 distinct from actual75. When deriving another capsule, refresh every advisory
 count and bind its actual constructor, selected source and executable oracle;
 never edit a frozen case to repair a caption during execution.
+
+The [synthetic PBUS transfer successor](ESP8266_PBUS_TRANSFER.md) is now
+collected with 78 C tests, eighteen preceding controllers, the actual-ROM
+component, five startup rejections and full Hello +/-2%. It declares its
+mirroring/latency assumptions and advances station to internal-I2C write32
+`0x60000d04`, host 1/block `0x62`/register 0. The next source pass must join
+that actual SDK path to ROM packing and any community corroboration without
+aliasing the existing even-host model slots. Physical analog/RF effects,
+networking and the broader repository passes remain open.
 
 ## Starting checkpoint
 

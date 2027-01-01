@@ -1,6 +1,6 @@
 # ESP8266 application bring-up plan
 
-Updated 1 January 2027 after the PBUS mode-control qualification.
+Updated 1 January 2027 after the synthetic PBUS transfer qualification.
 
 The official station continuation is **resumed by the active goal continuation**.
 The [saved repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md) defines
@@ -8,18 +8,25 @@ the next source/license/register pass and finite validation gates. Resume only
 under the fresh source/product-bound workflow; earlier qualification stays attached
 to its original products.
 
-The [current PBUS mode qualification](validation/esp8266-pbus-control.json)
-passes 75 C cases, eighteen compatibility controllers, 33 ordinary/33
-optimized observer controls and a complete eleven-delay +/-2% Hello restart
-cycle. The default-off [software-mode subset](ESP8266_PBUS_CONTROL.md) admits
-only control bit0 and preserving companion bit27 RMWs. With new input `0`,
-station advances from read `0x60000594`/PC `0x40256d61` to the actual panic PC
-`0x402560c6`, joined to a packed-command store at the same address. The generic
-access field is absent and remains distinct from that source-derived join.
-Transfer execution, data/status effects, station networking and yoRadio remain
-open. The frozen advisory C-count66 remains historical metadata; actual TAP
-and route prove75. All owned cases close naturally, with no physical or
-installed-runtime change.
+The [current synthetic PBUS qualification](validation/esp8266-pbus-transfer.json)
+passes 78 C cases, eighteen preceding compatibility controllers, an actual-ROM
+component controller, five startup rejection rows and 41 ordinary/41 optimized
+pure controls. Full Hello World completes eleven +/-2% virtual delays and
+normal restart. The [default-off transfer subset](ESP8266_PBUS_TRANSFER.md)
+declares write-to-window mirroring and zero wire latency as model assumptions;
+physical calibration/readiness is not qualified. Transfer off retains panic
+PC `0x402560c6`; transfer on with five zero words reaches SDK internal-I2C
+write32 `0x60000d04`, PC `0x4010481a`, host 1/block `0x62`/register 0. Both
+generic access fields are absent; the latter is joined from the first panic
+registers and exact store instruction. All owned cases close naturally, with
+no board or installed-runtime change. Broader PBUS/RF effects, station
+networking and yoRadio remain open.
+
+The next finite stage must establish odd-host I2C without aliasing existing
+SAR model slots for ROM hosts 0/2/4. Preserve their banks, busy/error/reset
+and clock contracts. The earlier mode-only 75-test qualification and its
+frozen advisory count66 remain historical; the new case's advisory and actual
+TAP both require78.
 
 The [preceding MAC/PHY qualification](validation/esp8266-macphy-control.json)
 passes 72 C tests, eighteen compatibility controllers and complete Hello World

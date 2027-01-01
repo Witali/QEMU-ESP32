@@ -46,6 +46,19 @@ class LifecycleStream:
         return raw
 
 
+def validate_pbus_transfer_options(enabled, words, control, control_word,
+                                   status, status_word):
+    need(type(enabled) is bool, "PBUS transfer approximation must be boolean")
+    need(words is None or (type(words) in (tuple, list) and len(words) == 5 and
+         all(type(word) is int and 0 <= word <= 0xffffffff for word in words)),
+         "Synthetic PBUS read window requires five 32-bit words")
+    if enabled:
+        need(control and status, "PBUS transfer requires mode and status profiles")
+        need(not ((control_word or 0) & 0x10002) and
+             not ((status_word or 0) & 0x80000000),
+             "PBUS transfer requires idle initial status/control without bit16")
+
+
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
           icount_sleep="on", uart_timestamps=False, restart_trace=False,
@@ -53,7 +66,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None,
           rf_init_field_approx=False, sdk_rf_init_field_word=None,
           mac_phy_control_approx=False, sdk_mac_phy_control=None,
-          pbus_control_approx=False, sdk_pbus_control=None):
+          pbus_control_approx=False, sdk_pbus_control=None,
+          pbus_transfer_approx=False, sdk_pbus_read_words=None):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
@@ -80,6 +94,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
     need(sdk_pbus_control is None or
          (type(sdk_pbus_control) is int and 0 <= sdk_pbus_control <= 0xffffffff),
          "Synthetic PBUS control word must fit 32 bits")
+    validate_pbus_transfer_options(pbus_transfer_approx, sdk_pbus_read_words,
+                                  pbus_control_approx, sdk_pbus_control,
+                                  pbus_word_approx, sdk_pbus_word)
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -163,6 +180,13 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if sdk_pbus_control is not None:
             argv += ["-global", "driver=esp8266.phy-config,"
                      f"property=sdk-pbus-control,value={sdk_pbus_control}"]
+        if pbus_transfer_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=pbus-transfer-approx,value=on"]
+        if sdk_pbus_read_words is not None:
+            for index, value in enumerate(sdk_pbus_read_words):
+                argv += ["-global", "driver=esp8266.phy-config,"
+                         f"property=sdk-pbus-read-word{index},value={value}"]
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)

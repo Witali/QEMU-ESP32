@@ -31,9 +31,9 @@
  * chip_v6_rf_init instructions at 0x402581c2..0x402581d3 perform exactly
  * (word & 0xe0ffffff) | 0x1c000000. Accept only that RMW and idempotence.
  * ROM rom_pbus_force_test (0x4000747c) polls this word's bit31 after writing
- * 0x60000594. The RMW preserves bit31; this model NEVER clears it to invent
- * completion. The optional control-word subset below is not a command engine;
- * packed PBUS transfers and data 0x600005a4 remain unsupported.
+ * 0x60000594. The RMW preserves bit31; the software-word profile never clears
+ * a supplied busy bit to invent completion. The separate transfer option
+ * below requires an idle initial status and applies a functional transaction.
  * Local post-start/wait samples support the SDK field, not cold-reset values
  * or operation timing. Explicit startup input (model default 0) is restored
  * on reset by model policy. No RF, ready, IRQ, clock or reset side effects.
@@ -68,8 +68,25 @@
  * still needs ant-init-approx, and gains only those preserving RMWs when
  * BOTH options are enabled. Community debug/sleep names do not establish
  * radio or power effects. No automatic coupling exists between the latches.
- * Force-test bit1/payload writes, busy/ready transitions, packed PBUS data,
- * calibration, IRQs and clock/reset effects remain unimplemented.
+ * Without the transfer option, force-test writes/data remain unsupported.
+ * Calibration, IRQs and clock/reset effects remain unimplemented in all modes.
+ *
+ * pbus-transfer-approx is a separate default-off FUNCTIONAL APPROXIMATION,
+ * not analog/RF behavior. It requires the mode/status profiles, an idle
+ * status seed, and a nonstrobed control seed without unqualified bit16.
+ * The SDK/ROM pack reg<<2, data<<5, selector<<14 and strobe bit1; this subset
+ * supports selectors 1..3 and nine-bit data only. A rising strobe applies
+ * the selected field in the SDK's packed read window synchronously, with
+ * zero modeled wire latency. The status busy bracket ends only after that
+ * write; all other status bits, including ready bit30, are preserved.
+ * Write-to-window mirroring is OUR SYNTHETIC REGISTER-FILE ASSUMPTION:
+ * packing/extraction instructions alone do not prove physical mirroring.
+ * Only mode1 packets are admitted, preserving bit0; mode0 packets reject.
+ * The guest clears command bit1 explicitly; reads never clear it.
+ * Five declared synthetic initial window words are not calibration inputs
+ * measured on silicon. Reset restores them. No RF/ready state, analog
+ * measurement, IRQ, timer, CPU-clock or power transition is fabricated.
+ * Selector4 and other upper-field command encodings need separate evidence.
  */
 
 #include "qemu/osdep.h"
@@ -100,6 +117,84 @@
 #define SDK_PBUS_CONTROL_MODE_BIT0 BIT(0)
 #define SDK_PBUS_BB_COMPANION_BIT27 BIT(27)
 #define SDK_PBUS_BB_COMPANION_INDEX 1
+#define SDK_PBUS_STROBE_BIT1 BIT(1)
+#define SDK_PBUS_BUSY_BIT31 BIT(31)
+#define SDK_PBUS_UNQUALIFIED_CONTROL_BIT16 BIT(16)
+#define SDK_PBUS_PACKET_KEEP 0xffff0001U
+#define SDK_PBUS_REGISTER_SHIFT 2
+#define SDK_PBUS_REGISTER_MASK 7U
+#define SDK_PBUS_DATA_SHIFT 5
+#define SDK_PBUS_DATA_MASK 0x1ffU
+#define SDK_PBUS_SELECTOR_SHIFT 14
+#define SDK_PBUS_SELECTOR_MASK 3U
+
+static MemTxResult esp8266_phy_pbus_transfer(Esp8266PhyConfigState *s,
+                                           uint32_t command)
+{
+    /* ROM/SDK read-window selector bases, not physical reset values. */
+    static const uint8_t bases[] = { 0, 2, 4, 5, 7, 9, 11, 12 };
+    uint32_t previous = s->sdk_pbus_control;
+    unsigned selector = (command >> SDK_PBUS_SELECTOR_SHIFT) &
+                        SDK_PBUS_SELECTOR_MASK;
+    unsigned reg = (command >> SDK_PBUS_REGISTER_SHIFT) & SDK_PBUS_REGISTER_MASK;
+    unsigned index, word, shift;
+    uint32_t mask, payload, status;
+
+    if (!s->pbus_transfer_approx || !(command & SDK_PBUS_STROBE_BIT1) ||
+        (previous & SDK_PBUS_STROBE_BIT1) || !selector ||
+        !(command & SDK_PBUS_CONTROL_MODE_BIT0) ||
+        ((command ^ previous) & SDK_PBUS_PACKET_KEEP) ||
+        (s->sdk_pbus_word & SDK_PBUS_BUSY_BIT31)) {
+        return MEMTX_ERROR;
+    }
+    index = bases[reg] + selector - 1;
+    word = index / 3;
+    shift = index == 12 ? 0 : 18 - 9 * (index % 3);
+    if (word >= ARRAY_SIZE(s->sdk_pbus_data)) {
+        return MEMTX_ERROR;
+    }
+    mask = SDK_PBUS_DATA_MASK << shift;
+    payload = ((command >> SDK_PBUS_DATA_SHIFT) & SDK_PBUS_DATA_MASK) << shift;
+    status = s->sdk_pbus_word;
+    s->sdk_pbus_word = status | SDK_PBUS_BUSY_BIT31;
+    s->sdk_pbus_data[word] = (s->sdk_pbus_data[word] & ~mask) | payload;
+    s->sdk_pbus_control = command;
+    s->model_pbus_transfer_count++;
+    /* Synchronous functional completion after the target data actually changed. */
+    s->sdk_pbus_word = status;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_pbus_data_read(void *opaque, hwaddr address,
+                                            uint64_t *value, unsigned size,
+                                            MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->pbus_transfer_approx || size != 4 || (address & 3) ||
+        address / 4 >= ARRAY_SIZE(s->sdk_pbus_data)) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_pbus_data[address / 4];
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_pbus_data_write(void *opaque, hwaddr address,
+                                             uint64_t value, unsigned size,
+                                             MemTxAttrs attrs)
+{
+    /* Only a validated control-word transaction changes this output window. */
+    return MEMTX_ERROR;
+}
+
+static const MemoryRegionOps esp8266_phy_pbus_data_ops = {
+    .read_with_attrs = esp8266_phy_pbus_data_read,
+    .write_with_attrs = esp8266_phy_pbus_data_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_pbus_control_read(void *opaque, hwaddr address,
                                                uint64_t *value, unsigned size,
@@ -122,14 +217,16 @@ static MemTxResult esp8266_phy_pbus_control_write(void *opaque, hwaddr address,
     Esp8266PhyConfigState *s = opaque;
     uint32_t previous = s->sdk_pbus_control;
 
-    if (!s->pbus_control_approx || address != 0 || size != 4 ||
-        (value != previous &&
-         value != (previous | SDK_PBUS_CONTROL_MODE_BIT0) &&
-         value != (previous & ~SDK_PBUS_CONTROL_MODE_BIT0))) {
+    if (!s->pbus_control_approx || address != 0 || size != 4) {
         return MEMTX_ERROR;
     }
-    s->sdk_pbus_control = value;
-    return MEMTX_OK;
+    if (value == previous || value == (previous | SDK_PBUS_CONTROL_MODE_BIT0) ||
+        value == (previous & ~SDK_PBUS_CONTROL_MODE_BIT0) ||
+        (s->pbus_transfer_approx && value == (previous & ~SDK_PBUS_STROBE_BIT1))) {
+        s->sdk_pbus_control = value;
+        return MEMTX_OK;
+    }
+    return esp8266_phy_pbus_transfer(s, value);
 }
 
 static const MemoryRegionOps esp8266_phy_pbus_control_ops = {
@@ -406,6 +503,8 @@ static void esp8266_phy_reset(DeviceState *dev)
     s->sdk_rf_init_field_word = s->sdk_rf_init_field_initial_word;
     s->sdk_mac_phy_control = s->sdk_mac_phy_control_initial;
     s->sdk_pbus_control = s->sdk_pbus_control_initial;
+    memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
+    s->model_pbus_transfer_count = 0;
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -418,6 +517,20 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     if (s->sdk_bb_sample & ~SDK_BB_SAMPLE_MASK) {
         error_setg(errp, "esp8266.phy-config: sdk-bb-sample must fit 13 bits");
         return;
+    }
+    if (s->pbus_transfer_approx) {
+        if (!s->pbus_control_approx || !s->pbus_word_approx) {
+            error_setg(errp, "esp8266.phy-config: pbus-transfer-approx requires "
+                       "pbus-control-approx and pbus-word-approx");
+            return;
+        }
+        if ((s->sdk_pbus_initial_word & SDK_PBUS_BUSY_BIT31) ||
+            (s->sdk_pbus_control_initial & (SDK_PBUS_STROBE_BIT1 |
+                                           SDK_PBUS_UNQUALIFIED_CONTROL_BIT16))) {
+            error_setg(errp, "esp8266.phy-config: pbus-transfer-approx requires "
+                       "idle initial status/control without bit16");
+            return;
+        }
     }
     /* Default mode retains the previously unmapped guest access. */
     s->sdk_rf_init_word = s->sdk_rf_init_initial_word;
@@ -434,6 +547,8 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
                               s->mac_phy_control_approx);
     s->sdk_pbus_control = s->sdk_pbus_control_initial;
     memory_region_set_enabled(&s->pbus_control_mmio, s->pbus_control_approx);
+    memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
+    memory_region_set_enabled(&s->pbus_data_mmio, s->pbus_transfer_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -445,6 +560,11 @@ static void esp8266_phy_init(Object *obj)
     static const uint32_t accepted[ESP8266_PHY_ANT_WORDS] = {
         SDK_ANT_SET_WORD, SDK_ANT_FIELD_WORD, SDK_ANT_SELECT_WORD,
     };
+
+    /* Emulator diagnostic, not an MMIO register or physical bus counter. */
+    object_property_add_uint64_ptr(obj, "model-pbus-transfer-count",
+                                  &s->model_pbus_transfer_count,
+                                  OBJ_PROP_FLAG_READ);
 
     memory_region_init_io(&s->mmio, obj, &esp8266_phy_ops, s,
                           TYPE_ESP8266_PHY_CONFIG, 4);
@@ -483,6 +603,10 @@ static void esp8266_phy_init(Object *obj)
                           &esp8266_phy_pbus_control_ops, s,
                           TYPE_ESP8266_PHY_CONFIG ".sdk-pbus-control", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->pbus_control_mmio);
+    memory_region_init_io(&s->pbus_data_mmio, obj, &esp8266_phy_pbus_data_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-pbus-data",
+                          ESP8266_PHY_PBUS_DATA_WORDS * 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->pbus_data_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -512,6 +636,18 @@ static const Property esp8266_phy_properties[] = {
                      pbus_control_approx, false),
     DEFINE_PROP_UINT32("sdk-pbus-control", Esp8266PhyConfigState,
                        sdk_pbus_control_initial, 0),
+    DEFINE_PROP_BOOL("pbus-transfer-approx", Esp8266PhyConfigState,
+                     pbus_transfer_approx, false),
+    DEFINE_PROP_UINT32("sdk-pbus-read-word0", Esp8266PhyConfigState,
+                       sdk_pbus_data_initial[0], 0),
+    DEFINE_PROP_UINT32("sdk-pbus-read-word1", Esp8266PhyConfigState,
+                       sdk_pbus_data_initial[1], 0),
+    DEFINE_PROP_UINT32("sdk-pbus-read-word2", Esp8266PhyConfigState,
+                       sdk_pbus_data_initial[2], 0),
+    DEFINE_PROP_UINT32("sdk-pbus-read-word3", Esp8266PhyConfigState,
+                       sdk_pbus_data_initial[3], 0),
+    DEFINE_PROP_UINT32("sdk-pbus-read-word4", Esp8266PhyConfigState,
+                       sdk_pbus_data_initial[4], 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

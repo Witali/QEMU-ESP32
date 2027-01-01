@@ -47,11 +47,11 @@ REVIEWED = {
 
 PORTS = {
     0x3ff20c70: "SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown",
-    0x60000594: "PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled",
+    0x60000594: "PBUS mode/command word: mode bit0, strobe bit1, register bits4:2, nine-bit data bits13:5 and selector bits15:14; physical transfer effects unqualified",
     0x60009b08: "SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown",
     0x60000598: "SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only",
     0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
-    0x600005a4: "PBUS packed read-data base used by rom_pbus_rd; not the status word",
+    0x600005a4: "PBUS packed read-data base: 32 SDK/ROM read selections alias fourteen nine-bit fields in five words; physical write mirroring is not established",
     0x3ff00000: "DPORT NMI enable: bit0 gates WDEV events to LX106 NMI14",
     0x3ff00004: "DPORT edge-source gates; implemented WDT bit0/FRC1 bit1",
     0x3ff0000c: "DPORT flash-cache mapping/flush control",

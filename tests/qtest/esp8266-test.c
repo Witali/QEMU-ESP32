@@ -78,6 +78,9 @@
 #define PHY_PBUS_COMPANION 0x60009b08
 #define PHY_PBUS_COMPANION_BIT (1U << 27)
 #define PHY_PBUS_STATUS_FIXTURE 0xa1234567U
+#define PHY_PBUS_DATA_BASE 0x600005a4
+#define PHY_PBUS_IDLE_STATUS 0x1c000000U
+#define PHY_PBUS_DATA_RESERVED 0xf8000000U
 /* Exact SDK 0x60000598 RMW; physical field meanings are not established. */
 #define PHY_RF_FIELD_WORD 0x60000598
 #define PHY_RF_FIELD_KEEP 0xcfffffffU
@@ -3639,9 +3642,177 @@ static void test_phy_pbus_control_property(void)
     qtest_quit(s);
 }
 
+static void check_pbus_transfer_count(QTestState *s, uint64_t expected)
+{
+    uint64_t actual = qom_uint(s, "/machine/soc/phy-config",
+                               "model-pbus-transfer-count");
+    g_assert_cmpuint(actual, ==, expected);
+}
+
+static void test_phy_pbus_transfer_fields(void)
+{
+    /* Literal packets from the SDK packing equation, covering all 14 fields. */
+    static const uint32_t packets[] = {
+        0x4023, 0x8043, 0xc063, 0x8087, 0xc0a7, 0x80cb, 0xc0eb,
+        0xc10f, 0x8133, 0xc153, 0x8177, 0xc197, 0xc1bb, 0xc1df,
+    };
+    static const uint32_t expected[] = {
+        0xf8040403U, 0xf8100a06U, 0xf81c1009U, 0xf828160cU, 0xf9a81a0eU,
+    };
+    /* 32 SDK read selections alias 14 fields, including index12/index14. */
+    static const struct { unsigned word, shift, value; } aliases[] = {
+        {0,18,1}, {0,9,2}, {0,0,3}, {0,0,3},
+        {0,0,3}, {1,18,4}, {1,9,5}, {1,9,5},
+        {1,9,5}, {1,0,6}, {2,18,7}, {2,18,7},
+        {1,0,6}, {2,18,7}, {2,9,8}, {2,9,8},
+        {2,9,8}, {2,0,9}, {3,18,10}, {3,18,10},
+        {3,18,10}, {3,9,11}, {3,0,12}, {3,0,12},
+        {3,0,12}, {4,0,14}, {4,9,13}, {4,9,13},
+        {4,0,14}, {4,9,13}, {4,0,14}, {4,0,14},
+    };
+    QTestState *s = qtest_initf(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=pbus-control-approx,value=on "
+        "-global driver=esp8266.phy-config,property=pbus-word-approx,value=on "
+        "-global driver=esp8266.phy-config,property=pbus-transfer-approx,value=on "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-control,value=1 "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-word,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-read-word0,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-read-word1,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-read-word2,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-read-word3,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-read-word4,value=%u",
+        PHY_PBUS_IDLE_STATUS, PHY_PBUS_DATA_RESERVED, PHY_PBUS_DATA_RESERVED,
+        PHY_PBUS_DATA_RESERVED, PHY_PBUS_DATA_RESERVED, 0xf9a80000U);
+    int64_t before = qtest_clock_step(s, 0);
+    int64_t after;
+    uint32_t actual;
+
+    qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+    check_pbus_transfer_count(s, 0);
+    for (unsigned i = 0; i < ARRAY_SIZE(packets); i++) {
+        qtest_writel(s, PHY_PBUS_CONTROL, packets[i]);
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, packets[i]);
+        check_pbus_transfer_count(s, i + 1);
+        qtest_writel(s, PHY_PBUS_CONTROL, packets[i]);
+        check_pbus_transfer_count(s, i + 1); /* High-strobe idempotence. */
+        qtest_writel(s, PHY_PBUS_CONTROL, packets[i] ^ (1U << 5));
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, packets[i]);
+        check_pbus_transfer_count(s, i + 1); /* No second rising edge. */
+        qtest_writel(s, PHY_PBUS_CONTROL, packets[i] & ~2U);
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, packets[i] & ~2U);
+        check_pbus_transfer_count(s, i + 1);
+    }
+    for (unsigned i = 0; i < ARRAY_SIZE(expected); i++) {
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE + 4 * i, expected[i]);
+    }
+    for (unsigned i = 0; i < ARRAY_SIZE(aliases); i++) {
+        actual = qtest_readl(s, PHY_PBUS_DATA_BASE + 4 * aliases[i].word);
+        g_assert_cmphex((actual >> aliases[i].shift) & 0x1ff, ==, aliases[i].value);
+    }
+    actual = qtest_readl(s, PHY_PBUS_WORD);
+    g_assert_cmphex(actual, ==, PHY_PBUS_IDLE_STATUS); /* No fabricated READY. */
+    actual = qtest_readl(s, 0x3ff20c20);
+    g_assert_cmphex(actual, ==, 0);
+    actual = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+    g_assert_cmphex(actual, ==, PULSE_RESET_GUARD_VALUE);
+    after = qtest_clock_step(s, 0);
+    g_assert_cmpint(after, ==, before);
+    gpio_reset(s);
+    check_pbus_transfer_count(s, 0);
+    check_phy_ant_word(s, PHY_PBUS_CONTROL, 1);
+    for (unsigned i = 0; i < 5; i++) {
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE + 4 * i,
+                           i == 4 ? 0xf9a80000U : PHY_PBUS_DATA_RESERVED);
+    }
+    qtest_quit(s);
+}
+
+static void test_phy_pbus_transfer_rejections(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=pbus-control-approx,value=on "
+            "-global driver=esp8266.phy-config,property=pbus-word-approx,value=on "
+            "-global driver=esp8266.phy-config,property=pbus-transfer-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=sdk-pbus-read-word0,value=%u",
+            enabled ? "on" : "off", PHY_PBUS_DATA_RESERVED);
+        uint32_t expected = enabled ? PHY_PBUS_DATA_RESERVED : 0;
+        uint32_t actual;
+
+        qtest_writel(s, PHY_PBUS_CONTROL, 0x4022); /* Mode0 rejects atomically. */
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, 0);
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE, expected);
+        check_pbus_transfer_count(s, 0);
+        qtest_writel(s, PHY_PBUS_CONTROL, 1);
+        qtest_writel(s, PHY_PBUS_CONTROL, 0x23); /* Selector0 unqualified. */
+        qtest_writel(s, PHY_PBUS_CONTROL, 0x10023); /* Selector4 unqualified. */
+        qtest_writel(s, PHY_PBUS_CONTROL, 0x80004023U); /* Upper-field change. */
+        qtest_writeb(s, PHY_PBUS_CONTROL, 3);
+        qtest_writew(s, PHY_PBUS_CONTROL, 0x4023);
+        qtest_writel(s, PHY_PBUS_CONTROL + 1, 0x4023);
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, 1);
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE, expected);
+        check_pbus_transfer_count(s, 0);
+        qtest_writel(s, PHY_PBUS_CONTROL, 0x4023);
+        if (enabled) {
+            expected |= 1U << 18;
+        }
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, enabled ? 0x4023 : 1);
+        check_pbus_transfer_count(s, enabled ? 1 : 0);
+        qtest_writel(s, PHY_PBUS_DATA_BASE, UINT32_MAX);
+        qtest_writeb(s, PHY_PBUS_DATA_BASE, 0);
+        qtest_writew(s, PHY_PBUS_DATA_BASE, 0);
+        qtest_writel(s, PHY_PBUS_DATA_BASE + 1, 0);
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE, expected);
+        actual = qtest_readb(s, PHY_PBUS_DATA_BASE);
+        g_assert_cmphex(actual, ==, 0);
+        actual = qtest_readw(s, PHY_PBUS_DATA_BASE);
+        g_assert_cmphex(actual, ==, 0);
+        actual = qtest_readl(s, PHY_PBUS_DATA_BASE + 1);
+        g_assert_cmphex(actual, ==, 0);
+        check_pbus_transfer_count(s, enabled ? 1 : 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_phy_pbus_transfer_properties(void)
+{
+    QTestState *s = qtest_init(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=pbus-control-approx,value=on "
+        "-global driver=esp8266.phy-config,property=pbus-word-approx,value=on "
+        "-global driver=esp8266.phy-config,property=pbus-transfer-approx,value=on");
+    QDict *response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/phy-config',"
+        "'property': 'pbus-transfer-approx', 'value': false } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    for (unsigned i = 0; i < 5; i++) {
+        g_autofree char *property = g_strdup_printf("sdk-pbus-read-word%u", i);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config', 'property': %s, 'value': 1 } }",
+            property);
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        check_phy_ant_word(s, PHY_PBUS_DATA_BASE + 4 * i, 0);
+    }
+    response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/phy-config',"
+        "'property': 'model-pbus-transfer-count', 'value': 1 } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    check_pbus_transfer_count(s, 0);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/pbus-transfer-fields", test_phy_pbus_transfer_fields);
+    qtest_add_func("/esp8266/phy/pbus-transfer-rejections", test_phy_pbus_transfer_rejections);
+    qtest_add_func("/esp8266/phy/pbus-transfer-properties", test_phy_pbus_transfer_properties);
     qtest_add_func("/esp8266/phy/pbus-control", test_phy_pbus_control);
     qtest_add_func("/esp8266/phy/pbus-companion", test_phy_pbus_companion);
     qtest_add_func("/esp8266/phy/pbus-control-property", test_phy_pbus_control_property);

@@ -3,22 +3,27 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the PBUS mode-control milestone is collected.**
-The [independent default-off profile](ESP8266_PBUS_CONTROL.md) implements
-the SDK-observed bit0 set/clear at `0x60000594` and companion bit27 RMW at
-`0x60009b08`, with declared configuration and explicit approximation limits.
-Actual new products pass 75 C tests, eighteen compatibility
-controllers and full Hello World with eleven +/-2% virtual delays, two ROM
-entries and two greetings. The maximum absolute delay error is 0.039983%.
-With earlier profiles retained and new input `0`, the official station passes
-its initial read and reaches a packed-command store at PC `0x402560c6` in
-`rom_pbus_force_test`. The address `0x60000594` is joined from SDK instructions;
-the generic access field is absent. With this profile disabled, read32
-`0x60000594`, PC `0x40256d61` remains. See the
-[collected result](validation/esp8266-pbus-control.json).
+**Current status: active; the synthetic PBUS transfer milestone is collected.**
+The [independent default-off transfer subset](ESP8266_PBUS_TRANSFER.md) supports
+canonical mode1 packets and one shared five-word window with fourteen aliased
+fields. Write-to-window mirroring is explicitly our functional assumption;
+modeled wire latency is zero and no RF-ready/calibration result is synthesized.
+Actual products pass 78 C tests, eighteen preceding compatibility controllers,
+one actual-ROM component controller and five expected startup rejections.
+The ROM component executes six force and ten read entries over two passes.
+Unchanged Hello World passes eleven +/-2% virtual delays, two ordered ROM
+entries and two greetings; maximum absolute delay error is 0.039983%.
 
-Next, establish the PBUS transfer/status/data contract from SDK/ROM
-and the [ordered source review](ESP8266_REPOSITORY_REVIEW_PLAN.md). Later
+With earlier profiles retained, transfer off preserves packed-store panic PC
+`0x402560c6`. Transfer on with five fixed zero input words reaches internal
+I2C write32 `0x60000d04`, PC `0x4010481a`, ROM host 1/block `0x62`/register 0.
+This is joined from the first guest panic frame and exact SDK store, with no
+generic invalid-access field or EXCVADDR observation. See the
+[collected result](validation/esp8266-pbus-transfer.json).
+
+Next, establish that odd-host internal-I2C contract from SDK/ROM and the
+[ordered source review](ESP8266_REPOSITORY_REVIEW_PLAN.md), preserving existing
+ROM hosts 0/2/4 and their bank/busy/reset behavior. Later
 initialization, MAC/DMA/IRQ/network behavior and the exact yoRadio handoff
 remain open. The [source reuse matrix](ESP8266_SOURCE_REUSE_MATRIX.md) records
 checked contracts and deferred repository passes. No physical-board operation
@@ -26,9 +31,10 @@ or installed-runtime replacement occurred in this continuation.
 
 The preceding [MAC/PHY control](ESP8266_MAC_PHY_CONTROL.md) qualification remains
 72 C tests/eighteen controllers on its original products. Thirty-three pure
-observer controls now pass ordinary and optimized Python for the new PBUS
-interface. Force-test command execution, status transitions and returned PBUS
-data remain separate unresolved contracts, not implied by the mode-bit subset.
+observer controls passed ordinary and optimized Python for the earlier PBUS
+mode interface. That mode-only proof did not imply transfer execution. The
+new transfer stage passes 36 observer plus five fixture/isolated-CLI controls
+in each Python mode; physical PBUS effects remain unqualified.
 
 The previous pause was explicitly superseded by the human's physical Wi-Fi
 comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md):
@@ -114,7 +120,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | PBUS mode profile passes 75 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past the initial mode read | Next actual panic PC `0x402560c6`, joined to the packed-command store at `0x60000594`; generic access field absent. Without this profile the initial read remains; station initialization/association/IP/packets stay open |
+| Official station example | Synthetic transfer profile passes 78 C tests, 18 prior controllers, actual-ROM component, 5 startup guards and full Hello +/-2% | Next source-bound write `0x60000d04`, host 1/block `0x62`/register 0; transfer off retains packed-store PC `0x402560c6`. Both generic-access fields are absent; station initialization/association/IP/packets stay open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -222,9 +228,15 @@ completed execution, and passing one milestone does not complete the full goal.
       station diagnostics and 33 ordinary/33 optimized observer controls.
       Preserve the absent generic-access field and distinguish the later
       packed-command store from the original unsupported read.
-- [ ] Establish the actual PBUS transfer contract at `0x60000594` and its
-      relationship to status/config/data words. Keep unknown hardware effects
-      explicit; no manufactured completion, readiness or calibration success.
+- [x] Qualify a separate default-off synthetic PBUS transfer subset: canonical
+      packets, five shared words/fourteen fields/32 read aliases, 78 C cases,
+      eighteen preceding controllers, real-ROM component, five startup guards,
+      full Hello +/-2% and default/explicit station diagnostics. Mirroring and
+      zero modeled latency are declared assumptions, not physical RF results.
+- [ ] Establish the next odd-host internal-I2C write at `0x60000d04` and its
+      state/packing/reset contract without aliasing existing ROM hosts 0/2/4.
+- [ ] Establish broader physical PBUS/analog effects and required RF/status
+      behavior; the synthetic register-file subset does not qualify them.
 - [x] Build and qualify the explicitly instrumented official station example,
       collect physical UART checkpoints with preimage restoration, and compare
       the same programmed image in QEMU under the saved physical-checkpoint

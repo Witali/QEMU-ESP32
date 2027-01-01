@@ -62,9 +62,23 @@ Hello +/-2% and both official station diagnostics. See the
 path now reaches read32 `0x60000594`; the absent profile retains `0x3ff20c70`.
 A later first panic is a new boundary, not association or networking acceptance.
 
-The later [PBUS mode subset](ESP8266_PBUS_CONTROL.md) is separately collected:
+The preceding [PBUS mode subset](ESP8266_PBUS_CONTROL.md) is separately collected:
 75 C cases/eighteen controllers, full Hello +/-2% and two station diagnostics.
-It implements only control bit0 and the companion bit27 RMW pair. The next
+It implements only control bit0 and the companion bit27 RMW pair. Its next
 actual panic is the packed-command store, not the earlier initial read.
-The checked SDK selector table now identifies 32 packed-window address/shift
-rows, with actual data, transfer completion and RF effects still unqualified.
+
+The new [synthetic transfer subset](ESP8266_PBUS_TRANSFER.md) separately
+qualifies canonical mode1 commands and the SDK/ROM packed read geometry:
+32 selections alias fourteen fields in five shared words, including the
+index12/14 overlap and selector4 read alias. Mirroring force writes into that
+window is explicitly an unverified physical assumption. Actual products pass
+78 C tests, the eighteen old controllers, an actual-ROM component, five
+startup rejections and full Hello +/-2%. No third-party driver body is copied.
+
+The supplied-input station now reaches internal-I2C host 1, write32
+`0x60000d04` at `0x4010481a`, block `0x62`, register 0. This is first-panic
+register/SDK instruction evidence, with no generic MMIO record. Existing SAR
+slots represent ROM hosts 0/2/4; the new odd host must not alias one of them.
+Revisit `rf_i2c.c` only as corroborating software evidence, preserving actual
+ESP8266 SDK/ROM priority and unknown physical analog effects. Driver startup,
+MAC/DMA/IRQ, association, DHCP and packets remain unqualified.

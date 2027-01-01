@@ -23,6 +23,9 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266PhyConfigState, ESP8266_PHY_CONFIG)
 #define ESP8266_PHY_MAC_CONTROL_MMIO (ESP8266_PHY_RF_INIT_FIELD_MMIO + 1)
 #define ESP8266_PHY_PBUS_CONTROL_BASE 0x60000594
 #define ESP8266_PHY_PBUS_CONTROL_MMIO (ESP8266_PHY_MAC_CONTROL_MMIO + 1)
+#define ESP8266_PHY_PBUS_DATA_BASE 0x600005a4
+#define ESP8266_PHY_PBUS_DATA_WORDS 5
+#define ESP8266_PHY_PBUS_DATA_MMIO (ESP8266_PHY_PBUS_CONTROL_MMIO + 1)
 
 typedef struct Esp8266PhyAntWord {
     MemoryRegion mmio;
@@ -60,6 +63,11 @@ struct Esp8266PhyConfigState {
     uint32_t sdk_pbus_control;
     uint32_t sdk_pbus_control_initial;
     bool pbus_control_approx;
+    MemoryRegion pbus_data_mmio;
+    uint32_t sdk_pbus_data[ESP8266_PHY_PBUS_DATA_WORDS];
+    uint32_t sdk_pbus_data_initial[ESP8266_PHY_PBUS_DATA_WORDS];
+    bool pbus_transfer_approx;
+    uint64_t model_pbus_transfer_count;
 };
 
 #endif

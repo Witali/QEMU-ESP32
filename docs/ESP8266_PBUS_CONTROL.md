@@ -120,3 +120,8 @@ debug-mode path tests data masks `0x184` and `6` under a separate MAC/PHY
 condition. A future transfer model must explain those status inputs and the
 command/completion relationship; accepting a command must not silently create
 the requested calibration or readiness result.
+
+The subsequent [default-off synthetic transfer subset](ESP8266_PBUS_TRANSFER.md)
+is separately collected. It implements the checked alias geometry while
+declaring write mirroring and zero wire latency as assumptions; this does not
+retroactively give the mode-only checkpoint physical transfer qualification.

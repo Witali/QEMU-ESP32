@@ -70,6 +70,16 @@ words, private UART and firmware backups are deliberately excluded.
 `rom_pbus_rd` uses the separate packed-data base `0x600005a4`; a shared PBUS
 name does not make that data region equivalent to the status word.
 
+The later [synthetic ESP8266 transfer subset](ESP8266_PBUS_TRANSFER.md) uses
+the checked packing and alias geometry in a default-off register-file model.
+Its component fixture executes the unchanged mask ROM force/read functions
+and repeats after reset, with six force and ten read entry traces in total.
+Mirroring writes into the five-word window and zero modeled wire latency are
+explicit assumptions; these tests do not establish physical RF data or imply
+the same implementation for ESP32/S3. The listings retain every original
+instruction/data row; the register-index prose now states the checked packing
+and unknown physical mirroring rather than a stale implementation status.
+
 ## What the existing QEMU models implement
 
 This review concerns the selected local tree, not every external QEMU fork.

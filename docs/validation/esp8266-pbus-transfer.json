@@ -1,0 +1,137 @@
+{
+  "sourceBase": "4878029ac1dca4bdeaf21aa93293bb4e2b985869",
+  "sourceBodies": {
+    "hw/misc/esp8266_phy.c": "c0506466a2bdd04a293b39d84b3ce115d9cc70be31f5da8d9174998c393ec79b",
+    "include/hw/misc/esp8266_phy.h": "8ee4f1a3a1aa0844f6ca5ef7ffdd7f93aea14ecd64075733b79297f5494168a6",
+    "hw/xtensa/esp8266.c": "5bf62954ebc5a4fa03df0a6d73af3cc10e24639747f95486d81f1fcc005d5ac2",
+    "tests/qtest/esp8266-test.c": "14cdb42fe639bae6f145c3f548ac6a772b8fc6bebe5a92b7077b2e6b81c87e71",
+    "tools/test_esp8266_sdk_station.py": "942d94f2afeca62dbcd5cc934616b347181e928425157358857d455568ff0948",
+    "tools/trace_esp8266_rom_boot.py": "580d190a033d3e4bb96777874ab8d86e3ad8619c5e5ce76599dd3b6ab8d20a53",
+    "tests/unit/test-esp8266-station-observer.py": "4e5a16c37bc15b647e2bf59963ef2f7060d78e1b2fd453fdc853c60d109b3108",
+    "tools/test_esp8266_pbus_rom.py": "e0d1bacaedaac2f37f64ddf211f50e217cd2a57f9e398235d54d9fa9d41e7ccb",
+    "tests/unit/test-esp8266-pbus-rom-fixture.py": "83a103b858c973329d65901d9ef27a7525e02933c049873f4aa8cef05eda6b37"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "e50c19efdcfa09871033d633156fd7d79b49f30c293cef2dad82ee9f482cfc2d",
+    "esp8266-test.exe": "3d77459c3803dbd680580e7912821500ab847b7f091b4a87a435ceb84aa216d0"
+  },
+  "independentSourceReview": true,
+  "independentRuntimeCollection": false,
+  "collection": "Task-owner actual-output collection; no rerun",
+  "compatibility": {
+    "passed": true,
+    "previousControllers": 18,
+    "functionalRows": 19,
+    "expectedStartupRejections": 5,
+    "totalExpectedPositives": 24,
+    "esp8266CTests": 78,
+    "skipped": 0,
+    "advisoryCount": 78,
+    "retainedProducts": 7,
+    "riscvRebuilt": false
+  },
+  "romComponent": {
+    "passed": true,
+    "forceEntries": 6,
+    "readEntries": 10,
+    "passes": 2,
+    "transfersPerPass": 3,
+    "mailboxMatched": true,
+    "embeddedRomUnchanged": true,
+    "selectorTableSupplied": true,
+    "hostResetUsedForComponent": true,
+    "sdkBootQualified": false
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false
+  },
+  "station": [
+    {
+      "transferEnabled": false,
+      "syntheticInitialReadWords": null,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x402560c6",
+      "genericInvalidAccessFieldPresent": false,
+      "sourceBoundStoppedInstruction": null,
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "transferEnabled": true,
+      "syntheticInitialReadWords": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4010481a",
+      "genericInvalidAccessFieldPresent": false,
+      "sourceBoundStoppedInstruction": {
+        "operation": "write",
+        "address": "0x60000d04",
+        "bytes": 4,
+        "function": "rom_i2c_writeReg",
+        "romHostId": 1,
+        "block": "0x62",
+        "register": 0,
+        "evidence": "First-panic A15/A13 plus exact SDK S32I instruction",
+        "rawDataPublished": false,
+        "genericMmioRecord": false,
+        "excvaddrObservation": false
+      },
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureControls": {
+    "observer": 36,
+    "fixtureAndIsolatedCli": 5,
+    "ordinary": 41,
+    "optimized": 41,
+    "passed": true,
+    "sourceBodiesJoined": true
+  },
+  "sourceEvidence": {
+    "readSelections": 32,
+    "aliasedFields": 14,
+    "backingWords": 5,
+    "commandsSelectors": [
+      1,
+      2,
+      3
+    ],
+    "readerSelector4Aliases3": true,
+    "selector4CommandsRejected": true,
+    "validationScopesObservablePackets": true
+  },
+  "defaultTransferEnabled": false,
+  "windowMirroringAssumed": true,
+  "modeledWireLatencyNs": 0,
+  "physicalPbusQualified": false,
+  "radioOrNetworkQualified": false,
+  "physicalBoardAccessed": false,
+  "installedRuntimeChanged": false,
+  "allOwnedActorsNaturallyClosed": true,
+  "priorHistoricalNegativesRetained": true
+}
