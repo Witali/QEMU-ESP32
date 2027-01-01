@@ -101,6 +101,18 @@
  * while rejecting changes to the unqualified surrounding fields.
  */
 
+/*
+ * rf-channel-control-approx separately admits the exact paired RMW in SDK
+ * ram_set_channel_freq at 0x600005c8: OR bits20..23 before programming,
+ * AND their complement afterward. A bounded ROM-loader board reference
+ * observes set/clear readback and restoration of the original masked field;
+ * it does not establish these bits' physical meaning in the running SDK.
+ * OUR APPROXIMATION: software storage seeded by sdk-rf-channel-control,
+ * restored to that configured input on reset. The zero model seed is not a
+ * silicon reset value. No PLL, RF-ready, calibration, IRQ, clock, timer or
+ * CPU-reset consequence is synthesized. Other fields in this word, including
+ * the separate SDK sleep-path bits16..17, remain unimplemented for writes.
+ */
 #include "qemu/osdep.h"
 #include "hw/misc/esp8266_phy.h"
 #include "hw/qdev-properties.h"
@@ -126,6 +138,8 @@
 #define SDK_RF_INIT_FIELD_KEEP 0xcfffffffU
 #define SDK_RF_INIT_FIELD_VALUE BIT(28)
 #define SDK_MAC_PHY_CONTROL_BIT1 BIT(1)
+/* Exact SDK set/clear mask, not a verified hardware enable-bit definition. */
+#define SDK_RF_CHANNEL_CONTROL_FIELD 0x00f00000U
 #define SDK_PBUS_CONTROL_MODE_BIT0 BIT(0)
 #define SDK_PBUS_BB_COMPANION_BIT27 BIT(27)
 #define SDK_PBUS_BB_COMPANION_INDEX 1
@@ -322,6 +336,47 @@ static MemTxResult esp8266_phy_mac_control_write(void *opaque, hwaddr address,
 static const MemoryRegionOps esp8266_phy_mac_control_ops = {
     .read_with_attrs = esp8266_phy_mac_control_read,
     .write_with_attrs = esp8266_phy_mac_control_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
+
+static MemTxResult esp8266_phy_rf_channel_read(void *opaque, hwaddr address,
+                                             uint64_t *value, unsigned size,
+                                             MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->rf_channel_control_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_rf_channel_control;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_rf_channel_write(void *opaque, hwaddr address,
+                                              uint64_t value, unsigned size,
+                                              MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+    uint32_t previous = s->sdk_rf_channel_control;
+
+    if (!s->rf_channel_control_approx || address != 0 || size != 4 ||
+        (value != previous &&
+         value != (previous | SDK_RF_CHANNEL_CONTROL_FIELD) &&
+         value != (previous & ~SDK_RF_CHANNEL_CONTROL_FIELD))) {
+        return MEMTX_ERROR;
+    }
+    s->sdk_rf_channel_control = value;
+    qemu_log_mask(LOG_UNIMP,
+                  "esp8266.phy: approximate SDK RF-channel control field write\n");
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_rf_channel_ops = {
+    .read_with_attrs = esp8266_phy_rf_channel_read,
+    .write_with_attrs = esp8266_phy_rf_channel_write,
     .endianness = DEVICE_LITTLE_ENDIAN,
     .valid = { .min_access_size = 4, .max_access_size = 4 },
     .impl = { .min_access_size = 4, .max_access_size = 4 },
@@ -557,6 +612,7 @@ static void esp8266_phy_reset(DeviceState *dev)
     s->sdk_pbus_control = s->sdk_pbus_control_initial;
     memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
     s->model_pbus_transfer_count = 0;
+    s->sdk_rf_channel_control = s->sdk_rf_channel_control_initial;
     for (unsigned i = 0; i < ARRAY_SIZE(s->dig_rx_words); i++) {
         s->dig_rx_words[i].value = s->dig_rx_words[i].initial;
     }
@@ -604,6 +660,9 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     memory_region_set_enabled(&s->pbus_control_mmio, s->pbus_control_approx);
     memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
     memory_region_set_enabled(&s->pbus_data_mmio, s->pbus_transfer_approx);
+    s->sdk_rf_channel_control = s->sdk_rf_channel_control_initial;
+    memory_region_set_enabled(&s->rf_channel_control_mmio,
+                              s->rf_channel_control_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->dig_rx_words); i++) {
         Esp8266PhyRxWord *word = &s->dig_rx_words[i];
 
@@ -682,6 +741,10 @@ static void esp8266_phy_init(Object *obj)
                               word, name, 4);
         sysbus_init_mmio(SYS_BUS_DEVICE(obj), &word->mmio);
     }
+    memory_region_init_io(&s->rf_channel_control_mmio, obj,
+                          &esp8266_phy_rf_channel_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-rf-channel-control", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->rf_channel_control_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -729,6 +792,10 @@ static const Property esp8266_phy_properties[] = {
                        dig_rx_words[0].initial, 0),
     DEFINE_PROP_UINT32("sdk-dig-rx-toggle", Esp8266PhyConfigState,
                        dig_rx_words[1].initial, 0),
+    DEFINE_PROP_BOOL("rf-channel-control-approx", Esp8266PhyConfigState,
+                     rf_channel_control_approx, false),
+    DEFINE_PROP_UINT32("sdk-rf-channel-control", Esp8266PhyConfigState,
+                       sdk_rf_channel_control_initial, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

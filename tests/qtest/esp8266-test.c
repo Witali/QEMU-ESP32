@@ -4300,9 +4300,123 @@ static void test_phy_dig_rx_properties_reset(void)
     }
 }
 
+#define PHY_RF_CHANNEL_CONTROL 0x600005c8U
+#define PHY_RF_CHANNEL_CONTROL_FIELD 0x00f00000U
+#define PHY_RF_CHANNEL_CONTROL_FIXTURE 0xa0501234U /* Synthetic caller input. */
+
+static QTestState *start_phy_rf_channel_control(bool enabled, uint32_t seed)
+{
+    return qtest_initf(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=rf-channel-control-approx,value=%s "
+        "-global driver=esp8266.phy-config,property=sdk-rf-channel-control,value=%u",
+        enabled ? "on" : "off", seed);
+}
+
+static void test_phy_rf_channel_control_words(void)
+{
+    static const uint32_t seeds[] = { 0, UINT32_MAX,
+                                      PHY_RF_CHANNEL_CONTROL_FIXTURE };
+
+    for (unsigned enabled = 0; enabled < 2; enabled++) {
+        for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+            QTestState *s = start_phy_rf_channel_control(enabled, seeds[i]);
+            uint32_t expected = enabled ? seeds[i] : 0;
+            uint32_t value;
+
+            check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, expected);
+            value = qtest_readl(s, PHY_RF_CHANNEL_CONTROL);
+            qtest_writel(s, PHY_RF_CHANNEL_CONTROL,
+                         value | PHY_RF_CHANNEL_CONTROL_FIELD);
+            expected = enabled ? seeds[i] | PHY_RF_CHANNEL_CONTROL_FIELD : 0;
+            check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, expected);
+            value = qtest_readl(s, PHY_RF_CHANNEL_CONTROL);
+            qtest_writel(s, PHY_RF_CHANNEL_CONTROL,
+                         value & ~PHY_RF_CHANNEL_CONTROL_FIELD);
+            expected = enabled ? seeds[i] & ~PHY_RF_CHANNEL_CONTROL_FIELD : 0;
+            check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, expected);
+            qtest_writel(s, PHY_RF_CHANNEL_CONTROL, expected); /* Idempotent. */
+            check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, expected);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_rf_channel_control_reject_isolation(void)
+{
+    QTestState *s = start_phy_rf_channel_control(true, PHY_RF_CHANNEL_CONTROL_FIXTURE);
+    uint32_t cleared = PHY_RF_CHANNEL_CONTROL_FIXTURE & ~PHY_RF_CHANNEL_CONTROL_FIELD;
+    uint32_t actual;
+    int64_t before, after;
+
+    qtest_writel(s, PHY_RF_CHANNEL_CONTROL, cleared);
+    before = qtest_clock_step(s, 0);
+    for (unsigned bit = 0; bit < 32; bit++) {
+        /* Individual field-bit changes and all surrounding fields are outside
+         * the narrow paired SDK set-all/clear-all write contract. */
+        qtest_writel(s, PHY_RF_CHANNEL_CONTROL, cleared ^ (1U << bit));
+        check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, cleared);
+    }
+    qtest_writeb(s, PHY_RF_CHANNEL_CONTROL, 0);
+    qtest_writew(s, PHY_RF_CHANNEL_CONTROL, 0);
+    qtest_writel(s, PHY_RF_CHANNEL_CONTROL + 1, UINT32_MAX);
+    check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL, cleared);
+    actual = qtest_readb(s, PHY_RF_CHANNEL_CONTROL);
+    g_assert_cmphex(actual, ==, 0);
+    actual = qtest_readw(s, PHY_RF_CHANNEL_CONTROL);
+    g_assert_cmphex(actual, ==, 0);
+    actual = qtest_readl(s, PHY_RF_CHANNEL_CONTROL + 1);
+    g_assert_cmphex(actual, ==, 0);
+    after = qtest_clock_step(s, 0);
+    g_assert_cmpint(before, ==, after);
+    actual = qtest_readl(s, 0x3ff00014);
+    g_assert_cmphex(actual, ==, 0);
+    actual = qom_uint(s, "/machine/soc/sar", "clock-profile");
+    g_assert_cmphex(actual, ==, 0);
+    check_phy_ant_word(s, PHY_PBUS_CONTROL, 0);
+    check_phy_ant_word(s, PHY_PBUS_COMPANION, 0);
+    check_phy_ant_word(s, PHY_DIG_RX_CONTROL, 0);
+    check_phy_ant_word(s, PHY_DIG_RX_TOGGLE, 0);
+    qtest_quit(s);
+}
+
+static void test_phy_rf_channel_control_properties_reset(void)
+{
+    for (unsigned enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = start_phy_rf_channel_control(enabled, PHY_RF_CHANNEL_CONTROL_FIXTURE);
+        QDict *response;
+        uint32_t actual;
+        bool retained;
+
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config', 'property': 'rf-channel-control-approx',"
+            "'value': %s } }", enabled ? "false" : "true");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config', 'property': 'sdk-rf-channel-control',"
+            "'value': 0 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        retained = qtest_qom_get_bool(s, "/machine/soc/phy-config", "rf-channel-control-approx");
+        actual = qom_uint(s, "/machine/soc/phy-config", "sdk-rf-channel-control");
+        g_assert_cmpint(retained, ==, enabled);
+        g_assert_cmphex(actual, ==, PHY_RF_CHANNEL_CONTROL_FIXTURE);
+        qtest_writel(s, PHY_RF_CHANNEL_CONTROL,
+                     PHY_RF_CHANNEL_CONTROL_FIXTURE | PHY_RF_CHANNEL_CONTROL_FIELD);
+        gpio_reset(s);
+        check_phy_ant_word(s, PHY_RF_CHANNEL_CONTROL,
+                           enabled ? PHY_RF_CHANNEL_CONTROL_FIXTURE : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/rf-channel-control-words", test_phy_rf_channel_control_words);
+    qtest_add_func("/esp8266/phy/rf-channel-control-reject", test_phy_rf_channel_control_reject_isolation);
+    qtest_add_func("/esp8266/phy/rf-channel-control-properties", test_phy_rf_channel_control_properties_reset);
     qtest_add_func("/esp8266/sar/channel-gates", test_sar_channel_gates);
     qtest_add_func("/esp8266/sar/channel-banks-busy", test_sar_channel_banks_busy);
     qtest_add_func("/esp8266/sar/channel-reject-reset", test_sar_channel_reject_reset);

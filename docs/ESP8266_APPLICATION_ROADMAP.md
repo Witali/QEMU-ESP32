@@ -3,7 +3,23 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the explicit RF-channel subset is collected.**
+**Current status: active; the SDK channel-control word is collected.**
+The [default-off 0x600005c8 profile](ESP8266_RF_CHANNEL_CONTROL.md) supports
+the exact SDK bits20..23 set/clear/readback sequence with a separately
+declared synthetic initial word. A bounded ROM-loader reference observes
+masked set/clear readback and restores the original field; physical meaning,
+cold-reset values and RF/clock effects remain unqualified. All 90 C methods
+and 26 controllers pass. Stock Hello World retains the complete eleven-delay
++/-2%/two-ROM/two-greeting restart cycle, maximum virtual error 0.039983%.
+With the profile enabled, station initialization advances to actual write32
+`0x60000d00`, host0/block `0x63`/register 1, PC `0x4010481a`; the generic
+invalid-access key is absent. No connection or completed station init is
+claimed. Next, establish that tuple's caller/contract and the missing passive
+board-trace coverage before extending behavior. Full network/yoRadio work
+remains open, and installed runtimes are unchanged.
+
+The preceding explicit RF-channel subset remains collected on its own
+source/products:
 The [new default-off channel/SDM profile](ESP8266_RF_CHANNEL.md) passes all
 87 C methods and 26 compatibility controllers, preserving the preceding
 84 methods. A component executes the unchanged mask-ROM SDM function over

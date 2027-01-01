@@ -5,6 +5,10 @@ advances the official station example past its host1/block `0x62`/register 1
 write. It defaults off and also requires the existing clock and host1
 approximations. It models a narrow software interface, not radio hardware.
 
+The later [SDK channel-control word](ESP8266_RF_CHANNEL_CONTROL.md) advances
+the following `0x600005c8` read. Its physical-reference and 90-method results
+are a separate source/product checkpoint from the original result below.
+
 ## Evidence and limits
 
 The retained official SDK's `chip_60_set_channel` writes host1/block `0x62`/
@@ -90,8 +94,8 @@ The frozen compatibility manifest retains an unused inherited advisory
 path error was corrected before saved-data assessment, without replaying a
 guest or modifying any frozen case.
 
-Next, establish the `0x600005c8` read/RMW contract from ESP8266 documentation,
-the exact SDK/ROM callers and, where feasible, a bounded restored-board
-reference. Do not substitute zero/all-ones or RF-success status merely to
-advance initialization. A network frontend and our actual yoRadio handoff
-remain separate work.
+That next `0x600005c8` read/RMW is now covered only by the later explicit
+profile linked above, with measured ROM-loader readback distinguished from
+its assumed reset/input policy. Do not substitute zero/all-ones or RF-success
+status merely to advance initialization. A network frontend and our actual
+yoRadio handoff remain separate work.

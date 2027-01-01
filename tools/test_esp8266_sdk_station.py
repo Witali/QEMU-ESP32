@@ -16,7 +16,8 @@ import re
 
 from test_esp32_idf6_compat import need
 from trace_esp8266_rom_boot import (trace, validate_pbus_transfer_options,
-                                    validate_dig_rx_options)
+                                    validate_dig_rx_options,
+                                    validate_rf_channel_control_options)
 
 MAX_PREFIX_BYTES = 4 * 1024 * 1024
 SDK_BB_SAMPLE_MAX = 0x1fff  # Bound SDK function extracts bits28:16.
@@ -53,8 +54,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              pbus_transfer_approx=False, sdk_pbus_read_words=None,
              rf_i2c_host1_approx=False, dig_rx_control_approx=False,
              sdk_dig_rx_control=None, sdk_dig_rx_toggle=None,
-             rf_i2c_channel_approx=False):
+             rf_i2c_channel_approx=False, rf_channel_control_approx=False,
+             sdk_rf_channel_control=None):
     need(1 <= seconds <= 10, "Station observation bound")
+    validate_rf_channel_control_options(rf_channel_control_approx, sdk_rf_channel_control)
     need(type(rf_i2c_channel_approx) is bool, "RF I2C channel approximation must be boolean")
     need(not rf_i2c_channel_approx or rf_i2c_host1_approx is True,
          "RF I2C channel requires explicit host1 approximation")
@@ -130,6 +133,11 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   experimentalRfI2cChannelApprox=rf_i2c_channel_approx,
                   physicalRfChannelQualified=False,
                   rfChannelTimingQualified=False,
+                  experimentalRfChannelControlApprox=rf_channel_control_approx,
+                  syntheticRfChannelControlProvided=sdk_rf_channel_control is not None,
+                  sdkRfChannelControl=sdk_rf_channel_control,
+                  physicalRfChannelControlQualified=False,
+                  rfChannelControlResetQualified=False,
                   experimentalDigRxControlApprox=dig_rx_control_approx,
                   sdkDigRxControl=sdk_dig_rx_control,
                   sdkDigRxToggle=sdk_dig_rx_toggle,
@@ -157,7 +165,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               dig_rx_control_approx=dig_rx_control_approx,
               sdk_dig_rx_control=sdk_dig_rx_control,
               sdk_dig_rx_toggle=sdk_dig_rx_toggle,
-              rf_i2c_channel_approx=rf_i2c_channel_approx)
+              rf_i2c_channel_approx=rf_i2c_channel_approx,
+              rf_channel_control_approx=rf_channel_control_approx,
+              sdk_rf_channel_control=sdk_rf_channel_control)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -238,6 +248,10 @@ def main():
                         help="Explicit synthetic internal-I2C host1 control-byte subset")
     parser.add_argument("--rf-i2c-channel-approx", action="store_true",
                         help="Explicit host1 channel byte/host0 SDM byte storage; no RF/calibration model")
+    parser.add_argument("--rf-channel-control-approx", action="store_true",
+                        help="Explicit SDK bits20..23 set/clear/readback at 0x600005c8; no RF effects")
+    parser.add_argument("--sdk-rf-channel-control", type=lambda value: int(value, 0),
+                        help="Required synthetic initial word for the explicit profile, not a silicon reset value")
     parser.add_argument("--dig-rx-control-approx", action="store_true",
                         help="Explicit synthetic SDK receiver-control words; no RF effects")
     parser.add_argument("--sdk-dig-rx-control", type=lambda value: int(value, 0),
@@ -267,7 +281,9 @@ def main():
                       dig_rx_control_approx=args.dig_rx_control_approx,
                       sdk_dig_rx_control=args.sdk_dig_rx_control,
                       sdk_dig_rx_toggle=args.sdk_dig_rx_toggle,
-                      rf_i2c_channel_approx=args.rf_i2c_channel_approx)
+                      rf_i2c_channel_approx=args.rf_i2c_channel_approx,
+                      rf_channel_control_approx=args.rf_channel_control_approx,
+                      sdk_rf_channel_control=args.sdk_rf_channel_control)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

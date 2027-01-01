@@ -30,6 +30,9 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266PhyConfigState, ESP8266_PHY_CONFIG)
 #define ESP8266_PHY_DIG_RX_TOGGLE_BASE 0x60009b60
 #define ESP8266_PHY_DIG_RX_WORDS 2
 #define ESP8266_PHY_DIG_RX_MMIO (ESP8266_PHY_PBUS_DATA_MMIO + 1)
+#define ESP8266_PHY_RF_CHANNEL_CONTROL_BASE 0x600005c8
+#define ESP8266_PHY_RF_CHANNEL_CONTROL_MMIO \
+    (ESP8266_PHY_DIG_RX_MMIO + ESP8266_PHY_DIG_RX_WORDS)
 
 typedef struct Esp8266PhyAntWord {
     MemoryRegion mmio;
@@ -82,6 +85,10 @@ struct Esp8266PhyConfigState {
     uint64_t model_pbus_transfer_count;
     bool dig_rx_control_approx;
     Esp8266PhyRxWord dig_rx_words[ESP8266_PHY_DIG_RX_WORDS];
+    MemoryRegion rf_channel_control_mmio;
+    uint32_t sdk_rf_channel_control;
+    uint32_t sdk_rf_channel_control_initial;
+    bool rf_channel_control_approx;
 };
 
 #endif

@@ -250,6 +250,10 @@ static void esp8266_soc_realize(DeviceState *dev, Error **errp)
         }
     }
 
+    sysbus_mmio_map(SYS_BUS_DEVICE(&s->phy_config),
+                    ESP8266_PHY_RF_CHANNEL_CONTROL_MMIO,
+                    ESP8266_PHY_RF_CHANNEL_CONTROL_BASE);
+
     qdev_realize(DEVICE(&s->cache), &s->periph_bus, &error_fatal);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 0, ESP8266_CACHE_CTRL_BASE);
     sysbus_mmio_map(SYS_BUS_DEVICE(&s->cache), 1, ESP8266_CACHE_BASE);

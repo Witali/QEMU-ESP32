@@ -72,6 +72,14 @@ def validate_dig_rx_options(enabled, control, toggle):
              "SDK dig-rx inputs require their explicit approximation")
 
 
+def validate_rf_channel_control_options(enabled, word):
+    need(type(enabled) is bool, "RF-channel control approximation must be boolean")
+    need(word is None or (type(word) is int and 0 <= word <= 0xffffffff),
+         "Synthetic RF-channel control input must fit 32 bits")
+    need((word is not None) == enabled,
+         "RF-channel control requires its explicit profile and synthetic input together")
+
+
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
           icount_sleep="on", uart_timestamps=False, restart_trace=False,
@@ -83,7 +91,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           pbus_transfer_approx=False, sdk_pbus_read_words=None,
           rf_i2c_host1_approx=False, dig_rx_control_approx=False,
           sdk_dig_rx_control=None, sdk_dig_rx_toggle=None,
-          rf_i2c_channel_approx=False):
+          rf_i2c_channel_approx=False, rf_channel_control_approx=False,
+          sdk_rf_channel_control=None):
+    validate_rf_channel_control_options(rf_channel_control_approx, sdk_rf_channel_control)
     need(type(rf_i2c_channel_approx) is bool, "RF I2C channel approximation must be boolean")
     need(not rf_i2c_channel_approx or (rf_i2c_host1_approx is True and rtc_power_approx is True),
          "RF I2C channel requires explicit host1 and RTC power approximations")
@@ -217,6 +227,11 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if rf_i2c_channel_approx:
             argv += ["-global", "driver=esp8266.sar,"
                      "property=rf-i2c-channel-approx,value=on"]
+        if rf_channel_control_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=rf-channel-control-approx,value=on",
+                     "-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-rf-channel-control,value={sdk_rf_channel_control}"]
         if dig_rx_control_approx:
             argv += ["-global", "driver=esp8266.phy-config,"
                      "property=dig-rx-control-approx,value=on",
