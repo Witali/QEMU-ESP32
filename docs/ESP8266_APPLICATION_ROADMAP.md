@@ -3,7 +3,7 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the SDK digital-RX software-word milestone is collected.**
+**Current status: active; the running-SDK I2C board reference is collected.**
 The [RX subset](ESP8266_DIG_RX_CONTROL.md) qualifies the separately enabled
 `0x60009a2c` bit19 read/clear/restore and `0x60009b60` bit0 software toggle.
 All 84 C cases and the full 25-row graph pass, including actual relocated,
@@ -23,7 +23,15 @@ Next, establish that later host1 tuple and its callers using the
 [running-SDK internal-I2C reference plan](ESP8266_I2C_REFERENCE.md). Source
 inspection distinguishes the SDK's PHY callback table from the mask-ROM global.
 The optional observer forwards the actual SDK operations and records bounded
-arguments/results in RAM; its new board execution and restoration remain pending.
+arguments/results in RAM. Its board reference and full original-image
+restoration are collected: genuine init/start/stop/deinit success, twenty
+application checkpoints and 91 callback records, with explicit prefix limits.
+Register 1 and SDM readback/reset/latency semantics remain unproven; the
+same-image QEMU diagnostic is collected and derives the rejected host1/block
+`0x62`/register 1 write at `0x60000d04`, PC `0x40104a72`, from actual first-panic
+operands and ELF bytes. Its generic invalid-access field is absent. On the
+board the SDK call returns and full init/start/stop/deinit succeeds; QEMU
+station initialization remains unaccepted.
 The channel-model candidate remains uncompiled and unqualified while that
 reference is prepared. The preceding host1
 milestone remains collected on its original source/products:

@@ -13,6 +13,20 @@ The pinned official SDK's `g_phyFuns_instance` is a 280-byte table. Its offsets
 `register_phy_ops` registers another operations pointer and enters PHY
 initialization; it must not be treated as a generic PHY-table replacement API.
 
+These are concrete source distinctions, not physical register specifications:
+
+| Pinned ordinary SDK/ROM site | Observed source contract |
+| --- | --- |
+| SDK `chip_60_set_channel`, `0x402577b8` | Calls the SDK table's write entry for host1/block `0x62`/register 1; its argument comes from SDK state, not a proposed hardware reset constant. |
+| SDK `rom_write_rfpll_sdm`, `0x40104934`, and mask ROM `0x400078dc` | Write host0/block `0x63`: register 0 with source constant 7, registers 3/4/5 with the supplied bytes, then register 0 with source constant 23. This is a different bank from host1/block `0x62`. |
+| SDK `wait_rfpll_cal_end`, `0x402573c4` | Delays and polls host1/block `0x62`/register 7 bit7, with a bounded retry count. The model must not invent a successful calibration result from this polling code. |
+
+The SDK addresses above identify the pinned ordinary ELF, not the newly linked
+diagnostic ELF. In this SDK, the two `rom_i2c_*Reg` symbols have actual IRAM
+implementations; their `rom_` names do not make them mask-ROM entry points.
+The wrappers preserve these SDK implementations and their locking, rather than
+substituting the same-named functions in mask ROM.
+
 The optional [main derivative](../tests/fixtures/esp8266-sdk-station-checkpoints/station_i2c_main.c)
 retains the preceding diagnostic station body. Its four phase wrappers invoke
 the real init/start/stop/deinit operations once, preserving arguments and return
@@ -73,6 +87,44 @@ comparison rejected a relocated SDK format-string pointer; its successor
 compares the exact bounded string bytes, preserving that earlier mismatch.
 Twelve mocked transport/restoration controls also pass in both Python modes.
 
-The new firmware has not run on a board. No new physical behavior, association,
-DHCP, packets or silicon timing is qualified. Final protocol/restore review and
-the actual coordinated board transaction are pending.
+The [physical reference is now collected](validation/esp8266-sdk-i2c-reference.json):
+twenty application checkpoints and 91 complete callback records. The genuine
+SDK init/start/stop/deinit calls succeeded. The declared per-key prefix limits
+were reached for several keys; their dropped counters remain explicit. The
+intact first application record required the predeclared narrow boot-prefix
+resynchronization, retaining the original bytes.
+
+A fresh complete 4 MiB preimage preceded programming. The 2 MiB diagnostic
+span and untouched upper span were checked. The complete original image was
+then restored and checked by device checksum, full readback and persistent
+status; serial and all owned processes closed naturally. There was no timeout,
+forced cleanup, recovery or input drift. Normal boot was requested afterward;
+the restored application's boot was not observed.
+
+The captured prefix records the host1/block `0x62`/register 1 writes and the
+SDM callback sequence. It contains no readbacks for register 1 or the SDM
+fields. Byte mirroring, zero reset and modeled completion latency remain
+explicit assumptions. Raw CPU-cycle samples do not establish timing accuracy
+or complete hardware access order. Values and recovery fingerprints remain
+local; the public result contains no calibration words or device identity.
+
+The same diagnostic image was subsequently run once on the unchanged collected
+QEMU binary. It reaches the app and the same unsupported host1/block `0x62`/
+register 1 write. Actual first-panic registers and ELF bytes `d90f` join the
+32-bit store at `0x60000d04`, PC `0x40104a72`. The generic invalid-access field
+is absent; this address is derived from the actual operands, not invented as a
+reported field. The code address differs from the earlier ordinary SDK image
+because this diagnostic image was linked separately.
+
+On the board, the wrapped SDK write returns and the complete init/start/stop/
+deinit sequence succeeds. QEMU's current subset rejects that command inside
+initialization. Its diagnostic collector, QMP/EOF, unchanged inputs and owned
+processes all close cleanly. This confirms the implementation boundary; it
+does not make QEMU station initialization a pass. There was no new emulator
+build or replay of the unchanged Hello World/compatibility graph.
+
+Next, qualify the separately gated channel/SDM subset against this observed
+SDK usage, preserving the explicit assumptions for unread fields, reset and
+latency. Later host1 register 5/7 reads must remain separate from invented
+RF/calibration success. Association, DHCP, packets and silicon timing remain
+unqualified; the channel-model candidate is still uncompiled.
