@@ -47,6 +47,16 @@
  * do not establish this word's field meanings, reset value or side effects.
  * Reset restores the configured synthetic input (model default 0). The latch
  * has no coupling to PBUS completion, RF calibration, IRQs, clocks or reset.
+ *
+ * mac-phy-control-approx is a separate, default-off software contract at
+ * 0x3ff20c70. OUR APPROXIMATION: configured-input readback and the SDK's
+ * read/clear-bit1/write at diagnostic ELF 0x402581f4..0x402581fe. ROM
+ * rom_pbus_debugmode reads this word at 0x4000739e and tests bit1; this does
+ * not establish power-on state or hardware RF handshaking. teatime-os calls
+ * the word MAC_PHY_CTRL, but its RF_UP name is not a silicon specification.
+ * Accept idempotence/bit1 clearing only, preserve other bits, and restore the
+ * declared input on reset. No RF-ready, PBUS completion, IRQ, clock, TSF or
+ * CPU-reset side effect is invented; guest bit1 setting remains unsupported.
  */
 
 #include "qemu/osdep.h"
@@ -73,6 +83,45 @@
 #define SDK_PBUS_WORD_FIELD 0x1c000000U
 #define SDK_RF_INIT_FIELD_KEEP 0xcfffffffU
 #define SDK_RF_INIT_FIELD_VALUE BIT(28)
+#define SDK_MAC_PHY_CONTROL_BIT1 BIT(1)
+
+static MemTxResult esp8266_phy_mac_control_read(void *opaque, hwaddr address,
+                                              uint64_t *value, unsigned size,
+                                              MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->mac_phy_control_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_mac_phy_control;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_mac_control_write(void *opaque, hwaddr address,
+                                               uint64_t value, unsigned size,
+                                               MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+    uint32_t previous = s->sdk_mac_phy_control;
+
+    if (!s->mac_phy_control_approx || address != 0 || size != 4 ||
+        (value != previous &&
+         value != (previous & ~SDK_MAC_PHY_CONTROL_BIT1))) {
+        return MEMTX_ERROR;
+    }
+    s->sdk_mac_phy_control = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_mac_control_ops = {
+    .read_with_attrs = esp8266_phy_mac_control_read,
+    .write_with_attrs = esp8266_phy_mac_control_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_rf_field_read(void *opaque, hwaddr address,
                                            uint64_t *value, unsigned size,
@@ -294,6 +343,7 @@ static void esp8266_phy_reset(DeviceState *dev)
     s->sdk_rf_init_word = s->sdk_rf_init_initial_word;
     s->sdk_pbus_word = s->sdk_pbus_initial_word;
     s->sdk_rf_init_field_word = s->sdk_rf_init_field_initial_word;
+    s->sdk_mac_phy_control = s->sdk_mac_phy_control_initial;
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -317,6 +367,9 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     s->sdk_rf_init_field_word = s->sdk_rf_init_field_initial_word;
     memory_region_set_enabled(&s->sdk_rf_init_field_mmio,
                               s->rf_init_field_approx);
+    s->sdk_mac_phy_control = s->sdk_mac_phy_control_initial;
+    memory_region_set_enabled(&s->mac_phy_control_mmio,
+                              s->mac_phy_control_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -358,6 +411,10 @@ static void esp8266_phy_init(Object *obj)
                           &esp8266_phy_rf_field_ops, s,
                           TYPE_ESP8266_PHY_CONFIG ".sdk-rf-init-field-word", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->sdk_rf_init_field_mmio);
+    memory_region_init_io(&s->mac_phy_control_mmio, obj,
+                          &esp8266_phy_mac_control_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-mac-phy-control", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->mac_phy_control_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -379,6 +436,10 @@ static const Property esp8266_phy_properties[] = {
                      rf_init_field_approx, false),
     DEFINE_PROP_UINT32("sdk-rf-init-field-word", Esp8266PhyConfigState,
                        sdk_rf_init_field_initial_word, 0),
+    DEFINE_PROP_BOOL("mac-phy-control-approx", Esp8266PhyConfigState,
+                     mac_phy_control_approx, false),
+    DEFINE_PROP_UINT32("sdk-mac-phy-control", Esp8266PhyConfigState,
+                       sdk_mac_phy_control_initial, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

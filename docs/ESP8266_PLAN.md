@@ -1,13 +1,25 @@
 # ESP8266 application bring-up plan
 
-Updated 30 December 2026 after the human requested official peripheral examples,
-a detailed goal plan, and diagnosis/correction of the timer discrepancy.
+Updated 1 January 2027 after the MAC/PHY software-control qualification.
 
-The official station continuation is **paused at the human's request**.
+The official station continuation is **resumed by the active goal continuation**.
 The [saved repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md) defines
 the next source/license/register pass and finite validation gates. Resume only
-on explicit instruction; the completed qualification below remains unchanged.
-The [current RF-init field qualification](validation/esp8266-rf-init-field.json)
+under the fresh source/product-bound workflow; earlier qualification stays attached
+to its original products.
+
+The [current MAC/PHY qualification](validation/esp8266-macphy-control.json)
+passes 72 C tests, eighteen compatibility controllers and complete Hello World
+with eleven +/-2% virtual delays, two ROM entries and two greetings. The new
+[independent default-off word](ESP8266_MAC_PHY_CONTROL.md) accepts the exact
+SDK bit1 clear/idempotence and restores its declared synthetic input on reset.
+With input `0`, station reaches a 32-bit read at `0x60000594`, PC `0x40256d61`;
+with this profile disabled, `0x3ff20c70` remains. This is a software readback
+approximation, not qualified RF behavior. All finite owners closed naturally;
+no physical or installed-runtime change occurred. PBUS command behavior,
+station initialization, network traffic and the exact yoRadio run remain open.
+
+The [preceding RF-init field qualification](validation/esp8266-rf-init-field.json)
 passes 70 C tests, eighteen compatibility controllers and complete Hello World
 with eleven +/-2% virtual delays, two ordered ROM entries and two greetings.
 The [0x60000598 approximation](ESP8266_RF_INIT_FIELD.md) accepts the exact SDK

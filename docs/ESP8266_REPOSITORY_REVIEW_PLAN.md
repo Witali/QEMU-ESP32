@@ -1,9 +1,16 @@
 # ESP8266 external-source review and reuse plan
 
-**Status: PAUSED at the human's request.** Save this plan, then stop. Resume
-only after a new explicit instruction. No new source import, implementation,
-compiler, SDK, QEMU, network-association or physical-board case is started by
-this checkpoint. All earlier finite runtime cases are collected and closed.
+**Status: resumed by the active goal continuation on 1 January 2027.** The
+saved pause checkpoint remains in history. The
+[current source matrix](ESP8266_SOURCE_REUSE_MATRIX.md) records actual checked
+contracts, adaptations and deferred passes. Earlier cases remain immutable;
+new execution requires its own fresh finite source/product-bound case.
+
+The initial MAC/PHY-specific pass and its bounded software-word implementation
+are now [collected](ESP8266_MAC_PHY_CONTROL.md): 72 C tests, eighteen
+compatibility controllers, full Hello +/-2% and both station diagnostics.
+The next supplied-input station access is `0x60000594`. This does not complete
+the broader RF/calibration, remaining repository or networking passes below.
 
 ## Starting checkpoint
 
@@ -126,4 +133,4 @@ Commit completed changes separately, inspect staged content and all newly
 exposed Git history/refs before any authorized publication, and preserve
 unrelated changes and private inputs. No main integration or installed-runtime
 promotion follows from source review. The present checkpoint saves the plan
-only; implementation and execution remain paused until explicitly resumed.
+only; the later resumed continuation is recorded in the source matrix and roadmap.

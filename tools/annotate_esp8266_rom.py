@@ -40,10 +40,12 @@ REVIEWED = {
     "rom_i2c_readReg_Mask": "Calls table offset144, shifts by lsb and masks the inclusive field width.",
     "rom_i2c_writeReg_Mask": "Reads via table offset144, preserves other bits and writes via offset152.",
     "rom_pbus_force_test": "Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified.",
+    "rom_pbus_debugmode": "Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here.",
     "rom_pbus_rd": "Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word.",
 }
 
 PORTS = {
+    0x3ff20c70: "SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown",
     0x60000594: "PBUS command word used by rom_pbus_force_test; hardware effects unmodeled",
     0x60000598: "SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only",
     0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
@@ -144,6 +146,7 @@ REGIONS = [
 
 # Explicit access annotations were checked at real function boundaries.
 ACCESSES = {
+    0x4000739e: ("read base literal 0x3ff20a00 + 0x270 before bbci bit1", 0x3ff20c70),
     0x40007493: ("read PBUS command before argument packing", 0x60000594),
     0x400074a5: ("write packed PBUS command", 0x60000594),
     0x400074ab: ("read status; following bgez exits only when bit31 is clear", 0x600005a0),

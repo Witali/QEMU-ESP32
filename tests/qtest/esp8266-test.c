@@ -67,6 +67,11 @@
 #define PHY_PBUS_SDK_FIELD 0x1c000000U
 #define PHY_PBUS_ROM_WAIT_BIT (1U << 31)
 #define PHY_PBUS_FIXTURE_SEED 0xa5234567U
+/* Independent SDK literal/mask oracle; ROM tests bit1 at this same address. */
+#define PHY_MAC_CONTROL 0x3ff20c70
+#define PHY_MAC_CLEAR_BIT1 (1U << 1)
+#define PHY_MAC_KEEP 0xfffffffdU
+#define PHY_MAC_FIXTURE 0xa5234567U
 /* Exact SDK 0x60000598 RMW; physical field meanings are not established. */
 #define PHY_RF_FIELD_WORD 0x60000598
 #define PHY_RF_FIELD_KEEP 0xcfffffffU
@@ -3383,9 +3388,119 @@ static void test_phy_rf_field_property(void)
     }
 }
 
+static void test_phy_mac_control(void)
+{
+    static const uint32_t seeds[] = {
+        0, PHY_MAC_FIXTURE, PHY_MAC_CLEAR_BIT1, UINT32_MAX,
+    };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+        for (unsigned flags = 0; flags < 4; flags++) {
+            bool enabled = flags & 1;
+            bool others = flags & 2;
+            uint32_t seed = seeds[i];
+            QTestState *s = qtest_initf(
+                "-machine esp8266 -serial null -serial null "
+                "-global driver=esp8266.phy-config,property=mac-phy-control-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=sdk-mac-phy-control,value=%u "
+                "-global driver=esp8266.phy-config,property=rf-init-word-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=ant-init-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=bb-sample-approx,value=%s",
+                enabled ? "on" : "off", seed, others ? "on" : "off",
+                others ? "on" : "off", others ? "on" : "off");
+            int64_t before = qtest_clock_step(s, 0);
+            int64_t after;
+            uint32_t expected = enabled ? seed : 0;
+            uint32_t actual;
+
+            check_phy_ant_word(s, PHY_MAC_CONTROL, expected);
+            actual = qtest_readl(s, 0x3ff20c20);
+            g_assert_cmphex(actual, ==, 0); /* No fabricated WDEV IRQ event. */
+            qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+            qtest_writel(s, PHY_MAC_CONTROL, expected);
+            check_phy_ant_word(s, PHY_MAC_CONTROL, expected);
+            actual = qtest_readl(s, 0x3ff20c20);
+            g_assert_cmphex(actual, ==, 0); /* No fabricated WDEV IRQ event. */
+            actual = qtest_readl(s, PHY_MAC_CONTROL);
+            qtest_writel(s, PHY_MAC_CONTROL,
+                         actual & PHY_MAC_KEEP);
+            expected = enabled ? seed & PHY_MAC_KEEP : 0;
+            check_phy_ant_word(s, PHY_MAC_CONTROL, expected);
+            actual = qtest_readl(s, 0x3ff20c20);
+            g_assert_cmphex(actual, ==, 0); /* No fabricated WDEV IRQ event. */
+            actual = qtest_readl(s, PHY_MAC_CONTROL);
+            g_assert_cmphex(actual & PHY_MAC_KEEP, ==,
+                            enabled ? seed & PHY_MAC_KEEP : 0);
+            /* QTest does not expose MemTxResult. These check nonmutation. */
+            qtest_writel(s, PHY_MAC_CONTROL, expected ^ PHY_MAC_CLEAR_BIT1);
+            qtest_writel(s, PHY_MAC_CONTROL, expected ^ 1U);
+            qtest_writel(s, PHY_MAC_CONTROL, expected ^ (1U << 24));
+            qtest_writeb(s, PHY_MAC_CONTROL, 0);
+            qtest_writew(s, PHY_MAC_CONTROL, 0);
+            qtest_writel(s, PHY_MAC_CONTROL + 1, UINT32_MAX);
+            check_phy_ant_word(s, PHY_MAC_CONTROL, expected);
+            actual = qtest_readl(s, 0x3ff20c20);
+            g_assert_cmphex(actual, ==, 0); /* No fabricated WDEV IRQ event. */
+            actual = qtest_readb(s, PHY_MAC_CONTROL);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readw(s, PHY_MAC_CONTROL);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, PHY_MAC_CONTROL + 1);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+            g_assert_cmphex(actual, ==, PULSE_RESET_GUARD_VALUE);
+            after = qtest_clock_step(s, 0);
+            g_assert_cmpint(after, ==, before);
+            gpio_reset(s);
+            check_phy_ant_word(s, PHY_MAC_CONTROL, enabled ? seed : 0);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_mac_control_property(void)
+{
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=mac-phy-control-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=sdk-mac-phy-control,value=%u",
+            enabled ? "on" : "off", PHY_MAC_FIXTURE);
+        QDict *response;
+
+        /* JSON %s is a string, so use actual booleans to test immutability. */
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'mac-phy-control-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'mac-phy-control-approx', 'value': true } }");
+        }
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+            "'path': '/machine/soc/phy-config',"
+            "'property': 'sdk-mac-phy-control', 'value': 0 } }");
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "mac-phy-control-approx");
+        uint32_t seed = qom_uint(s, "/machine/soc/phy-config", "sdk-mac-phy-control");
+        g_assert_cmpint(retained, ==, enabled);
+        g_assert_cmphex(seed, ==, PHY_MAC_FIXTURE);
+        check_phy_ant_word(s, PHY_MAC_CONTROL,
+                           enabled ? PHY_MAC_FIXTURE : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/mac-control", test_phy_mac_control);
+    qtest_add_func("/esp8266/phy/mac-control-property", test_phy_mac_control_property);
     qtest_add_func("/esp8266/phy/rf-init-field", test_phy_rf_init_field);
     qtest_add_func("/esp8266/phy/rf-init-field-property", test_phy_rf_field_property);
     qtest_add_func("/esp8266/phy/pbus-word", test_phy_pbus_word);

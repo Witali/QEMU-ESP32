@@ -22,6 +22,7 @@
 ; 3ff00058: eFuse word2; chip/package fields (model subset)
 ; 3ff0005c: eFuse word3; model value 0, not physical OTP data
 ; 3ff20c18: WDEV event-enable mask, also used by SDK critical sections/panic
+; 3ff20c70: SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown
 ; 60000000: UART0 FIFO data
 ; 60000004: UART0 raw interrupt status
 ; 60000008: UART0 masked interrupt status
@@ -12849,6 +12850,7 @@
 ; literal[0x40006a94]=0x3ff20a00
 40006fab:	feba81        	l32r	a8, 40006a94 <rom_txtone_linear_pwr+0x78>
 40006fae:	0020c0        	memw
+; STATIC CANDIDATE address 0x3ff20c70: SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown; path not proven
 40006fb1:	9c2882        	l32i	a8, a8, 0x270
 40006fb4:	6129      	s32i.n	a2, a1, 24
 40006fb6:	17e817        	bbsi	a8, 1, 40006fd1 <rom_chip_50_set_channel+0x4d>
@@ -13276,7 +13278,7 @@
 4000737b:	00          	.byte 00
 
 ; SYMBOL 4000737c rom_pbus_debugmode
-; name-derived only: runtime/library helper or named data: rom pbus debugmode; body not reviewed
+; reviewed access subset: Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here.
 4000737c:	f0c112        	addi	a1, a1, -16
 4000737f:	006102        	s32i	a0, a1, 0
 40007382:	0361e2        	s32i	a14, a1, 12
@@ -13292,6 +13294,7 @@
 40007395:	fdbf61        	l32r	a6, 40006a94 <rom_txtone_linear_pwr+0x78>
 40007398:	3ee207        	bbsi	a2, 0, 400073da <rom_pbus_debugmode+0x5e>
 4000739b:	0020c0        	memw
+; REVIEWED read base literal 0x3ff20a00 + 0x270 before bbci bit1 0x3ff20c70: SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown
 4000739e:	9c2662        	l32i	a6, a6, 0x270
 400073a1:	356617        	bbci	a6, 1, 400073da <rom_pbus_debugmode+0x5e>
 ; literal[0x40006158]=0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)

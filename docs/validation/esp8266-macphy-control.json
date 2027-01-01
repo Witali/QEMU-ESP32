@@ -1,0 +1,91 @@
+{
+  "sourceBase": "223f83d9fdb3a2ccf3ab36f0c890a19a4252855e",
+  "sourceBodies": {
+    "hw/misc/esp8266_phy.c": "ef5181ba0bf38397390fc1bac1b67411974f827105668d912f92e4c4f5abb496",
+    "include/hw/misc/esp8266_phy.h": "606ffaa88a45670512be195436726b734e7f89cdb6aef21fc946ee66592b3369",
+    "hw/xtensa/esp8266.c": "dc89235fb0a3fbfc753298bc0b4675da642ddf994bc9487f015189959d6f5c59",
+    "tests/qtest/esp8266-test.c": "d8d6009c64c3ff691ab62cf3164a24d8d1e678285e419e7ec9b38d1ff882f052"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "824ed9f8de58bc914039e50362d464be1720efbc586a182d3c6c79562d77433b",
+    "esp8266-test.exe": "4be139fcaad1fd3bfb17e7883f4e54379bf4e9b8ce7cff62442a98a5ea611261"
+  },
+  "independentReview": false,
+  "collection": "Task-owner source/recipe and actual output collection; no rerun",
+  "compatibility": {
+    "controllers": 18,
+    "passed": true,
+    "esp8266CTests": 72,
+    "skipped": 0,
+    "retainedProducts": 7,
+    "riscvRebuilt": false
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false,
+    "historicalCounterPollWitnessRetained": true
+  },
+  "station": [
+    {
+      "macPhyControlProfileEnabled": false,
+      "syntheticInitialWord": null,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x3ff20c70",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40257d24",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "macPhyControlProfileEnabled": true,
+      "syntheticInitialWord": 0,
+      "diagnosticCollected": true,
+      "firstAccess": {
+        "operation": "read",
+        "address": "0x60000594",
+        "bytes": 4
+      },
+      "firstPanicPC": "0x40256d61",
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureObserverTests": {
+    "ordinary": 30,
+    "optimized": 30,
+    "passed": true
+  },
+  "sourceEvidence": {
+    "sdkRmwKeep": "0xfffffffd",
+    "sdkRmwSet": "0x00000000",
+    "physicalFieldMeaningQualified": false,
+    "directRomBindingEstablished": true
+  },
+  "priorHistoricalNegativesRetained": true,
+  "defaultMacPhyControlProfileEnabled": false,
+  "physicalMacPhyControlQualified": false,
+  "physicalBoardAccessed": false,
+  "installedRuntimeChanged": false,
+  "allActorsNaturallyClosed": true
+}

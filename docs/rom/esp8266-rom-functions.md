@@ -242,7 +242,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x4000729c` | `rom_i2c_readReg_Mask` | Calls table offset144, shifts by lsb and masks the inclusive field width. (reviewed access subset) |
 | `0x400072d8` | `rom_i2c_writeReg` | Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25. (reviewed access subset) |
 | `0x4000730c` | `rom_i2c_writeReg_Mask` | Reads via table offset144, preserves other bits and writes via offset152. (reviewed access subset) |
-| `0x4000737c` | `rom_pbus_debugmode` | runtime/library helper or named data: rom pbus debugmode; body not reviewed (name-derived only) |
+| `0x4000737c` | `rom_pbus_debugmode` | Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here. (reviewed access subset) |
 | `0x40007410` | `rom_pbus_enter_debugmode` | runtime/library helper or named data: rom pbus enter debugmode; body not reviewed (name-derived only) |
 | `0x40007448` | `rom_pbus_exit_debugmode` | runtime/library helper or named data: rom pbus exit debugmode; body not reviewed (name-derived only) |
 | `0x4000747c` | `rom_pbus_force_test` | Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified. (reviewed access subset) |

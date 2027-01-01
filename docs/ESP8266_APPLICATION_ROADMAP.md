@@ -1,20 +1,31 @@
 # ESP8266 SDK to yoRadio execution roadmap
 
-Updated 30 December 2026. This is the detailed execution plan for the active
+Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: paused at the human's request.** The next activity is the
-[ordered external-repository review](ESP8266_REPOSITORY_REVIEW_PLAN.md).
-The tested `0x60000598` milestone is retained; source reuse assessment and
-the next `0x3ff20c70` implementation await explicit resumption. No new compiler,
-guest or physical case is running in this lane.
+**Current status: active; the MAC/PHY software-control milestone is collected.**
+The [independent default-off profile](ESP8266_MAC_PHY_CONTROL.md) implements
+the SDK-observed read/clear-bit1/write at `0x3ff20c70`, with a declared synthetic
+initial word. Actual new products pass 72 C tests, eighteen compatibility
+controllers and full Hello World with eleven +/-2% virtual delays, two ROM
+entries and two greetings. The maximum absolute delay error is 0.039983%.
+With this profile and input `0`, the official station reaches a 32-bit read
+at `0x60000594`, PC `0x40256d61`; with it disabled, the retained boundary is
+`0x3ff20c70`. See the [collected result](validation/esp8266-macphy-control.json).
+
+Next, establish the PBUS command-word contract at `0x60000594` from SDK/ROM
+and the [ordered source review](ESP8266_REPOSITORY_REVIEW_PLAN.md). Later
+initialization, MAC/DMA/IRQ/network behavior and the exact yoRadio handoff
+remain open. The [source reuse matrix](ESP8266_SOURCE_REUSE_MATRIX.md) records
+checked contracts and deferred repository passes. No physical-board operation
+or installed-runtime replacement occurred in this continuation.
 
 The previous pause was explicitly superseded by the human's physical Wi-Fi
 comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md):
 twenty physical and six QEMU checkpoints, full original-firmware restoration,
 and all owners closed. Its strict initial-frame negative and separate offline
 recovery remain explicit. The full application/model goal is still incomplete;
-the newer opt-in model now advances past `0x60000598` to `0x3ff20c70`.
+the later opt-in model now advances past both `0x60000598` and `0x3ff20c70`.
 
 The [RF-init field word](ESP8266_RF_INIT_FIELD.md) is now collected: 70 C
 tests, eighteen compatibility controllers and full Hello World +/-2% with
@@ -93,7 +104,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | RF-init field profile passes 70 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past `0x60000598` | Next actual 32-bit read `0x3ff20c70`, PC `0x40257d24`; without the new option `0x60000598` remains; station initialization/association/IP/packets remain open |
+| Official station example | MAC/PHY profile passes 72 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past `0x3ff20c70` | Next actual 32-bit read `0x60000594`, PC `0x40256d61`; without this profile `0x3ff20c70` remains; station initialization/association/IP/packets remain open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -185,11 +196,20 @@ completed execution, and passing one milestone does not complete the full goal.
 - [x] Cross-reference the word in three retained ROM routines and complete one
       reversible bit-25 loader-state reference with original-bit restoration
       and serial closure. No SAR-conversion, frequency or radio claim follows.
-- [ ] Establish the actual `0x600005a0` read contract in `chip_v6_rf_init`,
-      including field preservation and any independently evidenced effects.
-      Prefer ESP8266 documentation and source-bound ROM/SDK analysis; use a
-      separately bounded physical reference when needed, without fabricating
-      calibration, readiness or network success.
+- [x] Qualify the SDK-observed `0x600005a0` read/RMW as an explicit software-word
+      approximation, preserving the ROM-polled bit31. The collected 68 C tests,
+      eighteen controllers and full Hello cycle do not establish hardware
+      completion, calibration or readiness effects.
+- [x] Qualify the independent `0x60000598` SDK RMW/readback profile with 70 C
+      tests, eighteen controllers, full Hello +/-2% and both station boundaries.
+- [x] Review the initial MAC/PHY source contract, corroborate the actual ROM
+      bit1 read and SDK clear, and qualify the independent `0x3ff20c70` profile.
+      Actual products pass 72 C tests, eighteen controllers, full Hello +/-2%
+      and both station diagnostics. Thirty observer controls pass ordinary
+      and optimized Python. Broader repository/RF passes remain deferred.
+- [ ] Establish the actual PBUS command-word contract at `0x60000594` and its
+      relationship to status/config/data words. Keep unknown hardware effects
+      explicit; no manufactured completion, readiness or calibration success.
 - [x] Build and qualify the explicitly instrumented official station example,
       collect physical UART checkpoints with preimage restoration, and compare
       the same programmed image in QEMU under the saved physical-checkpoint
