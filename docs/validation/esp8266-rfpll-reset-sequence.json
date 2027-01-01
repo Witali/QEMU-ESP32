@@ -30,7 +30,9 @@
   "collection": "Task-owner saved-data collection; no replay",
   "independentSourceReviewAtSnapshot": true,
   "independentBuildCollectionAtSnapshot": true,
-  "independentRuntimeCollectionAtSnapshot": false,
+  "independentRuntimeCollectionAtSnapshot": true,
+  "independentRuntimeReviewWasRetrospective": true,
+  "nextBoundaryCollection": "Separate task-owner SDK opcode/literal and first-panic operand join",
   "compilation": {
     "stages": 5,
     "allPassed": true,

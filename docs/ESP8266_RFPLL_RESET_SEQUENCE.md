@@ -124,9 +124,11 @@ tolerance or guest argument changed. The replacement's eleven pure controls
 pass in ordinary and optimized Python; the original packet stays withdrawn.
 
 The source/recipe and actual compiler output have independent positive
-collections. Runtime results here are the task owner's saved-data collection;
-an independent runtime collection was pending at this snapshot. No installed
-runtime, CPU interception hook or physical board was changed by these tests.
+collections. An independent retrospective source/product/route review and
+saved-data collection also confirm all four actual runtime families, without
+replay or backdated launch approval. The next tuple's opcode/operand join above
+is a separate task-owner file-only assessment. No installed runtime, CPU
+interception hook or physical board was changed by these tests.
 
 ## Physical reference and next execution gates
 

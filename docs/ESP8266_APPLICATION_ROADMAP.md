@@ -27,8 +27,9 @@ panic; option-on reaches actual write32 `0x60000d04`/PC `0x4010472d`, issuing
 the read command for host1/block `0x62`/register7. Both generic invalid-access
 keys are absent. Bus timing/storage remain approximations; physical PLL reset,
 station initialization and networking are unqualified. The source and compiler
-have independent positive collections; independent runtime collection was
-pending at the owner-result snapshot. No installed runtime was replaced.
+have independent positive collections; all four runtime families also have
+an independent retrospective review/collection, without replay or backdated
+launch approval. No installed runtime was replaced.
 
 The preceding hardware-model channel-control milestone remains collected:
 The [default-off 0x600005c8 profile](ESP8266_RF_CHANNEL_CONTROL.md) supports
