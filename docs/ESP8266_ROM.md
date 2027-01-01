@@ -99,8 +99,10 @@ note for corrected RTC bindings. The derived research artifacts are now:
   [collected validation](validation/esp8266-rom-annotations-20261227.json).
 
 Comments identify UART/SPI/cache/RTC/timer/watchdog/GPIO/PBUS regions and exact
-registers where established. The current generator records 23 reviewed
-function-purpose subsets, 28 reviewed accesses and 1,401 annotated references.
+registers where established. The current generator records 24 reviewed
+function-purpose subsets, 37 reviewed accesses and 1,405 annotated references.
+The [PBUS mode-control review](ESP8266_PBUS_CONTROL.md) adds checked mode-bit
+and companion-word RMWs; no transfer engine or physical RF behavior follows.
 The [I2C review and label refresh](validation/esp8266-rom-annotations-analog-20261228.json)
 checks the ROM command packing and host address formula. The actual SDK uses
 its separate IRAM I2C replacements; this does not claim that those calls

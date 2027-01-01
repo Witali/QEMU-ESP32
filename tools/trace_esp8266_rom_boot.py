@@ -52,7 +52,8 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           sdk_bb_sample=None, ant_init_approx=False, rf_init_word_approx=False,
           sdk_rf_init_word=None, pbus_word_approx=False, sdk_pbus_word=None,
           rf_init_field_approx=False, sdk_rf_init_field_word=None,
-          mac_phy_control_approx=False, sdk_mac_phy_control=None):
+          mac_phy_control_approx=False, sdk_mac_phy_control=None,
+          pbus_control_approx=False, sdk_pbus_control=None):
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
@@ -75,6 +76,10 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
     need(sdk_mac_phy_control is None or
          (type(sdk_mac_phy_control) is int and 0 <= sdk_mac_phy_control <= 0xffffffff),
          "Synthetic MAC/PHY control word must fit 32 bits")
+    need(type(pbus_control_approx) is bool, "PBUS control approximation must be boolean")
+    need(sdk_pbus_control is None or
+         (type(sdk_pbus_control) is int and 0 <= sdk_pbus_control <= 0xffffffff),
+         "Synthetic PBUS control word must fit 32 bits")
     uart = out / "uart.bin"
     log = out / "mmio.log"
     name = "esp8266-rom-trace-" + uuid.uuid4().hex
@@ -152,6 +157,12 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if sdk_mac_phy_control is not None:
             argv += ["-global", "driver=esp8266.phy-config,"
                      f"property=sdk-mac-phy-control,value={sdk_mac_phy_control}"]
+        if pbus_control_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=pbus-control-approx,value=on"]
+        if sdk_pbus_control is not None:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-pbus-control,value={sdk_pbus_control}"]
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)

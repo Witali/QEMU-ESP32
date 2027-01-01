@@ -242,14 +242,14 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x4000729c` | `rom_i2c_readReg_Mask` | Calls table offset144, shifts by lsb and masks the inclusive field width. (reviewed access subset) |
 | `0x400072d8` | `rom_i2c_writeReg` | Packs block/register/data and write bit24 at 0x60000d00+4*host_id, polls bit25. (reviewed access subset) |
 | `0x4000730c` | `rom_i2c_writeReg_Mask` | Reads via table offset144, preserves other bits and writes via offset152. (reviewed access subset) |
-| `0x4000737c` | `rom_pbus_debugmode` | Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here. (reviewed access subset) |
+| `0x4000737c` | `rom_pbus_debugmode` | Tests PBUS mode bit0 and MAC/PHY bit1, then sets companion 0x60009b08 bit27 and PBUS 0x60000594 bit0; RF handshaking is unqualified. (reviewed access subset) |
 | `0x40007410` | `rom_pbus_enter_debugmode` | runtime/library helper or named data: rom pbus enter debugmode; body not reviewed (name-derived only) |
 | `0x40007448` | `rom_pbus_exit_debugmode` | runtime/library helper or named data: rom pbus exit debugmode; body not reviewed (name-derived only) |
 | `0x4000747c` | `rom_pbus_force_test` | Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified. (reviewed access subset) |
 | `0x400074d8` | `rom_pbus_rd` | Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word. (reviewed access subset) |
 | `0x4000754c` | `rom_pbus_set_rxgain` | runtime/library helper or named data: rom pbus set rxgain; body not reviewed (name-derived only) |
 | `0x40007610` | `rom_pbus_set_txgain` | runtime/library helper or named data: rom pbus set txgain; body not reviewed (name-derived only) |
-| `0x40007648` | `rom_pbus_workmode` | runtime/library helper or named data: rom pbus workmode; body not reviewed (name-derived only) |
+| `0x40007648` | `rom_pbus_workmode` | Clears PBUS 0x60000594 bit0 and companion 0x60009b08 bit27 before an indirect callback; radio/power effects are unqualified. (reviewed access subset) |
 | `0x40007688` | `rom_pbus_xpd_rx_off` | runtime/library helper or named data: rom pbus xpd rx off; body not reviewed (name-derived only) |
 | `0x400076cc` | `rom_pbus_xpd_rx_on` | runtime/library helper or named data: rom pbus xpd rx on; body not reviewed (name-derived only) |
 | `0x400076fc` | `rom_pbus_xpd_tx_off` | runtime/library helper or named data: rom pbus xpd tx off; body not reviewed (name-derived only) |

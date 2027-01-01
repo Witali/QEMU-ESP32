@@ -49,7 +49,8 @@ class StationObserverTests(unittest.TestCase):
 
     def run_fake_trace(self, text="", changes=None, failure=False, name="result",
                        sample=None, ant=False, rf=False, rf_word=None,
-                       pbus=False, pbus_word=None, rf_field=False, rf_field_word=None, mac=False, mac_word=None):
+                       pbus=False, pbus_word=None, rf_field=False, rf_field_word=None,
+                       mac=False, mac_word=None, control=False, control_word=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
@@ -63,6 +64,8 @@ class StationObserverTests(unittest.TestCase):
             result["forwardedRfFieldWord"] = kwargs.get("sdk_rf_init_field_word")
             result["forwardedMacApprox"] = kwargs.get("mac_phy_control_approx")
             result["forwardedMacWord"] = kwargs.get("sdk_mac_phy_control")
+            result["forwardedControlApprox"] = kwargs.get("pbus_control_approx")
+            result["forwardedControlWord"] = kwargs.get("sdk_pbus_control")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -78,7 +81,61 @@ class StationObserverTests(unittest.TestCase):
                                     pbus_word_approx=pbus, sdk_pbus_word=pbus_word,
                                     rf_init_field_approx=rf_field,
                                     sdk_rf_init_field_word=rf_field_word,
-                                    mac_phy_control_approx=mac, sdk_mac_phy_control=mac_word)
+                                    mac_phy_control_approx=mac, sdk_mac_phy_control=mac_word,
+                                    pbus_control_approx=control, sdk_pbus_control=control_word)
+
+    def test_pbus_control_is_independent_and_not_network_acceptance(self):
+        ordinary = self.run_fake_trace(name="ordinary-control")
+        self.assertFalse(ordinary["forwardedControlApprox"])
+        self.assertIsNone(ordinary["forwardedControlWord"])
+        supplied = self.run_fake_trace(PANIC, name="control", control=True,
+                                       control_word=0xffffffff)
+        self.assertTrue(supplied["experimentalPbusControlApprox"])
+        self.assertTrue(supplied["forwardedControlApprox"])
+        self.assertEqual(supplied["forwardedControlWord"], 0xffffffff)
+        self.assertFalse(supplied["physicalPbusControlQualified"])
+        self.assertFalse(supplied["associationQualified"])
+        self.assertFalse(supplied["forwardedMacApprox"])
+        self.assertFalse(supplied["forwardedAntApprox"])
+        seed_only = self.run_fake_trace(name="control-seed", control_word=0)
+        self.assertFalse(seed_only["forwardedControlApprox"])
+        self.assertEqual(seed_only["forwardedControlWord"], 0)
+
+    def test_pbus_control_arguments_rejected_before_io(self):
+        cases = [dict(pbus_control_approx=v) for v in (None, 0, 1, "on")]
+        cases += [dict(sdk_pbus_control=v) for v in (-1, 0x100000000, True, "0")]
+        for index, arguments in enumerate(cases):
+            out = self.root / ("bad-control-" + str(index))
+            with self.subTest(arguments=arguments), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"), out, **arguments)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, **arguments)
+                connection.assert_not_called()
+
+    def test_real_trace_builds_pbus_control_argv_before_launch(self):
+        for enabled, seed in ((False, None), (True, 0), (True, 0xffffffff), (False, 0)):
+            with self.subTest(enabled=enabled, seed=seed), \
+                 patch("trace_esp8266_rom_boot.socket.socket") as connection, \
+                 patch("trace_esp8266_rom_boot.StoppedQTest",
+                       side_effect=RuntimeError("synthetic-launch-boundary")) as launch:
+                listener = connection.return_value.__enter__.return_value
+                listener.getsockname.return_value = ("127.0.0.1", 1)
+                with self.assertRaisesRegex(RuntimeError, "synthetic-launch-boundary"):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root, 1, {},
+                                  pbus_control_approx=enabled, sdk_pbus_control=seed)
+                launch.assert_called_once()
+                argv = launch.call_args.args[0]
+                self.assertEqual("driver=esp8266.phy-config,property=pbus-control-approx,value=on"
+                                 in argv, enabled)
+                selected = [arg for arg in argv if arg.startswith(
+                    "driver=esp8266.phy-config,property=sdk-pbus-control,value=")]
+                self.assertEqual(selected, [] if seed is None else [
+                    "driver=esp8266.phy-config,property=sdk-pbus-control,value=" + str(seed)])
 
     def test_rf_field_profile_is_independent_and_not_network_acceptance(self):
         ordinary = self.run_fake_trace(name="ordinary-field")

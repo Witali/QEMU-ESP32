@@ -3,22 +3,32 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the MAC/PHY software-control milestone is collected.**
-The [independent default-off profile](ESP8266_MAC_PHY_CONTROL.md) implements
-the SDK-observed read/clear-bit1/write at `0x3ff20c70`, with a declared synthetic
-initial word. Actual new products pass 72 C tests, eighteen compatibility
+**Current status: active; the PBUS mode-control milestone is collected.**
+The [independent default-off profile](ESP8266_PBUS_CONTROL.md) implements
+the SDK-observed bit0 set/clear at `0x60000594` and companion bit27 RMW at
+`0x60009b08`, with declared configuration and explicit approximation limits.
+Actual new products pass 75 C tests, eighteen compatibility
 controllers and full Hello World with eleven +/-2% virtual delays, two ROM
 entries and two greetings. The maximum absolute delay error is 0.039983%.
-With this profile and input `0`, the official station reaches a 32-bit read
-at `0x60000594`, PC `0x40256d61`; with it disabled, the retained boundary is
-`0x3ff20c70`. See the [collected result](validation/esp8266-macphy-control.json).
+With earlier profiles retained and new input `0`, the official station passes
+its initial read and reaches a packed-command store at PC `0x402560c6` in
+`rom_pbus_force_test`. The address `0x60000594` is joined from SDK instructions;
+the generic access field is absent. With this profile disabled, read32
+`0x60000594`, PC `0x40256d61` remains. See the
+[collected result](validation/esp8266-pbus-control.json).
 
-Next, establish the PBUS command-word contract at `0x60000594` from SDK/ROM
+Next, establish the PBUS transfer/status/data contract from SDK/ROM
 and the [ordered source review](ESP8266_REPOSITORY_REVIEW_PLAN.md). Later
 initialization, MAC/DMA/IRQ/network behavior and the exact yoRadio handoff
 remain open. The [source reuse matrix](ESP8266_SOURCE_REUSE_MATRIX.md) records
 checked contracts and deferred repository passes. No physical-board operation
 or installed-runtime replacement occurred in this continuation.
+
+The preceding [MAC/PHY control](ESP8266_MAC_PHY_CONTROL.md) qualification remains
+72 C tests/eighteen controllers on its original products. Thirty-three pure
+observer controls now pass ordinary and optimized Python for the new PBUS
+interface. Force-test command execution, status transitions and returned PBUS
+data remain separate unresolved contracts, not implied by the mode-bit subset.
 
 The previous pause was explicitly superseded by the human's physical Wi-Fi
 comparison request. That [finite comparison is now collected](ESP8266_PHYSICAL_WIFI_CHECKPOINTS.md):
@@ -104,7 +114,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | MAC/PHY profile passes 72 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past `0x3ff20c70` | Next actual 32-bit read `0x60000594`, PC `0x40256d61`; without this profile `0x3ff20c70` remains; station initialization/association/IP/packets remain open |
+| Official station example | PBUS mode profile passes 75 C tests, 18 controllers and full Hello +/-2%; declared input `0` advances past the initial mode read | Next actual panic PC `0x402560c6`, joined to the packed-command store at `0x60000594`; generic access field absent. Without this profile the initial read remains; station initialization/association/IP/packets stay open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -207,7 +217,12 @@ completed execution, and passing one milestone does not complete the full goal.
       Actual products pass 72 C tests, eighteen controllers, full Hello +/-2%
       and both station diagnostics. Thirty observer controls pass ordinary
       and optimized Python. Broader repository/RF passes remain deferred.
-- [ ] Establish the actual PBUS command-word contract at `0x60000594` and its
+- [x] Qualify the independent PBUS bit0 and companion bit27 software-mode
+      subset with 75 C cases, eighteen controllers, full Hello +/-2%, both
+      station diagnostics and 33 ordinary/33 optimized observer controls.
+      Preserve the absent generic-access field and distinguish the later
+      packed-command store from the original unsupported read.
+- [ ] Establish the actual PBUS transfer contract at `0x60000594` and its
       relationship to status/config/data words. Keep unknown hardware effects
       explicit; no manufactured completion, readiness or calibration success.
 - [x] Build and qualify the explicitly instrumented official station example,
@@ -381,6 +396,14 @@ needs unresolved hardware behavior, record that exact blocker and keep the
 stage incomplete.
 
 ## 6. Freeze and bring up our actual ESP8266 yoRadio
+
+The 1 January read-only source inventory confirms that the native
+`network_service.c` uses `esp_wifi_init/start/connect/set_config` and
+`tcpip_adapter_init`. Its `native_audio_output.c` uses the SDK I2S and SPI
+interfaces. Multiple CMake audio selectors exist; their presence does not
+select the compiled backend. No configuration strings or credentials were
+copied, no source was changed in the application repository, and no immutable
+application handoff, build or execution follows from that inventory.
 
 1. Obtain an immutable source/config/toolchain/application handoff. The local
    `esp8266/rtos-sdk-native` project is the current candidate, not a qualified

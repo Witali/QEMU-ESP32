@@ -1,0 +1,105 @@
+{
+  "sourceBase": "89f44093bf236631546d565496ad815e2f1bab29",
+  "sourceBodies": {
+    "hw/misc/esp8266_phy.c": "fb2225d0cf7f41486b24aa2470cffdfc35bd77336de2321ef1ab3ecb12d0a842",
+    "include/hw/misc/esp8266_phy.h": "62d7cd08ebc313303510c29c701bcd220e0d6b5d9af67c74e05de810b64a9699",
+    "hw/xtensa/esp8266.c": "af9c033f431319fc1215350105d148fc8e09d05fc4415fa6a731b633584e9901",
+    "tests/qtest/esp8266-test.c": "e50194b080dcf39dbdae7381daf983af026cc746be7eb69bcb8008afe45f96e2"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "71d61dde519d864b02637d0206a072395b9f1dae4b3dba4a81aea128b844ae7c",
+    "esp8266-test.exe": "01e154d0f17cbd96811450eac5794f370bfec6ffed2189f0b0e527b371b5ab73"
+  },
+  "independentSourceReview": true,
+  "independentRuntimeCollection": false,
+  "collection": "Task-owner actual-output collection; no rerun",
+  "compatibility": {
+    "controllers": 18,
+    "passed": true,
+    "esp8266CTests": 75,
+    "skipped": 0,
+    "inheritedAdvisoryCount": 66,
+    "actualCountFromTapAndRoute": true,
+    "frozenAdvisoryUnchanged": true,
+    "retainedProducts": 7,
+    "riscvRebuilt": false
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false
+  },
+  "station": [
+    {
+      "pbusControlProfileEnabled": false,
+      "syntheticInitialWord": null,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x40256d61",
+      "genericInvalidAccessFieldPresent": true,
+      "genericInvalidAccess": {
+        "operation": "read",
+        "address": "0x60000594",
+        "bytes": 4
+      },
+      "sourceBoundStoppedInstruction": null,
+      "sourceDerivedAccessIsGenericLogRecord": false,
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "pbusControlProfileEnabled": true,
+      "syntheticInitialWord": 0,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x402560c6",
+      "genericInvalidAccessFieldPresent": false,
+      "genericInvalidAccess": null,
+      "sourceBoundStoppedInstruction": {
+        "operation": "write",
+        "address": "0x60000594",
+        "bytes": 4,
+        "function": "rom_pbus_force_test",
+        "pc": "0x402560c6"
+      },
+      "sourceDerivedAccessIsGenericLogRecord": false,
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "pureObserverTests": {
+    "ordinary": 33,
+    "optimized": 33,
+    "passed": true
+  },
+  "sourceEvidence": {
+    "modeBit": 0,
+    "companionBit": 27,
+    "companionAddress": "0x60009b08",
+    "sdkModeInstructionJoins": 16,
+    "romModeInstructionJoins": 15,
+    "physicalFieldMeaningQualified": false,
+    "pbusTransferEngineImplemented": false
+  },
+  "defaultPbusControlProfileEnabled": false,
+  "physicalPbusControlQualified": false,
+  "physicalBoardAccessed": false,
+  "installedRuntimeChanged": false,
+  "allOwnedActorsNaturallyClosed": true,
+  "priorHistoricalNegativesRetained": true
+}

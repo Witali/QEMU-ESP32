@@ -40,13 +40,15 @@ REVIEWED = {
     "rom_i2c_readReg_Mask": "Calls table offset144, shifts by lsb and masks the inclusive field width.",
     "rom_i2c_writeReg_Mask": "Reads via table offset144, preserves other bits and writes via offset152.",
     "rom_pbus_force_test": "Writes PBUS command 0x60000594, polls 0x600005a0 bit31 until clear, then clears command bit1; hardware timing/effects unverified.",
-    "rom_pbus_debugmode": "Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here.",
+    "rom_pbus_debugmode": "Tests PBUS mode bit0 and MAC/PHY bit1, then sets companion 0x60009b08 bit27 and PBUS 0x60000594 bit0; RF handshaking is unqualified.",
+    "rom_pbus_workmode": "Clears PBUS 0x60000594 bit0 and companion 0x60009b08 bit27 before an indirect callback; radio/power effects are unqualified.",
     "rom_pbus_rd": "Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word.",
 }
 
 PORTS = {
     0x3ff20c70: "SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown",
-    0x60000594: "PBUS command word used by rom_pbus_force_test; hardware effects unmodeled",
+    0x60000594: "PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled",
+    0x60009b08: "SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown",
     0x60000598: "SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only",
     0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
     0x600005a4: "PBUS packed read-data base used by rom_pbus_rd; not the status word",
@@ -146,7 +148,16 @@ REGIONS = [
 
 # Explicit access annotations were checked at real function boundaries.
 ACCESSES = {
+    0x40007392: ("read PBUS command before bit0 mode test", 0x60000594),
     0x4000739e: ("read base literal 0x3ff20a00 + 0x270 before bbci bit1", 0x3ff20c70),
+    0x400073e3: ("read companion before OR bit27", 0x60009b08),
+    0x400073ec: ("write companion preserving other fields and setting bit27", 0x60009b08),
+    0x400073f5: ("read PBUS command before OR bit0", 0x60000594),
+    0x40007400: ("write PBUS command with mode bit0 set", 0x60000594),
+    0x40007658: ("read PBUS command before AND -2", 0x60000594),
+    0x40007661: ("write PBUS command with mode bit0 cleared", 0x60000594),
+    0x4000766a: ("read companion before AND 0xf7ffffff", 0x60009b08),
+    0x4000767b: ("write companion preserving other fields and clearing bit27", 0x60009b08),
     0x40007493: ("read PBUS command before argument packing", 0x60000594),
     0x400074a5: ("write packed PBUS command", 0x60000594),
     0x400074ab: ("read status; following bgez exits only when bit31 is clear", 0x600005a0),

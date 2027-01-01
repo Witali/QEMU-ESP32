@@ -61,3 +61,10 @@ Hello +/-2% and both official station diagnostics. See the
 [collected contract and limits](ESP8266_MAC_PHY_CONTROL.md). The supplied-input
 path now reaches read32 `0x60000594`; the absent profile retains `0x3ff20c70`.
 A later first panic is a new boundary, not association or networking acceptance.
+
+The later [PBUS mode subset](ESP8266_PBUS_CONTROL.md) is separately collected:
+75 C cases/eighteen controllers, full Hello +/-2% and two station diagnostics.
+It implements only control bit0 and the companion bit27 RMW pair. The next
+actual panic is the packed-command store, not the earlier initial read.
+The checked SDK selector table now identifies 32 packed-window address/shift
+rows, with actual data, transfer completion and RF effects still unqualified.

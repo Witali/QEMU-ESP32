@@ -91,7 +91,7 @@
 ; 60000274: SPI0/flash data buffer W13
 ; 60000278: SPI0/flash data buffer W14
 ; 6000027c: SPI0/flash data buffer W15
-; 60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; 60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 ; 60000598: SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only
 ; 600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
 ; 600005a4: PBUS packed read-data base used by rom_pbus_rd; not the status word
@@ -145,6 +145,7 @@
 ; 60000f1c: UART1 FIFO/status counts
 ; 60000f20: UART1 configuration0
 ; 60000f24: UART1 configuration1
+; 60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
 ; 60009d74: PHY configuration word; only source-reviewed SDK helper values modeled
 
 40000000:	000000        	ill
@@ -13278,7 +13279,7 @@
 4000737b:	00          	.byte 00
 
 ; SYMBOL 4000737c rom_pbus_debugmode
-; reviewed access subset: Checks bit1 of 0x3ff20c70 on the PBUS wait path; RF handshaking and the complete function are not qualified here.
+; reviewed access subset: Tests PBUS mode bit0 and MAC/PHY bit1, then sets companion 0x60009b08 bit27 and PBUS 0x60000594 bit0; RF handshaking is unqualified.
 4000737c:	f0c112        	addi	a1, a1, -16
 4000737f:	006102        	s32i	a0, a1, 0
 40007382:	0361e2        	s32i	a14, a1, 12
@@ -13288,7 +13289,7 @@
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 4000738c:	e70e21        	l32r	a2, 40000fc4 <ets_set_user_start+0x8>
 4000738f:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
+; REVIEWED read PBUS command before bit0 mode test 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 40007392:	e52222        	l32i	a2, a2, 0x394
 ; literal[0x40006a94]=0x3ff20a00
 40007395:	fdbf61        	l32r	a6, 40006a94 <rom_txtone_linear_pwr+0x78>
@@ -13325,19 +13326,21 @@
 ; literal[0x400060cc]=0x60009a00
 400073dd:	fb3b81        	l32r	a8, 400060cc <rom_abs_temp+0xc>
 400073e0:	0020c0        	memw
+; REVIEWED read companion before OR bit27 0x60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
 400073e3:	422872        	l32i	a7, a8, 0x108
 400073e6:	207790        	or	a7, a7, a9
 400073e9:	0020c0        	memw
+; REVIEWED write companion preserving other fields and setting bit27 0x60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
 400073ec:	426872        	s32i	a7, a8, 0x108
 400073ef:	0020c0        	memw
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 400073f2:	e6f451        	l32r	a5, 40000fc4 <ets_set_user_start+0x8>
-; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
+; REVIEWED read PBUS command before OR bit0 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 400073f5:	e52542        	l32i	a4, a5, 0x394
 400073f8:	160c      	movi.n	a6, 1
 400073fa:	204460        	or	a4, a4, a6
 400073fd:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
+; REVIEWED write PBUS command with mode bit0 set 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 40007400:	e56542        	s32i	a4, a5, 0x394
 40007403:	11c8      	l32i.n	a12, a1, 4
 40007405:	21d8      	l32i.n	a13, a1, 8
@@ -13417,14 +13420,14 @@
 4000748a:	e6ce21        	l32r	a2, 40000fc4 <ets_set_user_start+0x8>
 4000748d:	1184b0        	slli	a8, a4, 5
 40007490:	0020c0        	memw
-; REVIEWED read PBUS command before argument packing 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; REVIEWED read PBUS command before argument packing 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 40007493:	e52262        	l32i	a6, a2, 0x394
 40007496:	1066a0        	and	a6, a6, a10
 40007499:	206690        	or	a6, a6, a9
 4000749c:	206680        	or	a6, a6, a8
 4000749f:	206670        	or	a6, a6, a7
 400074a2:	0020c0        	memw
-; REVIEWED write packed PBUS command 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; REVIEWED write packed PBUS command 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 400074a5:	e56262        	s32i	a6, a2, 0x394
 400074a8:	0020c0        	memw
 ; REVIEWED read status; following bgez exits only when bit31 is clear 0x600005a0: PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown
@@ -13436,11 +13439,11 @@
 400074b7:	ff6996        	bltz	a9, 400074b1 <rom_pbus_force_test+0x35>
 400074ba:	db7c      	movi.n	a11, -3
 400074bc:	0020c0        	memw
-; REVIEWED read command before clearing bit1 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; REVIEWED read command before clearing bit1 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 400074bf:	e522a2        	l32i	a10, a2, 0x394
 400074c2:	10aab0        	and	a10, a10, a11
 400074c5:	0020c0        	memw
-; REVIEWED write command with bit1 cleared; physical effects unknown 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled
+; REVIEWED write command with bit1 cleared; physical effects unknown 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 400074c8:	e562a2        	s32i	a10, a2, 0x394
 400074cb:	f00d      	ret.n
 400074cd:	000000        	ill
@@ -13606,7 +13609,7 @@
 40007647:	f7          	.byte 0xf7
 
 ; SYMBOL 40007648 rom_pbus_workmode
-; name-derived only: runtime/library helper or named data: rom pbus workmode; body not reviewed
+; reviewed access subset: Clears PBUS 0x60000594 bit0 and companion 0x60009b08 bit27 before an indirect callback; radio/power effects are unqualified.
 40007648:	f0c112        	addi	a1, a1, -16
 4000764b:	0109      	s32i.n	a0, a1, 0
 4000764d:	e77c      	movi.n	a7, -2
@@ -13615,15 +13618,16 @@
 ; literal[0x40000fc4]=0x60000200: SPI0/flash command/start bits (reference, not proof of an MMIO access)
 40007652:	e65c61        	l32r	a6, 40000fc4 <ets_set_user_start+0x8>
 40007655:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
+; REVIEWED read PBUS command before AND -2 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 40007658:	e52652        	l32i	a5, a6, 0x394
 4000765b:	105570        	and	a5, a5, a7
 4000765e:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000594: PBUS command word used by rom_pbus_force_test; hardware effects unmodeled; path not proven
+; REVIEWED write PBUS command with mode bit0 cleared 0x60000594: PBUS mode/command word: SDK/ROM set-clear bit0; force-test bit1/payload and hardware effects remain unmodeled
 40007661:	e56652        	s32i	a5, a6, 0x394
 ; literal[0x40007644]=0xf7ffffff
 40007664:	fff841        	l32r	a4, 40007644 <rom_pbus_set_txgain+0x34>
 40007667:	0020c0        	memw
+; REVIEWED read companion before AND 0xf7ffffff 0x60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
 4000766a:	422322        	l32i	a2, a3, 0x108
 4000766d:	102240        	and	a2, a2, a4
 40007670:	0020c0        	memw
@@ -13632,6 +13636,7 @@
 ; STATIC CANDIDATE address 0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO; path not proven
 40007676:	0008      	l32i.n	a0, a0, 0
 40007678:	1e2002        	l32i	a0, a0, 120
+; REVIEWED write companion preserving other fields and clearing bit27 0x60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
 4000767b:	426322        	s32i	a2, a3, 0x108
 4000767e:	0000c0        	callx0	a0
 40007681:	0108      	l32i.n	a0, a1, 0

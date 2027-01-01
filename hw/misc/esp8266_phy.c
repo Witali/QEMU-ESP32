@@ -32,7 +32,8 @@
  * (word & 0xe0ffffff) | 0x1c000000. Accept only that RMW and idempotence.
  * ROM rom_pbus_force_test (0x4000747c) polls this word's bit31 after writing
  * 0x60000594. The RMW preserves bit31; this model NEVER clears it to invent
- * completion. Command 0x60000594 and packed data 0x600005a4 are not modeled.
+ * completion. The optional control-word subset below is not a command engine;
+ * packed PBUS transfers and data 0x600005a4 remain unsupported.
  * Local post-start/wait samples support the SDK field, not cold-reset values
  * or operation timing. Explicit startup input (model default 0) is restored
  * on reset by model policy. No RF, ready, IRQ, clock or reset side effects.
@@ -57,6 +58,18 @@
  * Accept idempotence/bit1 clearing only, preserve other bits, and restore the
  * declared input on reset. No RF-ready, PBUS completion, IRQ, clock, TSF or
  * CPU-reset side effect is invented; guest bit1 setting remains unsupported.
+ *
+ * pbus-control-approx independently enables a software mode-bit subset at
+ * 0x60000594. OUR APPROXIMATION: readback plus the SDK's bit0 set/clear only,
+ * preserving every other declared input bit; reset restores that input.
+ * In the retained ordinary SDK ELF ram_pbus_debugmode reads at 0x40256d61,
+ * ORs bit0 at 0x40256d8d and stores at 0x40256d93. Its companion RMW sets
+ * bit27 at 0x60009b08; rom_pbus_workmode clears both bits. The latter word
+ * still needs ant-init-approx, and gains only those preserving RMWs when
+ * BOTH options are enabled. Community debug/sleep names do not establish
+ * radio or power effects. No automatic coupling exists between the latches.
+ * Force-test bit1/payload writes, busy/ready transitions, packed PBUS data,
+ * calibration, IRQs and clock/reset effects remain unimplemented.
  */
 
 #include "qemu/osdep.h"
@@ -84,6 +97,48 @@
 #define SDK_RF_INIT_FIELD_KEEP 0xcfffffffU
 #define SDK_RF_INIT_FIELD_VALUE BIT(28)
 #define SDK_MAC_PHY_CONTROL_BIT1 BIT(1)
+#define SDK_PBUS_CONTROL_MODE_BIT0 BIT(0)
+#define SDK_PBUS_BB_COMPANION_BIT27 BIT(27)
+#define SDK_PBUS_BB_COMPANION_INDEX 1
+
+static MemTxResult esp8266_phy_pbus_control_read(void *opaque, hwaddr address,
+                                               uint64_t *value, unsigned size,
+                                               MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+
+    *value = 0;
+    if (!s->pbus_control_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = s->sdk_pbus_control;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_pbus_control_write(void *opaque, hwaddr address,
+                                                uint64_t value, unsigned size,
+                                                MemTxAttrs attrs)
+{
+    Esp8266PhyConfigState *s = opaque;
+    uint32_t previous = s->sdk_pbus_control;
+
+    if (!s->pbus_control_approx || address != 0 || size != 4 ||
+        (value != previous &&
+         value != (previous | SDK_PBUS_CONTROL_MODE_BIT0) &&
+         value != (previous & ~SDK_PBUS_CONTROL_MODE_BIT0))) {
+        return MEMTX_ERROR;
+    }
+    s->sdk_pbus_control = value;
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_pbus_control_ops = {
+    .read_with_attrs = esp8266_phy_pbus_control_read,
+    .write_with_attrs = esp8266_phy_pbus_control_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_mac_control_read(void *opaque, hwaddr address,
                                               uint64_t *value, unsigned size,
@@ -260,9 +315,15 @@ static MemTxResult esp8266_phy_ant_write(void *opaque, hwaddr address,
                                        MemTxAttrs attrs)
 {
     Esp8266PhyAntWord *word = opaque;
+    Esp8266PhyConfigState *s = word->owner;
+    bool pbus_companion = s->pbus_control_approx &&
+        word == &s->ant_words[SDK_PBUS_BB_COMPANION_INDEX];
 
-    if (!word->owner->ant_init_approx || address != 0 || size != 4 ||
-        value != word->accepted) {
+    if (!s->ant_init_approx || address != 0 || size != 4 ||
+        (value != word->accepted &&
+         !(pbus_companion &&
+           (value == (word->value | SDK_PBUS_BB_COMPANION_BIT27) ||
+            value == (word->value & ~SDK_PBUS_BB_COMPANION_BIT27))))) {
         return MEMTX_ERROR;
     }
     word->value = value;
@@ -344,6 +405,7 @@ static void esp8266_phy_reset(DeviceState *dev)
     s->sdk_pbus_word = s->sdk_pbus_initial_word;
     s->sdk_rf_init_field_word = s->sdk_rf_init_field_initial_word;
     s->sdk_mac_phy_control = s->sdk_mac_phy_control_initial;
+    s->sdk_pbus_control = s->sdk_pbus_control_initial;
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -370,6 +432,8 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     s->sdk_mac_phy_control = s->sdk_mac_phy_control_initial;
     memory_region_set_enabled(&s->mac_phy_control_mmio,
                               s->mac_phy_control_approx);
+    s->sdk_pbus_control = s->sdk_pbus_control_initial;
+    memory_region_set_enabled(&s->pbus_control_mmio, s->pbus_control_approx);
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -415,6 +479,10 @@ static void esp8266_phy_init(Object *obj)
                           &esp8266_phy_mac_control_ops, s,
                           TYPE_ESP8266_PHY_CONFIG ".sdk-mac-phy-control", 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->mac_phy_control_mmio);
+    memory_region_init_io(&s->pbus_control_mmio, obj,
+                          &esp8266_phy_pbus_control_ops, s,
+                          TYPE_ESP8266_PHY_CONFIG ".sdk-pbus-control", 4);
+    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->pbus_control_mmio);
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -440,6 +508,10 @@ static const Property esp8266_phy_properties[] = {
                      mac_phy_control_approx, false),
     DEFINE_PROP_UINT32("sdk-mac-phy-control", Esp8266PhyConfigState,
                        sdk_mac_phy_control_initial, 0),
+    DEFINE_PROP_BOOL("pbus-control-approx", Esp8266PhyConfigState,
+                     pbus_control_approx, false),
+    DEFINE_PROP_UINT32("sdk-pbus-control", Esp8266PhyConfigState,
+                       sdk_pbus_control_initial, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

@@ -72,6 +72,12 @@
 #define PHY_MAC_CLEAR_BIT1 (1U << 1)
 #define PHY_MAC_KEEP 0xfffffffdU
 #define PHY_MAC_FIXTURE 0xa5234567U
+/* Independent ordinary-SDK literals and masks for the PBUS mode subset. */
+#define PHY_PBUS_CONTROL 0x60000594
+#define PHY_PBUS_MODE_BIT (1U << 0)
+#define PHY_PBUS_COMPANION 0x60009b08
+#define PHY_PBUS_COMPANION_BIT (1U << 27)
+#define PHY_PBUS_STATUS_FIXTURE 0xa1234567U
 /* Exact SDK 0x60000598 RMW; physical field meanings are not established. */
 #define PHY_RF_FIELD_WORD 0x60000598
 #define PHY_RF_FIELD_KEEP 0xcfffffffU
@@ -3496,9 +3502,149 @@ static void test_phy_mac_control_property(void)
     }
 }
 
+static void test_phy_pbus_control(void)
+{
+    static const uint32_t seeds[] = { 0, 0xa5234566U, 1, UINT32_MAX };
+
+    for (unsigned i = 0; i < ARRAY_SIZE(seeds); i++) {
+        for (int enabled = 0; enabled < 2; enabled++) {
+            QTestState *s = qtest_initf(
+                "-machine esp8266 -serial null -serial null "
+                "-global driver=esp8266.phy-config,property=pbus-control-approx,value=%s "
+                "-global driver=esp8266.phy-config,property=sdk-pbus-control,value=%u "
+                "-global driver=esp8266.phy-config,property=pbus-word-approx,value=on "
+                "-global driver=esp8266.phy-config,property=sdk-pbus-word,value=%u",
+                enabled ? "on" : "off", seeds[i], PHY_PBUS_STATUS_FIXTURE);
+            uint32_t expected = enabled ? seeds[i] : 0;
+            uint32_t actual;
+            int64_t before = qtest_clock_step(s, 0);
+            int64_t after;
+
+            qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, expected);
+            qtest_writel(s, PHY_PBUS_CONTROL, expected | PHY_PBUS_MODE_BIT);
+            expected = enabled ? seeds[i] | PHY_PBUS_MODE_BIT : 0;
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, expected);
+            qtest_writel(s, PHY_PBUS_CONTROL, expected);
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, expected);
+            qtest_writel(s, PHY_PBUS_CONTROL, expected & ~PHY_PBUS_MODE_BIT);
+            expected = enabled ? seeds[i] & ~PHY_PBUS_MODE_BIT : 0;
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, expected);
+            /* Packed force commands and unrelated changes remain rejected. */
+            qtest_writel(s, PHY_PBUS_CONTROL, expected ^ (1U << 1));
+            qtest_writel(s, PHY_PBUS_CONTROL, expected ^ (1U << 5));
+            qtest_writel(s, PHY_PBUS_CONTROL, expected ^ (1U << 31));
+            qtest_writeb(s, PHY_PBUS_CONTROL, 0);
+            qtest_writew(s, PHY_PBUS_CONTROL, 0);
+            qtest_writel(s, PHY_PBUS_CONTROL + 1, UINT32_MAX);
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, expected);
+            actual = qtest_readb(s, PHY_PBUS_CONTROL);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readw(s, PHY_PBUS_CONTROL);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, PHY_PBUS_CONTROL + 1);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, PHY_PBUS_WORD);
+            g_assert_cmphex(actual, ==, PHY_PBUS_STATUS_FIXTURE);
+            actual = qtest_readl(s, 0x3ff20c20);
+            g_assert_cmphex(actual, ==, 0);
+            actual = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+            g_assert_cmphex(actual, ==, PULSE_RESET_GUARD_VALUE);
+            after = qtest_clock_step(s, 0);
+            g_assert_cmpint(after, ==, before);
+            gpio_reset(s);
+            check_phy_ant_word(s, PHY_PBUS_CONTROL, enabled ? seeds[i] : 0);
+            actual = qtest_readl(s, PHY_PBUS_WORD);
+            g_assert_cmphex(actual, ==, PHY_PBUS_STATUS_FIXTURE);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_pbus_companion(void)
+{
+    for (unsigned flags = 0; flags < 4; flags++) {
+        bool control = flags & 1;
+        bool antenna = flags & 2;
+        QTestState *s = qtest_initf(
+            "-machine esp8266 -serial null -serial null "
+            "-global driver=esp8266.phy-config,property=pbus-control-approx,value=%s "
+            "-global driver=esp8266.phy-config,property=ant-init-approx,value=%s",
+            control ? "on" : "off", antenna ? "on" : "off");
+        uint32_t expected = antenna ? 0x800U : 0;
+        uint32_t actual;
+
+        qtest_writel(s, PHY_PBUS_COMPANION, 0x800);
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        qtest_writel(s, PHY_PBUS_COMPANION, expected | PHY_PBUS_COMPANION_BIT);
+        if (control && antenna) {
+            expected |= PHY_PBUS_COMPANION_BIT;
+        }
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        /* No automatic mode-bit or clock/power handshake between the words. */
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, 0);
+        qtest_writel(s, PHY_PBUS_CONTROL, PHY_PBUS_MODE_BIT);
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        qtest_writel(s, PHY_PBUS_COMPANION, expected);
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        qtest_writel(s, PHY_PBUS_COMPANION, expected ^ (1U << 11));
+        qtest_writel(s, PHY_PBUS_COMPANION, expected ^ (1U << 24));
+        qtest_writeb(s, PHY_PBUS_COMPANION, 0);
+        qtest_writew(s, PHY_PBUS_COMPANION, 0);
+        qtest_writel(s, PHY_PBUS_COMPANION + 1, UINT32_MAX);
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        qtest_writel(s, PHY_PBUS_COMPANION, expected & ~PHY_PBUS_COMPANION_BIT);
+        expected = antenna ? 0x800U : 0;
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, expected);
+        qtest_writel(s, 0x60009b00, 1U << 23);
+        qtest_writel(s, 0x60009b00, (1U << 23) | PHY_PBUS_COMPANION_BIT);
+        actual = qtest_readl(s, 0x60009b00);
+        g_assert_cmphex(actual, ==, antenna ? 1U << 23 : 0);
+        qtest_writel(s, 0x60009a28, 2);
+        qtest_writel(s, 0x60009a28, 2 | PHY_PBUS_COMPANION_BIT);
+        actual = qtest_readl(s, 0x60009a28);
+        g_assert_cmphex(actual, ==, antenna ? 2 : 0);
+        actual = qtest_readl(s, 0x3ff20c20);
+        g_assert_cmphex(actual, ==, 0);
+        gpio_reset(s);
+        check_phy_ant_word(s, PHY_PBUS_COMPANION, 0);
+        check_phy_ant_word(s, PHY_PBUS_CONTROL, 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_phy_pbus_control_property(void)
+{
+    QTestState *s = qtest_initf(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=pbus-control-approx,value=on "
+        "-global driver=esp8266.phy-config,property=sdk-pbus-control,value=%u",
+        PHY_PBUS_STATUS_FIXTURE);
+    QDict *response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/phy-config',"
+        "'property': 'pbus-control-approx', 'value': false } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/phy-config',"
+        "'property': 'sdk-pbus-control', 'value': 0 } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                      "pbus-control-approx");
+    uint32_t seed = qom_uint(s, "/machine/soc/phy-config", "sdk-pbus-control");
+    g_assert_true(retained);
+    g_assert_cmphex(seed, ==, PHY_PBUS_STATUS_FIXTURE);
+    check_phy_ant_word(s, PHY_PBUS_CONTROL, PHY_PBUS_STATUS_FIXTURE);
+    qtest_quit(s);
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/pbus-control", test_phy_pbus_control);
+    qtest_add_func("/esp8266/phy/pbus-companion", test_phy_pbus_companion);
+    qtest_add_func("/esp8266/phy/pbus-control-property", test_phy_pbus_control_property);
     qtest_add_func("/esp8266/phy/mac-control", test_phy_mac_control);
     qtest_add_func("/esp8266/phy/mac-control-property", test_phy_mac_control_property);
     qtest_add_func("/esp8266/phy/rf-init-field", test_phy_rf_init_field);
