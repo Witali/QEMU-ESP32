@@ -3,7 +3,18 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the SDK channel-control word is collected.**
+**Current status: active; unchanged-firmware Wi-Fi HLE is the selected next path.**
+The original firmware image must run without patching, a QEMU-specific rebuild
+or an added OpenETH guest driver. The [HLE implementation plan](ESP8266_WIFI_HLE.md)
+defines an explicit default-off QEMU driver interception profile, common packet
+infrastructure and separate chip/SDK/ISA adapters. Its bounded offline inspector
+and eight ordinary/optimized controls are implemented; runtime hooks, ABI,
+callback ownership and networking remain unqualified. The next gate is the
+shared Xtensa entry/return contract and a minimal unmodified-code fixture.
+Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
+required; returning success alone is insufficient.
+
+The preceding hardware-model channel-control milestone remains collected:
 The [default-off 0x600005c8 profile](ESP8266_RF_CHANNEL_CONTROL.md) supports
 the exact SDK bits20..23 set/clear/readback sequence with a separately
 declared synthetic initial word. A bounded ROM-loader reference observes
@@ -14,9 +25,10 @@ and 26 controllers pass. Stock Hello World retains the complete eleven-delay
 With the profile enabled, station initialization advances to actual write32
 `0x60000d00`, host0/block `0x63`/register 1, PC `0x4010481a`; the generic
 invalid-access key is absent. No connection or completed station init is
-claimed. Next, establish that tuple's caller/contract and the missing passive
-board-trace coverage before extending behavior. Full network/yoRadio work
-remains open, and installed runtimes are unchanged.
+claimed. Its next hardware boundary and missing passive trace coverage remain
+recorded; the human-selected HLE path now takes priority over another analog
+register extension. Full network/yoRadio work remains open, and installed
+runtimes are unchanged.
 
 The preceding explicit RF-channel subset remains collected on its own
 source/products:
@@ -488,6 +500,17 @@ list for the next implementation stage. This diagnostic can expose blockers
 before full networking exists; it does not complete the network requirement.
 
 ## 5. Implement the networking required by the actual firmware
+
+The human-selected first implementation path is now the
+[unchanged-firmware HLE plan](ESP8266_WIFI_HLE.md). Keep the original application
+image and guest network stack; implement explicit QEMU-side driver behavior
+and real packet delivery through a shared backend. Review shared CPU hooks
+before source changes, with chip/SDK-specific ABI adapters and meaningful
+existing-model regressions. OpenETH remains its separate guest-driver workflow.
+
+The hardware-level research below remains an alternative, with its original
+evidence and limits. Do not treat it as a requirement to reconstruct the entire
+radio before implementing the selected HLE boundary.
 
 The [official ESP8266 TRM](https://documentation.espressif.com/esp8266-technical_reference_en.pdf)
 sections 3.3.2 and 10.2.2 describe three-word buffer descriptors in their
