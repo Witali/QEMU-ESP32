@@ -19,7 +19,13 @@ host1/block `0x62`/register 1, PC `0x4010481a`, joined from first-panic operands
 Its generic invalid-access key is absent. No receiver/RF/network acceptance
 is inferred. See the [collected result](validation/esp8266-dig-rx-control.json).
 
-Next, establish that later host1 tuple and its callers. The preceding host1
+Next, establish that later host1 tuple and its callers using the
+[running-SDK internal-I2C reference plan](ESP8266_I2C_REFERENCE.md). Source
+inspection distinguishes the SDK's PHY callback table from the mask-ROM global.
+The optional observer forwards the actual SDK operations and records bounded
+arguments/results in RAM; its new board execution and restoration remain pending.
+The channel-model candidate remains uncompiled and unqualified while that
+reference is prepared. The preceding host1
 milestone remains collected on its original source/products:
 The [independent host1 subset](ESP8266_RF_I2C_HOST1.md) appends separate state
 for block `0x62`, registers 0/4/10/11, while preserving ROM hosts 0/2/4. Byte
