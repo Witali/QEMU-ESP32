@@ -1,16 +1,18 @@
 # Wi-Fi HLE for unchanged firmware
 
-Updated 1 January 2027. Status: profile inspection implemented; runtime hooks,
-driver emulation and network traffic are not implemented or qualified.
+Updated 1 January 2027. Status: separate experimental preparation. The primary
+development path is the hardware/register model. Profile inspection and a
+synthetic fixture constructor are implemented; runtime hooks, driver emulation
+and network traffic are not implemented or qualified.
 
 The human-selected requirement is to run the same original firmware image on
 the board and in QEMU. Do not patch its instructions, rebuild it for an emulator,
-replace its SDK libraries, or add an OpenETH guest driver. The model and the
-optional emulation profile must supply the required behavior inside QEMU.
+replace its SDK libraries, or add an OpenETH guest driver. The model and any
+optional experimental emulation profile must supply behavior inside QEMU.
 The [application roadmap](ESP8266_APPLICATION_ROADMAP.md) retains the complete
 Hello World and actual yoRadio goals.
 
-## Selected boundary
+## Experimental boundary
 
 Use an explicit, default-off high-level emulation (HLE) profile to replace the
 selected low-level Wi-Fi driver behavior. Preserve the actual guest application,
@@ -18,6 +20,11 @@ FreeRTOS, event loops, adapter glue and lwIP where the qualified boundary permit
 Keep the existing hardware-model path available with its original defaults and
 unsupported-access diagnostics. Earlier register-model results retain their
 original source, products and limitations.
+
+The human subsequently chose continued complete hardware/port emulation as
+the primary path. Keep this design as a separate experiment; do not replace
+the default hardware model, its unsupported-access results, or the physical
+comparison work with a successful API interception log.
 
 Uniformity across ESP models means one packet/backend service, lifecycle
 conventions and test criteria, with separate verified chip/SDK/ISA adapters.
@@ -74,6 +81,31 @@ No guest, device, compiler or network was used by this inspector stage.
 Generated profiles remain local build artifacts. The image bytes are unchanged.
 The ELF is an external inspection input for preparing a matching profile; it
 does not replace or rewrite the original Flash image used by the guest.
+
+[The separate vendor-free call0 fixture](../tools/xtensa_sync_entry_fixture.py)
+constructs an original synthetic test ELF for LX106, LX6 and LX7. Its ordinary
+callee records A0/A1/A2..A7, returns a distinct fallback result, and leaves a
+stack canary and callee-saved marker for assessment. Six pure controls pass
+in ordinary and optimized Python. Neither the guest nor an interception was
+executed by that preparation; this is not firmware adaptation or ABI acceptance.
+
+Two local shared-CPU patch candidates remain unapplied, uncompiled and unrun.
+They are excluded from the active hardware source. The first candidate's
+translation-time postprocessing defect is preserved; its successor fixes only
+that issue. Independent source review also found these unresolved gates:
+
+- CPU identity is unassigned during ordinary pre-realize installation and is
+  assigned by `cpu_list_add` during realization. Requiring both an unrealized
+  device and an already assigned CPU index rejects normal installation.
+- Architectural break registers and stepping are insufficient to qualify the
+  generic CPU breakpoint/watchpoint lists, especially a breakpoint in a skipped
+  function body.
+- Flushing TBs before freeing a callback does not establish vCPU quiescence or
+  safe teardown by itself. Realization failure and cleanup need the same review.
+
+These are source defects in experimental candidates, not runtime failures or
+changes to the qualified hardware model. Resolve them before any future shared
+CPU application/build or experimental guest. No HLE baseline was launched.
 
 ## Implementation sequence and exit gates
 
