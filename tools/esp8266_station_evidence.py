@@ -6,7 +6,7 @@ import re
 
 INITIAL_HOST1_COMPLETION = "esp8266.sar: approximate I2C complete 0x1280062"
 MAX_LOG_CHARACTERS = 4 * 1024**2
-SAR_SOURCE_SHA256 = "daf4dc240c8735e5705c6c0d96878fd1ecb131b0d089e68824e6272907e20f8e"
+SAR_SOURCE_SHA256 = "2c8d6ef5ca4b493da9623a8dc9eb30654aaad9482d52d52e8434dd98bcef0149"
 
 
 def require_initial_host1_completion(result, log, sar_source):

@@ -20,12 +20,27 @@
  * rf-i2c-host1-approx independently opts into ROM host_id 1 (0x60000d04)
  * when clock-approx is also selected. The actual SDK chip_v6_rf_init writes
  * block 0x62/register 0; rf_i2c_init and rom_rfpll_reset additionally use
- * registers 4, 10 and 11 on this host/block. Only these four byte fields are
- * admitted. Their byte storage, zero reset and 1 us completion reuse OUR
- * SOFTWARE APPROXIMATION, not a measured PLL state or analog specification.
+ * registers 4, 10 and 11 on this host/block. That option alone admits only
+ * those four byte fields. Byte storage, zero reset and 1 us completion reuse
+ * OUR SOFTWARE APPROXIMATION, not a measured PLL state or analog specification.
  * No lock/calibration result, ready bit, clock/IRQ/power/RF effect is created.
  * In particular rom_write_rfpll_sdm uses block 0x63/host 0, not this bank.
  * Host1 has separate state; the old hosts[] still represent ROM IDs 0/2/4.
+ *
+ * rf-i2c-channel-approx is separately default-off and also requires the old
+ * clock/host1 options. SDK chip_60_set_channel writes host1/block0x62/reg1.
+ * ROM and SDK rom_write_rfpll_sdm instead use host0/block0x63: reg0=7,
+ * three caller bytes in regs3/4/5, then reg0=23. These banks are NOT aliases.
+ * OUR APPROXIMATION: byte storage/readback and zero reset only. Host0 keeps
+ * one command/timer/busy owner across blocks0x77/0x63, with separate backing.
+ * Reg0 writes admit only the two observed values. No PLL frequency/lock,
+ * calibration, ready/IRQ/clock/reset effect is created. In particular the
+ * SDK's later host1 register5/7 reads remain unsupported, not synthetic
+ * calibration results. A completion here is only the modeled bus transfer.
+ * A bounded wrapped-SDK trace on a real ESP8266 records these targets and
+ * the SDM callback sequence, but no host1 reg1 or SDM-field readbacks. It
+ * does not verify our mirroring, reset or latency policy. Direct ROM calls
+ * and quota-dropped operations are outside that observation's coverage.
  */
 
 #include "qemu/osdep.h"
@@ -41,6 +56,12 @@
 #define I2C_TRANSFER_NS 1000
 #define I2C_ROM_HOST1_OFFSET 4
 #define I2C_SDK_RFPLL_BLOCK 0x62
+#define I2C_SDK_SDM_BLOCK 0x63
+#define I2C_SDK_CHANNEL_REGISTER 1
+#define I2C_SDK_SDM_CONTROL_REGISTER 0
+/* Observed software-sequence values; physical bit meanings are unqualified. */
+#define I2C_SDK_SDM_BEGIN 7
+#define I2C_SDK_SDM_END 23
 /* SDK sequence labels, not verified PLL source/lock bit definitions. */
 #define SAR_PROFILE_BOOTSTRAP 0
 #define SAR_PROFILE_SDK_BBPLL_BEGIN 8
@@ -49,10 +70,21 @@
 #define SAR_RESET_SDK_PULSE BIT(1)
 #define SAR_SDK_CONTROL_MASK (SAR_SDK_BB_EVM_PULSE | SAR_RESET_SDK_PULSE)
 
-static bool esp8266_analog_register(unsigned host, uint32_t command)
+static bool esp8266_channel_enabled(Esp8266SarState *s)
+{
+    return s->rf_i2c_channel_approx && s->rf_i2c_host1_approx;
+}
+
+static bool esp8266_analog_register(Esp8266SarState *s, unsigned host,
+                                    uint32_t command)
 {
     unsigned block = command & 0xff;
     unsigned reg = (command >> 8) & 0xff;
+
+    if (esp8266_channel_enabled(s) && host == 0 && block == I2C_SDK_SDM_BLOCK) {
+        return reg == I2C_SDK_SDM_CONTROL_REGISTER ||
+               reg == 3 || reg == 4 || reg == 5;
+    }
 
     /* Only the block/register pairs reviewed in change_bbpll160_sleep. */
     switch (host) {
@@ -82,25 +114,32 @@ static Esp8266AnalogHost *esp8266_analog_host(Esp8266SarState *s,
     return NULL;
 }
 
-static bool esp8266_analog_rf_host1_register(uint32_t command)
+static bool esp8266_analog_rf_host1_register(Esp8266SarState *s,
+                                           uint32_t command)
 {
     unsigned block = command & 0xff;
     unsigned reg = (command >> 8) & 0xff;
 
     /* SDK-observed control-byte accesses; physical field meanings unknown. */
     return block == I2C_SDK_RFPLL_BLOCK &&
-           (reg == 0 || reg == 4 || reg == 10 || reg == 11);
+           (reg == 0 || reg == 4 || reg == 10 || reg == 11 ||
+            (esp8266_channel_enabled(s) && reg == I2C_SDK_CHANNEL_REGISTER));
 }
 
 static void esp8266_analog_complete(void *opaque)
 {
     Esp8266AnalogHost *h = opaque;
     unsigned reg = (h->command >> 8) & 0xff;
+    uint8_t *storage = h->registers;
+
+    if (h == &h->sar->hosts[0] && (h->command & 0xff) == I2C_SDK_SDM_BLOCK) {
+        storage = h->sar->rf_sdm_registers;
+    }
 
     if (h->command & I2C_WRITE) {
-        h->registers[reg] = h->command >> 16;
+        storage[reg] = h->command >> 16;
     } else {
-        h->command |= (uint32_t)h->registers[reg] << 16;
+        h->command |= (uint32_t)storage[reg] << 16;
     }
     h->command &= ~I2C_BUSY;
     if (h->sar->i2c_completions != UINT32_MAX) {
@@ -138,9 +177,17 @@ static MemTxResult esp8266_analog_write(void *opaque, hwaddr address,
     if (!h ||
         value & ~0x01ffffffU ||
         (!(value & I2C_WRITE) && (value & 0x00ff0000U)) ||
-        !(h == &s->rf_host1 ? esp8266_analog_rf_host1_register(value) :
-                             esp8266_analog_register(address / 8, value))) {
+        !(h == &s->rf_host1 ? esp8266_analog_rf_host1_register(s, value) :
+                             esp8266_analog_register(s, address / 8, value))) {
         return MEMTX_ERROR;
+    }
+    if (h == &s->hosts[0] && (value & 0xffff) == I2C_SDK_SDM_BLOCK &&
+        (value & I2C_WRITE)) {
+        uint8_t data = value >> 16;
+
+        if (data != I2C_SDK_SDM_BEGIN && data != I2C_SDK_SDM_END) {
+            return MEMTX_ERROR;
+        }
     }
     /* Our policy: no queuing or replacement while this host is busy. */
     if (h->command & I2C_BUSY) {
@@ -268,6 +315,7 @@ static void esp8266_sar_reset(DeviceState *dev)
     timer_del(s->rf_host1.timer);
     s->rf_host1.command = 0;
     memset(s->rf_host1.registers, 0, sizeof(s->rf_host1.registers));
+    memset(s->rf_sdm_registers, 0, sizeof(s->rf_sdm_registers));
 }
 
 static void esp8266_sar_init(Object *obj)
@@ -318,6 +366,8 @@ static const Property esp8266_sar_properties[] = {
     DEFINE_PROP_BOOL("clock-approx", Esp8266SarState, clock_approx, false),
     DEFINE_PROP_BOOL("rf-i2c-host1-approx", Esp8266SarState,
                      rf_i2c_host1_approx, false),
+    DEFINE_PROP_BOOL("rf-i2c-channel-approx", Esp8266SarState,
+                     rf_i2c_channel_approx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 

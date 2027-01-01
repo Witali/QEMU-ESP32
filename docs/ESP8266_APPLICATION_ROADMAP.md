@@ -3,7 +3,21 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the running-SDK I2C board reference is collected.**
+**Current status: active; the explicit RF-channel subset is collected.**
+The [new default-off channel/SDM profile](ESP8266_RF_CHANNEL.md) passes all
+87 C methods and 26 compatibility controllers, preserving the preceding
+84 methods. A component executes the unchanged mask-ROM SDM function over
+two passes, separately from SDK restart. Unchanged Hello World retains all
+eleven +/-2% delays, two ordered ROM entries/two greetings and maximum virtual
+error 0.039983%. Channel off preserves the previous register 1 boundary;
+channel on completes that write and reaches actual read32 `0x600005c8`,
+PC `0x4025752e`. SDK initialization and network acceptance remain false.
+Next, establish this new read/RMW contract from ESP8266 documents and exact
+SDK/ROM callers, using a bounded restored-board reference where feasible.
+Readback, zero reset and transfer latency remain explicit model assumptions.
+
+The preceding running-SDK I2C board reference and RX checkpoint remain
+collected on their original source/products:
 The [RX subset](ESP8266_DIG_RX_CONTROL.md) qualifies the separately enabled
 `0x60009a2c` bit19 read/clear/restore and `0x60009b60` bit0 software toggle.
 All 84 C cases and the full 25-row graph pass, including actual relocated,
@@ -19,7 +33,7 @@ host1/block `0x62`/register 1, PC `0x4010481a`, joined from first-panic operands
 Its generic invalid-access key is absent. No receiver/RF/network acceptance
 is inferred. See the [collected result](validation/esp8266-dig-rx-control.json).
 
-Next, establish that later host1 tuple and its callers using the
+That later host1 tuple and its callers were established using the
 [running-SDK internal-I2C reference plan](ESP8266_I2C_REFERENCE.md). Source
 inspection distinguishes the SDK's PHY callback table from the mask-ROM global.
 The optional observer forwards the actual SDK operations and records bounded
@@ -32,8 +46,9 @@ same-image QEMU diagnostic is collected and derives the rejected host1/block
 operands and ELF bytes. Its generic invalid-access field is absent. On the
 board the SDK call returns and full init/start/stop/deinit succeeds; QEMU
 station initialization remains unaccepted.
-The channel-model candidate remains uncompiled and unqualified while that
-reference is prepared. The preceding host1
+The subsequent channel-model qualification is recorded above; it does not
+upgrade the board reference into measured readback/reset/latency behavior.
+The preceding host1
 milestone remains collected on its original source/products:
 The [independent host1 subset](ESP8266_RF_I2C_HOST1.md) appends separate state
 for block `0x62`, registers 0/4/10/11, while preserving ROM hosts 0/2/4. Byte

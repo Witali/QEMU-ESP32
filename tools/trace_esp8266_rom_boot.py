@@ -82,7 +82,11 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           pbus_control_approx=False, sdk_pbus_control=None,
           pbus_transfer_approx=False, sdk_pbus_read_words=None,
           rf_i2c_host1_approx=False, dig_rx_control_approx=False,
-          sdk_dig_rx_control=None, sdk_dig_rx_toggle=None):
+          sdk_dig_rx_control=None, sdk_dig_rx_toggle=None,
+          rf_i2c_channel_approx=False):
+    need(type(rf_i2c_channel_approx) is bool, "RF I2C channel approximation must be boolean")
+    need(not rf_i2c_channel_approx or (rf_i2c_host1_approx is True and rtc_power_approx is True),
+         "RF I2C channel requires explicit host1 and RTC power approximations")
     validate_dig_rx_options(dig_rx_control_approx, sdk_dig_rx_control,
                             sdk_dig_rx_toggle)
     need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
@@ -210,6 +214,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if rf_i2c_host1_approx:
             argv += ["-global", "driver=esp8266.sar,"
                      "property=rf-i2c-host1-approx,value=on"]
+        if rf_i2c_channel_approx:
+            argv += ["-global", "driver=esp8266.sar,"
+                     "property=rf-i2c-channel-approx,value=on"]
         if dig_rx_control_approx:
             argv += ["-global", "driver=esp8266.phy-config,"
                      "property=dig-rx-control-approx,value=on",

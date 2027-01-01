@@ -1,0 +1,134 @@
+{
+  "sourceBase": "d5980353f166cbdbce2519a6216fff734451a7fb",
+  "sourceBodies": {
+    "hw/misc/esp8266_sar.c": "2c8d6ef5ca4b493da9623a8dc9eb30654aaad9482d52d52e8434dd98bcef0149",
+    "include/hw/misc/esp8266_sar.h": "47d996902dbcbb4859e695a84736a1819a94f7cb34093be5f970fac28fcc1dac",
+    "hw/xtensa/esp8266.c": "469dd308d47fd9d4c48a5268e3a79d467c27255a80cd1a1a37247886e0781444",
+    "include/hw/xtensa/esp8266.h": "b88a695955c6aba128d0c60f562947144e84e28ca47b5a2f9d02c035c2d71bd5",
+    "hw/misc/esp8266_phy.c": "f9a3a0a08cc41ed6e85be0a6c9ef3f05c995c7b43064f4e9b0e412a3f9750382",
+    "include/hw/misc/esp8266_phy.h": "4232ec3358963cc8bec35d687502a9223da4d544f88070a9818836537fbed08d",
+    "tests/qtest/esp8266-test.c": "7a659d8498309f7e6185c838c63c24d867afe1a628e2a4563021974f69bc3d10",
+    "tools/trace_esp8266_rom_boot.py": "fe828a29dd4b645187c9aa81007a8a21c553fdf0f7f8120800eea2cffe50d4f2",
+    "tools/test_esp8266_sdk_station.py": "2e1cb30b20eef2e58d9720c1b2539cabc81ac4f7a360641730ee9eee84ffe6a7",
+    "tools/esp8266_station_evidence.py": "08147368cf5a2df0da55b19d1fcae6182793e68042ed50567052534c8d847075",
+    "tools/test_esp8266_rf_channel_rom.py": "9dce8f4afb0126c173a92305a98d125ded5275bbebb24526ece0a8c590af8248",
+    "tests/unit/test-esp8266-station-observer.py": "dcfc6bb0d470a57946a880ea9791f8485c084b3ef48fe1942d1e56c7aaafa43e",
+    "tests/unit/test-esp8266-channel-observer.py": "60371ccfe5674cdb8d97425c63d7ce590e0313bc744ee1a1d1818d71038dd514",
+    "tests/unit/test-esp8266-rf-channel-rom-fixture.py": "789df64b24fb33f39134c3a5faf39721f5f7a9317aa5342d2ea08cd583801f31",
+    "tests/unit/test-esp8266-host1-completion.py": "c8a10eb4ecf42271c1a9ee027f065644a5abe9c8f5f274a1be11a99de26547d3"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "947c4af9b154a512b9345b1eb335932087422e7ed373cf605e682aee60d04e5a",
+    "esp8266-test.exe": "45cf7ff4752f40faf9ca4eb8e217a6e54c14e2764673f84d4013109bdcf88462"
+  },
+  "collection": "Task-owner saved-data collection; no replay",
+  "independentSourceReview": "Retrospective positive",
+  "independentBuildCollectionAtSnapshot": false,
+  "independentRuntimeCollectionAtSnapshot": false,
+  "compilation": {
+    "stages": 5,
+    "allPassed": true,
+    "naturalClosure": true
+  },
+  "compatibility": {
+    "passed": true,
+    "actualControllers": 26,
+    "esp8266CTests": 87,
+    "skipped": 0,
+    "inheritedUnusedMaxTopLevelCommands": 18,
+    "actualPlanRows": 26,
+    "retainedCompanionProducts": 7,
+    "riscvRebuilt": false,
+    "defaultAndOtherChipModelsPreserved": true
+  },
+  "channelRomComponent": {
+    "passed": true,
+    "passes": 2,
+    "sdmEntries": 2,
+    "writeEntries": 12,
+    "readEntries": 10,
+    "busCompletionsPerPass": 11,
+    "host1CompletionsPerPass": 0,
+    "hostResetUsedForComponent": true,
+    "syntheticCallerBytes": true,
+    "sdkRestartQualificationSeparate": true
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false
+  },
+  "station": [
+    {
+      "channelEnabled": false,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4010481a",
+      "genericInvalidAccessFieldPresent": false,
+      "genericInvalidAccess": null,
+      "initialCompletionBeforeRxWrite": true,
+      "channelWriteCompletionAfterRx": false,
+      "lateCounterIsFirstPanicSnapshot": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ],
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false
+    },
+    {
+      "channelEnabled": true,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4025752e",
+      "genericInvalidAccessFieldPresent": true,
+      "genericInvalidAccess": {
+        "operation": "read",
+        "address": "0x600005c8",
+        "bytes": 4
+      },
+      "initialCompletionBeforeRxWrite": true,
+      "channelWriteCompletionAfterRx": true,
+      "lateCounterIsFirstPanicSnapshot": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ],
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false
+    }
+  ],
+  "nextAccess": {
+    "firstPanicPC": "0x4025752e",
+    "operation": "read",
+    "address": "0x600005c8",
+    "bytes": 4,
+    "instruction": "l32i.n",
+    "instructionBytes": "4803",
+    "addressOperand": "A3",
+    "destination": "A4",
+    "offsetBytes": 0,
+    "genericInvalidAccessFieldPresent": true,
+    "actualFirstPanicEffectiveAddressJoined": true,
+    "physicalSemanticsKnown": false
+  },
+  "approximation": {
+    "defaultEnabled": false,
+    "registerReadbackAssumed": true,
+    "zeroResetAssumed": true,
+    "completionLatencyNs": 1000,
+    "latencyPhysicallyMeasured": false,
+    "readyOrCalibrationSynthesized": false
+  },
+  "physicalReference": "Previously collected SDK callback prefix and full original-image restoration; no new board access",
+  "allCurrentActorsClosed": true,
+  "installedRuntimeChanged": false,
+  "broaderGoalComplete": false
+}

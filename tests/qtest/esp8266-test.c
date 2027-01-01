@@ -2416,6 +2416,9 @@ static void test_sar_observed_clear(void)
 #define ANALOG2 0x60000d08
 #define ANALOG4 0x60000d10
 #define ANALOG_HOST1_BLOCK 0x62U
+#define ANALOG_SDM_BLOCK 0x63U
+#define ANALOG_SDM_BEGIN 7U
+#define ANALOG_SDM_END 23U
 
 static QTestState *start_analog(void)
 {
@@ -2800,6 +2803,180 @@ static void test_sar_i2c_host1_reject_reset(void)
     g_assert_cmpuint(value, ==, 0);
     value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
     g_assert_cmpuint(value, ==, 0);
+    qtest_quit(s);
+}
+
+static QTestState *start_analog_channel(void)
+{
+    return qtest_init("-machine esp8266,rtc-power-approx=on "
+        "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=on "
+        "-global driver=esp8266.sar,property=rf-i2c-channel-approx,value=on "
+        "-serial null -serial null");
+}
+
+static uint32_t channel_read_byte(QTestState *s, uint32_t address,
+                                  uint32_t select)
+{
+    uint32_t value;
+
+    qtest_writel(s, address, select);
+    value = qtest_readl(s, address);
+    g_assert_cmphex(value, ==, select | ANALOG_BUSY);
+    qtest_clock_step(s, ANALOG_NS);
+    value = qtest_readl(s, address);
+    g_assert_cmphex(value & ANALOG_BUSY, ==, 0);
+    return (value >> 16) & 0xff;
+}
+
+static void test_sar_channel_gates(void)
+{
+    const uint32_t host1 = ANALOG_WRITE | 0x600162;
+    const uint32_t sdm = ANALOG_WRITE | 0xa50363;
+    const uint32_t old = ANALOG_WRITE | 0x280062;
+
+    for (unsigned flags = 0; flags < 8; flags++) {
+        QTestState *s = qtest_initf(
+            "-machine esp8266,rtc-power-approx=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-channel-approx,value=%s "
+            "-serial null -serial null",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off",
+            flags & 4 ? "on" : "off");
+        uint32_t value;
+
+        qtest_writel(s, ANALOG1, host1);
+        qtest_writel(s, ANALOG0, sdm);
+        qtest_clock_step(s, ANALOG_NS);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, flags == 7 ? host1 : 0);
+        value = qtest_readl(s, ANALOG0);
+        g_assert_cmphex(value, ==, flags == 7 ? sdm : 0);
+        qtest_writel(s, ANALOG1, old); /* The original host1 option is unchanged. */
+        qtest_clock_step(s, ANALOG_NS);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, (flags & 3) == 3 ? old : 0);
+        value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
+        g_assert_cmpuint(value, ==, flags == 7 ? 2 : (flags == 3 ? 1 : 0));
+        qtest_quit(s);
+    }
+}
+
+static void test_sar_channel_banks_busy(void)
+{
+    static const uint32_t commands[] = {
+        ANALOG_WRITE | (ANALOG_SDM_BEGIN << 16) | ANALOG_SDM_BLOCK,
+        ANALOG_WRITE | 0x350363, ANALOG_WRITE | 0xa60463,
+        ANALOG_WRITE | 0x7c0563,
+        ANALOG_WRITE | (ANALOG_SDM_END << 16) | ANALOG_SDM_BLOCK,
+    };
+    QTestState *s = start_analog_channel();
+    uint32_t value;
+
+    for (unsigned i = 0; i < ARRAY_SIZE(commands); i++) {
+        qtest_writel(s, ANALOG0, commands[i]);
+        qtest_clock_step(s, ANALOG_NS - 1);
+        value = qtest_readl(s, ANALOG0);
+        g_assert_cmphex(value, ==, commands[i] | ANALOG_BUSY);
+        qtest_clock_step(s, 1);
+        value = qtest_readl(s, ANALOG0);
+        g_assert_cmphex(value, ==, commands[i]);
+    }
+    value = channel_read_byte(s, ANALOG0, 0x0063);
+    g_assert_cmphex(value, ==, ANALOG_SDM_END);
+    value = channel_read_byte(s, ANALOG0, 0x0363);
+    g_assert_cmphex(value, ==, 0x35);
+    value = channel_read_byte(s, ANALOG0, 0x0463);
+    g_assert_cmphex(value, ==, 0xa6);
+    value = channel_read_byte(s, ANALOG0, 0x0563);
+    g_assert_cmphex(value, ==, 0x7c);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x440f77);
+    qtest_clock_step(s, ANALOG_NS);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x810363);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0xcc0f77); /* Same host: cannot replace. */
+    qtest_clock_step(s, ANALOG_NS);
+    value = channel_read_byte(s, ANALOG0, 0x0f77);
+    g_assert_cmphex(value, ==, 0x44);
+    value = channel_read_byte(s, ANALOG0, 0x0363);
+    g_assert_cmphex(value, ==, 0x81);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x550f77);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x990363); /* Reverse direction too. */
+    qtest_clock_step(s, ANALOG_NS);
+    value = channel_read_byte(s, ANALOG0, 0x0f77);
+    g_assert_cmphex(value, ==, 0x55);
+    value = channel_read_byte(s, ANALOG0, 0x0363);
+    g_assert_cmphex(value, ==, 0x81);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x660363);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    qtest_writel(s, ANALOG1, ANALOG_WRITE | 0x600162);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, ANALOG_WRITE | 0x660363);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value & ANALOG_BUSY, ==, ANALOG_BUSY);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    value = channel_read_byte(s, ANALOG1, 0x0162);
+    g_assert_cmphex(value, ==, 96);
+    value = qtest_readl(s, 0x3ff00014);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "clock-profile");
+    g_assert_cmphex(value, ==, 0);
+    qtest_quit(s);
+}
+
+static void test_sar_channel_reject_reset(void)
+{
+    static const uint32_t rejected0[] = {
+        ANALOG_WRITE | 0x0063, ANALOG_WRITE | 0x010063,
+        ANALOG_WRITE | 0x080063, ANALOG_WRITE | 0xff0063,
+        ANALOG_WRITE | 0x010163, ANALOG_WRITE | 0x010263,
+        ANALOG_WRITE | 0x010663, ANALOG_WRITE | 0x600162,
+        0x80000363, ANALOG_BUSY | 0x0363, 0x00010363,
+    };
+    static const uint32_t rejected1[] = { 0x0562, 0x0762, 0x7f62,
+                                         ANALOG_WRITE | 0x010363 };
+    QTestState *s = start_analog_channel();
+    uint32_t value;
+    QDict *response;
+
+    for (unsigned i = 0; i < ARRAY_SIZE(rejected0); i++) {
+        qtest_writel(s, ANALOG0, rejected0[i]);
+    }
+    for (unsigned i = 0; i < ARRAY_SIZE(rejected1); i++) {
+        qtest_writel(s, ANALOG1, rejected1[i]);
+    }
+    qtest_writeb(s, ANALOG0, ANALOG_SDM_BLOCK);
+    qtest_writew(s, ANALOG0, ANALOG_SDM_BLOCK);
+    qtest_writel(s, ANALOG0 + 1, ANALOG_WRITE | 0x350363);
+    qtest_writel(s, ANALOG2, ANALOG_WRITE | 0x350363);
+    qtest_writel(s, ANALOG4, ANALOG_WRITE | 0x350363);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmphex(value, ==, 0);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0x350363);
+    qtest_clock_step(s, ANALOG_NS);
+    qtest_writel(s, ANALOG1, ANALOG_WRITE | 0x600162);
+    qtest_writel(s, ANALOG0, ANALOG_WRITE | 0xa60463);
+    gpio_reset(s); /* One host0 timer cancels pending work in either block. */
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qtest_readl(s, ANALOG0);
+    g_assert_cmphex(value, ==, 0);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmphex(value, ==, 0);
+    value = channel_read_byte(s, ANALOG0, 0x0363);
+    g_assert_cmphex(value, ==, 0);
+    value = channel_read_byte(s, ANALOG0, 0x0463);
+    g_assert_cmphex(value, ==, 0);
+    value = channel_read_byte(s, ANALOG1, 0x0162);
+    g_assert_cmphex(value, ==, 0);
+    response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+        "'path': '/machine/soc/sar', 'property': 'rf-i2c-channel-approx', 'value': false } }");
+    g_assert_true(qdict_haskey(response, "error"));
+    qobject_unref(response);
+    bool enabled = qtest_qom_get_bool(s, "/machine/soc/sar", "rf-i2c-channel-approx");
+
+    g_assert_true(enabled);
     qtest_quit(s);
 }
 
@@ -4126,6 +4303,9 @@ static void test_phy_dig_rx_properties_reset(void)
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/sar/channel-gates", test_sar_channel_gates);
+    qtest_add_func("/esp8266/sar/channel-banks-busy", test_sar_channel_banks_busy);
+    qtest_add_func("/esp8266/sar/channel-reject-reset", test_sar_channel_reject_reset);
     qtest_add_func("/esp8266/phy/dig-rx-words", test_phy_dig_rx_words);
     qtest_add_func("/esp8266/phy/dig-rx-sequence", test_phy_dig_rx_sequence);
     qtest_add_func("/esp8266/phy/dig-rx-properties-reset", test_phy_dig_rx_properties_reset);

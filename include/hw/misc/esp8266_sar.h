@@ -11,12 +11,14 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266SarState, ESP8266_SAR)
 #define ESP8266_SAR_ROM_CLEAR 0x60000d48
 #define ESP8266_SAR_I2C_BASE 0x60000d00
 #define ESP8266_SAR_CLOCK 0x60000d40
+/* Model storage capacity, not a claim that all physical byte slots exist. */
+#define ESP8266_ANALOG_MODEL_BYTE_SLOTS 32
 
 typedef struct Esp8266AnalogHost {
     Esp8266SarState *sar;
     QEMUTimer *timer;
     uint32_t command;
-    uint8_t registers[32];
+    uint8_t registers[ESP8266_ANALOG_MODEL_BYTE_SLOTS];
 } Esp8266AnalogHost;
 
 struct Esp8266SarState {
@@ -35,6 +37,9 @@ struct Esp8266SarState {
     Esp8266AnalogHost hosts[3];
     /* Separate ROM host_id 1; hosts[] retains its original 0/2/4 ordering. */
     Esp8266AnalogHost rf_host1;
+    bool rf_i2c_channel_approx;
+    /* Host0/block0x63 backing, separate from host0's existing block0x77. */
+    uint8_t rf_sdm_registers[ESP8266_ANALOG_MODEL_BYTE_SLOTS];
 };
 
 #endif

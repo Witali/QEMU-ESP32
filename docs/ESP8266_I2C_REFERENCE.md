@@ -1,9 +1,10 @@
 # ESP8266 running-SDK internal-I2C reference
 
-The current station boundary is host1/block `0x62`/register 1 in the SDK's
-channel setup. An uncompiled channel-model candidate is not hardware evidence.
-The next reference observes genuine SDK operations on the separately identified
-ESP8266 and restores the board's original firmware after the test.
+This collected reference covers host1/block `0x62`/register 1 in the SDK's
+channel setup. It observes genuine SDK operations on the separately identified
+ESP8266 and includes restoration of the board's original firmware. The later
+[explicit channel-model subset](ESP8266_RF_CHANNEL.md) is qualified against
+this software usage, with its unmeasured hardware policies kept separate.
 
 ## Source authority and instrumentation
 
@@ -123,8 +124,10 @@ processes all close cleanly. This confirms the implementation boundary; it
 does not make QEMU station initialization a pass. There was no new emulator
 build or replay of the unchanged Hello World/compatibility graph.
 
-Next, qualify the separately gated channel/SDM subset against this observed
-SDK usage, preserving the explicit assumptions for unread fields, reset and
-latency. Later host1 register 5/7 reads must remain separate from invented
-RF/calibration success. Association, DHCP, packets and silicon timing remain
-unqualified; the channel-model candidate is still uncompiled.
+The separately gated [channel/SDM subset](ESP8266_RF_CHANNEL.md) is now compiled
+and functionally collected: 87 C methods, 26 controllers, actual ROM SDM
+execution and the full original Hello cycle. Its enabled station passes the
+register 1 write and reaches read32 `0x600005c8`, PC `0x4025752e`. Assumptions
+for unread fields, reset and latency remain explicit. Later host1 register
+5/7 reads remain separate from invented RF/calibration success. Association,
+DHCP, packets and silicon timing remain unqualified.

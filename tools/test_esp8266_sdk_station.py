@@ -52,8 +52,12 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              pbus_control_approx=False, sdk_pbus_control=None,
              pbus_transfer_approx=False, sdk_pbus_read_words=None,
              rf_i2c_host1_approx=False, dig_rx_control_approx=False,
-             sdk_dig_rx_control=None, sdk_dig_rx_toggle=None):
+             sdk_dig_rx_control=None, sdk_dig_rx_toggle=None,
+             rf_i2c_channel_approx=False):
     need(1 <= seconds <= 10, "Station observation bound")
+    need(type(rf_i2c_channel_approx) is bool, "RF I2C channel approximation must be boolean")
+    need(not rf_i2c_channel_approx or rf_i2c_host1_approx is True,
+         "RF I2C channel requires explicit host1 approximation")
     validate_dig_rx_options(dig_rx_control_approx, sdk_dig_rx_control,
                             sdk_dig_rx_toggle)
     need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
@@ -123,6 +127,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   experimentalRfI2cHost1Approx=rf_i2c_host1_approx,
                   physicalRfI2cHost1Qualified=False,
                   rfI2cHost1TimingQualified=False,
+                  experimentalRfI2cChannelApprox=rf_i2c_channel_approx,
+                  physicalRfChannelQualified=False,
+                  rfChannelTimingQualified=False,
                   experimentalDigRxControlApprox=dig_rx_control_approx,
                   sdkDigRxControl=sdk_dig_rx_control,
                   sdkDigRxToggle=sdk_dig_rx_toggle,
@@ -149,7 +156,8 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               rf_i2c_host1_approx=rf_i2c_host1_approx,
               dig_rx_control_approx=dig_rx_control_approx,
               sdk_dig_rx_control=sdk_dig_rx_control,
-              sdk_dig_rx_toggle=sdk_dig_rx_toggle)
+              sdk_dig_rx_toggle=sdk_dig_rx_toggle,
+              rf_i2c_channel_approx=rf_i2c_channel_approx)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -228,6 +236,8 @@ def main():
                         help="Opt into synchronous synthetic PBUS register-file transfers; no RF model")
     parser.add_argument("--rf-i2c-host1-approx", action="store_true",
                         help="Explicit synthetic internal-I2C host1 control-byte subset")
+    parser.add_argument("--rf-i2c-channel-approx", action="store_true",
+                        help="Explicit host1 channel byte/host0 SDM byte storage; no RF/calibration model")
     parser.add_argument("--dig-rx-control-approx", action="store_true",
                         help="Explicit synthetic SDK receiver-control words; no RF effects")
     parser.add_argument("--sdk-dig-rx-control", type=lambda value: int(value, 0),
@@ -256,7 +266,8 @@ def main():
                       rf_i2c_host1_approx=args.rf_i2c_host1_approx,
                       dig_rx_control_approx=args.dig_rx_control_approx,
                       sdk_dig_rx_control=args.sdk_dig_rx_control,
-                      sdk_dig_rx_toggle=args.sdk_dig_rx_toggle)
+                      sdk_dig_rx_toggle=args.sdk_dig_rx_toggle,
+                      rf_i2c_channel_approx=args.rf_i2c_channel_approx)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",
