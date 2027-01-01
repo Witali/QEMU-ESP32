@@ -392,8 +392,10 @@ completed execution, and passing one milestone does not complete the full goal.
       initialization/start succeed. Entire original Flash restored/read back.
 - [ ] Required peripheral examples and real modeled network traffic qualified.
 - [x] Read-only review of the actual native yoRadio candidate distinguishes
-      committed CPU160/DIO40 defaults from its changing SPI-PDM/I2S selection;
-      no immutable application handoff or execution is inferred.
+      defaults from an actual application handoff. The 1 January recheck finds
+      committed CPU160/QIO40/4 MiB/I2S-PDM defaults and a 3072-byte main-task
+      stack; earlier DIO/SPI-PDM observations are historical. No immutable
+      application handoff or execution is inferred.
 - [ ] Our exact yoRadio handoff boots and operates with its selected network,
       decoder, DMA/audio and control configuration.
 - [ ] Final affected-model regressions and integration evidence complete.
@@ -572,11 +574,18 @@ application handoff, build or execution follows from that inventory.
 
 1. Obtain an immutable source/config/toolchain/application handoff. The local
    `esp8266/rtos-sdk-native` project is the current candidate, not a qualified
-   QEMU product. Read-only inspection confirms committed CPU160/DIO40/4 MiB
-   defaults; the changing working tree describes HSPI SPI-PDM and an optional
-   fixed-pin I2S/SLC DMA path. Freeze the actual CMake selection, sdkconfig and
-   audio source together with the handed-off image. The earlier QIO40/I2S-PDM32
-   description must not silently select a different application profile.
+   QEMU product. The 1 January 2027 read-only recheck confirms committed
+   CPU160/QIO40/4 MiB defaults, I2S-PDM enabled and a 3072-byte main-task stack.
+   The inspected defaults and main CMake file have no working-tree differences
+   at that snapshot. Generated configuration, CMake cache and existing firmware
+   artifacts may still select different settings: freeze the actual CMake
+   selection, sdkconfig, audio source and partition layout with the handed-off
+   image. Older DIO/SPI-PDM observations remain historical and do not select a
+   current application profile. Firmware variant names or modification times
+   are insufficient handoff authority.
+   The board source already selects W25Q32 for a 4 MiB image. Qualify the
+   selected application's actual QIO/cache/SPI and partition/OTA/NVS behavior;
+   the preceding 2 MiB station evidence applies only to its own image.
 2. Enumerate its actual dependencies: flash/cache/NVS, FreeRTOS timers, network,
    UART/control, I2S/SLC/PDM and any selected display, input or storage devices.
    Do not substitute an easier Arduino demo or a different audio backend.
