@@ -27,6 +27,14 @@ The next gate is to join these changes to their SDK/ROM initiating operations;
 reset defaults, analog latency and calibration-ready meaning remain unknown.
 No calibration-ready result has been added to the device model, and no QEMU
 run of the new instrumented image is credited by this physical reference.
+The [control/status order observer](ESP8266_RFPLL_ORDER_REFERENCE.md) now
+includes the previously omitted writes and preserves the first status read
+after every selected write. Its ten native cases pass at O0/O2; sixteen
+decoder and twenty-three mocked lifecycle controls pass ordinary/optimized
+Python. The new seven-stage SDK build and owner final ELF/CFG/image checks
+pass, including the actual SDK register0 bits6/5 sequence. The fresh physical
+case remains never run, pending independent final-image/protocol review and
+actual scheduling/approval. A control/status relationship is not yet qualified.
 Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
 required. Original firmware stays unchanged under either model.
 

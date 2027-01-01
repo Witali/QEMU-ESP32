@@ -256,7 +256,7 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x40007740` | `rom_pbus_xpd_tx_on` | runtime/library helper or named data: rom pbus xpd tx on; body not reviewed (name-derived only) |
 | `0x400077a0` | `rom_pbus_xpd_tx_on__low_gain` | runtime/library helper or named data: rom pbus xpd tx on  low gain; body not reviewed (name-derived only) |
 | `0x40007804` | `rom_phy_reset_req` | Leaf RMW clears RTC 0x60000710 bits26..29 and preserves bit25; resulting hardware reset effects unverified. (reviewed access subset) |
-| `0x4000781c` | `rom_restart_cal` | runtime/library helper or named data: rom restart cal; body not reviewed (name-derived only) |
+| `0x4000781c` | `rom_restart_cal` | Reviewed software-only 75-byte body: three indirect block0x62/host1/register0 byte writes, 0x5f/0x7f/0x3f, through ROM PHY table +152. Hardware trigger/ready/reset/latency meaning remains unqualified. |
 | `0x40007868` | `rom_rfpll_reset` | Reviewed five indirect byte writes through PHY table +152, including block `0x63`/host0/register1=`0xf3`; physical reset/readback/clock semantics remain unqualified. See [sequence](../ESP8266_RFPLL_RESET_SEQUENCE.md). |
 | `0x400078dc` | `rom_write_rfpll_sdm` | runtime/library helper or named data: rom write rfpll sdm; body not reviewed (name-derived only) |
 | `0x40007968` | `rom_rfpll_set_freq` | runtime/library helper or named data: rom rfpll set freq; body not reviewed (name-derived only) |

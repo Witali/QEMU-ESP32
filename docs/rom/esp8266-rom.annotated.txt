@@ -13865,7 +13865,13 @@
 4000781b:	00          	.byte 00
 
 ; SYMBOL 4000781c rom_restart_cal
-; name-derived only: runtime/library helper or named data: rom restart cal; body not reviewed
+; REVIEWED software-only sequence: 75 bytes/29 contiguous LX106 instructions.
+; Three call0 indirect byte writes through ROM PHY pointer 0x3fffc730, slot +152:
+; block0x62/host1/register0 = 0x5f, 0x7f, 0x3f. The installed callback is not fixed.
+; Bits6/5 pass through 10, 11, 01; other bits are whole-byte writes. The SDK's
+; separate ram_restart_cal uses four masked writes and preserves other bits.
+; This name/sequence does not establish a silicon trigger, ready/reset default,
+; analog latency or calibration result. See docs/ESP8266_RFPLL_ORDER_REFERENCE.md.
 4000781c:	62a022        	movi	a2, 98
 4000781f:	f0c112        	addi	a1, a1, -16
 40007822:	0109      	s32i.n	a0, a1, 0
@@ -13877,6 +13883,7 @@
 4000782b:	040c      	movi.n	a4, 0
 4000782d:	262002        	l32i	a0, a0, 152
 40007830:	f55c      	movi.n	a5, 95
+; REVIEWED call0 arguments A2/A3/A4/A5 = 0x62/1/0/0x5f to PHY byte-write slot.
 40007832:	0000c0        	callx0	a0
 40007835:	62a022        	movi	a2, 98
 ; literal[0x40006158]=0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
@@ -13887,6 +13894,7 @@
 40007840:	00a042        	movi	a4, 0
 40007843:	262002        	l32i	a0, a0, 152
 40007846:	7fa052        	movi	a5, 127
+; REVIEWED call0 arguments A2/A3/A4/A5 = 0x62/1/0/0x7f; caller-saved inputs reloaded.
 40007849:	0000c0        	callx0	a0
 4000784c:	62a022        	movi	a2, 98
 ; literal[0x40006158]=0x3fffc730: DRAM (includes ROM/SDK system data); not MMIO (reference, not proof of an MMIO access)
@@ -13897,6 +13905,7 @@
 40007856:	040c      	movi.n	a4, 0
 40007858:	262002        	l32i	a0, a0, 152
 4000785b:	f53c      	movi.n	a5, 63
+; REVIEWED call0 arguments A2/A3/A4/A5 = 0x62/1/0/0x3f; caller-saved inputs reloaded.
 4000785d:	0000c0        	callx0	a0
 40007860:	0108      	l32i.n	a0, a1, 0
 40007862:	10c112        	addi	a1, a1, 16

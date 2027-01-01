@@ -15,6 +15,7 @@
 #include "esp_attr.h"
 #include "i2c_trace.h"
 #include "rfpll_status_trace.h"
+#include "rfpll_order_trace.h"
 
 #define TRACE_HOST1_BLOCK 0x62U
 #define TRACE_RFPLL_BLOCK 0x63U
@@ -48,6 +49,9 @@ static volatile uint32_t enabled = 1;
  * that bound. Journal order after SDK returns is not full hardware ordering:
  * interrupt preemption may delay recording a completed call. */
 static volatile struct rfpll_status_trace status_trace;
+/* Independent journal includes host0/block0x63/reg1, absent from the old
+ * per-key prefix. Raw write bytes and read results stay in local captures. */
+static volatile struct rfpll_order_trace order_trace;
 
 /* Scalar call0 ABI: pinned SDK bodies narrow all input fields to one byte,
  * read returns one byte, write has no consumed return value. Do not redirect
@@ -151,6 +155,8 @@ uint8_t IRAM_ATTR __wrap_rom_i2c_readReg(uint8_t block, uint8_t host, uint8_t re
         uint32_t ps = interrupt_save();
         if (enabled) {
             rfpll_status_observe(&status_trace, phase, result, after);
+            rfpll_order_observe(&order_trace, RFPLL_ORDER_READ,
+                                block, host, reg, result, phase, after);
         }
         interrupt_restore(ps);
     }
@@ -163,6 +169,15 @@ void IRAM_ATTR __wrap_rom_i2c_writeReg(uint8_t block, uint8_t host, uint8_t reg,
     uint32_t slot = begin(TRACE_WRITE, block, host, reg, value);
     __real_rom_i2c_writeReg(block, host, reg, value);
     end(slot, 0); /* No invented readback or return value for a write. */
+    {
+        uint32_t after = cycles();
+        uint32_t ps = interrupt_save();
+        if (enabled) {
+            rfpll_order_observe(&order_trace, RFPLL_ORDER_WRITE,
+                                block, host, reg, value, phase, after);
+        }
+        interrupt_restore(ps);
+    }
 }
 
 void esp8266_i2c_trace_phase(uint32_t next_phase)
@@ -226,5 +241,21 @@ void esp8266_i2c_trace_dump(void)
                (unsigned long)e->cycle);
     }
     printf("ESP8266_RFPLL_STATUS_COMPLETE\n");
+    printf("ESP8266_RFPLL_ORDER_META schema=1 operations=%lu reads=%lu writes=%lu repeated=%lu limit=%u stored=%lu dropped=%lu invalid_phase=%lu saturated=%lu\n",
+           (unsigned long)order_trace.operations,
+           (unsigned long)order_trace.reads, (unsigned long)order_trace.writes,
+           (unsigned long)order_trace.repeated_reads, RFPLL_ORDER_EVENTS,
+           (unsigned long)order_trace.stored, (unsigned long)order_trace.dropped,
+           (unsigned long)order_trace.invalid_phase,
+           (unsigned long)order_trace.saturated);
+    for (uint32_t i = 0; i < order_trace.stored && i < RFPLL_ORDER_EVENTS; i++) {
+        const volatile struct rfpll_order_event *e = &order_trace.events[i];
+        printf("ESP8266_RFPLL_ORDER_EVENT seq=%lu operation=%lu kind=%lu key=%06lx value=%02lx phase=%lu cycle=%08lx\n",
+               (unsigned long)i, (unsigned long)e->operation,
+               (unsigned long)e->kind, (unsigned long)e->key,
+               (unsigned long)e->value, (unsigned long)e->phase,
+               (unsigned long)e->cycle);
+    }
+    printf("ESP8266_RFPLL_ORDER_COMPLETE\n");
     fflush(stdout);
 }

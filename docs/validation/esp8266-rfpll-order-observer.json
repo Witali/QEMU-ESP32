@@ -1,0 +1,205 @@
+{
+  "date": "2027-01-01",
+  "sourceBase": "9e93fb134ac1225cc97069fa269de8be3e73178e",
+  "softwareScope": "Additive passive SDK post-return order journal; current QEMU model unchanged",
+  "sourceRepresentation": "Exact compiled LF projections",
+  "sourceBodies": {
+    "tests/fixtures/esp8266-sdk-station-checkpoints/i2c_trace.c": "dab6afb12158e10f1b91a91235493dc419aa82208427dac072656f435b57efe7",
+    "tests/fixtures/esp8266-sdk-station-checkpoints/rfpll_order_trace.h": "a2e7c9d7ddada19e31ec3b75c74500ac79d4c65172338abcfba599b32284b497",
+    "tests/unit/test-esp8266-rfpll-order-observer.c": "7abecb6c276cc00e4b7abed7725be10a232f124978dd1316c29b6475ae7a647d",
+    "tests/unit/test-esp8266-rfpll-order-trace.py": "c485bcd4c38b83c88bd6c51763d99d1ec8c5c0d269b156485c5649f7528d8dc7",
+    "tools/esp8266_rfpll_order_trace.py": "36bc781b6130ddd0ba05ffd3c944a6a22cdfff358b4a38a4e41f61f49c24a6e9"
+  },
+  "controls": {
+    "decoderOrdinary": 16,
+    "decoderOptimized": 16,
+    "mockedLifecycleOrdinary": 23,
+    "mockedLifecycleOptimized": 23
+  },
+  "native": {
+    "variants": 2,
+    "casesPerRunner": 10,
+    "allFourCommandsPassed": true,
+    "products": {
+      "observer-o0.exe": "37cfbe31550011e67f174817070d83d0e24ae511dd9a954b788a42e603d3d72c",
+      "observer-o2.exe": "753fed91f529d434a8f464c126b5bd7f8c435b253bc830c199ba1cf45c5af48b"
+    },
+    "cStdoutCaptured": false,
+    "authority": "Exact always-on ten-call runners plus checked process returns",
+    "independentCollection": true
+  },
+  "sdk": {
+    "stages": 7,
+    "allPassed": true,
+    "products": {
+      "wifi-station.elf": "f5bc900942558023c656bf571cb34881cede66fc4e2ccefe8e6f2c4422b3c29f",
+      "wifi-station.bin": "d21032ffb8de3c4a2356efd77cfdcc954117b775da06c0605fd0e42930d0d422",
+      "wifi-station-flash.bin": "c7d20fef8fa686d9d27673f9e2207ae013d3f5bc46c4da4571a4319491a28157"
+    },
+    "independentCollection": true,
+    "mainApiConfigComposerAndRealCalleesPreserved": true,
+    "extraI2cOperationsRequested": 0
+  },
+  "ownerFinalImageChecks": {
+    "passed": true,
+    "fullTableFields": 70,
+    "changedWrapperSlots": [
+      144,
+      152
+    ],
+    "originalSdkBodies": [
+      {
+        "name": "rom_i2c_readReg",
+        "instructions": 49,
+        "literals": 8
+      },
+      {
+        "name": "rom_i2c_writeReg",
+        "instructions": 52,
+        "literals": 9
+      },
+      {
+        "name": "rom_i2c_readReg_Mask",
+        "instructions": 28,
+        "literals": 1
+      },
+      {
+        "name": "rom_i2c_writeReg_Mask",
+        "instructions": 52,
+        "literals": 1
+      },
+      {
+        "name": "wait_rfpll_cal_end",
+        "instructions": 30,
+        "literals": 2
+      },
+      {
+        "name": "ram_restart_cal",
+        "instructions": 44,
+        "literals": 1
+      }
+    ],
+    "reachableInstructions": 729,
+    "everyReachableOpcodeWidthByteLiteralAndReturnPathChecked": true,
+    "selectedObserverGlobalBytes": 10182,
+    "newOrderStateBytes": 3116,
+    "existingStatusStateBytes": 1312,
+    "stack": [
+      {
+        "name": "__wrap_rom_i2c_readReg",
+        "directFrameBytes": 48,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "__wrap_rom_i2c_writeReg",
+        "directFrameBytes": 48,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "begin",
+        "directFrameBytes": 0,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      },
+      {
+        "name": "end",
+        "directFrameBytes": 0,
+        "balancedReachableReturns": 1,
+        "stackAccessesWithinAllocatedFrame": true
+      }
+    ],
+    "newDirectReadAndWriteFrameGrowthBytes": 0,
+    "completeSdkInterruptStackOrHeapBudgetQualified": false,
+    "exactImageSegmentsAndEveryErasedGapChecked": true,
+    "independentFinalImageProtocolReviewPending": true
+  },
+  "softwareSequenceEvidence": {
+    "sdk": {
+      "function": "ram_restart_cal",
+      "bytes": 105,
+      "instructions": 44,
+      "codeSHA256": "cf741e43fb92067c140c99ec88570084fa8b09e039c4588a3b10dbe7c529073d",
+      "maskArguments": [
+        [
+          98,
+          1,
+          0,
+          6,
+          6,
+          1
+        ],
+        [
+          98,
+          1,
+          0,
+          5,
+          5,
+          0
+        ],
+        [
+          98,
+          1,
+          0,
+          5,
+          5,
+          1
+        ],
+        [
+          98,
+          1,
+          0,
+          6,
+          6,
+          0
+        ]
+      ]
+    },
+    "maskRom": {
+      "address": "0x4000781c",
+      "bytes": 75,
+      "instructions": 29,
+      "bodySHA256": "371f806996dd8968766ce3d1a864a8cba89ac361db0e99bedad0c2ee34890c05",
+      "byteWriteArguments": [
+        [
+          98,
+          1,
+          0,
+          95
+        ],
+        [
+          98,
+          1,
+          0,
+          127
+        ],
+        [
+          98,
+          1,
+          0,
+          63
+        ]
+      ],
+      "sourceListingCommentsOnlyChanged": true
+    },
+    "sdkAndRomPointerVariablesRemainDistinct": true,
+    "hardwareTriggerOrResetMeaningEstablished": false
+  },
+  "measurementScope": "Selected successful wrapped SDK calls; post-return lock order; writes delimit read compression; bounded128 events with continuing full counters; explicit drops/invalid/saturation; intrusive wrapping cycles",
+  "metadataReaderNegativesPreserved": [
+    "Own-namespace companion path comparison",
+    "Inherited stack sidecar basename"
+  ],
+  "physicalTransactionFrozenNeverRun": true,
+  "boardPreimageRead": false,
+  "serialPortOpened": false,
+  "successByteOrBitPredicateDemanded": false,
+  "newImageQemuGuestRun": false,
+  "hardwareReadyResetLatencyRfOrCalibrationQualified": false,
+  "rawPhysicalValuesCountsCapturesPreimagesOrFingerprintsPublished": false,
+  "productionFirmwareAdaptedForQemu": false,
+  "qemuModelOrInstalledRuntimeChanged": false,
+  "stationInitializationAssociationDhcpPacketsOrYoRadioQualified": false,
+  "broaderGoalComplete": false
+}
