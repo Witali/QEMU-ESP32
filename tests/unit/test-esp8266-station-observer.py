@@ -51,7 +51,7 @@ class StationObserverTests(unittest.TestCase):
                        sample=None, ant=False, rf=False, rf_word=None,
                        pbus=False, pbus_word=None, rf_field=False, rf_field_word=None,
                        mac=False, mac_word=None, control=False, control_word=None,
-                       transfer=False, read_words=None):
+                       transfer=False, read_words=None, host1=False):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
@@ -69,6 +69,7 @@ class StationObserverTests(unittest.TestCase):
             result["forwardedControlWord"] = kwargs.get("sdk_pbus_control")
             result["forwardedTransferApprox"] = kwargs.get("pbus_transfer_approx")
             result["forwardedReadWords"] = kwargs.get("sdk_pbus_read_words")
+            result["forwardedRfHost1Approx"] = kwargs.get("rf_i2c_host1_approx")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -86,7 +87,55 @@ class StationObserverTests(unittest.TestCase):
                                     sdk_rf_init_field_word=rf_field_word,
                                     mac_phy_control_approx=mac, sdk_mac_phy_control=mac_word,
                                     pbus_control_approx=control, sdk_pbus_control=control_word,
-                                    pbus_transfer_approx=transfer, sdk_pbus_read_words=read_words)
+                                    pbus_transfer_approx=transfer, sdk_pbus_read_words=read_words,
+                                    rf_i2c_host1_approx=host1)
+
+    def test_rf_host1_is_explicit_and_not_physical_or_network_acceptance(self):
+        ordinary = self.run_fake_trace(name="host1-off")
+        self.assertFalse(ordinary["forwardedRfHost1Approx"])
+        supplied = self.run_fake_trace(PANIC, name="host1-on", host1=True)
+        self.assertTrue(supplied["forwardedRfHost1Approx"])
+        self.assertTrue(supplied["experimentalRfI2cHost1Approx"])
+        self.assertFalse(supplied["physicalRfI2cHost1Qualified"])
+        self.assertFalse(supplied["rfI2cHost1TimingQualified"])
+        self.assertFalse(supplied["associationQualified"])
+        self.assertFalse(supplied["packetExchangeQualified"])
+
+    def test_rf_host1_invalid_arguments_rejected_before_io(self):
+        for index, value in enumerate((None, 0, 1, "on")):
+            out = self.root / ("bad-host1-" + str(index))
+            with self.subTest(value=value), patch.object(station, "trace") as call:
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"), out,
+                                     rf_i2c_host1_approx=value)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, rf_i2c_host1_approx=value)
+                connection.assert_not_called()
+        with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+            with self.assertRaisesRegex(RuntimeError, "requires explicit RTC"):
+                station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                              1, {}, rf_i2c_host1_approx=True)
+            connection.assert_not_called()
+
+    def test_real_trace_rf_host1_argv_is_opt_in(self):
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled), \
+                 patch("trace_esp8266_rom_boot.socket.socket") as connection, \
+                 patch("trace_esp8266_rom_boot.StoppedQTest",
+                       side_effect=RuntimeError("synthetic-launch-boundary")) as launch:
+                listener = connection.return_value.__enter__.return_value
+                listener.getsockname.return_value = ("127.0.0.1", 1)
+                with self.assertRaisesRegex(RuntimeError, "synthetic-launch-boundary"):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, rtc_power_approx=True, rf_i2c_host1_approx=enabled)
+                launch.assert_called_once()
+                argv = launch.call_args.args[0]
+                self.assertEqual(argv.count("driver=esp8266.sar,property=rf-i2c-host1-approx,value=on"),
+                                 int(enabled))
 
     def test_transfer_profile_is_explicit_and_not_network_acceptance(self):
         ordinary = self.run_fake_trace(name="ordinary-transfer")

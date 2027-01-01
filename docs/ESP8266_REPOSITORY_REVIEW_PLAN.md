@@ -24,10 +24,18 @@ The [synthetic PBUS transfer successor](ESP8266_PBUS_TRANSFER.md) is now
 collected with 78 C tests, eighteen preceding controllers, the actual-ROM
 component, five startup rejections and full Hello +/-2%. It declares its
 mirroring/latency assumptions and advances station to internal-I2C write32
-`0x60000d04`, host 1/block `0x62`/register 0. The next source pass must join
+`0x60000d04`, host 1/block `0x62`/register 0. At that checkpoint the next pass was to join
 that actual SDK path to ROM packing and any community corroboration without
 aliasing the existing even-host model slots. Physical analog/RF effects,
 networking and the broader repository passes remain open.
+
+The [host1 successor](ESP8266_RF_I2C_HOST1.md) now joins that SDK/ROM contract
+and qualifies the explicit four-control-byte subset with 81 C cases, composed
+compatibility and full Hello +/-2%. An actual station command completes and
+the next read is `0x60009a2c`, PC `0x40258c8d` in `stop_dig_rx`, confirmed by
+the first generic log and exact instruction/effective address. Review that
+word's accesses and surrounding state next. Source names and community RF
+interpretations remain hypotheses until the ESP8266 evidence supports them.
 
 ## Starting checkpoint
 

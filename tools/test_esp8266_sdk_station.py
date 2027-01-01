@@ -49,8 +49,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              rf_init_field_approx=False, sdk_rf_init_field_word=None,
              mac_phy_control_approx=False, sdk_mac_phy_control=None,
              pbus_control_approx=False, sdk_pbus_control=None,
-             pbus_transfer_approx=False, sdk_pbus_read_words=None):
+             pbus_transfer_approx=False, sdk_pbus_read_words=None,
+             rf_i2c_host1_approx=False):
     need(1 <= seconds <= 10, "Station observation bound")
+    need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
          "Synthetic SDK BB sample must fit 13 bits")
@@ -114,6 +116,9 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   pbusWindowMirroringAssumed=pbus_transfer_approx,
                   physicalPbusTransferQualified=False,
                   pbusTransferTimingQualified=False,
+                  experimentalRfI2cHost1Approx=rf_i2c_host1_approx,
+                  physicalRfI2cHost1Qualified=False,
+                  rfI2cHost1TimingQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -132,7 +137,8 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               pbus_control_approx=pbus_control_approx,
               sdk_pbus_control=sdk_pbus_control,
               pbus_transfer_approx=pbus_transfer_approx,
-              sdk_pbus_read_words=sdk_pbus_read_words)
+              sdk_pbus_read_words=sdk_pbus_read_words,
+              rf_i2c_host1_approx=rf_i2c_host1_approx)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -209,6 +215,8 @@ def main():
                         help="Declared synthetic PBUS control input, not a physical reset value")
     parser.add_argument("--pbus-transfer-approx", action="store_true",
                         help="Opt into synchronous synthetic PBUS register-file transfers; no RF model")
+    parser.add_argument("--rf-i2c-host1-approx", action="store_true",
+                        help="Explicit synthetic internal-I2C host1 control-byte subset")
     parser.add_argument("--sdk-pbus-read-words", nargs=5, type=lambda value: int(value, 0),
                         help="Five synthetic initial packed-window words; not physical calibration data")
     args = parser.parse_args()
@@ -227,7 +235,8 @@ def main():
                       pbus_control_approx=args.pbus_control_approx,
                       sdk_pbus_control=args.sdk_pbus_control,
                       pbus_transfer_approx=args.pbus_transfer_approx,
-                      sdk_pbus_read_words=args.sdk_pbus_read_words)
+                      sdk_pbus_read_words=args.sdk_pbus_read_words,
+                      rf_i2c_host1_approx=args.rf_i2c_host1_approx)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

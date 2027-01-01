@@ -131,10 +131,11 @@
 ; 60000908: Watchdog second interval exponent; nominal 2^n * 0.8 ms
 ; 60000914: Watchdog feed; writing 0x73 restarts the first interval
 ; 60000d00: internal analog I2C host0 command/data, write bit24/busy bit25 (ROM-checked)
+; 60000d04: internal analog I2C host1 command/data (ROM host formula); SDK block0x62 control bytes, physical meanings unverified
 ; 60000d08: internal analog I2C host2 command/data (ROM host address formula)
 ; 60000d10: internal analog I2C host4 command/data; BBPLL uses reviewed SDK byte pairs
 ; 60000d40: SDK clock profile RMW (word & ~0x0c)|8; physical fields unverified
-; 60000d48: SAR unknown register; only observed zero clear accepted by explicit experiment
+; 60000d48: SAR undocumented control: ROM zero write and later SDK bit0/bit1 sequences; physical effects unqualified
 ; 60000f00: UART1 FIFO data
 ; 60000f04: UART1 raw interrupt status
 ; 60000f08: UART1 masked interrupt status
@@ -7497,7 +7498,7 @@
 ; literal[0x40003f54]=0x60000a00
 40004073:	ffb831        	l32r	a3, 40003f54 <GetUartDevice+0x8>
 40004076:	0020c0        	memw
-; STATIC CANDIDATE address 0x60000d48: SAR unknown register; only observed zero clear accepted by explicit experiment; path not proven
+; STATIC CANDIDATE address 0x60000d48: SAR undocumented control: ROM zero write and later SDK bit0/bit1 sequences; physical effects unqualified; path not proven
 40004079:	d26322        	s32i	a2, a3, 0x348
 4000407c:	f00d      	ret.n
 4000407e:	120000        	excw

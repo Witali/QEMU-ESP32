@@ -26,11 +26,15 @@ struct Esp8266SarState {
     MemoryRegion clock_mmio;
     bool allow_rom_clear;
     bool clock_approx;
+    bool rf_i2c_host1_approx;
     uint32_t observed_clears;
     uint32_t reset_control;
     uint32_t clock_profile;
     uint32_t i2c_completions;
+    uint32_t model_host1_completions;
     Esp8266AnalogHost hosts[3];
+    /* Separate ROM host_id 1; hosts[] retains its original 0/2/4 ordering. */
+    Esp8266AnalogHost rf_host1;
 };
 
 #endif

@@ -3,7 +3,33 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the synthetic PBUS transfer milestone is collected.**
+**Current status: active; the internal-I2C host1 milestone is collected.**
+The [independent host1 subset](ESP8266_RF_I2C_HOST1.md) appends separate state
+for block `0x62`, registers 0/4/10/11, while preserving ROM hosts 0/2/4. Byte
+storage, zero reset and 1000 ns completion are explicit software approximations;
+no PLL-lock, calibration, RF-ready, clock or IRQ effect is synthesized.
+Actual products pass all 81 unskipped C cases, the composed eighteen preceding
+controllers, real-ROM component and five expected startup rejections.
+Thirty-nine pure observer controls pass ordinary and optimized Python.
+Hello World completes eleven +/-2% virtual delays, two ordered ROM entries
+and two greetings; maximum absolute error is 0.039983%.
+
+Host1 off retains panic PC `0x4010481a`, with no generic access field. Host1 on
+completes the initial SDK command and reaches genuine read32 `0x60009a2c`,
+PC `0x40258c8d` in `stop_dig_rx`. The original fixture and manifest-preflight
+negatives remain preserved; the corrected test-only binary is a separate
+producer and the model was not rebuilt for that fixture fix. The connected
+board's port/family was identified separately under sole physical ownership;
+that check did not modify firmware or qualify analog behavior. See the
+[collected result](validation/esp8266-rf-i2c-host1.json).
+
+Next, establish the `0x60009a2c` read/RMW and receiver-control contract from
+SDK/ROM and an appropriately instrumented physical reference. Initialization,
+MAC/DMA/IRQ/network traffic and our exact yoRadio handoff remain open. Installed
+and consumer-pinned runtimes remain unchanged.
+
+The preceding synthetic PBUS transfer milestone remains collected on its
+original products:
 The [independent default-off transfer subset](ESP8266_PBUS_TRANSFER.md) supports
 canonical mode1 packets and one shared five-word window with fourteen aliased
 fields. Write-to-window mirroring is explicitly our functional assumption;
@@ -21,13 +47,21 @@ This is joined from the first guest panic frame and exact SDK store, with no
 generic invalid-access field or EXCVADDR observation. See the
 [collected result](validation/esp8266-pbus-transfer.json).
 
-Next, establish that odd-host internal-I2C contract from SDK/ROM and the
+At that checkpoint, the next contract was odd-host internal I2C from SDK/ROM and the
 [ordered source review](ESP8266_REPOSITORY_REVIEW_PLAN.md), preserving existing
 ROM hosts 0/2/4 and their bank/busy/reset behavior. Later
 initialization, MAC/DMA/IRQ/network behavior and the exact yoRadio handoff
 remain open. The [source reuse matrix](ESP8266_SOURCE_REUSE_MATRIX.md) records
 checked contracts and deferred repository passes. No physical-board operation
 or installed-runtime replacement occurred in this continuation.
+
+The host1 successor independently joins 35 SDK instructions/three literals and
+ten mask-ROM instructions/two literals. Its original compatibility attempt
+has a classic outer positive and 77 C positives before the compact-global
+fixture fails. The positive 23-row successor composes only that actual outer
+prefix with the corrected full C controller and never-run suffix; it does not
+relabel the failed family or claim all negative inner guests had clean QMP
+closure. The physical family-only check is separate from register semantics.
 
 The preceding [MAC/PHY control](ESP8266_MAC_PHY_CONTROL.md) qualification remains
 72 C tests/eighteen controllers on its original products. Thirty-three pure
@@ -120,7 +154,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Synthetic transfer profile passes 78 C tests, 18 prior controllers, actual-ROM component, 5 startup guards and full Hello +/-2% | Next source-bound write `0x60000d04`, host 1/block `0x62`/register 0; transfer off retains packed-store PC `0x402560c6`. Both generic-access fields are absent; station initialization/association/IP/packets stay open |
+| Official station example | Host1 subset passes 81 C tests, composed 18 prior controllers, actual-ROM component, 5 startup guards and full Hello +/-2% | One actual host1 completion then generic read32 `0x60009a2c`/PC `0x40258c8d` in `stop_dig_rx`; host1 off retains PC `0x4010481a`. Station initialization/association/IP/packets stay open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -233,8 +267,15 @@ completed execution, and passing one milestone does not complete the full goal.
       eighteen preceding controllers, real-ROM component, five startup guards,
       full Hello +/-2% and default/explicit station diagnostics. Mirroring and
       zero modeled latency are declared assumptions, not physical RF results.
-- [ ] Establish the next odd-host internal-I2C write at `0x60000d04` and its
+- [x] Establish the next odd-host internal-I2C write at `0x60000d04` and its
       state/packing/reset contract without aliasing existing ROM hosts 0/2/4.
+- [x] Implement and compile the separately gated host1 control-byte candidate,
+      verify its SDK/ROM instruction/literal joins and pass 39 ordinary/39
+      optimized observer controls. Preserve the fixture/preflight negatives.
+- [x] Qualify the corrected 81-case compatibility composition, full Hello +/-2%
+      and default/enabled station diagnostics on the actual host1 products.
+- [ ] Establish the next actual `stop_dig_rx` read/RMW at `0x60009a2c`, preserving
+      strict behavior and keeping unknown receiver/analog effects explicit.
 - [ ] Establish broader physical PBUS/analog effects and required RF/status
       behavior; the synthetic register-file subset does not qualify them.
 - [x] Build and qualify the explicitly instrumented official station example,

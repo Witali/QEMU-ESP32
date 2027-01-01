@@ -60,3 +60,18 @@ observe two normal unmodified SDK greetings with the current ESP8266-only
 Our ESP8266 yoRadio build follows that Hello World milestone, with separately
 reviewed networking/audio/peripheral boundaries. Matching ESP32 peripheral
 names do not establish matching ESP8266 register behavior.
+
+## Scoped fixture and compiler preparation notes
+
+For QOM type names containing dots, such as `esp8266.sar`, use explicit
+`-global driver=esp8266.sar,property=<name>,value=<value>` operands. In the
+selected tree, compact `esp8266.sar.<property>=<value>` produces an invalid
+class warning and leaves the intended option disabled. The
+[host1 fixture negative](ESP8266_RF_I2C_HOST1.md) preserves the actual failure;
+this is a parser/argument lesson, not evidence about the register callback.
+
+When deriving a thin compiler case from the retained Windows owner, preserve
+the complete required manifest schema. In particular its materialized-header
+namespace checks still require `baseSourceRoot`, even if only one test TU
+will compile. Bind the original namespace authority rather than removing
+those guards, and reject an incomplete manifest during preparation.

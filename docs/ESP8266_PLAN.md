@@ -1,6 +1,6 @@
 # ESP8266 application bring-up plan
 
-Updated 1 January 2027 after the synthetic PBUS transfer qualification.
+Updated 1 January 2027 after the internal-I2C host1 qualification.
 
 The official station continuation is **resumed by the active goal continuation**.
 The [saved repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md) defines
@@ -8,7 +8,24 @@ the next source/license/register pass and finite validation gates. Resume only
 under the fresh source/product-bound workflow; earlier qualification stays attached
 to its original products.
 
-The [current synthetic PBUS qualification](validation/esp8266-pbus-transfer.json)
+The [current host1 qualification](validation/esp8266-rf-i2c-host1.json) passes
+81 C cases, the composed eighteen preceding controllers, retained ROM component,
+five startup rejections and full Hello World with eleven +/-2% virtual delays
+and normal restart. The [default-off host1 subset](ESP8266_RF_I2C_HOST1.md) uses
+separate state for block `0x62` registers 0/4/10/11; byte storage, zero reset
+and 1 us completion remain our approximation. The actual station completes its
+initial host1 operation and reaches read32 `0x60009a2c`, PC `0x40258c8d` in
+`stop_dig_rx`. Host1 off retains PC `0x4010481a` with generic access absent.
+The first fixture failure and thin manifest-preflight failure remain negative;
+the corrected Ctest is a separate actual producer with unchanged emulator.
+All positive owners close naturally; no installed runtime or firmware changed.
+
+Next establish that receiver-control word's SDK/ROM access/RMW and obtain an
+appropriately bounded physical reference. A separate family/port identification
+is not analog/clock/reset evidence. Preserve existing host0/2/4 state/latency,
+all earlier negatives and the remaining network/yoRadio gates.
+
+The preceding [synthetic PBUS qualification](validation/esp8266-pbus-transfer.json)
 passes 78 C cases, eighteen preceding compatibility controllers, an actual-ROM
 component controller, five startup rejection rows and 41 ordinary/41 optimized
 pure controls. Full Hello World completes eleven +/-2% virtual delays and
@@ -22,7 +39,7 @@ registers and exact store instruction. All owned cases close naturally, with
 no board or installed-runtime change. Broader PBUS/RF effects, station
 networking and yoRadio remain open.
 
-The next finite stage must establish odd-host I2C without aliasing existing
+At that checkpoint the next finite stage was odd-host I2C without aliasing existing
 SAR model slots for ROM hosts 0/2/4. Preserve their banks, busy/error/reset
 and clock contracts. The earlier mode-only 75-test qualification and its
 frozen advisory count66 remain historical; the new case's advisory and actual

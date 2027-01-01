@@ -1,0 +1,147 @@
+{
+  "sourceBase": "4f1de3f3e14215c61ae07f65af4fc7f1313b98ea",
+  "sourceBodies": {
+    "hw/misc/esp8266_sar.c": "daf4dc240c8735e5705c6c0d96878fd1ecb131b0d089e68824e6272907e20f8e",
+    "include/hw/misc/esp8266_sar.h": "a14129377943bd7e313048c332e7244e98986bdffd9ad74159877e28b70b3a8c",
+    "hw/xtensa/esp8266.c": "5bf62954ebc5a4fa03df0a6d73af3cc10e24639747f95486d81f1fcc005d5ac2",
+    "include/hw/misc/esp8266_phy.h": "8ee4f1a3a1aa0844f6ca5ef7ffdd7f93aea14ecd64075733b79297f5494168a6",
+    "tests/qtest/esp8266-test.c": "da8bae54f3a371dcbb5f271c4912a1b6f6d3f0e489473641770e78a6854842c5",
+    "tools/trace_esp8266_rom_boot.py": "24970b228951f9bbc7f6dc7ebe76a4b8a503699171e7762c7a59746909f198d8",
+    "tools/test_esp8266_sdk_station.py": "8de6d5609d4718ba7c34ec6fe82bec15be686931fa578b13f0792fd6dc859d6e",
+    "tests/unit/test-esp8266-station-observer.py": "0569baf5a98b20449f6a97341c75cec52989ea5d0bdf5ff6e59e0fcec9af1632"
+  },
+  "products": {
+    "qemu-system-xtensa.exe": "0d82e489fd87864da7bdfe7b20ab3f1d575546fc851eb8e08aff8b8b1b202b8f",
+    "esp8266-test.exe": "0853efeb146e2dec1f5610fb3973e630bc3c5e099e52371408111cd390364516"
+  },
+  "collection": "Task-owner actual-output collection without replay",
+  "independentOriginalModelSourceReview": true,
+  "independentRuntimeCollectionAtSnapshot": false,
+  "compilation": {
+    "modelStages": 5,
+    "testOnlySuccessorStages": 2,
+    "modelRebuiltForFixture": false,
+    "preWorkerMetadataNegativePreserved": true
+  },
+  "compatibility": {
+    "passed": true,
+    "originalFamilyPassed": false,
+    "originalCTapPositivePrefix": 77,
+    "reusedClassicOuterPositives": 1,
+    "continuationRows": 23,
+    "continuationExitZeroRows": 18,
+    "expectedStartupExitOneRows": 5,
+    "totalExpectedPositives": 24,
+    "esp8266CTests": 81,
+    "skipped": 0,
+    "retainedProducts": 7,
+    "riscvRebuilt": false,
+    "negativeInnerQmpClosureNotClaimed": true
+  },
+  "retainedRomComponent": {
+    "passed": true,
+    "forceEntries": 6,
+    "readEntries": 10,
+    "passes": 2,
+    "hostResetUsedForComponent": true,
+    "sdkBootQualificationSeparate": true
+  },
+  "hello": {
+    "fullCyclePassed": true,
+    "delaysPassed": 11,
+    "tolerancePercent": 2,
+    "minDelayUs": 999600.17,
+    "maxDelayUs": 1000228.245,
+    "maxAbsoluteErrorPercent": 0.039983,
+    "romEntries": 2,
+    "greetings": 2,
+    "hostResetUsed": false,
+    "wallClockOrSiliconTimingQualified": false
+  },
+  "station": [
+    {
+      "host1Enabled": false,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x4010481a",
+      "genericInvalidAccessFieldPresent": false,
+      "genericInvalidAccess": null,
+      "modelHost1Completions": null,
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    },
+    {
+      "host1Enabled": true,
+      "diagnosticCollected": true,
+      "firstPanicPC": "0x40258c8d",
+      "genericInvalidAccessFieldPresent": true,
+      "genericInvalidAccess": {
+        "operation": "read",
+        "address": "0x60009a2c",
+        "bytes": 4
+      },
+      "modelHost1Completions": 1,
+      "stationInitFinished": false,
+      "associationQualified": false,
+      "dhcpQualified": false,
+      "packetExchangeQualified": false,
+      "privateFlashChangedSectors": [
+        "0x9000"
+      ]
+    }
+  ],
+  "nextAccess": {
+    "firstPanicPC": "0x40258c8d",
+    "operation": "read",
+    "address": "0x60009a2c",
+    "bytes": 4,
+    "sdkFunction": "stop_dig_rx",
+    "instruction": "l32i.n",
+    "instructionBytes": "2803",
+    "addressOperand": "A3",
+    "offsetBytes": 0,
+    "destination": "A2",
+    "genericInvalidAccessFieldPresent": true,
+    "firstPanicEffectiveAddressJoined": true,
+    "modelHost1Completions": 1,
+    "initialSourceTupleCompleted": true,
+    "rawCommandDataOrUartPublished": false,
+    "physicalBoardAccessed": false
+  },
+  "sourceEvidence": {
+    "sdkInstructionJoins": 35,
+    "sdkLiteralJoins": 3,
+    "romInstructionJoins": 10,
+    "romLiteralJoins": 2,
+    "hostId": 1,
+    "block": "0x62",
+    "registers": [
+      0,
+      4,
+      10,
+      11
+    ],
+    "laterStaticTuplesNotClaimedAsStationExecution": true
+  },
+  "pureObserverTests": {
+    "ordinary": 39,
+    "optimized": 39,
+    "passed": true
+  },
+  "defaultHost1Enabled": false,
+  "requiresClockApprox": true,
+  "modeledTransferNs": 1000,
+  "byteStorageAndZeroResetAreApproximate": true,
+  "physicalAnalogOrPllQualified": false,
+  "registerSemanticsPhysicalReferenceRun": false,
+  "separatePortFamilyIdentificationIsNotAnalogEvidence": true,
+  "ownSerialActorStarted": false,
+  "physicalFlashModified": false,
+  "installedRuntimeChanged": false,
+  "positiveOwnersNaturallyClosed": true,
+  "priorHistoricalNegativesRetained": true
+}

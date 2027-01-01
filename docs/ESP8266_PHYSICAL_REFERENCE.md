@@ -28,6 +28,15 @@ measurements on the tested board and **OUR APPROXIMATION**. State unresolved
 bits, timing precision and reset/retention limits explicitly. A measured
 subset must not be described as the complete silicon contract.
 
+After reconnecting boards, do not treat a previous COM number or USB-UART
+adapter description as a current chip-family binding. Use one coordinated
+owner and a minimal ROM-family check before a target-specific transaction;
+preserve the normal-boot reset request and actual serial closure separately.
+Family classification does not verify the board wiring, installed firmware
+or a current preimage. Reconfirm those independent gates before any authorized
+programming/reference-and-restore case, and never probe a separately owned
+candidate concurrently.
+
 ## Possible later route: external JTAG using an RP2040 Pico
 
 The ESP8266 JTAG signals use GPIO12/TDI, GPIO13/TCK, GPIO14/TMS and GPIO15/TDO.

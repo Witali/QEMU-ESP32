@@ -75,10 +75,19 @@ window is explicitly an unverified physical assumption. Actual products pass
 78 C tests, the eighteen old controllers, an actual-ROM component, five
 startup rejections and full Hello +/-2%. No third-party driver body is copied.
 
-The supplied-input station now reaches internal-I2C host 1, write32
+At that checkpoint, the supplied-input station reached internal-I2C host 1, write32
 `0x60000d04` at `0x4010481a`, block `0x62`, register 0. This is first-panic
 register/SDK instruction evidence, with no generic MMIO record. Existing SAR
 slots represent ROM hosts 0/2/4; the new odd host must not alias one of them.
 Revisit `rf_i2c.c` only as corroborating software evidence, preserving actual
 ESP8266 SDK/ROM priority and unknown physical analog effects. Driver startup,
 MAC/DMA/IRQ, association, DHCP and packets remain unqualified.
+
+The [host1 successor](ESP8266_RF_I2C_HOST1.md) now independently qualifies
+that four-byte command endpoint and only block `0x62` registers 0/4/10/11 as a
+default-off software byte register file approximation. It preserves the old host array,
+clock and reset contracts, passes 81 C cases/composed compatibility/full Hello,
+and proves one actual station completion before read `0x60009a2c` in `stop_dig_rx`.
+SDK `rom_write_rfpll_sdm` actually targets block `0x63`/host0; no name-based
+register transfer is made. Establish the new actual word's contract next,
+using ESP8266 SDK/ROM and appropriately scoped board data before any analogy.

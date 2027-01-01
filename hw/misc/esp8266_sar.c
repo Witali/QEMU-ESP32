@@ -16,6 +16,16 @@
  * reset cancellation and 0x60000d40 profile latch are OUR APPROXIMATION, not
  * verified silicon behavior. No PLL lock, RF calibration or analog signal
  * is synthesized. See docs/ESP8266_ANALOG_I2C.md for the exact evidence.
+ *
+ * rf-i2c-host1-approx independently opts into ROM host_id 1 (0x60000d04)
+ * when clock-approx is also selected. The actual SDK chip_v6_rf_init writes
+ * block 0x62/register 0; rf_i2c_init and rom_rfpll_reset additionally use
+ * registers 4, 10 and 11 on this host/block. Only these four byte fields are
+ * admitted. Their byte storage, zero reset and 1 us completion reuse OUR
+ * SOFTWARE APPROXIMATION, not a measured PLL state or analog specification.
+ * No lock/calibration result, ready bit, clock/IRQ/power/RF effect is created.
+ * In particular rom_write_rfpll_sdm uses block 0x63/host 0, not this bank.
+ * Host1 has separate state; the old hosts[] still represent ROM IDs 0/2/4.
  */
 
 #include "qemu/osdep.h"
@@ -29,6 +39,8 @@
 #define I2C_WRITE BIT(24)
 #define I2C_BUSY BIT(25)
 #define I2C_TRANSFER_NS 1000
+#define I2C_ROM_HOST1_OFFSET 4
+#define I2C_SDK_RFPLL_BLOCK 0x62
 /* SDK sequence labels, not verified PLL source/lock bit definitions. */
 #define SAR_PROFILE_BOOTSTRAP 0
 #define SAR_PROFILE_SDK_BBPLL_BEGIN 8
@@ -55,6 +67,31 @@ static bool esp8266_analog_register(unsigned host, uint32_t command)
     }
 }
 
+static Esp8266AnalogHost *esp8266_analog_host(Esp8266SarState *s,
+                                             hwaddr address, unsigned size)
+{
+    if (!s->clock_approx || size != 4) {
+        return NULL;
+    }
+    if (address % 8 == 0 && address / 8 < ARRAY_SIZE(s->hosts)) {
+        return &s->hosts[address / 8];
+    }
+    if (s->rf_i2c_host1_approx && address == I2C_ROM_HOST1_OFFSET) {
+        return &s->rf_host1;
+    }
+    return NULL;
+}
+
+static bool esp8266_analog_rf_host1_register(uint32_t command)
+{
+    unsigned block = command & 0xff;
+    unsigned reg = (command >> 8) & 0xff;
+
+    /* SDK-observed control-byte accesses; physical field meanings unknown. */
+    return block == I2C_SDK_RFPLL_BLOCK &&
+           (reg == 0 || reg == 4 || reg == 10 || reg == 11);
+}
+
 static void esp8266_analog_complete(void *opaque)
 {
     Esp8266AnalogHost *h = opaque;
@@ -69,6 +106,9 @@ static void esp8266_analog_complete(void *opaque)
     if (h->sar->i2c_completions != UINT32_MAX) {
         h->sar->i2c_completions++;
     }
+    if (h == &h->sar->rf_host1 && h->sar->model_host1_completions != UINT32_MAX) {
+        h->sar->model_host1_completions++;
+    }
     qemu_log_mask(LOG_UNIMP, "esp8266.sar: approximate I2C complete 0x%x\n",
                   h->command);
 }
@@ -78,12 +118,13 @@ static MemTxResult esp8266_analog_read(void *opaque, hwaddr address,
                                      MemTxAttrs attrs)
 {
     Esp8266SarState *s = opaque;
+    Esp8266AnalogHost *h = esp8266_analog_host(s, address, size);
 
     *value = 0;
-    if (!s->clock_approx || address % 8 || address / 8 >= 3) {
+    if (!h) {
         return MEMTX_ERROR;
     }
-    *value = s->hosts[address / 8].command;
+    *value = h->command;
     return MEMTX_OK;
 }
 
@@ -92,15 +133,15 @@ static MemTxResult esp8266_analog_write(void *opaque, hwaddr address,
                                       MemTxAttrs attrs)
 {
     Esp8266SarState *s = opaque;
-    Esp8266AnalogHost *h;
+    Esp8266AnalogHost *h = esp8266_analog_host(s, address, size);
 
-    if (!s->clock_approx || address % 8 || address / 8 >= 3 ||
+    if (!h ||
         value & ~0x01ffffffU ||
         (!(value & I2C_WRITE) && (value & 0x00ff0000U)) ||
-        !esp8266_analog_register(address / 8, value)) {
+        !(h == &s->rf_host1 ? esp8266_analog_rf_host1_register(value) :
+                             esp8266_analog_register(address / 8, value))) {
         return MEMTX_ERROR;
     }
-    h = &s->hosts[address / 8];
     /* Our policy: no queuing or replacement while this host is busy. */
     if (h->command & I2C_BUSY) {
         return MEMTX_ERROR;
@@ -218,11 +259,15 @@ static void esp8266_sar_reset(DeviceState *dev)
     s->reset_control = 0;
     s->clock_profile = SAR_PROFILE_BOOTSTRAP;
     s->i2c_completions = 0;
+    s->model_host1_completions = 0;
     for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
         timer_del(s->hosts[i].timer);
         s->hosts[i].command = 0;
         memset(s->hosts[i].registers, 0, sizeof(s->hosts[i].registers));
     }
+    timer_del(s->rf_host1.timer);
+    s->rf_host1.command = 0;
+    memset(s->rf_host1.registers, 0, sizeof(s->rf_host1.registers));
 }
 
 static void esp8266_sar_init(Object *obj)
@@ -243,12 +288,18 @@ static void esp8266_sar_init(Object *obj)
         s->hosts[i].timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
                                         esp8266_analog_complete, &s->hosts[i]);
     }
+    s->rf_host1.sar = s;
+    s->rf_host1.timer = timer_new_ns(QEMU_CLOCK_VIRTUAL,
+                                    esp8266_analog_complete, &s->rf_host1);
     object_property_add_uint32_ptr(obj, "observed-clears", &s->observed_clears,
                                    OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "clock-profile", &s->clock_profile,
                                    OBJ_PROP_FLAG_READ);
     object_property_add_uint32_ptr(obj, "i2c-completions", &s->i2c_completions,
                                    OBJ_PROP_FLAG_READ);
+    /* Read-only model diagnostic, not a hardware register or calibration bit. */
+    object_property_add_uint32_ptr(obj, "model-host1-completions",
+                                   &s->model_host1_completions, OBJ_PROP_FLAG_READ);
 }
 
 static void esp8266_sar_finalize(Object *obj)
@@ -258,12 +309,15 @@ static void esp8266_sar_finalize(Object *obj)
     for (int i = 0; i < ARRAY_SIZE(s->hosts); i++) {
         timer_free(s->hosts[i].timer);
     }
+    timer_free(s->rf_host1.timer);
 }
 
 static const Property esp8266_sar_properties[] = {
     DEFINE_PROP_BOOL("allow-rom-clear", Esp8266SarState,
                      allow_rom_clear, false),
     DEFINE_PROP_BOOL("clock-approx", Esp8266SarState, clock_approx, false),
+    DEFINE_PROP_BOOL("rf-i2c-host1-approx", Esp8266SarState,
+                     rf_i2c_host1_approx, false),
     DEFINE_PROP_END_OF_LIST(),
 };
 

@@ -67,7 +67,11 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rf_init_field_approx=False, sdk_rf_init_field_word=None,
           mac_phy_control_approx=False, sdk_mac_phy_control=None,
           pbus_control_approx=False, sdk_pbus_control=None,
-          pbus_transfer_approx=False, sdk_pbus_read_words=None):
+          pbus_transfer_approx=False, sdk_pbus_read_words=None,
+          rf_i2c_host1_approx=False):
+    need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
+    need(not rf_i2c_host1_approx or rtc_power_approx,
+         "RF I2C host1 requires explicit RTC power approximation")
     need(icount_sleep in ("on", "off"), "Unsupported icount sleep profile")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= 0x1fff),
@@ -187,6 +191,9 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
             for index, value in enumerate(sdk_pbus_read_words):
                 argv += ["-global", "driver=esp8266.phy-config,"
                          f"property=sdk-pbus-read-word{index},value={value}"]
+        if rf_i2c_host1_approx:
+            argv += ["-global", "driver=esp8266.sar,"
+                     "property=rf-i2c-host1-approx,value=on"]
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)
@@ -230,6 +237,12 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
                 need(not qmp(stream, "query-status")["running"], "Guest stop")
                 result["tracePhase"] = "inspect"
                 result["registersAfter"] = registers(stream)
+                if rf_i2c_host1_approx:
+                    count = qmp(stream, "qom-get", path="/machine/soc/sar",
+                                property="model-host1-completions")
+                    need(type(count) is int and 0 <= count <= 0xffffffff,
+                         "Invalid model host1 completion diagnostic")
+                    result["modelRfI2cHost1Completions"] = count
                 result["cacheControl"] = vm.read(0x3ff0000c)
                 result["cacheAllocation"] = vm.read(0x3ff00024)
                 # Read-only state after stop: distinguish a missed timer from

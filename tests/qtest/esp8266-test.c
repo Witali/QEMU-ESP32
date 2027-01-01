@@ -2405,8 +2405,10 @@ static void test_sar_observed_clear(void)
 #define ANALOG_BUSY (1U << 25)
 #define ANALOG_NS 1000ULL /* Explicit model policy, not a measured bus rate. */
 #define ANALOG0 0x60000d00
+#define ANALOG1 0x60000d04
 #define ANALOG2 0x60000d08
 #define ANALOG4 0x60000d10
+#define ANALOG_HOST1_BLOCK 0x62U
 
 static QTestState *start_analog(void)
 {
@@ -2640,6 +2642,157 @@ static void test_sar_i2c_reset(void)
     g_assert_cmpuint(qom_uint(s, "/machine/soc/sar", "i2c-completions"), ==, 0);
     g_assert_cmphex(analog_read_byte(s, ANALOG0, 0x0f77), ==, 0);
     g_assert_cmphex(analog_read_byte(s, ANALOG2, 0x086a), ==, 0);
+    qtest_quit(s);
+}
+
+static QTestState *start_analog_host1(void)
+{
+    return qtest_init("-machine esp8266,rtc-power-approx=on "
+                      "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=on "
+                      "-serial null -serial null");
+}
+
+static uint32_t analog_host1_read_byte(QTestState *s, uint32_t select)
+{
+    uint32_t value;
+
+    qtest_writel(s, ANALOG1, select);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, select | ANALOG_BUSY);
+    qtest_clock_step(s, ANALOG_NS);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value & ANALOG_BUSY, ==, 0);
+    return (value >> 16) & 0xff;
+}
+
+static void test_sar_i2c_host1_gates(void)
+{
+    const uint32_t command = ANALOG_WRITE | 0x280062;
+
+    for (unsigned flags = 0; flags < 4; flags++) {
+        QTestState *s = qtest_initf("-machine esp8266,rtc-power-approx=%s "
+            "-global driver=esp8266.sar,property=rf-i2c-host1-approx,value=%s "
+            "-serial null -serial null",
+            flags & 1 ? "on" : "off", flags & 2 ? "on" : "off");
+        uint32_t value;
+
+        qtest_writel(s, ANALOG1, command);
+        qtest_clock_step(s, 2 * ANALOG_NS);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, flags == 3 ? command : 0);
+        value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+        g_assert_cmpuint(value, ==, flags == 3 ? 1 : 0);
+        value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
+        g_assert_cmpuint(value, ==, flags == 3 ? 1 : 0);
+        value = qtest_readl(s, ANALOG2);
+        g_assert_cmphex(value, ==, 0);
+        qtest_quit(s);
+    }
+}
+
+static void test_sar_i2c_host1_transfer(void)
+{
+    /* Actual SDK byte writes, not measured silicon defaults/calibration. */
+    static const uint8_t registers[] = { 0, 4, 10, 11 };
+    static const uint8_t data[] = { 40, 175, 166, 192 };
+    QTestState *s = start_analog_host1();
+    uint32_t value;
+
+    qtest_writel(s, RTC_PULSE_RESET_GUARD, PULSE_RESET_GUARD_VALUE);
+    for (unsigned i = 0; i < ARRAY_SIZE(registers); i++) {
+        uint32_t select = ANALOG_HOST1_BLOCK | (registers[i] << 8);
+        uint32_t command = ANALOG_WRITE | select | (data[i] << 16);
+
+        value = analog_host1_read_byte(s, select);
+        g_assert_cmphex(value, ==, 0); /* Declared synthetic reset policy. */
+        qtest_writel(s, ANALOG1, command);
+        qtest_clock_step(s, ANALOG_NS - 1);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, command | ANALOG_BUSY);
+        qtest_writel(s, ANALOG1, select); /* A busy host cannot be replaced. */
+        qtest_clock_step(s, 1);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, command);
+        value = analog_host1_read_byte(s, select);
+        g_assert_cmphex(value, ==, data[i]);
+    }
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 3 * ARRAY_SIZE(registers));
+    value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
+    g_assert_cmpuint(value, ==, 3 * ARRAY_SIZE(registers));
+    value = analog_host1_read_byte(s, 0x0462);
+    value = (value & ~0x1cU) | 0x14U; /* Masked software RMW, no analog claim. */
+    qtest_writel(s, ANALOG1, ANALOG_WRITE | 0x0462 | (value << 16));
+    qtest_clock_step(s, ANALOG_NS);
+    value = analog_host1_read_byte(s, 0x0462);
+    g_assert_cmphex(value, ==, 0xb7);
+    value = qtest_readl(s, 0x3ff00014);
+    g_assert_cmphex(value, ==, 0);
+    value = qtest_readl(s, RTC_PULSE_RESET_GUARD);
+    g_assert_cmphex(value, ==, PULSE_RESET_GUARD_VALUE);
+    value = qom_uint(s, "/machine/soc/sar", "clock-profile");
+    g_assert_cmphex(value, ==, 0);
+    qtest_quit(s);
+}
+
+static void test_sar_i2c_host1_reject_reset(void)
+{
+    static const uint32_t rejected[] = {
+        0x01000061, 0x01000162, 0x01000c62, 0x02000062,
+        0x80000062, 0x00010062,
+    };
+    const uint32_t command = ANALOG_WRITE | 0x280062;
+    QTestState *s = start_analog_host1();
+    uint32_t value;
+
+    for (unsigned i = 0; i < ARRAY_SIZE(rejected); i++) {
+        qtest_writel(s, ANALOG1, rejected[i]);
+        qtest_clock_step(s, ANALOG_NS);
+        value = qtest_readl(s, ANALOG1);
+        g_assert_cmphex(value, ==, 0);
+    }
+    qtest_writeb(s, ANALOG1, ANALOG_HOST1_BLOCK);
+    qtest_writew(s, ANALOG1, ANALOG_HOST1_BLOCK);
+    qtest_writel(s, ANALOG1 + 1, command);
+    qtest_writel(s, ANALOG1 + 8, command); /* ROM host3 remains unsupported. */
+    qtest_writel(s, ANALOG0, command);
+    qtest_writel(s, ANALOG2, command);
+    qtest_writel(s, ANALOG4, command);
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 0);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, 0);
+
+    qtest_writel(s, ANALOG1, command);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    qtest_writel(s, ANALOG2, ANALOG_WRITE | 0x01086a);
+    qtest_clock_step(s, ANALOG_NS / 2);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, command);
+    value = qtest_readl(s, ANALOG2);
+    g_assert_cmphex(value & ANALOG_BUSY, ==, ANALOG_BUSY);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 1);
+    gpio_reset(s); /* Cancel the pending even-host transaction too. */
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, 0);
+    value = qtest_readl(s, ANALOG2);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 0);
+    value = analog_host1_read_byte(s, ANALOG_HOST1_BLOCK);
+    g_assert_cmphex(value, ==, 0);
+    qtest_writel(s, ANALOG1, command);
+    gpio_reset(s); /* Reset also cancels a pending host1 transaction. */
+    qtest_clock_step(s, 2 * ANALOG_NS);
+    value = qtest_readl(s, ANALOG1);
+    g_assert_cmphex(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "i2c-completions");
+    g_assert_cmpuint(value, ==, 0);
+    value = qom_uint(s, "/machine/soc/sar", "model-host1-completions");
+    g_assert_cmpuint(value, ==, 0);
     qtest_quit(s);
 }
 
@@ -3893,6 +4046,10 @@ int main(int argc, char **argv)
     qtest_add_func("/esp8266/sar/i2c-transfer", test_sar_i2c_transfer);
     qtest_add_func("/esp8266/sar/i2c-reject", test_sar_i2c_reject);
     qtest_add_func("/esp8266/sar/i2c-reset", test_sar_i2c_reset);
+    qtest_add_func("/esp8266/sar/i2c-host1-gates", test_sar_i2c_host1_gates);
+    qtest_add_func("/esp8266/sar/i2c-host1-transfer", test_sar_i2c_host1_transfer);
+    qtest_add_func("/esp8266/sar/i2c-host1-reject-reset",
+                   test_sar_i2c_host1_reject_reset);
     qtest_add_func("/esp8266/spi/read-modes-qe", test_spi_read_modes);
     qtest_add_func("/esp8266/spi/status-width-read-matrix",
                    test_spi_status_read_matrix);

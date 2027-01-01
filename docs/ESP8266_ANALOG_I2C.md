@@ -94,3 +94,10 @@ masked writes, host/block isolation, malformed and partial accesses, reset
 cancellation, all retained ESP8266 cases, then one unchanged SDK04 ROM trace.
 The later Hello World qualification is linked above; yoRadio, radio and physical
 analog/PLL accuracy remain open.
+
+The later [host1 control-byte successor](ESP8266_RF_I2C_HOST1.md) is separately
+in preparation. The SDK/ROM formula also admits odd host IDs; the earlier
+three-host table describes this model's qualified subset, not a hardware
+restriction to even IDs. Host 1 must use distinct storage from the old array
+slot for host 2. Its proposed four block-`0x62` byte fields, synthetic policy
+and new runtime gates do not change the historical qualification above.
