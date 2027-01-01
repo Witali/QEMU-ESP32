@@ -225,8 +225,8 @@ See [provenance and limits](../ESP8266_ROM.md) and [full listing](esp8266-rom.an
 | `0x40006738` | `rom_sar_init` | Reads RTC 0x60000710 and ORs bit25 before later indirect calls; SAR clock/enable meaning is a hypothesis. (reviewed access subset) |
 | `0x4000678c` | `rom_set_ana_inf_tx_scale` | runtime/library helper or named data: rom set ana inf tx scale; body not reviewed (name-derived only) |
 | `0x400067c8` | `rom_set_loopback_gain` | runtime/library helper or named data: rom set loopback gain; body not reviewed (name-derived only) |
-| `0x40006830` | `rom_set_noise_floor` | runtime/library helper or named data: rom set noise floor; body not reviewed (name-derived only) |
-| `0x40006874` | `rom_start_noisefloor` | runtime/library helper or named data: rom start noisefloor; body not reviewed (name-derived only) |
+| `0x40006830` | `rom_set_noise_floor` | RMWs 0x60009b64 low9 bits and 0x60009b60 bits1/15/17; software sequence reviewed, physical noise-floor/calibration effects unqualified. (reviewed access subset) |
+| `0x40006874` | `rom_start_noisefloor` | RMWs 0x60009b64 low12 bits and ORs 0x28002 into 0x60009b60; preserves that word's SDK-toggled bit0. No RF or completion behavior established. (reviewed access subset) |
 | `0x400068b4` | `rom_start_tx_tone` | runtime/library helper or named data: rom start tx tone; body not reviewed (name-derived only) |
 | `0x4000698c` | `rom_stop_tx_tone` | runtime/library helper or named data: rom stop tx tone; body not reviewed (name-derived only) |
 | `0x40006a1c` | `rom_txtone_linear_pwr` | runtime/library helper or named data: rom txtone linear pwr; body not reviewed (name-derived only) |

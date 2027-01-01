@@ -146,7 +146,10 @@
 ; 60000f1c: UART1 FIFO/status counts
 ; 60000f20: UART1 configuration0
 ; 60000f24: UART1 configuration1
+; 60009a2c: SDK stop_dig_rx saves the word/clears bit19; start_dig_rx restores its saved argument; physical receiver meanings/reset value unknown
 ; 60009b08: SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown
+; 60009b60: SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim
+; 60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified
 ; 60009d74: PHY configuration word; only source-reviewed SDK helper values modeled
 
 40000000:	000000        	ill
@@ -11514,6 +11517,7 @@
 ; literal[0x400060cc]=0x60009a00
 40006394:	ff4e21        	l32r	a2, 400060cc <rom_abs_temp+0xc>
 40006397:	0020c0        	memw
+; STATIC CANDIDATE address 0x60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified; path not proven
 4000639a:	592222        	l32i	a2, a2, 0x164
 4000639d:	b52420        	extui	a2, a2, 20, 12
 400063a0:	412320        	srli	a2, a2, 3
@@ -12050,7 +12054,7 @@
 4000682e:	fffd      	excw
 
 ; SYMBOL 40006830 rom_set_noise_floor
-; name-derived only: runtime/library helper or named data: rom set noise floor; body not reviewed
+; reviewed access subset: RMWs 0x60009b64 low9 bits and 0x60009b60 bits1/15/17; software sequence reviewed, physical noise-floor/calibration effects unqualified.
 40006830:	00ae92        	movi	a9, 0xfffffe00
 40006833:	1182f0        	slli	a8, a2, 1
 ; literal[0x400060cc]=0x60009a00
@@ -12058,19 +12062,23 @@
 40006839:	02d882        	addmi	a8, a8, 0x200
 4000683c:	848080        	extui	a8, a8, 0, 9
 4000683f:	0020c0        	memw
+; REVIEWED read before replacing low9 field 0x60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified
 40006842:	592472        	l32i	a7, a4, 0x164
 40006845:	107790        	and	a7, a7, a9
 40006848:	207780        	or	a7, a7, a8
 4000684b:	0020c0        	memw
+; REVIEWED write preserved upper fields plus argument-derived low9 field 0x60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified
 4000684e:	596472        	s32i	a7, a4, 0x164
 ; literal[0x4000682c]=0xfffd7ffd
 40006851:	fff661        	l32r	a6, 4000682c <rom_set_loopback_gain+0x64>
 40006854:	250c      	movi.n	a5, 2
 40006856:	0020c0        	memw
+; REVIEWED read before AND 0xfffd7ffd and OR 2; bit0 preserved 0x60009b60: SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim
 40006859:	582432        	l32i	a3, a4, 0x160
 4000685c:	103360        	and	a3, a3, a6
 4000685f:	203350        	or	a3, a3, a5
 40006862:	0020c0        	memw
+; REVIEWED write bit1 set/bits15 and17 clear; no physical effect established 0x60009b60: SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim
 40006865:	586432        	s32i	a3, a4, 0x160
 40006868:	f00d      	ret.n
 4000686a:	000000        	ill
@@ -12079,7 +12087,7 @@
 40006873:	00          	.byte 00
 
 ; SYMBOL 40006874 rom_start_noisefloor
-; name-derived only: runtime/library helper or named data: rom start noisefloor; body not reviewed
+; reviewed access subset: RMWs 0x60009b64 low12 bits and ORs 0x28002 into 0x60009b60; preserves that word's SDK-toggled bit0. No RF or completion behavior established.
 ; literal[0x4000686c]=0xfffff000
 40006874:	fffe91        	l32r	a9, 4000686c <rom_set_noise_floor+0x3c>
 40006877:	a0a172        	movi	a7, 0x1a0
@@ -12088,18 +12096,22 @@
 4000687d:	fe1341        	l32r	a4, 400060cc <rom_abs_temp+0xc>
 40006880:	118870        	slli	a8, a8, 9
 40006883:	0020c0        	memw
+; REVIEWED read before replacing low12 field 0x60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified
 40006886:	592462        	l32i	a6, a4, 0x164
 40006889:	106690        	and	a6, a6, a9
 4000688c:	206680        	or	a6, a6, a8
 4000688f:	206670        	or	a6, a6, a7
 40006892:	0020c0        	memw
+; REVIEWED write preserved upper fields plus argument bits and 0x1a0 0x60009b64: ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified
 40006895:	596462        	s32i	a6, a4, 0x164
 ; literal[0x40006870]=0x00028002
 40006898:	fff651        	l32r	a5, 40006870 <rom_set_noise_floor+0x40>
 4000689b:	0020c0        	memw
+; REVIEWED read before OR 0x28002; bit0 preserved 0x60009b60: SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim
 4000689e:	582432        	l32i	a3, a4, 0x160
 400068a1:	203350        	or	a3, a3, a5
 400068a4:	0020c0        	memw
+; REVIEWED write bits1/15/17 set; no ready/calibration result established 0x60009b60: SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim
 400068a7:	586432        	s32i	a3, a4, 0x160
 400068aa:	f00d      	ret.n
 400068ac:	000000        	ill

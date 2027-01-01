@@ -51,7 +51,8 @@ class StationObserverTests(unittest.TestCase):
                        sample=None, ant=False, rf=False, rf_word=None,
                        pbus=False, pbus_word=None, rf_field=False, rf_field_word=None,
                        mac=False, mac_word=None, control=False, control_word=None,
-                       transfer=False, read_words=None, host1=False):
+                       transfer=False, read_words=None, host1=False,
+                       rx=False, rx_control=None, rx_toggle=None):
         def fake_trace(qemu, rom, flash, out, seconds, result, *args, **kwargs):
             result.update(diagnosticCollected=True, qmpQuit=True, eof=True,
                           exitCode=0, controllerErrors=0, tracePhase="complete")
@@ -70,6 +71,9 @@ class StationObserverTests(unittest.TestCase):
             result["forwardedTransferApprox"] = kwargs.get("pbus_transfer_approx")
             result["forwardedReadWords"] = kwargs.get("sdk_pbus_read_words")
             result["forwardedRfHost1Approx"] = kwargs.get("rf_i2c_host1_approx")
+            result["forwardedDigRxApprox"] = kwargs.get("dig_rx_control_approx")
+            result["forwardedDigRxControl"] = kwargs.get("sdk_dig_rx_control")
+            result["forwardedDigRxToggle"] = kwargs.get("sdk_dig_rx_toggle")
             (out / "uart.bin").write_text(text)
             (out / "mmio.log").write_text("")
             result.update(changes or {})
@@ -88,7 +92,67 @@ class StationObserverTests(unittest.TestCase):
                                     mac_phy_control_approx=mac, sdk_mac_phy_control=mac_word,
                                     pbus_control_approx=control, sdk_pbus_control=control_word,
                                     pbus_transfer_approx=transfer, sdk_pbus_read_words=read_words,
-                                    rf_i2c_host1_approx=host1)
+                                    rf_i2c_host1_approx=host1,
+                                    dig_rx_control_approx=rx,
+                                    sdk_dig_rx_control=rx_control,
+                                    sdk_dig_rx_toggle=rx_toggle)
+
+    def test_dig_rx_is_explicit_and_not_physical_or_network_acceptance(self):
+        ordinary = self.run_fake_trace(name="rx-off")
+        self.assertFalse(ordinary["forwardedDigRxApprox"])
+        self.assertIsNone(ordinary["forwardedDigRxControl"])
+        self.assertIsNone(ordinary["forwardedDigRxToggle"])
+        supplied = self.run_fake_trace(PANIC, name="rx-on", rx=True,
+                                       rx_control=0xa52b4567, rx_toggle=0xb61234f0)
+        self.assertTrue(supplied["forwardedDigRxApprox"])
+        self.assertEqual(supplied["forwardedDigRxControl"], 0xa52b4567)
+        self.assertEqual(supplied["forwardedDigRxToggle"], 0xb61234f0)
+        self.assertTrue(supplied["experimentalDigRxControlApprox"])
+        self.assertFalse(supplied["physicalDigRxBehaviorQualified"])
+        self.assertFalse(supplied["associationQualified"])
+        self.assertFalse(supplied["packetExchangeQualified"])
+
+    def test_dig_rx_invalid_options_are_rejected_before_io(self):
+        invalid = [(value, None, None) for value in (None, 0, 1, "on")]
+        invalid += [(True, None, 0), (True, 0, None), (False, 0, 0)]
+        for value in (True, -1, 1 << 32, "0", 0.0):
+            invalid += [(True, value, 0), (True, 0, value)]
+        for index, (enabled, control, toggle) in enumerate(invalid):
+            with self.subTest(index=index), patch.object(station, "trace") as call:
+                out = self.root / ("invalid-rx-" + str(index))
+                with self.assertRaises(RuntimeError):
+                    station.diagnose(Path("qemu"), Path("rom"), Path("flash"), out,
+                                     dig_rx_control_approx=enabled,
+                                     sdk_dig_rx_control=control, sdk_dig_rx_toggle=toggle)
+                call.assert_not_called()
+                self.assertFalse(out.exists())
+            with patch("trace_esp8266_rom_boot.socket.socket") as connection:
+                with self.assertRaises(RuntimeError):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, dig_rx_control_approx=enabled,
+                                  sdk_dig_rx_control=control, sdk_dig_rx_toggle=toggle)
+                connection.assert_not_called()
+
+    def test_real_trace_dig_rx_argv_is_opt_in(self):
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled), \
+                 patch("trace_esp8266_rom_boot.socket.socket") as connection, \
+                 patch("trace_esp8266_rom_boot.StoppedQTest",
+                       side_effect=RuntimeError("synthetic-launch-boundary")) as launch:
+                connection.return_value.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 1)
+                with self.assertRaisesRegex(RuntimeError, "synthetic-launch-boundary"):
+                    station.trace(Path("qemu"), Path("rom"), Path("flash"), self.root,
+                                  1, {}, dig_rx_control_approx=enabled,
+                                  sdk_dig_rx_control=0xa52b4567 if enabled else None,
+                                  sdk_dig_rx_toggle=0xb61234f0 if enabled else None)
+                launch.assert_called_once()
+                argv = launch.call_args.args[0]
+                expected = ["dig-rx-control-approx,value=on",
+                            "sdk-dig-rx-control,value=2771076455",
+                            "sdk-dig-rx-toggle,value=3054646512"]
+                for suffix in expected:
+                    self.assertEqual(argv.count("driver=esp8266.phy-config,property=" + suffix),
+                                     int(enabled))
 
     def test_rf_host1_is_explicit_and_not_physical_or_network_acceptance(self):
         ordinary = self.run_fake_trace(name="host1-off")

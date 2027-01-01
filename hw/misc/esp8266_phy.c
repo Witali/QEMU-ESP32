@@ -87,6 +87,18 @@
  * measured on silicon. Reset restores them. No RF/ready state, analog
  * measurement, IRQ, timer, CPU-clock or power transition is fabricated.
  * Selector4 and other upper-field command encodings need separate evidence.
+ *
+ * dig-rx-control-approx independently enables two SDK-observed software words.
+ * stop_dig_rx saves 0x60009a2c and clears bit19; start_dig_rx restores that
+ * saved argument after setting then clearing bit0 at 0x60009b60. Both also
+ * use the existing 0x60009b08 bit27 companion, whose old profile is unchanged.
+ * OUR APPROXIMATION: configured-input readback with only bit19/bit0 writable,
+ * respectively; reset restores the declared inputs, not silicon defaults.
+ * The names describe SDK access order, not verified receiver enable/reset
+ * semantics. No automatic coupling, RF reception, calibration, ready state,
+ * sample generation, IRQ, timer, clock, CPU reset or power effect is modeled.
+ * SDK start writes a saved full word; this subset supports restoring bit19
+ * while rejecting changes to the unqualified surrounding fields.
  */
 
 #include "qemu/osdep.h"
@@ -127,6 +139,46 @@
 #define SDK_PBUS_DATA_MASK 0x1ffU
 #define SDK_PBUS_SELECTOR_SHIFT 14
 #define SDK_PBUS_SELECTOR_MASK 3U
+/* Source-sequence aliases, not physical enable/reset definitions. */
+#define SDK_DIG_RX_CONTROL_BIT19 BIT(19)
+#define SDK_DIG_RX_TOGGLE_BIT0 BIT(0)
+
+static MemTxResult esp8266_phy_dig_rx_read(void *opaque, hwaddr address,
+                                         uint64_t *value, unsigned size,
+                                         MemTxAttrs attrs)
+{
+    Esp8266PhyRxWord *word = opaque;
+
+    *value = 0;
+    if (!word->owner->dig_rx_control_approx || address != 0 || size != 4) {
+        return MEMTX_ERROR;
+    }
+    *value = word->value;
+    return MEMTX_OK;
+}
+
+static MemTxResult esp8266_phy_dig_rx_write(void *opaque, hwaddr address,
+                                          uint64_t value, unsigned size,
+                                          MemTxAttrs attrs)
+{
+    Esp8266PhyRxWord *word = opaque;
+
+    if (!word->owner->dig_rx_control_approx || address != 0 || size != 4 ||
+        ((value ^ word->value) & ~(uint64_t)word->writable_mask)) {
+        return MEMTX_ERROR;
+    }
+    word->value = value;
+    qemu_log_mask(LOG_UNIMP, "esp8266.phy: approximate SDK dig-rx word write\n");
+    return MEMTX_OK;
+}
+
+static const MemoryRegionOps esp8266_phy_dig_rx_ops = {
+    .read_with_attrs = esp8266_phy_dig_rx_read,
+    .write_with_attrs = esp8266_phy_dig_rx_write,
+    .endianness = DEVICE_LITTLE_ENDIAN,
+    .valid = { .min_access_size = 4, .max_access_size = 4 },
+    .impl = { .min_access_size = 4, .max_access_size = 4 },
+};
 
 static MemTxResult esp8266_phy_pbus_transfer(Esp8266PhyConfigState *s,
                                            uint32_t command)
@@ -505,6 +557,9 @@ static void esp8266_phy_reset(DeviceState *dev)
     s->sdk_pbus_control = s->sdk_pbus_control_initial;
     memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
     s->model_pbus_transfer_count = 0;
+    for (unsigned i = 0; i < ARRAY_SIZE(s->dig_rx_words); i++) {
+        s->dig_rx_words[i].value = s->dig_rx_words[i].initial;
+    }
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         s->ant_words[i].value = 0;
     }
@@ -549,6 +604,12 @@ static void esp8266_phy_realize(DeviceState *dev, Error **errp)
     memory_region_set_enabled(&s->pbus_control_mmio, s->pbus_control_approx);
     memcpy(s->sdk_pbus_data, s->sdk_pbus_data_initial, sizeof(s->sdk_pbus_data));
     memory_region_set_enabled(&s->pbus_data_mmio, s->pbus_transfer_approx);
+    for (unsigned i = 0; i < ARRAY_SIZE(s->dig_rx_words); i++) {
+        Esp8266PhyRxWord *word = &s->dig_rx_words[i];
+
+        word->value = word->initial;
+        memory_region_set_enabled(&word->mmio, s->dig_rx_control_approx);
+    }
     for (unsigned i = 0; i < ARRAY_SIZE(s->ant_words); i++) {
         memory_region_set_enabled(&s->ant_words[i].mmio, s->ant_init_approx);
     }
@@ -607,6 +668,20 @@ static void esp8266_phy_init(Object *obj)
                           TYPE_ESP8266_PHY_CONFIG ".sdk-pbus-data",
                           ESP8266_PHY_PBUS_DATA_WORDS * 4);
     sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->pbus_data_mmio);
+    for (unsigned i = 0; i < ARRAY_SIZE(s->dig_rx_words); i++) {
+        static const uint32_t masks[ESP8266_PHY_DIG_RX_WORDS] = {
+            SDK_DIG_RX_CONTROL_BIT19, SDK_DIG_RX_TOGGLE_BIT0,
+        };
+        Esp8266PhyRxWord *word = &s->dig_rx_words[i];
+        g_autofree char *name = g_strdup_printf(
+            TYPE_ESP8266_PHY_CONFIG ".sdk-dig-rx-%u", i);
+
+        word->owner = s;
+        word->writable_mask = masks[i];
+        memory_region_init_io(&word->mmio, obj, &esp8266_phy_dig_rx_ops,
+                              word, name, 4);
+        sysbus_init_mmio(SYS_BUS_DEVICE(obj), &word->mmio);
+    }
 }
 
 static const Property esp8266_phy_properties[] = {
@@ -648,6 +723,12 @@ static const Property esp8266_phy_properties[] = {
                        sdk_pbus_data_initial[3], 0),
     DEFINE_PROP_UINT32("sdk-pbus-read-word4", Esp8266PhyConfigState,
                        sdk_pbus_data_initial[4], 0),
+    DEFINE_PROP_BOOL("dig-rx-control-approx", Esp8266PhyConfigState,
+                     dig_rx_control_approx, false),
+    DEFINE_PROP_UINT32("sdk-dig-rx-control", Esp8266PhyConfigState,
+                       dig_rx_words[0].initial, 0),
+    DEFINE_PROP_UINT32("sdk-dig-rx-toggle", Esp8266PhyConfigState,
+                       dig_rx_words[1].initial, 0),
     DEFINE_PROP_END_OF_LIST(),
 };
 

@@ -91,3 +91,16 @@ and proves one actual station completion before read `0x60009a2c` in `stop_dig_r
 SDK `rom_write_rfpll_sdm` actually targets block `0x63`/host0; no name-based
 register transfer is made. Establish the new actual word's contract next,
 using ESP8266 SDK/ROM and appropriately scoped board data before any analogy.
+
+The [digital-RX successor](ESP8266_DIG_RX_CONTROL.md) completes that narrow
+software-word pass. Exact SDK stop saves/clears bit19 at `0x60009a2c`; start
+restores the argument after toggling bit0 at `0x60009b60`. ROM helpers modify
+other fields of the latter word and `0x60009b64`, preserving SDK bit0. These
+additional ROM paths remain unsupported, not imported as RF measurements.
+No ESP32 register equivalence or third-party implementation is assumed.
+The default-off readback subset passes 84 C tests, 25 compatibility rows,
+actual byte-identical SDK leaf execution and full Hello +/-2%. Phase-correct
+completion events retain the original default negative and support the enabled
+RX write. The next actual station tuple is host1/block62/register1, not the
+separately reviewed host0/block63 SDM helper. Initialization/networking/yoRadio
+remain open.

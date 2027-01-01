@@ -75,3 +75,17 @@ the complete required manifest schema. In particular its materialized-header
 namespace checks still require `baseSourceRoot`, even if only one test TU
 will compile. Bind the original namespace authority rather than removing
 those guards, and reject an incomplete manifest during preparation.
+
+A read-only model counter inspected after guest stop is not automatically
+an atomic observation from an earlier captured UART panic. A guest reset may
+clear it in between. Bind the actual compiled source and a strictly framed
+completion event, verify order before the relevant rejection/accepted write,
+and preserve the actual typed counter separately. Missing generic MMIO fields
+stay missing. The [RX qualification](ESP8266_DIG_RX_CONTROL.md) retains the
+original negative and composes only its real clean guest evidence; never
+manufacture a count, relax a timing gate or replay a passed family for this.
+
+Keep worker/controller exceptions distinct from guest stderr. In the retained
+owner family, an inherited worker guard fails in `owner.log` even when the
+guest exits zero with empty stderr. Bind the actual stream and failure phase;
+an empty guest stderr is not a successful outer controller.

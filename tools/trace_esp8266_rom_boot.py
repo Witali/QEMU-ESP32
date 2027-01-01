@@ -59,6 +59,19 @@ def validate_pbus_transfer_options(enabled, words, control, control_word,
              "PBUS transfer requires idle initial status/control without bit16")
 
 
+def validate_dig_rx_options(enabled, control, toggle):
+    need(type(enabled) is bool, "SDK dig-rx approximation must be boolean")
+    for label, value in (("control", control), ("toggle", toggle)):
+        need(value is None or (type(value) is int and 0 <= value <= 0xffffffff),
+             "Synthetic SDK dig-rx " + label + " must fit 32 bits")
+    if enabled:
+        need(control is not None and toggle is not None,
+             "SDK dig-rx approximation requires both explicit synthetic inputs")
+    else:
+        need(control is None and toggle is None,
+             "SDK dig-rx inputs require their explicit approximation")
+
+
 def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           rtc_power_approx=False, flash_writable=False, sdk_observer=None,
           icount_sleep="on", uart_timestamps=False, restart_trace=False,
@@ -68,7 +81,10 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
           mac_phy_control_approx=False, sdk_mac_phy_control=None,
           pbus_control_approx=False, sdk_pbus_control=None,
           pbus_transfer_approx=False, sdk_pbus_read_words=None,
-          rf_i2c_host1_approx=False):
+          rf_i2c_host1_approx=False, dig_rx_control_approx=False,
+          sdk_dig_rx_control=None, sdk_dig_rx_toggle=None):
+    validate_dig_rx_options(dig_rx_control_approx, sdk_dig_rx_control,
+                            sdk_dig_rx_toggle)
     need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
     need(not rf_i2c_host1_approx or rtc_power_approx,
          "RF I2C host1 requires explicit RTC power approximation")
@@ -194,6 +210,13 @@ def trace(qemu, rom, flash, out, seconds, result, rom_zero_clear=False,
         if rf_i2c_host1_approx:
             argv += ["-global", "driver=esp8266.sar,"
                      "property=rf-i2c-host1-approx,value=on"]
+        if dig_rx_control_approx:
+            argv += ["-global", "driver=esp8266.phy-config,"
+                     "property=dig-rx-control-approx,value=on",
+                     "-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-dig-rx-control,value={sdk_dig_rx_control}",
+                     "-global", "driver=esp8266.phy-config,"
+                     f"property=sdk-dig-rx-toggle,value={sdk_dig_rx_toggle}"]
         result["tracePhase"] = "launch"
         vm = StoppedQTest(argv, out)
         vm.deadline = time.monotonic() + max(15, seconds + 10)

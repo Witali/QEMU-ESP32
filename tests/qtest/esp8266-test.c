@@ -81,6 +81,13 @@
 #define PHY_PBUS_DATA_BASE 0x600005a4
 #define PHY_PBUS_IDLE_STATUS 0x1c000000U
 #define PHY_PBUS_DATA_RESERVED 0xf8000000U
+/* Independent literals/masks from the retained SDK start/stop_dig_rx bodies. */
+#define PHY_DIG_RX_CONTROL 0x60009a2c
+#define PHY_DIG_RX_TOGGLE 0x60009b60
+#define PHY_DIG_RX_CONTROL_BIT (1U << 19)
+#define PHY_DIG_RX_TOGGLE_BIT (1U << 0)
+#define PHY_DIG_RX_CONTROL_FIXTURE 0xa52b4567U
+#define PHY_DIG_RX_TOGGLE_FIXTURE 0xb61234f0U
 /* Exact SDK 0x60000598 RMW; physical field meanings are not established. */
 #define PHY_RF_FIELD_WORD 0x60000598
 #define PHY_RF_FIELD_KEEP 0xcfffffffU
@@ -3960,9 +3967,168 @@ static void test_phy_pbus_transfer_properties(void)
     qtest_quit(s);
 }
 
+static QTestState *start_phy_dig_rx(bool enabled, uint32_t control,
+                                  uint32_t toggle)
+{
+    return qtest_initf(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=dig-rx-control-approx,value=%s "
+        "-global driver=esp8266.phy-config,property=sdk-dig-rx-control,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-dig-rx-toggle,value=%u",
+        enabled ? "on" : "off", control, toggle);
+}
+
+static void test_phy_dig_rx_words(void)
+{
+    static const uint32_t controls[] = { 0, PHY_DIG_RX_CONTROL_FIXTURE,
+                                       UINT32_MAX };
+    static const uint32_t toggles[] = { 1, PHY_DIG_RX_TOGGLE_FIXTURE,
+                                      UINT32_MAX };
+    static const uint32_t addresses[] = { PHY_DIG_RX_CONTROL, PHY_DIG_RX_TOGGLE };
+    static const uint32_t masks[] = { PHY_DIG_RX_CONTROL_BIT,
+                                    PHY_DIG_RX_TOGGLE_BIT };
+
+    for (unsigned n = 0; n < ARRAY_SIZE(controls); n++) {
+        for (int enabled = 0; enabled < 2; enabled++) {
+            QTestState *s = start_phy_dig_rx(enabled, controls[n], toggles[n]);
+            uint32_t seeds[] = { controls[n], toggles[n] };
+            int64_t before = qtest_clock_step(s, 0);
+
+            for (unsigned i = 0; i < ARRAY_SIZE(addresses); i++) {
+                uint32_t expected = enabled ? seeds[i] : 0;
+                uint32_t actual;
+
+                check_phy_ant_word(s, addresses[i], expected);
+                qtest_writel(s, addresses[i], seeds[i]); /* Idempotent readback. */
+                check_phy_ant_word(s, addresses[i], expected);
+                qtest_writel(s, addresses[i], seeds[i] ^ masks[i]);
+                check_phy_ant_word(s, addresses[i], enabled ? seeds[i] ^ masks[i] : 0);
+                qtest_writel(s, addresses[i], seeds[i]); /* Saved-word restore. */
+                check_phy_ant_word(s, addresses[i], expected);
+                for (unsigned bit = 0; bit < 32; bit++) {
+                    if ((1U << bit) != masks[i]) {
+                        qtest_writel(s, addresses[i], seeds[i] ^ (1U << bit));
+                        check_phy_ant_word(s, addresses[i], expected);
+                    }
+                }
+                qtest_writeb(s, addresses[i], 0);
+                qtest_writew(s, addresses[i], 0);
+                qtest_writel(s, addresses[i] + 1, 0);
+                check_phy_ant_word(s, addresses[i], expected);
+                actual = qtest_readb(s, addresses[i]);
+                g_assert_cmphex(actual, ==, 0);
+                actual = qtest_readw(s, addresses[i]);
+                g_assert_cmphex(actual, ==, 0);
+                actual = qtest_readl(s, addresses[i] + 1);
+                g_assert_cmphex(actual, ==, 0);
+                /* No automatic coupling to the companion or other RX word. */
+                check_phy_ant_word(s, addresses[1 - i], enabled ? seeds[1 - i] : 0);
+                check_phy_ant_word(s, PHY_PBUS_COMPANION, 0);
+            }
+            int64_t after = qtest_clock_step(s, 0);
+            uint32_t reset = qtest_readl(s, 0x3ff00014);
+            uint32_t clock = qom_uint(s, "/machine/soc/sar", "clock-profile");
+
+            g_assert_cmpint(after, ==, before);
+            g_assert_cmphex(reset, ==, 0);
+            g_assert_cmphex(clock, ==, 0);
+            qtest_quit(s);
+        }
+    }
+}
+
+static void test_phy_dig_rx_sequence(void)
+{
+    QTestState *s = qtest_initf(
+        "-machine esp8266 -serial null -serial null "
+        "-global driver=esp8266.phy-config,property=dig-rx-control-approx,value=on "
+        "-global driver=esp8266.phy-config,property=sdk-dig-rx-control,value=%u "
+        "-global driver=esp8266.phy-config,property=sdk-dig-rx-toggle,value=%u "
+        "-global driver=esp8266.phy-config,property=ant-init-approx,value=on "
+        "-global driver=esp8266.phy-config,property=pbus-control-approx,value=on",
+        PHY_DIG_RX_CONTROL_FIXTURE, PHY_DIG_RX_TOGGLE_FIXTURE);
+    uint32_t saved, value;
+
+    qtest_writel(s, PHY_PBUS_COMPANION, PHY_ANT_FIELD_VALUE);
+    /* Exact SDK stop order: save, companion bit27 set, control bit19 clear. */
+    saved = qtest_readl(s, PHY_DIG_RX_CONTROL);
+    value = qtest_readl(s, PHY_PBUS_COMPANION);
+    qtest_writel(s, PHY_PBUS_COMPANION, value | PHY_PBUS_COMPANION_BIT);
+    value = qtest_readl(s, PHY_DIG_RX_CONTROL);
+    qtest_writel(s, PHY_DIG_RX_CONTROL, value & ~PHY_DIG_RX_CONTROL_BIT);
+    g_assert_cmphex(saved, ==, PHY_DIG_RX_CONTROL_FIXTURE);
+    check_phy_ant_word(s, PHY_DIG_RX_CONTROL, saved & ~PHY_DIG_RX_CONTROL_BIT);
+    check_phy_ant_word(s, PHY_PBUS_COMPANION,
+                       PHY_ANT_FIELD_VALUE | PHY_PBUS_COMPANION_BIT);
+    check_phy_ant_word(s, PHY_DIG_RX_TOGGLE, PHY_DIG_RX_TOGGLE_FIXTURE);
+    /* SDK start: companion clear, explicit software pulse, saved word restore. */
+    value = qtest_readl(s, PHY_PBUS_COMPANION);
+    qtest_writel(s, PHY_PBUS_COMPANION, value & ~PHY_PBUS_COMPANION_BIT);
+    value = qtest_readl(s, PHY_DIG_RX_TOGGLE);
+    qtest_writel(s, PHY_DIG_RX_TOGGLE, value | PHY_DIG_RX_TOGGLE_BIT);
+    check_phy_ant_word(s, PHY_DIG_RX_TOGGLE,
+                       PHY_DIG_RX_TOGGLE_FIXTURE | PHY_DIG_RX_TOGGLE_BIT);
+    value = qtest_readl(s, PHY_DIG_RX_TOGGLE);
+    qtest_writel(s, PHY_DIG_RX_TOGGLE, value & ~PHY_DIG_RX_TOGGLE_BIT);
+    qtest_writel(s, PHY_DIG_RX_CONTROL, saved);
+    check_phy_ant_word(s, PHY_DIG_RX_CONTROL, saved);
+    check_phy_ant_word(s, PHY_DIG_RX_TOGGLE, PHY_DIG_RX_TOGGLE_FIXTURE);
+    check_phy_ant_word(s, PHY_PBUS_COMPANION, PHY_ANT_FIELD_VALUE);
+    qtest_quit(s);
+}
+
+static void test_phy_dig_rx_properties_reset(void)
+{
+    static const char *const properties[] = { "sdk-dig-rx-control",
+                                             "sdk-dig-rx-toggle" };
+
+    for (int enabled = 0; enabled < 2; enabled++) {
+        QTestState *s = start_phy_dig_rx(enabled, PHY_DIG_RX_CONTROL_FIXTURE,
+                                       PHY_DIG_RX_TOGGLE_FIXTURE);
+        QDict *response;
+
+        if (enabled) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'dig-rx-control-approx', 'value': false } }");
+        } else {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config',"
+                "'property': 'dig-rx-control-approx', 'value': true } }");
+        }
+
+        g_assert_true(qdict_haskey(response, "error"));
+        qobject_unref(response);
+        for (unsigned i = 0; i < ARRAY_SIZE(properties); i++) {
+            response = qtest_qmp(s, "{ 'execute': 'qom-set', 'arguments': {"
+                "'path': '/machine/soc/phy-config', 'property': %s, 'value': 0 } }",
+                properties[i]);
+            g_assert_true(qdict_haskey(response, "error"));
+            qobject_unref(response);
+        }
+        bool retained = qtest_qom_get_bool(s, "/machine/soc/phy-config",
+                                          "dig-rx-control-approx");
+        uint32_t control = qom_uint(s, "/machine/soc/phy-config", properties[0]);
+        uint32_t toggle = qom_uint(s, "/machine/soc/phy-config", properties[1]);
+
+        g_assert_cmpint(retained, ==, enabled);
+        g_assert_cmphex(control, ==, PHY_DIG_RX_CONTROL_FIXTURE);
+        g_assert_cmphex(toggle, ==, PHY_DIG_RX_TOGGLE_FIXTURE);
+        qtest_writel(s, PHY_DIG_RX_CONTROL, control & ~PHY_DIG_RX_CONTROL_BIT);
+        qtest_writel(s, PHY_DIG_RX_TOGGLE, toggle | PHY_DIG_RX_TOGGLE_BIT);
+        gpio_reset(s);
+        check_phy_ant_word(s, PHY_DIG_RX_CONTROL, enabled ? control : 0);
+        check_phy_ant_word(s, PHY_DIG_RX_TOGGLE, enabled ? toggle : 0);
+        qtest_quit(s);
+    }
+}
+
 int main(int argc, char **argv)
 {
     g_test_init(&argc, &argv, NULL);
+    qtest_add_func("/esp8266/phy/dig-rx-words", test_phy_dig_rx_words);
+    qtest_add_func("/esp8266/phy/dig-rx-sequence", test_phy_dig_rx_sequence);
+    qtest_add_func("/esp8266/phy/dig-rx-properties-reset", test_phy_dig_rx_properties_reset);
     qtest_add_func("/esp8266/phy/pbus-transfer-fields", test_phy_pbus_transfer_fields);
     qtest_add_func("/esp8266/phy/pbus-transfer-rejections", test_phy_pbus_transfer_rejections);
     qtest_add_func("/esp8266/phy/pbus-transfer-properties", test_phy_pbus_transfer_properties);

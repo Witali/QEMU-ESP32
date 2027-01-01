@@ -15,7 +15,8 @@ from pathlib import Path
 import re
 
 from test_esp32_idf6_compat import need
-from trace_esp8266_rom_boot import trace, validate_pbus_transfer_options
+from trace_esp8266_rom_boot import (trace, validate_pbus_transfer_options,
+                                    validate_dig_rx_options)
 
 MAX_PREFIX_BYTES = 4 * 1024 * 1024
 SDK_BB_SAMPLE_MAX = 0x1fff  # Bound SDK function extracts bits28:16.
@@ -50,8 +51,11 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
              mac_phy_control_approx=False, sdk_mac_phy_control=None,
              pbus_control_approx=False, sdk_pbus_control=None,
              pbus_transfer_approx=False, sdk_pbus_read_words=None,
-             rf_i2c_host1_approx=False):
+             rf_i2c_host1_approx=False, dig_rx_control_approx=False,
+             sdk_dig_rx_control=None, sdk_dig_rx_toggle=None):
     need(1 <= seconds <= 10, "Station observation bound")
+    validate_dig_rx_options(dig_rx_control_approx, sdk_dig_rx_control,
+                            sdk_dig_rx_toggle)
     need(type(rf_i2c_host1_approx) is bool, "RF I2C host1 approximation must be boolean")
     need(sdk_bb_sample is None or
          (type(sdk_bb_sample) is int and 0 <= sdk_bb_sample <= SDK_BB_SAMPLE_MAX),
@@ -119,6 +123,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
                   experimentalRfI2cHost1Approx=rf_i2c_host1_approx,
                   physicalRfI2cHost1Qualified=False,
                   rfI2cHost1TimingQualified=False,
+                  experimentalDigRxControlApprox=dig_rx_control_approx,
+                  sdkDigRxControl=sdk_dig_rx_control,
+                  sdkDigRxToggle=sdk_dig_rx_toggle,
+                  physicalDigRxBehaviorQualified=False,
                   networkFrontendImplemented=False, radioHardwareAccessed=False,
                   associationQualified=False, dhcpQualified=False,
                   packetExchangeQualified=False)
@@ -138,7 +146,10 @@ def diagnose(qemu, rom, flash, out, seconds=10, sdk_bb_sample=None,
               sdk_pbus_control=sdk_pbus_control,
               pbus_transfer_approx=pbus_transfer_approx,
               sdk_pbus_read_words=sdk_pbus_read_words,
-              rf_i2c_host1_approx=rf_i2c_host1_approx)
+              rf_i2c_host1_approx=rf_i2c_host1_approx,
+              dig_rx_control_approx=dig_rx_control_approx,
+              sdk_dig_rx_control=sdk_dig_rx_control,
+              sdk_dig_rx_toggle=sdk_dig_rx_toggle)
     except Exception as exc:
         # Legacy controllerErrors counts its own transport errors only. Keep
         # that actual value; the failed phase/exception is a separate verdict.
@@ -217,6 +228,12 @@ def main():
                         help="Opt into synchronous synthetic PBUS register-file transfers; no RF model")
     parser.add_argument("--rf-i2c-host1-approx", action="store_true",
                         help="Explicit synthetic internal-I2C host1 control-byte subset")
+    parser.add_argument("--dig-rx-control-approx", action="store_true",
+                        help="Explicit synthetic SDK receiver-control words; no RF effects")
+    parser.add_argument("--sdk-dig-rx-control", type=lambda value: int(value, 0),
+                        help="Declared synthetic 0x60009a2c input, not a silicon reset value")
+    parser.add_argument("--sdk-dig-rx-toggle", type=lambda value: int(value, 0),
+                        help="Declared synthetic 0x60009b60 input, not a silicon reset value")
     parser.add_argument("--sdk-pbus-read-words", nargs=5, type=lambda value: int(value, 0),
                         help="Five synthetic initial packed-window words; not physical calibration data")
     args = parser.parse_args()
@@ -236,7 +253,10 @@ def main():
                       sdk_pbus_control=args.sdk_pbus_control,
                       pbus_transfer_approx=args.pbus_transfer_approx,
                       sdk_pbus_read_words=args.sdk_pbus_read_words,
-                      rf_i2c_host1_approx=args.rf_i2c_host1_approx)
+                      rf_i2c_host1_approx=args.rf_i2c_host1_approx,
+                      dig_rx_control_approx=args.dig_rx_control_approx,
+                      sdk_dig_rx_control=args.sdk_dig_rx_control,
+                      sdk_dig_rx_toggle=args.sdk_dig_rx_toggle)
     print(json.dumps({key: result.get(key) for key in
                      ("diagnosticPassed", "stopReason", "firstPanicPC",
                       "firstInvalidAccess", "stationInitFinished",

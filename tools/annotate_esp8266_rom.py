@@ -43,12 +43,17 @@ REVIEWED = {
     "rom_pbus_debugmode": "Tests PBUS mode bit0 and MAC/PHY bit1, then sets companion 0x60009b08 bit27 and PBUS 0x60000594 bit0; RF handshaking is unqualified.",
     "rom_pbus_workmode": "Clears PBUS 0x60000594 bit0 and companion 0x60009b08 bit27 before an indirect callback; radio/power effects are unqualified.",
     "rom_pbus_rd": "Reads packed PBUS data starting at 0x600005a4; extracts a caller-selected nine-bit field. Not the 0x600005a0 status word.",
+    "rom_set_noise_floor": "RMWs 0x60009b64 low9 bits and 0x60009b60 bits1/15/17; software sequence reviewed, physical noise-floor/calibration effects unqualified.",
+    "rom_start_noisefloor": "RMWs 0x60009b64 low12 bits and ORs 0x28002 into 0x60009b60; preserves that word's SDK-toggled bit0. No RF or completion behavior established.",
 }
 
 PORTS = {
     0x3ff20c70: "SDK MAC/PHY software-control word: SDK clears bit1; ROM tests bit1; physical effects/reset value unknown",
     0x60000594: "PBUS mode/command word: mode bit0, strobe bit1, register bits4:2, nine-bit data bits13:5 and selector bits15:14; physical transfer effects unqualified",
     0x60009b08: "SDK/ROM companion: set-clear bit27 during PBUS mode RMW; existing SDK antenna field is 0x800; physical effects unknown",
+    0x60009a2c: "SDK stop_dig_rx saves the word/clears bit19; start_dig_rx restores its saved argument; physical receiver meanings/reset value unknown",
+    0x60009b60: "SDK start_dig_rx sets then clears bit0; ROM noise-floor helpers modify separate bits1/15/17; no automatic completion or physical reset claim",
+    0x60009b64: "ROM noise-floor-named helpers RMW low9/12 fields; actual measurement/calibration behavior and reset state unqualified",
     0x60000598: "SDK chip_v6_rf_init field word: bits29:28 set to 1; no direct ROM binding established; opt-in software latch only",
     0x600005a0: "PBUS status/software word: ROM waits on bit31; SDK sets bits24..28 to 0x1c; busy transitions and physical field meanings unknown",
     0x600005a4: "PBUS packed read-data base: 32 SDK/ROM read selections alias fourteen nine-bit fields in five words; physical write mirroring is not established",
@@ -149,6 +154,14 @@ REGIONS = [
 
 # Explicit access annotations were checked at real function boundaries.
 ACCESSES = {
+    0x40006842: ("read before replacing low9 field", 0x60009b64),
+    0x4000684e: ("write preserved upper fields plus argument-derived low9 field", 0x60009b64),
+    0x40006859: ("read before AND 0xfffd7ffd and OR 2; bit0 preserved", 0x60009b60),
+    0x40006865: ("write bit1 set/bits15 and17 clear; no physical effect established", 0x60009b60),
+    0x40006886: ("read before replacing low12 field", 0x60009b64),
+    0x40006895: ("write preserved upper fields plus argument bits and 0x1a0", 0x60009b64),
+    0x4000689e: ("read before OR 0x28002; bit0 preserved", 0x60009b60),
+    0x400068a7: ("write bits1/15/17 set; no ready/calibration result established", 0x60009b60),
     0x40007392: ("read PBUS command before bit0 mode test", 0x60000594),
     0x4000739e: ("read base literal 0x3ff20a00 + 0x270 before bbci bit1", 0x3ff20c70),
     0x400073e3: ("read companion before OR bit27", 0x60009b08),

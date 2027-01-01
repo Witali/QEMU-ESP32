@@ -1,6 +1,6 @@
 # ESP8266 application bring-up plan
 
-Updated 1 January 2027 after the internal-I2C host1 qualification.
+Updated 1 January 2027 after the SDK digital-RX software-word qualification.
 
 The official station continuation is **resumed by the active goal continuation**.
 The [saved repository-review plan](ESP8266_REPOSITORY_REVIEW_PLAN.md) defines
@@ -8,7 +8,22 @@ the next source/license/register pass and finite validation gates. Resume only
 under the fresh source/product-bound workflow; earlier qualification stays attached
 to its original products.
 
-The [current host1 qualification](validation/esp8266-rf-i2c-host1.json) passes
+The [current RX qualification](validation/esp8266-dig-rx-control.json) passes
+84 C cases and the complete 25-row graph, including byte-identical SDK
+save/restore leaf execution. Full Hello World retains eleven +/-2% virtual
+delays and normal ROM restart. The [independent RX subset](ESP8266_DIG_RX_CONTROL.md)
+preserves defaults and makes no receiver/RF/clock/IRQ claim. The default
+station owner-negative is retained; a separate file-only event assessment
+proves its actual clean guest diagnostic without replay or counter fabrication.
+
+With explicit RX inputs, an initial host1 completion precedes an accepted RX
+write. The next actual panic is a different tuple at `0x60000d04`: host1,
+block `0x62`, register 1, PC `0x4010481a`, joined from the first-panic SDK store.
+Its generic access key is absent. Establish this later tuple/caller next,
+preserving the host1 byte-bank allowlist until its extension is qualified.
+Networking, broader analog effects and our exact yoRadio handoff remain open.
+
+The [preceding host1 qualification](validation/esp8266-rf-i2c-host1.json) passes
 81 C cases, the composed eighteen preceding controllers, retained ROM component,
 five startup rejections and full Hello World with eleven +/-2% virtual delays
 and normal restart. The [default-off host1 subset](ESP8266_RF_I2C_HOST1.md) uses
@@ -20,7 +35,7 @@ The first fixture failure and thin manifest-preflight failure remain negative;
 the corrected Ctest is a separate actual producer with unchanged emulator.
 All positive owners close naturally; no installed runtime or firmware changed.
 
-Next establish that receiver-control word's SDK/ROM access/RMW and obtain an
+At that checkpoint, the next task was that receiver-control word's SDK/ROM access/RMW and an
 appropriately bounded physical reference. A separate family/port identification
 is not analog/clock/reset evidence. Preserve existing host0/2/4 state/latency,
 all earlier negatives and the remaining network/yoRadio gates.

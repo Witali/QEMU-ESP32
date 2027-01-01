@@ -1,5 +1,10 @@
 # ESP8266 internal-I2C host 1 control-byte subset
 
+The later [digital-RX successor](ESP8266_DIG_RX_CONTROL.md) passes the
+following read and reaches host1/block62/register1. Its counter-phase
+negative, event evidence and actual new products remain separate from the
+original qualification below; the four-byte bank is not silently expanded.
+
 This successor is collected after the
 [synthetic PBUS transfer checkpoint](ESP8266_PBUS_TRANSFER.md). It advances
 the actual official station path; it is not a physical RF/PLL model or a

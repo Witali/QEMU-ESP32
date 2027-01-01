@@ -26,6 +26,10 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp8266PhyConfigState, ESP8266_PHY_CONFIG)
 #define ESP8266_PHY_PBUS_DATA_BASE 0x600005a4
 #define ESP8266_PHY_PBUS_DATA_WORDS 5
 #define ESP8266_PHY_PBUS_DATA_MMIO (ESP8266_PHY_PBUS_CONTROL_MMIO + 1)
+#define ESP8266_PHY_DIG_RX_CONTROL_BASE 0x60009a2c
+#define ESP8266_PHY_DIG_RX_TOGGLE_BASE 0x60009b60
+#define ESP8266_PHY_DIG_RX_WORDS 2
+#define ESP8266_PHY_DIG_RX_MMIO (ESP8266_PHY_PBUS_DATA_MMIO + 1)
 
 typedef struct Esp8266PhyAntWord {
     MemoryRegion mmio;
@@ -33,6 +37,14 @@ typedef struct Esp8266PhyAntWord {
     uint32_t value;
     uint32_t accepted;
 } Esp8266PhyAntWord;
+
+typedef struct Esp8266PhyRxWord {
+    MemoryRegion mmio;
+    Esp8266PhyConfigState *owner;
+    uint32_t value;
+    uint32_t initial;
+    uint32_t writable_mask;
+} Esp8266PhyRxWord;
 
 struct Esp8266PhyConfigState {
     SysBusDevice parent_obj;
@@ -68,6 +80,8 @@ struct Esp8266PhyConfigState {
     uint32_t sdk_pbus_data_initial[ESP8266_PHY_PBUS_DATA_WORDS];
     bool pbus_transfer_approx;
     uint64_t model_pbus_transfer_count;
+    bool dig_rx_control_approx;
+    Esp8266PhyRxWord dig_rx_words[ESP8266_PHY_DIG_RX_WORDS];
 };
 
 #endif

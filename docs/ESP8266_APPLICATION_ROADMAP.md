@@ -3,7 +3,24 @@
 Updated 1 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
-**Current status: active; the internal-I2C host1 milestone is collected.**
+**Current status: active; the SDK digital-RX software-word milestone is collected.**
+The [RX subset](ESP8266_DIG_RX_CONTROL.md) qualifies the separately enabled
+`0x60009a2c` bit19 read/clear/restore and `0x60009b60` bit0 software toggle.
+All 84 C cases and the full 25-row graph pass, including actual relocated,
+byte-identical SDK leaf execution. Hello World retains eleven +/-2% delays,
+two ROM entries/two greetings and maximum virtual error 0.039983%.
+
+The original default station owner-negative remains preserved: its guest
+diagnostic is clean, but a later stopped counter is not an atomic first-panic
+sample. A separate source-bound event/order assessment composes that actual
+default evidence without replay. The enabled station completes the initial
+RX write, then reaches a different internal-I2C command: write32 `0x60000d04`,
+host1/block `0x62`/register 1, PC `0x4010481a`, joined from first-panic operands.
+Its generic invalid-access key is absent. No receiver/RF/network acceptance
+is inferred. See the [collected result](validation/esp8266-dig-rx-control.json).
+
+Next, establish that later host1 tuple and its callers. The preceding host1
+milestone remains collected on its original source/products:
 The [independent host1 subset](ESP8266_RF_I2C_HOST1.md) appends separate state
 for block `0x62`, registers 0/4/10/11, while preserving ROM hosts 0/2/4. Byte
 storage, zero reset and 1000 ns completion are explicit software approximations;
@@ -23,7 +40,7 @@ board's port/family was identified separately under sole physical ownership;
 that check did not modify firmware or qualify analog behavior. See the
 [collected result](validation/esp8266-rf-i2c-host1.json).
 
-Next, establish the `0x60009a2c` read/RMW and receiver-control contract from
+At that checkpoint, the next contract was the `0x60009a2c` read/RMW from
 SDK/ROM and an appropriately instrumented physical reference. Initialization,
 MAC/DMA/IRQ/network traffic and our exact yoRadio handoff remain open. Installed
 and consumer-pinned runtimes remain unchanged.
@@ -154,7 +171,7 @@ with original-bit restoration; it does not establish SAR or clock semantics.
 | Controlled timing comparison | Same model/SDK/ROM: sleep-on +6.814623%; sleep-off +0.017009%, all eleven delays within +/-2% | Host-paced negative and non-atomic snapshot limits retained |
 | Fresh corrected SDK test | [Complete restart qualification](validation/esp8266-sdk-restart-20261229.json): maximum virtual-delay error 0.039983%, no ROM/SDK patch or host reset | Historical timing-only negative remains immutable |
 | Reset path | DPORT/WDT/RTC/SAR controls plus shared Xtensa mask correction pass actual ROM re-entry and a second greeting | Undocumented analog/reset fields remain explicitly approximate |
-| Official station example | Host1 subset passes 81 C tests, composed 18 prior controllers, actual-ROM component, 5 startup guards and full Hello +/-2% | One actual host1 completion then generic read32 `0x60009a2c`/PC `0x40258c8d` in `stop_dig_rx`; host1 off retains PC `0x4010481a`. Station initialization/association/IP/packets stay open |
+| Official station example | RX subset passes 84 C tests, full 25-row graph, actual SDK leaf component and full Hello +/-2% | Actual initial completion precedes one accepted RX write; next write32 `0x60000d04`, host1/block62/register1, PC `0x4010481a`, generic key absent. Station initialization/association/IP/packets stay open |
 | ESP8266 network frontend | Not implemented | SDK startup alone cannot establish association, DHCP or packet exchange |
 | yoRadio | A local native ESP8266 project exists | No exact application handoff, emulator build or execution has been qualified |
 
@@ -274,8 +291,14 @@ completed execution, and passing one milestone does not complete the full goal.
       optimized observer controls. Preserve the fixture/preflight negatives.
 - [x] Qualify the corrected 81-case compatibility composition, full Hello +/-2%
       and default/enabled station diagnostics on the actual host1 products.
-- [ ] Establish the next actual `stop_dig_rx` read/RMW at `0x60009a2c`, preserving
+- [x] Establish the next actual `stop_dig_rx` read/RMW at `0x60009a2c`, preserving
       strict behavior and keeping unknown receiver/analog effects explicit.
+- [x] Qualify the independent two-word RX approximation, 84 C cases, complete
+      compatibility graph, actual SDK save/restore component and full Hello
+      +/-2%. Preserve the default counter-phase negative and compose only its
+      real clean diagnostic/event evidence; do not replay or relabel it.
+- [ ] Establish the later actual host1/block62/register1 command at
+      `0x60000d04` and its callers before expanding the analog byte bank.
 - [ ] Establish broader physical PBUS/analog effects and required RF/status
       behavior; the synthetic register-file subset does not qualify them.
 - [x] Build and qualify the explicitly instrumented official station example,

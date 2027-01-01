@@ -37,6 +37,15 @@ the first generic log and exact instruction/effective address. Review that
 word's accesses and surrounding state next. Source names and community RF
 interpretations remain hypotheses until the ESP8266 evidence supports them.
 
+The [RX successor](ESP8266_DIG_RX_CONTROL.md) now qualifies that software
+read/clear/restore subset and the separate SDK bit0 toggle, with 84 C cases,
+the complete 25-row graph, actual SDK leaf execution and full Hello +/-2%.
+The original cross-phase-counter negative is preserved and reassessed only
+from its real completion-before-rejection event data. Enabled RX advances to
+host1/block62/register1 at `0x60000d04`, PC `0x4010481a`, without a generic
+MMIO field. Review this actual tuple/caller next; do not substitute the older
+host0/block63 SDM name or broaden the bank from a related-chip analogy.
+
 ## Starting checkpoint
 
 * Existing branch/worktree: `codex/esp8266-integration`, under the established
@@ -144,8 +153,9 @@ observation. A later board reference must bind its software phase, addresses,
 widths, operations and recovery/closure. ROM-loader state is not an active-SDK
 or cold-reset specification. Any programming transaction must retain its
 reviewed preimage/readback/restore boundary. Raw board values, UART, backups,
-identifiers and settings stay local/private. COM10 remains another owner's
-exclusive device; no physical action is authorized by this paused plan.
+identifiers and settings stay local/private. Historical COM assignments are
+not a current port/family binding; preserve the separately coordinated owner
+of every other device. This source-review plan grants no physical action.
 
 ## Completion and resume handoff
 
