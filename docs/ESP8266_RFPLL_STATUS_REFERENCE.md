@@ -1,13 +1,15 @@
 # ESP8266 internal-I2C RFPLL-named status investigation
 
-Status on 1 January 2027: passive observer compiled and checked; physical
-reference pending. No new register implementation, calibration result or
-physical run is qualified by this document. The
+Status on 1 January 2027: passive observer compiled and checked; the single
+physical reference completed and the original full Flash image was restored
+and verified by readback. No new register implementation or calibration
+semantics are qualified by this document. The
 [preceding collected model](ESP8266_RFPLL_RESET_SEQUENCE.md) remains unchanged.
 The active goal still includes real station initialization/network exchange
 and the actual ESP8266 yoRadio firmware.
-The [software-only validation record](validation/esp8266-rfpll-status-observer.json)
-separates completed native/SDK checks from the unrun physical reference.
+The [validation record](validation/esp8266-rfpll-status-observer.json)
+separates native/SDK checks, the collected physical reference and remaining
+model gates.
 
 ## Actual software boundary
 
@@ -95,28 +97,59 @@ reachable opcode byte, literal and return call path. Eight synthetic controls
 pass ordinary/optimized Python. No address-range skipping, image change,
 rebuild or physical replay was used to make the reader pass.
 
-## Remaining gates
+## Collected extended reference
+
+The reviewed single physical transaction completed naturally. It captured a
+fresh complete 4 MiB preimage before writing the diagnostic image, collected
+the required normal SDK API checkpoints and complete typed observation frame,
+then restored all 4 MiB and verified the original checksum, full readback and
+persistent Flash status. The serial port and owned processes closed, with no
+timeout, forced cleanup, recovery or software-input drift. Independent
+software/typed-closure collection confirms those gates. It does not separately
+interpret the private physical observations.
+
+The extended observation contains returned-value changes and changes in the
+SDK's bit7 predicate. Its 64-change prefix is truncated; the complete phase
+counters continue beyond that prefix. This closes the previous first-eight
+coverage gap for aggregate counts, while preserving the bound on detailed
+event reconstruction. A constant returned value would not reproduce this
+observed sequence. The capture still does not establish which operation
+causes a transition, a reset default, analog completion latency or a calibrated
+RF state. Raw values, counters, UART, preimage and device/recovery fingerprints
+remain local.
+
+The current QEMU model still rejects the host1/block `0x62`/register7 read
+before a returned byte is available. Its preceding exact SDK instruction and
+tuple proof remains the comparison boundary. No QEMU run of the newly
+instrumented image is credited by this physical result. The completed physical
+API checkpoints do not qualify QEMU station initialization or network exchange.
+Normal boot of the restored firmware was requested; its application boot was
+not separately observed.
+
+## Completed checks and remaining gates
 
 1. **Completed:** native reducer controls and the exact seven-stage offline SDK
    build with only the declared observer TU/header change; both independently
    collected.
-2. **Owner checks completed; independent final review pending:** actual final
+2. **Completed and independently reviewed:** actual final
    ELF callback fields, real SDK callee instructions and
    literals, direct forwarding calls, IRAM code/literal residency, DRAM storage
-   and composed image layout. Compilation is not board admission.
-3. **Frozen, unrun; review pending:** one freshly family-bound sole-port physical transaction with
+   and composed image layout.
+3. **Completed:** one freshly family-bound sole-port physical transaction with
    the existing complete preimage, exact program/readback/upper-span checks,
    bounded capture, durable restore journal and full original-image restoration.
    Existing programming/recovery bodies remain unchanged; capture waits for
    the later status frame and requires nonempty initialization-phase evidence.
-4. Coordinate actual actors/holds and obtain ordinary exact tool approval;
-   collect natural closure and full restoration. No intent-only quiet hold,
-   elapsed-time restoration assumption or extra physical trial is allowed.
-5. Compare actual counts, phases and predicate relationships locally. Any
+4. **Completed:** coordinated exact approval, actual natural closure and full
+   restoration, followed by local saved-data and independent typed-closure
+   collection. The finite resource reservation was released after collection.
+5. **Open:** join the observed predicate changes to candidate SDK/ROM initiating
+   operations before implementing a status transition. Any
    subsequent model must identify its measured evidence and remaining
    assumptions; neither a fixed success value nor an ESP32 register analogy
    alone establishes the requested ESP8266 behavior.
 
-The frozen physical successor binds the actual new 2 MiB diagnostic image;
-no board preimage has been read. No serial port was opened, production firmware adapted, QEMU
-runtime replaced or new station/network acceptance claimed in this stage.
+The physical reference used the actual new 2 MiB diagnostic image and restored
+the original full Flash afterward. Production firmware was not adapted for
+QEMU, and no QEMU runtime replacement or new QEMU station/network acceptance
+is claimed in this stage.

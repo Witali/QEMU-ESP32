@@ -18,10 +18,15 @@ joins the SDK's bit7 polling policy and identifies the saved board trace's
 first-eight coverage gap. The passive full-counter/bounded-change observer
 passes native O0/O2 controls and the seven-stage SDK build, independently
 collected. Strict decoder and mocked restore controls pass ordinary/optimized
-Python. Actual final-ELF/reachable-code checks pass the owner's assessment;
-their independent review and the frozen fresh restored-board transaction
-remain separate pending gates. No calibration-ready result has been added
-to the device model.
+Python. Actual final-ELF/reachable-code checks are independently reviewed.
+The single physical reference and subsequent collection complete naturally;
+the original full Flash is restored/readback-verified and serial/processes
+are closed. The extended frame observes returned-value and SDK-bit7 predicate
+changes, with a truncated detailed-change prefix and continuing full counters.
+The next gate is to join these changes to their SDK/ROM initiating operations;
+reset defaults, analog latency and calibration-ready meaning remain unknown.
+No calibration-ready result has been added to the device model, and no QEMU
+run of the new instrumented image is credited by this physical reference.
 Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
 required. Original firmware stays unchanged under either model.
 
