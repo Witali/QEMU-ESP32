@@ -1,8 +1,9 @@
 # ESP8266 RFPLL-named control/status order reference
 
-Status on 1 January 2027: the passive observer, native controls and diagnostic
-SDK image are built and checked. The fresh physical transaction is frozen
-and **never run**; its independent final-image/protocol review is pending.
+Status on 2 January 2027: the passive observer, native controls and diagnostic
+SDK image are built and checked. The single physical transaction completed,
+and the full original Flash was restored and verified by readback. Independent
+final-image/protocol review and software/typed-closure collection pass.
 No register7 implementation or new QEMU station/network acceptance is claimed.
 The [software validation record](validation/esp8266-rfpll-order-observer.json)
 binds actual products, source bodies and completed checks to that limited scope.
@@ -104,22 +105,37 @@ Mocked controls explicitly accept a zero polling predicate.
 Two owner-reader setup negatives remain preserved locally: an inherited
 own-path equality assumption and an inherited stack-sidecar basename. Focused
 saved-data readers correct those assumptions without changing source/products
-or replaying target work. Independent final-image/protocol review remains a
-separate gate.
+or replaying target work. Independent final-image/protocol review checks the
+actual compiled image separately from compilation.
 
-## Next physical gate and model decision
+## Collected reference and next model decision
 
-The frozen sole-ESP8266 family retains the qualified complete fresh preimage,
+The single sole-ESP8266 family retained the qualified complete fresh preimage,
 program/readback/untouched-upper-span checks, bounded observation, durable
 restore journal and full original Flash restore/checksum/readback/status.
 Recovery is conditional on actual primary Job zero; a primary negative remains
 negative even after restoration. Normal boot is only a request unless observed.
-No board preimage has been read or serial port opened by this new case.
+The actual worker completed successfully, with no timeout, forced cleanup,
+recovery or input drift. It verified full restoration and serial/Job closure.
+The outer tool handle later became unavailable, so an outer launcher exit code
+is not claimed. A separate successful OS query found no remaining owned family
+process; the first sandbox-denied query was not used as evidence of zero.
+Normal boot of the restored firmware was requested, not separately observed.
 
-After exact final review, current resource/ownership checks and ordinary
-approval, collect one actual reference and restore the board. Compare retained
-control sequences and following status changes locally. A later model must
+The complete typed frames join their selected read counts. Within the retained
+prefix, an SDK-compatible four-write shape is followed immediately by status
+reads, including an observed false-to-true SDK polling predicate in a closed
+read segment. The detailed order prefix is truncated, while aggregate counters
+continue. This is a software-journal association, without exact function
+attribution, atomic bus order, a controlled causality experiment or a latency
+measurement. The raw sequence assessment remains local; independent collection
+checks software and typed restoration/closure without reinterpreting it.
+
+The next step is a separately opt-in functional model of the common control
+sequence and polling bit, with explicit unmeasured inputs and virtual delay.
+It must not turn a captured byte into a fixed success constant. A later model must
 separate measured relationships from explicit software assumptions and preserve
 default rejection, unrelated models and existing Hello restart/timing gates.
 Raw observations, counts, UART, preimages and device/recovery fingerprints stay
-local. The full station/network and actual yoRadio objective remains active.
+local. The current QEMU still rejects register7; the full station/network and
+actual yoRadio objective remains active.

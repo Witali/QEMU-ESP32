@@ -1,6 +1,6 @@
 # ESP8266 SDK to yoRadio execution roadmap
 
-Updated 1 January 2027. This is the detailed execution plan for the active
+Updated 2 January 2027. This is the detailed execution plan for the active
 goal; it does not replace or narrow that goal.
 
 **Current status: active; complete hardware/register emulation is the primary path.**
@@ -33,8 +33,12 @@ after every selected write. Its ten native cases pass at O0/O2; sixteen
 decoder and twenty-three mocked lifecycle controls pass ordinary/optimized
 Python. The new seven-stage SDK build and owner final ELF/CFG/image checks
 pass, including the actual SDK register0 bits6/5 sequence. The fresh physical
-case remains never run, pending independent final-image/protocol review and
-actual scheduling/approval. A control/status relationship is not yet qualified.
+case and full original-image restoration now complete. Independent final-image,
+protocol and software/typed-closure checks pass. A retained SDK-compatible
+write shape is followed by status reads and a polling-predicate transition;
+this is journal-order association, not physical causality or measured latency.
+The next source gate is a separately opt-in poll-state model with explicit
+synthetic lower bits/delay, preserving default rejection and all old workflows.
 Real guest event loops/lwIP, packet exchange and the actual yoRadio goal remain
 required. Original firmware stays unchanged under either model.
 

@@ -1,5 +1,6 @@
 {
   "date": "2027-01-01",
+  "updated": "2027-01-02",
   "sourceBase": "9e93fb134ac1225cc97069fa269de8be3e73178e",
   "softwareScope": "Additive passive SDK post-return order journal; current QEMU model unchanged",
   "sourceRepresentation": "Exact compiled LF projections",
@@ -113,7 +114,8 @@
     "newDirectReadAndWriteFrameGrowthBytes": 0,
     "completeSdkInterruptStackOrHeapBudgetQualified": false,
     "exactImageSegmentsAndEveryErasedGapChecked": true,
-    "independentFinalImageProtocolReviewPending": true
+    "independentFinalImageProtocolReviewPending": false,
+    "independentFinalImageProtocolReviewPassed": true
   },
   "softwareSequenceEvidence": {
     "sdk": {
@@ -191,9 +193,30 @@
     "Own-namespace companion path comparison",
     "Inherited stack sidecar basename"
   ],
-  "physicalTransactionFrozenNeverRun": true,
-  "boardPreimageRead": false,
-  "serialPortOpened": false,
+  "physicalTransactionFrozenNeverRun": false,
+  "boardPreimageRead": true,
+  "serialPortOpened": true,
+  "physicalReference": {
+    "singleTrialPassed": true,
+    "completeTypedFramesAndSelectedReadCountJoin": true,
+    "initializationControlThenStatusCoverage": true,
+    "sdkCompatibleFourWriteShapeObserved": true,
+    "followingPredicateFalseToTrueInClosedReadSegmentObserved": true,
+    "detailedOrderPrefixTruncated": true,
+    "fullOriginalFlashRestoredAndReadbackVerified": true,
+    "persistentFlashStatusVerified": true,
+    "workerExitAndJobSerialClosureRecorded": true,
+    "actualOwnProcessZeroSeparatelyObserved": true,
+    "outerLauncherExitCodeObserved": false,
+    "originalToolHandleBecameUnavailable": true,
+    "sandboxDeniedInventoryNotAcceptedAsZero": true,
+    "timeoutForcedCleanupRecoveryOrInputDrift": false,
+    "normalBootResetRequested": true,
+    "restoredApplicationBootObserved": false,
+    "independentSoftwareAndTypedClosureCollection": true,
+    "independentPrivateObservationReinterpretation": false,
+    "exactFunctionAttributionAtomicBusOrderOrCausalityProven": false
+  },
   "successByteOrBitPredicateDemanded": false,
   "newImageQemuGuestRun": false,
   "hardwareReadyResetLatencyRfOrCalibrationQualified": false,
